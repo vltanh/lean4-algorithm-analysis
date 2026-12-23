@@ -65,3 +65,16 @@ import GraphRAM
 #print axioms GraphRAM.MatrixRAM.kernel
 #print axioms GraphRAM.MatrixRAM.filled
 #print axioms GraphRAM.MatrixRAM.verified
+#print axioms GraphRAM.Search.closure_iff
+#print axioms GraphRAM.Search.number_iff
+#print axioms GraphRAM.Search.number_mono
+#print axioms GraphRAM.Search.sorted_iff
+#print axioms GraphRAM.Search.valuation_model
+#print axioms GraphRAM.Search.model_iff
+#print axioms GraphRAM.Search.paint_proper
+#print axioms GraphRAM.Search.proper_iff
+#print axioms GraphRAM.Search.holds_iff
+#print axioms GraphRAM.Search.restrict_model
+#print axioms GraphRAM.Search.satisfiable_iff
+#print axioms GraphRAM.Search.encode_iff
+#print axioms GraphRAM.Total.clauses

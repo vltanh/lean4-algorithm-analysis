@@ -1,6 +1,6 @@
 import GraphRAM.Augment
 import GraphRAM.Assignment
-import GraphRAM.Applications
+import GraphRAM.Clauses
 import GraphRAM.Lowlink
 import GraphRAM.Paths
 import GraphRAM.Boruvka
@@ -50,22 +50,39 @@ def color (a : Row n) : Decision (Proper a) :=
   match bipartite a with
   | some (.inl z) => .yes _ z.property
   | some (.inr z) => .no (odd z.property)
-  | none => decideBy _ (functions [false,true] (fun _ => false))
-      (fun f _ => all_functions (by intro x; cases x <;> simp) _ f)
+  | none =>
+    if ok : ∀ i, ¬ doubled a i then .yes _ (paint_proper ok)
+    else .no (fun w => ok (proper_iff.mp w))
+
+def clauses (f : Formula n) : Decision (Holds f) :=
+  let a := implication f
+  match twoSAT a opposite with
+  | some (.inl z) => .yes _ (restrict_model z.property)
+  | some (.inr z) => .no (fun h => (satisfiable_iff f).mp h z.val z.property)
+  | none =>
+    if ok : ∀ i, ¬ strong a i (opposite i) then
+      .yes _ (restrict_model (valuation_model (dual_edges f) ok))
+    else .no (fun h => ok ((satisfiable_iff f).mp h))
 
 def sat (a : Row n) (inv : Fin n → Fin n) : Decision (Model a inv) :=
   match twoSAT a inv with
   | some (.inl z) => .yes _ z.property
   | some (.inr z) => .no (conflict z.property)
-  | none => decideBy _ (functions [false,true] (fun _ => false))
-      (fun f _ => all_functions (by intro x; cases x <;> simp) _ f)
+  | none =>
+    if h : paired a inv then
+      if ok : ∀ i, ¬ strong a i (inv i) then .yes _ (valuation_model h ok)
+      else .no (fun w => ok ((model_iff h).mp w))
+    else
+      match clauses (encode a inv) with
+      | .yes p hp => .yes p ((encode_iff a inv p).mp hp)
+      | .no hp => .no (by rintro ⟨p,w⟩; exact hp ⟨p,(encode_iff a inv p).mpr w⟩)
 
 def topo (a : Row n) : Decision (Topo a) :=
   match order a with
   | some z => .yes _ z.property
   | none =>
     if e : cycle a then .no (by rintro ⟨_,h⟩; exact h.acyclic e)
-    else decideBy _ (List.finRange n).permutations (fun _ h => List.mem_permutations.mpr h.1)
+    else .yes _ ((sorted_iff a).mpr e)
 
 def euler (g : Forest.Graph n m) (s : Fin n) : Decision (Euler g s) :=
   match trail g s with

@@ -24,6 +24,8 @@ def testSimple (n mask : ℕ) : IO Unit := do
   ensure (decide (Matching.Tight h (Matching.hopcroftKarp h side))) s!"HK {at_}"
   let p := Search.bipartite a
   ensure p.isSome s!"bipartite {at_}"
+  let paint := Search.paint a
+  ensure (decide (Search.Proper a paint) == decide (∀ i, ¬ Search.doubled a i)) s!"parity {at_}"
   let r := Search.reach a
   let c := Search.components a
   ensure (vs.all fun x => vs.all fun y => (c x == c y) == r x y) s!"CC {at_}"
@@ -40,6 +42,10 @@ def testDirected (n mask : ℕ) : IO Unit := do
   let a : Bucket.Row n := Matching.adj (fun i j => mask.testBit (i.val*n+j.val))
   let vs := List.finRange n
   let r := Search.strong a
+  let rank := Search.number a
+  ensure (vs.all fun x => vs.all fun y =>
+    ((rank x == rank y) == r x y) && (!Search.reach a x y || rank x ≤ rank y)) s!"rank {n} {mask}"
+  ensure (decide (Search.Topo a (Search.sorted a)) != Search.cycle a) s!"rank order {n} {mask}"
   let k := Search.kosaraju a
   let t := Search.tarjan a
   ensure (vs.all fun x => vs.all fun y => (k x == k y) == r x y && (t x == t y) == r x y)
@@ -99,7 +105,29 @@ def testFlow (n seed : ℕ) : IO Unit := do
       if x != y then
         ensure (Flow.certified u a links x y).isSome s!"GH {n} {seed} {x} {y}"
 
+def accepts {α : Type} {P : α → Prop} : Total.Decision P → Bool
+  | .yes _ _ => true
+  | .no _ => false
+
+def clauseChecks : IO Unit := do
+  let vs := List.finRange 4
+  let pairs := vs.flatMap fun i => (vs.filter (i ≤ ·)).map (i,·)
+  for k in [:1024] do
+    let f : Search.Formula 2 := (pairs.zipIdx.filter (fun ij => k.testBit ij.2)).map Prod.fst
+    let sat := (List.range 4).any fun mask =>
+      let p := fun x : Fin 2 => mask.testBit x.val
+      f.all fun (i,j) => Search.bit p i || Search.bit p j
+    ensure (accepts (Total.clauses f) == sat) s!"clause formula {k}"
+  for k in [:16] do
+    let b := fun i : Fin 2 => (List.finRange 2).filter fun j => k.testBit (2*i.val+j.val)
+    for r in [:4] do
+      let inv := fun i : Fin 2 => if r.testBit i.val then (1 : Fin 2) else 0
+      let valid := (List.range 4).any fun mask => decide (Search.Model b inv (fun x => mask.testBit x.val))
+      ensure (accepts (Total.sat b inv) == valid && accepts (Total.clauses (Search.encode b inv)) == valid)
+        s!"general complement {k} {r}"
+
 def applications : IO Unit := do
+  clauseChecks
   -- These deliberately bad certificates must fail, then the reference
   -- branch independently solves the instance.
   let k3 : Matching.Graph 3 := fun i j => i != j
@@ -129,6 +157,12 @@ def applications : IO Unit := do
     let e := fun (x y : Fin 4) => k.testBit (x.val*2+y.val%2)
     let b := cache fun x => vs.filter fun y => e x y || e (neg y) (neg x)
     ensure (Search.twoSAT b neg).isSome s!"2sat {k}"
+    let direct := Search.valuation b neg
+    let valid := decide (Search.Model b neg direct)
+    ensure (decide (Search.paired b neg) && valid == decide (∀ i, ¬ Search.strong b i (neg i)))
+      s!"rank 2sat {k}"
+    ensure (valid == (List.range 16).any fun mask =>
+      decide (Search.Model b neg (fun x => mask.testBit x.val))) s!"2sat brute force {k}"
 
 def main (args : List String) : IO Unit := do
   match args with
