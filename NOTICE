@@ -1,4 +1,4 @@
-Verified RAM time bounds for minimum cuts and spanning forests in Lean
+One verified heap scan for shortest paths, spanning forests and minimum cuts
 
 This distribution includes modified portions of the Lean formalization
 of Nagamochi and Ibaraki (1992), maintained by The-Anh Vu-Le.

@@ -1,0 +1,656 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[margin=26mm,top=26mm,bottom=25mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{fancyhdr,tikz,xcolor,titlesec,enumitem}
+\usepackage[font=small,labelfont=bf]{caption}
+\definecolor{navy}{HTML}{132F46}
+\definecolor{teal}{HTML}{006A68}
+\definecolor{brick}{HTML}{B64724}
+\definecolor{pale}{HTML}{E8F4F2}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={One verified heap scan for shortest paths, spanning forests and minimum cuts in Lean}]{hyperref}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{navy}Verified RAM time bounds}
+\fancyhead[R]{\sffamily\small\color{teal}Shortest paths, spanning forests and cuts}
+\fancyfoot[L]{\sffamily\footnotesize\color{navy}Research manuscript\quad / \quad 23 December 2026}
+\fancyfoot[R]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\titleformat{\section}{\color{navy}\sffamily\Large\bfseries}{\thesection}{.7em}{}
+\titleformat{\subsection}{\color{teal}\sffamily\large\bfseries}{\thesubsection}{.65em}{}
+\titlespacing*{\section}{0pt}{10pt}{8pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\wpb}{\operatorname{wp}}
+\newcommand{\Runs}{\operatorname{Runs}}
+\newcommand{\logf}[1]{\lfloor\log_2 #1\rfloor}
+\newcommand{\src}[1]{\par\smallskip\noindent{\footnotesize\sffamily\color{teal}Lean declarations\quad} {\small\ttfamily #1}\par}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\gith}[3]{\href{https://github.com/#1/tree/#2}{\texttt{#3}}}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{2.8pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\setlist{itemsep=2pt,parsep=0pt,topsep=3pt,leftmargin=1.6em}
+\setlength{\emergencystretch}{1.6em}
+\captionsetup{hypcap=false}
+\linespread{1.075}
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\bfseries\color{teal} INTERACTIVE THEOREM PROVING\hfill LEAN 4}\par
+\vspace{7pt}
+{\noindent\color{navy}\sffamily\bfseries\fontsize{21.5}{25}\selectfont
+One verified heap scan for shortest paths,\\[2pt]spanning forests and minimum cuts\par}
+\vspace{6pt}
+\noindent{\sffamily 23 December 2026\quad\textbar\quad Conference draft with a reproducible artifact}
+\par\smallskip\noindent{\color{teal}\rule{\linewidth}{.8pt}}
+
+\noindent\textbf{Abstract.}
+A graph search can choose its next vertex by the lightest path to it, the heaviest edge into it, or the total weight of edges into it. We verify one program schema in Lean~4 for all three choices. It runs a concrete hollow heap on a random-access machine with exact real addition and comparison. For $n$ vertices and $M$ adjacency entries, any fixed expression in our update language takes at most $293M+251n+92n\ell(n)+24$ steps for the entire scan, where $\ell$ is the floor of the binary logarithm. We also bound the cost of evaluating expressions.
+
+From flat arrays, directed multisource Dijkstra takes $O(1+M+n+n\log n)$ steps and Stoer--Wagner takes $O(nM+n^2\log n)$. Their proofs include construction of the adjacency lists. Dijkstra computes its own finite marker for unreachable vertices. Stoer--Wagner returns a minimum cut in the original vertex names, allowing zero capacities and different decompositions of parallel arcs. The Prim instance preserves every weight threshold simultaneously.
+
+A separate result concerns sparse cut certificates. For edge connectivity $k$, the first $k$ forests of a maximum-adjacency order can give the right value and a false witness. The worst minimum number of extra edges needed to preserve every cut through $k$ is $\max(0,n-k-2)$ in simple graphs and $n-2$ in multigraphs. We prove matching bounds for every threshold.
+
+\section{Which parts of a graph search can be reused?}
+Consider two edges of weights $2$ and $5$ from a scanned vertex to an unscanned one. Prim can keep only the larger offer. Dijkstra must include the cost of reaching the scanned endpoint. A minimum-cut phase must count both edges. All three algorithms follow the same pointers and maintain a priority queue. The mathematical meaning of the key changes.
+
+Our starting point is a Lean verification of Nagamochi and Ibaraki~\cite{ni,up}. We extract its machine and heap, prove a reusable execution theorem, and separate the time proof from the three interpretations of the labels. Two hazards require additional work. A minimum queue must use the real inputs the caller actually supplied. Contraction must preserve the meaning of a reported cut even after its vertex indices have changed.
+
+Throughout, $m$ counts undirected edges with multiplicity, $M$ counts stored arcs, $\lambda$ denotes unweighted edge connectivity, and $\ell(t)=\logf t$ for $t>0$ with $\ell(0)=0$. The programs may start with arbitrary scratch contents. Section~\ref{sec:audit} identifies the verification boundary.
+
+\newpage
+\section{Programs with a remaining budget}
+A memory consists of four total maps. Each name denotes a natural register, a real register, an array of naturals, or an array of reals in its respective namespace. Array indices are naturals. A natural expression uses zero, lookup, indirect indexing, successor and truncated predecessor. A real expression uses zero, one, lookup, indexing and addition. Guards compare naturals for order or equality, or reals for strict order. Programs have assignments, sequencing, conditionals, loops and a skip command. No heap or graph operation is primitive.
+
+The inductive judgment $\Runs(P,s,t,s')$ states that $P$ terminates after exactly $t$ steps. Each assignment, skip and guard costs one, including the last false guard. Sequencing adds costs. Induction on a run and inversion of a second run give uniqueness of both cost and final memory. A verified specification has the form
+\[
+ \exists P,C\ \ \forall I,s,\quad
+ \mathsf{Input}(I,s)\ \Longrightarrow\
+ \exists t,s',\ \Runs(P,s,t,s')\land t\le C F(I)\land\mathsf{Output}(I,s').
+\]
+Unspecified cells may initially contain arbitrary values. This matters for a bucket array, for instance. An algorithm that silently relies on zero-filled buckets has a stronger precondition.
+
+\subsection{One rule for termination and amortization}
+For a postcondition $Q$ on the memory and unused steps, define
+\[
+ \wpb(P,Q,s,b) \ \equiv\
+ \exists t,s',\ \Runs(P,s,t,s')\land t\le b\land Q(s',b-t).
+\]
+The residual budget is exact. Consequently, sequencing is substitution of postconditions,
+$\wpb(P;R,Q)=\wpb(P,\wpb(R,Q))$, with the final two arguments curried. No monotonicity of $Q$ in its budget is required. For a loop with guard $g$ and body $P$, it suffices to establish $I(s,b)$ initially and
+\[
+\begin{aligned}
+ I(u,c)\Longrightarrow {}&1\le c\\[-1pt]
+ &{}\land (g(u)\Rightarrow\wpb(P,I,u,c-1))\\
+ &{}\land (\neg g(u)\Rightarrow Q(u,c-1)).
+\end{aligned}
+\]
+Strong induction on $c$ proves the rule, because the guard itself consumes a step. A useful invariant is $c\ge \Phi(u)+W(u)$ for stored potential $\Phi$ and future work $W$. The potential is a mathematical component of the predicate. It is never a runtime register.
+
+\subsection{Calling a verified subroutine}
+The derived judgment $\mathsf{Within}(P,s,T,R)$ hides unused steps. Its call rule supplies the result $R(s')$, a bound $b\le b'+T$ on the remaining budget $b'$, and a frame. The frame comes from four lists of syntactic write targets. A write to one array cell forfeits the frame for the whole array, so local update lemmas recover the other entries. This simple discipline suffices for the clients below. It requires separate names for scratch arrays whose contents must survive a call.
+\src{Runs.frame, wp\_seq, wp\_loop, Within.wp, wp\_call}
+
+\newpage
+\section{A hollow heap verified as a RAM program}
+The scan must repeatedly extract a largest label and increase labels discovered along edges. The development instantiates this interface with the multi-root hollow heap of Hansen, Kaplan, Tarjan and Zwick~\cite{hollow}. The roles of minimum and maximum are exchanged. The required costs are those familiar from Fibonacci heaps~\cite{ft}.
+
+\subsection{Full nodes, hollow nodes and ranks}
+A full node holds a live item. Increasing the key of an item creates a new root, moves the item there, and leaves its former node hollow. A full rank-$r$ node has children of ranks $r-1,\ldots,0$. The old node keeps at most its two highest-ranked children and passes the tail to the new node. This is a constant-length change to sibling pointers even when the tail is long.
+
+At deletion the program destroys hollow roots, promotes their children, links full roots of equal rank, and collects the remaining roots from an array of rank slots. It returns the item at a largest root, which becomes hollow. Finding that item is part of deletion. There is no separately verified constant-time peek, meld or arbitrary deletion in this interface.
+
+Let $a_r$ be the number of live structural nodes of rank $r$, counting hollow ones. A node of rank $r+1$ or $r+2$ has a child of rank $r$. Each child has a unique parent, hence
+\[
+ a_r\ge a_{r+1}+a_{r+2}\ge 2a_{r+2}.
+\]
+If the heap has ever created at most $B$ nodes, the presence of rank $s$ implies $2^{\lfloor s/2\rfloor}\le B$. Counting by rank avoids recursive subtree-size annotations. The logarithm is in nodes created, which can exceed the number of current items.
+
+\subsection{Where the steps go}
+Let $R$ count roots and let $H$ sum one plus the number of children over hollow nodes. The heap invariant has a credit parameter $\Phi\ge18R+23H$. Destroying a hollow node releases credit for scanning its children. Linking two roots reduces the root count. A new hollow node created by an increase contributes at most three units to $H$.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Program & Steps $t$ & Credit after the call\\
+\midrule
+Initialize & $t\le20(B+1)$ & $\Phi'=0$\\
+Insert a fresh item & $t\le18$ & $\Phi'=\Phi+18$\\
+Increase a present key & $t\le87$ & $\Phi'=\Phi+87$\\
+Extract a maximum & $t+\Phi'\le\Phi+92(\ell(B)+1)$ & $\Phi'\ge0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Insertion and increase require a free node. Extraction requires a nonempty heap and budget at least $\Phi+92(\ell(B)+1)$. To budget an insertion, a client must cover both its execution and the increase in stored credit. Section~\ref{sec:cost} accounts for both explicitly.
+\src{heapInit\_spec, heapInsert\_spec, heapIncrease\_spec, heapDeleteMax\_spec}
+
+\newpage
+\section{One execution theorem for a family of scans}\label{sec:engine}
+
+A network supplies a list of arc indices for each vertex, a destination and a weight for each index, and an initial real key per vertex. A nonzero pointer $i+1$ addresses entry $i$, with zero denoting the empty list. The input predicate constrains only cells reachable through the supplied lists, their heads, the seeds and the two sizes. Here $M$ is the sum of list lengths.
+
+\begin{theorem}[Generic scan]\label{thm:engine}
+Let $d$ be any expression generated by
+\[
+ d ::= r[x]\mid r[y]\mid w\mid 0\mid 1\mid d+d.
+\]
+On every represented input the RAM program $\mathsf{greedy}(d)$ terminates, and its output admits a trace of the scan below. Its step count is at most
+\[
+  T_G(n,M)=293M+251n+92n\ell(n)+24 .
+\]
+No positivity, symmetry, or monotonicity hypothesis on the offers is required for this theorem.
+\end{theorem}
+
+\noindent Insert all vertices with their supplied keys. Repeatedly remember the previous extraction, extract a maximum $x$, mark it settled and traverse its list. At entry $(y,w)$ with $y$ still in the heap, evaluate $d$ in the current state. If the result strictly exceeds $r[y]$, replace $r[y]$, set $p[y]=x$ and increase its heap key. Ties leave the state unchanged. The final two extraction registers are meaningful after at least two extractions.
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Interpretation & Seed & Offer & Queue order\\
+\midrule
+Maximum Prim & Strict lower bound & $w$ & Maximum\\
+Dijkstra & Starting cost & $r[x]+w$ & Minimum by duality\\
+Maximum adjacency & Zero & $r[y]+w$ & Maximum\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{A four-vertex example.}
+Take undirected edges $AB,AC,BC,BD,CD$ of weights $4,2,3,2,1$, respectively. Suppose $A$ is extracted first. Prim and maximum adjacency next take $B$. Its scan leaves $C$ with key $3$ for Prim and $5$ for maximum adjacency. Dijkstra from $A$ instead settles $C$ second and reaches $D$ at distance $3$, before settling $B$ at distance $4$.
+
+\paragraph{What the trace certifies.}
+The inductive relation \code{Trace} starts with every vertex present. Each step removes a present maximizer. A second relation \code{Batch} describes the intervening list scan as a sequence of single-entry changes. A change either preserves both arrays or writes precisely the destination's improved label and parent. After the entry, an eligible destination has a label at least as large as the offer. All offers refer to the state just before that entry. In particular, the second parallel arc in a cut phase sees the contribution of the first.
+
+\paragraph{Reusing correctness arguments.}
+For $d=F(r[x],w)$ the value of $r[x]$ stays fixed during a scan. Induction on the batch shows that a changed label comes from a particular entry, and that the final label dominates every eligible offer. This lemma feeds both the Prim proof and the dual Dijkstra proof. For maximum adjacency, induction instead gives a sum identity. Section~\ref{sec:cost} gives the budget calculation.
+\src{Engine.Rule.sound, Engine.Trace, Engine.generic\_time, Engine.offers}
+
+\newpage
+\subsection{The shared running-time proof}\label{sec:cost}
+To prove Theorem~\ref{thm:engine}, let $B=n+M$ denote node capacity on this page. Set
+$W(X)=\sum_{x\in X}|\mathsf{adj}(x)|$ and let $s$ be the number of nodes created. The invariant requires $s+W(X)\le B$. It holds after insertion, and it stays true because an entry creates at most one new node. This supplies the free-node premise even on a long run of improvements to one key.
+
+If $\Phi$ bounds the current potential, a sufficient budget at the next loop test is
+\begin{equation}\label{eq:budget}
+ \Phi +181W(X)+\bigl(92(\ell(B)+1)+6\bigr)|X|+1 .
+\end{equation}
+To see where the coefficients come from, consider one entry. Loading its target costs one. Two tests, two assignments and a heap increase cost at most $2+2+87$ more. A pointer advance and a loop test bring this to $94$. At most $87$ more credits are needed for the increased heap potential. Thus $181$ covers both obligations. The scan of a length-$d$ list takes at most $94d+2$ actual steps, allowing for initializing its pointer and the final test.
+
+Extraction uses the amortized inequality from Section~3. The six remaining steps per vertex pay for saving the previous extraction, the outer guard and increment, marking the vertex, and the two fixed list costs. The final unit in~\eqref{eq:budget} covers the last guard. In particular the initially unknown identity of the next vertex causes no overestimate by a maximum degree. Removing $x$ subtracts exactly $|\mathsf{adj}(x)|$ from $W$.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Stage & Budget charged\\
+\midrule
+Heap initialization & $20(n+M+1)$\\
+Insertions, including loop control & $23n+2$\\
+Credit after the insertions & $18n$\\
+Remaining scan work, including outer initialization &
+$181M+(92(\ell(n+M)+1)+6)n+2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{lem:log}
+For all natural $n,M$, including zero,
+$n(\ell(n+M)+1)\le n\ell(n)+2n+M$.
+\end{lemma}
+\begin{proof}
+The result is immediate for $n=0$ or $\ell(n+M)\le\ell(n)+1$. Otherwise put $\ell(n+M)=\ell(n)+1+t$. Since $t+1\le2^t$,
+\[
+ n(t+1)\le 2^{\ell(n)+1}2^t=2^{\ell(n+M)}\le n+M .
+\]
+Adding $n(\ell(n)+1)$ proves the claim.
+\end{proof}
+The table sums to $201M+67n+92n(\ell(n+M)+1)+24$. Lemma~\ref{lem:log} gives the claimed $293M+251n+92n\ell(n)+24$ steps. This bound holds even when the lists contain arbitrarily many parallel entries.
+
+\paragraph{Shared proof boundary.}
+The invariant includes a trace of precisely the completed iterations. The heap deletion theorem supplies a maximizing vertex. The list loop extends the trace with a batch, using the semantic identity for compiled expressions. No client proves a heap cost or a list traversal bound again. A client must still prove what the resulting trace means for its graph.
+\src{Engine.scan\_spec, Engine.iteration\_spec, Engine.greedy\_spec}
+
+\newpage
+\section{Prim and simultaneous threshold connectivity}
+One forest can answer all threshold connectivity questions for an undirected input. Consider the maximum version of Prim's algorithm~\cite{prim}. A minimum version can use order-reversed input weights.
+
+\subsection{A program that accepts ties and disconnected inputs}
+The representation uses linked adjacency lists. Each of their $M$ entries gives a destination and a real weight. Every entry has a reverse entry of the same weight, and each destination is in range. Symmetry is required for existence, without matching the multiplicities of identical entries. Ordinary undirected storage has $M=2m$. A real register contains a supplied lower bound $L$ strictly below every weight. Positive weights admit $L=0$. This permits signed inputs as long as the supplied bound is valid. No arithmetic on weights is needed.
+
+Initialize the heap with capacity $B=n+M$. Insert all vertices with key $L$, mark them unscanned, and execute the following loop $n$ times. The display abbreviates actual register and array operations.
+\begin{center}
+\begin{minipage}{.9\linewidth}
+\small
+\begin{tabbing}
+\quad\=\quad\=\quad\=\quad\=\kill
+$x\gets\mathsf{extractMax}()$ \quad and mark $x$ scanned\\
+\textbf{for} each entry $(y,w)$ of the list of $x$ \textbf{do}\\
+\> \textbf{if} $y$ is unscanned and $r[y]<w$ \textbf{then}\\
+\>\> $r[y]\gets w$,\quad $\mathsf{par}[y]\gets x$\\
+\>\> $\mathsf{increase}(y,r[y])$
+\end{tabbing}
+\end{minipage}
+\end{center}
+A vertex extracted at $L$ starts a new component. Its parent cell is ignored. Equal weights require no update. Each vertex with a label above $L$ contributes a parent edge identified by its endpoints and weight. Indistinguishable parallel copies are interchangeable in this output. The older cut programs in Section~\ref{sec:ni} retain edge identifiers.
+
+\begin{theorem}[One run, all thresholds]\label{thm:prim}
+For any represented input and any initial contents of the other cells, \code{Prim.prim} halts within
+\[
+ T(n,M)=293M+250n+92n\ell(n)+24
+\]
+steps. Its parent edges form a forest $F$. For every real $a$, the components of $F$ restricted to edges of weight at least $a$ coincide with those of the input at $a$. For every competing forest on the input vertices there is a bijection of the two $n$-entry weight arrays, padded by $L$ at roots, that matches each competing entry to an output entry of at least its weight.
+\end{theorem}
+
+In particular $F$ is a maximum spanning forest. For a spanning competitor the root counts agree, so padding cancels. The same forest maximizes the sum after applying any nondecreasing real function to weights. For every pair of distinct connected vertices, the minimum weight on their forest path equals the largest possible path bottleneck. The path guarantee is simultaneous. It does not include an index for answering queries in constant time.
+The generic instance uses \code{Rule.weight} and a seed array constantly $L$. The offer lemma produces the same forest certificate with budget $T_G(n,M)$. The specialized program uses a scalar seed and omits the previous-extraction assignment, saving exactly $n$ in the bound. Both proofs use the same mathematical invariant.
+\src{Engine.generic\_prim, Prim.prim\_optimal}
+
+\newpage
+\subsection{Proof of the forest certificate}
+Let $X$ be the unscanned vertices. For every $y\in X$, $r[y]$ is the largest weight from the scanned set into $y$, or $L$ when there is none. A nontrivial label has a witnessing parent. A relaxation only increases a key and changes its parent to the current vertex. A settled vertex never changes again. These facts follow by induction through each linked list, and then over extractions. The extraction order strictly decreases when following a parent towards its root, which rules out cycles.
+
+\paragraph{The common frontier invariant.}
+Fix a threshold $a>L$ and a coloring of the vertices. Assume all chosen parent edges of settled vertices with weight at least $a$ are monochromatic. Maintain two assertions.
+\begin{enumerate}
+\item Every input edge of weight at least $a$ with both endpoints settled is monochromatic.
+\item Among edges of weight at least $a$ going from settled to unsettled vertices, every settled endpoint has the same color.
+\end{enumerate}
+Initially both are vacuous. Suppose the old frontier is nonempty at this threshold. The extracted $x$ must have $r[x]\ge a$ because some unscanned key is that large. Its old parent has the common frontier color, and the assumption on the newly selected edge transfers that color to $x$. Thus every newly internal edge is monochromatic, and the new frontier sources have the common color. If the frontier was empty, the only possible new source is $x$. Symmetry accounts for the reverse orientation of each newly internal edge. The argument works inside an implication quantified over all colorings, so it never predicts the output partition during the run.
+
+When $X$ is empty, color by reachability from $u$ in the output at threshold $a$. Every retained edge respects that coloring, hence so does every eligible input edge. This gives one containment of components. The reverse follows from the parent witnesses. For $a\le L$ use the argument at the weight of each input edge. In Lean, undirected reachability is the equivalence closure of a binary relation.
+
+\paragraph{From reachability to a simultaneous matching.}
+Orient any competing forest toward its roots. At $a>L$, the number of retained edges is $n$ minus the number of roots after removing edges below $a$. The program's threshold components are unions of the competitor's components. Map each output root to the competitor root reached by following its surviving parent pointers. Two distinct output roots cannot have the same image. Lean proves stabilization of the parent iteration from the strict order witness using the sum of its vertex ranks as a finite bound. Hence the output has at least as many surviving edges as the competitor.
+
+After padding, counts agree below or at $L$. Match a largest remaining competing entry to a largest remaining output entry. The count inequality shows this is feasible. Removing both preserves the inequality at every threshold, since above the competing maximum its count is already zero. Induction gives a single bijection. Applying a monotone function and summing along that bijection proves the objective claim.
+\src{Prim.Ready.step, Prim.Certificate.paths, Prim.roots, Prim.matching}
+
+\newpage
+\section{Dijkstra from ordinary directed arc arrays}\label{sec:paths}
+The input consists of endpoint arrays $U,V$, nonnegative real lengths $w$, a source mask $S$ and the counts $n,M$. Each arc may be present independently of its reverse. Loops, parallel arcs, zero lengths and the empty source set are allowed.
+
+\begin{theorem}[Multisource shortest paths]\label{thm:dijkstra}
+On every such input \code{Dijkstra.dijkstra} takes at most
+\[
+  T_D(n,M)=303M+265n+92n\ell(n)+39
+\]
+steps. It returns a real array $r$, a real $D$ and a parent array $p$. Exactly the unreachable vertices have $r[v]=D$. At every other vertex $r[v]<D$ is the minimum length of a walk from $S$, attained by some walk. Every reachable nonsource has a tight incoming arc from its parent. These parent links are acyclic.
+\end{theorem}
+
+\subsection{An exact change of queue order}
+Dijkstra's rule~\cite{dijkstra} lowers keys. Our verified queue raises them. For programs without the real literal one, transform each real test $e<f$ into $f<e$ and leave every assignment and natural test alone. Let $J$ negate all real cells and leave the natural part of memory unchanged. Induction on expressions shows $e(Js)=-e(s)$ for real expressions, including indirect reads since addresses are natural. Real zero and addition satisfy the identity. The real literal one would violate it.
+
+\begin{lemma}[Order reversal]
+If $P$ passes the syntactic restriction and $\Runs(P,s,k,t)$, then $\Runs(P^{\mathrm{rev}},Js,k,Jt)$.
+\end{lemma}
+\begin{proof}
+Induct on the run. The reversed guards have the same truth value, so both executions take the same branches and perform the same number of loop tests. The expression identity commutes with register and pointwise array updates. Sequencing adds the same two costs.
+\end{proof}
+
+The kernel checks the restriction on the entire path scan including the heap. Apply the lemma to a proof run starting at $Js$ and use $J(Js)=s$. Thus callers store ordinary positive or zero lengths. The executable never traverses memory to negate it. The initialization that uses the literal one runs outside the transformation.
+
+\subsection{Finite starting costs}
+A stronger intermediate specification permits an arbitrary finite real starting cost $b[u]$ at each vertex, including negative costs. Each final label is
+\[
+ r[v]=\min_{u,\,P:u\leadsto v}\bigl(b[u]+w(P)\bigr).
+\]
+A zero-length walk is always available at $v$. The specification gives an attaining walk and a bound against every competitor without constructing a set of all walks.
+\src{Dual.run, Dual.checked, Dijkstra.seeded, Dijkstra.Inv.lower}
+
+\newpage
+\subsection{Why the labels are final}
+Maintain the following facts with $X$ the unsettled set and $j=n-|X|$. Every label is at most its starting cost and is witnessed by a walk from some initial vertex. If all arc lengths are bounded by $W\ge0$, the witnessing walk has length at most $jW$. Settled labels are at most every unsettled label. For every arc out of a settled vertex, $r[v]\le r[u]+w(u,v)$.
+
+The extracted $x$ minimizes the unsettled labels. Each new label is either unchanged or obtained by extending the walk to $x$ by one arc. Nonnegativity keeps it at least $r[x]$. The batch lemma proves the inequalities for arcs from $x$ into $X\setminus\{x\}$. Arcs to vertices already settled satisfy them by the order property, and older inequalities persist because unsettled labels only decrease. At termination an induction on a competing walk proves the lower-bound direction for every initial vertex. Whenever a label differs from its seed, the last improving edge has an already settled parent. A strict extraction rank witnesses acyclicity even when its weight is zero.
+
+\subsection{A finite test for unreachable vertices}
+The machine finds a maximum arc length $W$, starting from zero, and forms
+\[
+  D=1+(n+1)W
+\]
+by repeated addition. Assign zero to sources and $D$ elsewhere. Every label strictly below $D$ must originate from a source, since extending a walk cannot decrease its length. The attaining-walk invariant bounds such a label by $nW$. Hence every arc from a vertex below $D$ has its destination below $D$ as well, by the final arc inequality. Induction along a walk proves the converse reachability implication. This proof also covers $W=0$.
+
+The wrapper constructs lists using the identity partition and the same scatter pass as the cut algorithm. The identity, list construction, maximum, ceiling and seed loops cost at most $3n+3$, $4n+6M+4$, $4M+3$, $3n+3$ and $4n+2$ respectively. Adding $T_G(n,M)$ gives $T_D(n,M)$.
+
+\subsection{Signed costs with a supplied reweighting}
+Suppose stored lengths satisfy $w_i=h(U_i)+c_i-h(V_i)\ge0$, where the original $c_i$ may be signed. For each reachable $v$, the result also satisfies
+\[
+ r[v]+h(v)=\min_{u\in S,\,P:u\leadsto v}\bigl(h(u)+c(P)\bigr).
+\]
+Each extension cancels the potential of the intermediate vertex. Lean proves both directions by induction on walks, recovering an input arc index at each reverse step. For a single source $s$, subtract $h(s)$ to obtain the ordinary signed distance. With unequal source potentials the offset matters. The identity holds simultaneously for all compatible decompositions of the stored lengths. This is the reweighting principle familiar from Johnson's algorithm~\cite{johnson}. The theorem assumes the reduced lengths are supplied. Finding a feasible potential is outside this bound.
+\src{Dijkstra.verified, Dijkstra.exact\_of\_seeded, Dijkstra.potential}
+
+\newpage
+\section{Stoer--Wagner with a sparse representation}\label{sec:sw}
+Represent an undirected graph by $M$ directed arcs of nonnegative real weight. Let $w(x,y)$ sum the weights of all copies from $x$ to $y$. Require $w(x,y)=w(y,x)$ for all vertices. A weight-five arc in one direction may be balanced by arcs of weights two and three in the other direction. Write $w(A,B)$ for the sum from $A$ to $B$. Distributing the finite sums proves that pairwise symmetry is equivalent to $w(A,B)=w(B,A)$ for every two subsets, even overlapping ones. A cut has value $w(\bar C,C)$, counting each undirected capacity once.
+
+\begin{theorem}[Sparse Stoer--Wagner]\label{thm:sw}
+For $n\ge2$ the program \code{SW.stoerWagner} returns a nonempty proper side of an exact global minimum cut in the original vertices and its value. A bound on its number of steps is
+\[
+ T_S(n,M)=3n+4+\sum_{k=2}^n\bigl(299M+255k+10n+92k\ell(k)+37\bigr).
+\]
+This is at most $3n+4+(n-1)(299M+265n+92n\ell(n)+37)$. With one arc in each direction per edge this gives $O(mn+n^2\log n)$.
+\end{theorem}
+
+\subsection{Why the last pair is safe}
+At a phase with $k$ live vertices, set the seeds to zero and use $d=r[y]+w$. The scan computes a maximum-adjacency order~\cite{sw}. Let $A$ be the vertices already extracted. For each remaining $y$, its key equals $w(A,\{y\})$. Indeed, the batch adds exactly the weight of each eligible entry, including every parallel copy. A zero-weight entry needs no change. Marking $x$ settled before scanning its list excludes loops.
+
+Fix any two-coloring $c$. Let $P(A)$ be the crossing weight inside $A$, counted once, and let $I(A,y)$ be the weight entering $y$ from vertices in $A$ of the other color. After any extraction with most recent vertex $b$, the invariant is
+\[
+       c(b)\ne c(y)\quad\Longrightarrow\quad
+       r[y]\le P(A)+I(A,y)\qquad(y\notin A).
+\]
+For the empty set all keys vanish, so the previous register may be arbitrary. Write $x$ for the next maximizer. Adding $x$ raises $P$ by $I(A,x)$, using symmetry. For a remaining $y$ opposite $x$, both $r[y]$ and $I(A,y)$ increase by $w(x,y)$. If $b$ and $x$ have the same color, the old inequality for $y$ suffices. Otherwise, before the update,
+\[
+     r[y]\le r[x]\le P(A)+I(A,x)=P(A\cup\{x\}).
+\]
+This proves the invariant for every coloring at once, independently of tie choices.
+In the example of Section~\ref{sec:engine}, the order $A,B,C,D$ ends with $C,D$. The three units of capacity incident to $D$ give a cut separating them. The invariant rules out a cheaper such cut. Only cuts keeping $C,D$ together need to be considered after the merge.
+\src{SW.Graph.symmetric\_iff, SW.Graph.dominates, SW.Graph.invariant}
+
+\newpage
+\subsection{From a phase to a global optimum}
+Immediately before the last extraction, let $s$ be the previous vertex and $t$ the remaining one. The key of $t$ is exactly the singleton cut of $t$. For any coloring separating $s,t$, the invariant bounds that key by the full cut weight. Thus the phase produces a minimum $s,t$ cut. This holds even when the answer is zero.
+
+The program stores a surjection $f$ from the original vertices to $0,\ldots,k-1$. Each phase uses the original arc weights with endpoints mapped by $f$. A cut of the projected graph has exactly the capacity of its preimage in the original graph. Surjectivity guarantees that a nontrivial side stays nontrivial. This avoids a second proof about rounding, aggregation or reconstruction of edge identifiers.
+
+The first phase stores its answer unconditionally. A later phase stores it only if the value strictly improves. Storing it writes the mask $[f(i)=t]$ on all original vertices \emph{before} changing $f$. To merge the last pair, redirect $t$ to $s$, then rename the old last index $k-1$ to $t$. This order handles $s=k-1$ and $t=k-1$ as well. The proof constructs a coloring on the new indices for every old coloring equal at $s,t$, and proves equality of the two lifted cuts.
+
+For each original cut the outer invariant retains a disjunction. Either a stored witness has value at most that cut, or a cut of the current graph realizes its value. A phase covers all surviving cuts separating $s,t$ by the phase lemma. The others survive the merge. At one remaining index no nontrivial cut survives. The stored witness therefore attains the global minimum.
+
+\subsection{Every pass is charged}
+At every phase the loader clears the $k$ heads and seeds, then scatters all $M$ flat arc indices into lists keyed by current source, storing current destinations. Induction on the length of the processed prefix identifies each list with precisely its source's indices in reverse insertion order. The sum of their lengths is $M$. Arcs internal to a block stay in memory and are charged. The algorithm never enumerates absent vertex pairs.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Phase with $k$ live blocks & Maximum cost\\
+\midrule
+Reset and scatter & $4k+6M+4$\\
+Heap scan & $293M+251k+92k\ell(k)+24$\\
+Test and optionally save the cut & $4n+5$\\
+Redirect and renumber & $6n+3$\\
+Outer guard & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The identity partition uses $3n+3$ steps. Adding the table for $k=n,\ldots,2$ and the final guard proves Theorem~\ref{thm:sw}. Monotonicity gives its simpler bound. This proof counts stored arcs with multiplicity throughout.
+\src{SW.History.next, SW.load\_spec, SW.round\_spec, SW.verified}
+
+\newpage
+\section{Nagamochi and Ibaraki from arrays to edge marks}\label{sec:ni}
+The separately verified upstream theorems~\cite{up} concern loopless undirected multigraphs with $n\ge2$, including disconnected and edgeless graphs. The endpoint arrays contain names in $[0,n)$ and the edges are numbered in $[0,m)$. Each entry of the capacity array is strictly positive on an input edge. For every valid starting memory, the final array \code{F} marks a minimum edge cut in the original graph.
+
+\begin{theorem}[Verified cut bounds of the upstream development]\label{thm:cuts}
+For real capacities, the program \code{computeMinCut} returns a minimum-capacity cut and its value in time $O(m+pn+n^2\ell(n))$. For unweighted multigraphs, \code{computeConnectivityFast} returns a minimum-cardinality cut and its size in time
+\[
+ O\bigl(1+m+\min\{\lambda n^2,\ pn+n^2\ell(n)\}\bigr).
+\]
+For $k>0$, \code{checkConnectivity} decides $\lambda\ge k$ and returns a minimum cut whenever $\lambda\le k$, in time $O(m+kn^2)$.
+\end{theorem}
+
+\paragraph{The capacitated program.}
+Parallel edges are grouped by their unordered endpoint pair and their capacities added. The merge itself traverses edge lists using marks indexed by vertices, in $O(m+1)$ time. The resulting network starts with $p$ edges. Later contractions may create parallel edges again, but never increase the number of surviving edge identifiers. The program need not pay a new $O(m)$ pass in each phase.
+
+CAPFOREST repeatedly extracts a vertex of largest total incoming capacity from scanned vertices. When it scans an edge $e$ towards an unscanned vertex, it stores the updated label as $q(e)$. The cut lemma gives a lower bound $q(e)$ on any cut separating the endpoints. Some edge has $q(e)$ at least the current minimum weighted degree $\delta$ whenever the program needs to contract. The singleton attaining $\delta$ is recorded if it improves the incumbent. Any smaller cut survives contraction of this edge. This proves the recurrence behind the loop. A representative array lifts the best side back to the input, and a final pass marks its crossing edges. Each of at most $n$ phases costs $O(p+n\ell(n))$.
+
+\paragraph{The unweighted program.}
+A bucket scan builds the forest layers once. Set $T=\lfloor p/n\rfloor+\ell(n)+1$. On a connected input the program tries prefix lengths $K=2,4,\ldots$ until the prefix cut has size below $K$ or $K>T$. The work on a prefix is $O(Kn^2)$. The geometric sum is $O(\min\{\lambda,T\}n^2)$. If the final cut is still at least $K$, then $T<K\le\lambda$ and the capacitated fallback fits the budget. The input pass and preliminary connectivity test cost $O(m+1)$, using the immediate answer when $m+1<n$. This early exit is essential when $\lambda=0$.
+
+For example, replacing each edge of a tree by $n^2$ parallel copies makes $m$ cubic while $p=n-1$. A pass over all copies at every contraction would have a quartic upper bound. The verified merge reduces the overall bound to cubic, the order of the input size. The extra pass to recover original edge identities is included.
+\src{theorem5\_1, corollary5\_1, corollary4\_1\_1\quad (upstream)}
+
+\newpage
+\section{The exact price of preserving small cuts}\label{sec:sharp}
+Number the vertices $0,\ldots,n-1$ in maximum-adjacency (MA) order. At each step choose any remaining vertex with the largest number of edges to selected vertices. Order each vertex's backward edges by the time their earlier endpoint was selected, breaking ties between parallel copies consistently. An edge of rank $r$, starting at one, belongs to layer $E_r$. Write $H_b$ for the spanning graph formed from the first $b$ layers. These are the forests of the unweighted scan~\cite{sparse,ni}.
+
+For a side $S$, let $\partial_A S$ be the set of individual edges leaving it in $A$. A \emph{repair} at level $k$ is an unweighted spanning subgraph $H_k\subseteq A\subseteq G$ such that
+\begin{equation}\label{eq:repair}
+ |\partial_A S|\le k\quad\Longrightarrow\quad \partial_A S=\partial_G S
+ \qquad\text{for every }S.
+\end{equation}
+The cost is $|E(A)\setminus E(H_k)|$. This measures extra edges needed to make every small answer trustworthy. An algorithm allowed to consult the input and find just one good witness faces a different task.
+
+\begin{theorem}[Sharp repair cost]\label{thm:repair}
+Fix $n\ge2$, an arbitrary threshold $k\ge0$, and the capped connectivity $a=\min\{\lambda(G),k+1\}$. Over all graphs and MA orders in each feasible class, the largest minimum repair cost is
+\[
+\begin{array}{c|cc}
+ & a\le k & a=k+1\\ \hline
+ \text{Simple graphs} & \max(0,n-k-2) & n-k-1\\
+ \text{Multigraphs} & n-2 & n-1
+\end{array}
+\]
+In all cases $H_{k+1}$ is a repair. The right column groups all $\lambda>k$ together. Its lower bounds use $\lambda=k+1$. The left column holds for each exact $\lambda\le k$, including $\lambda=k$.
+\end{theorem}
+
+\begin{lemma}[The frontier argument]\label{lem:front}
+If an edge of rank $s$ crosses a cut, then an edge of each rank $1,\ldots,s$ crosses that cut.
+\end{lemma}
+\begin{proof}
+Color the two sides differently. Suppose there is no bichromatic rank-$r$ edge. Call an unscanned vertex active when it has at least $r$ edges to scanned vertices. At every step all active vertices have the same color. Initially there are none. If any are active the next selected vertex is active by maximality. Each newly active vertex receives its $r$th edge from the selected vertex and therefore has its color. The same conclusion holds if the active set had been empty. A group of parallel copies can take a vertex past the threshold in one step, but one copy still has rank $r$.
+
+Now consider an edge from the current vertex to a later one whose rank is at least $r$. If the later endpoint was already active, the two colors agree. Otherwise this group contains the $r$th edge to that endpoint, so again the colors agree. This proves the contrapositive.
+\end{proof}
+
+If $H_{k+1}$ omits any crossing edge, it retains at least $k+1$ distinct crossing edges by Lemma~\ref{lem:front}. This proves~\eqref{eq:repair}. The identical argument for $H_k$ has a strict inequality. At equality $\lambda=k$, $H_k$ still has minimum value $k$, yet a minimum edge set in $H_k$ can fail to disconnect $G$. This is the issue recorded as E5 in the upstream audit of Corollary~4.1(1)~\cite{up}. Its stated time bound survives the repair.
+\src{Repair.active, Repair.sufficient, Multi.active, Multi.enough}
+
+\newpage
+\subsection{Why the bounds are sharp}
+\begin{proof}[Proof of Theorem~\ref{thm:repair}, continued]
+Let $d_j$ count the backward edges of vertex $j$. Layer $k+1$ contributes one edge per $d_j>k$. The first vertex contributes none. In simple graphs $d_j\le j$, excluding the first $k+1$ vertices when present. This proves both upper bounds for $a=k+1$.
+
+Suppose $\lambda\le k$. The first vertex on the opposite side of a minimum cut from vertex zero has all its backward edges crossing. It cannot contribute, giving $n-2$ in multigraphs. In a simple graph with $n\ge k+2$, suppose every vertex after the first $k+1$ contributes. Then $d_{k+1}=k+1$. At each earlier step $i$, vertex $k+1$ offered label $i$, forcing $d_i=i$ by maximality. Thus the first $k+2$ vertices form a clique. A cut splitting it costs at least $k+1$. Otherwise the first vertex opposite the clique has at least $k+1$ backward edges crossing. Both contradict $\lambda\le k$. This excludes one further vertex. For $n\le k+1$ the layer is empty.
+
+For a matching simple graph, each vertex $j$ except the last joins the first $\min(j,k+1)$ vertices. The last joins the first $a$. This order is MA since no later label at step $i$ exceeds $\min(i,k+1)$. The first $a+1$ vertices form a clique and each subsequent vertex has at least $a$ backward edges, so every nontrivial cut costs at least $a$. The last singleton attains it. Each vertex with $k+1$ backward edges has no later neighbor, so its singleton forces its missing edge in any repair. Their number gives the two entries in the table.
+
+For a multigraph take a star with one spoke of multiplicity $a$ and $n-2$ of multiplicity $k+1$. Scan the center first and the distinguished leaf last. Each leaf of multiplicity $k+1$ forces its missing copy. When $a=0$ the distinguished leaf is isolated.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,vertex/.style={circle,draw=navy,fill=white,inner sep=1.5pt,minimum size=6mm,font=\small\sffamily\bfseries},line cap=round]
+\foreach \s/\title in {0/{Prefix $H_2$},7.3/{Full graph $G$}}{
+\begin{scope}[xshift=\s cm]
+\coordinate (a) at (0,1.45);\coordinate (b) at (4.7,1.45);\coordinate (c) at (2.35,2.03);
+\coordinate (d) at (2.35,3.04);\coordinate (e) at (2.35,.87);\coordinate (f) at (2.35,-.14);
+\draw[navy,thick] (a)--(b)--(c)--cycle;
+\foreach \v in {d,e,f}{\draw[navy!65,thick] (a)--(\v)--(b);}
+\ifdim\s pt>1pt
+\draw[brick,very thick,dashed] (c)--(d) (c)--(e);
+\fi
+\foreach \v/\i in {a/0,b/1,c/2}{\node[vertex] at (\v){\i};}
+\foreach \v/\i in {d/3,e/4}{\node[vertex,draw=brick,text=brick] at (\v){\i};}
+\node[vertex,fill=pale,draw=teal,text=teal] at (f){5};
+\node[font=\small\sffamily\bfseries,text=navy] at (2.35,-.81) {\title};
+\end{scope}}
+\end{tikzpicture}
+\captionof{figure}{For $n=6$, $k=2$, the prefix makes $\{3\}$ and $\{4\}$ look like minimum-cut sides. Each dashed edge repairs exactly one of those answers. Vertex 5 gives a genuine cut of size two throughout.}
+\end{center}
+\paragraph{A consequence for every tie rule (paper proof).}
+Fix $k\ge1$. Replace the clique by $K_s$ with $s\ge k+2$, use $r\ge2$ fully attached independent vertices, and keep one degree-$k$ vertex adjacent only to the clique. The sole minimum bipartition isolates that vertex. In any MA order, at most one fully attached vertex precedes completion of the clique. Once one is selected, every remaining clique vertex has label at least $c+1$ with $c$ clique vertices scanned, whereas every remaining outside vertex has label at most $c$. Consequently at least $r-1$ fully attached vertices have degree exactly $k$ in $H_k$. Each singleton is a minimum side there by Lemma~\ref{lem:front}, yet its original cut has size $s$. The ratio $s/k$ and the number of false answers grow independently. This does not say that a particular cut solver must choose one of them.
+\src{Repair.upper, Repair.forced, Repair.sharp, Multi.forced, Multi.sharp}
+
+\newpage
+\section{Changing the unit of time}
+A common objection to counting assignments is that the right-hand side can contain nested operations. The grammar excludes calls to arbitrary Lean functions, but the size of an expression is still unbounded across programs. We quantify the difference with an independent charging relation on the same syntax.
+
+Give each executed event an additional natural charge $a(P)$ depending on its program node. An assignment or skip is a leaf, and a conditional or while guard is an event at its control node. Sequencing is free. The relation $\mathsf{Bill}_a(P,s,u,t)$ shares the single-step leaf transitions with $\Runs$ and supplies its own sequence, branch and loop constructors. Define $D_a(P)$ by taking the maximum of $1+a$ over the syntactic events of $P$. An untaken branch affects this maximum but incurs no runtime charge.
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+For any $a$, program $P$ and memories $s,t$, if $\Runs(P,s,k,t)$ and $D_a(P)\le d$, then
+\[
+  \exists u,\quad \mathsf{Bill}_a(P,s,u,t)\ \land\ k\le u\le dk .
+\]
+Conversely every billed run erases to a run with the same initial and final memories.
+\end{theorem}
+\begin{proof}
+Induct on the derivation of $\Runs$, holding $d$ fixed. A leaf costs between one and $d$. Sequencing adds both induction inequalities. A branch adds the charge of its guard to the chosen branch. A continuing loop adds the guard, the body and the recursively billed loop. The final false guard costs between one and $d$. Erasure is induction on the second derivation, with the guard costs reset to one.
+\end{proof}
+
+For a concrete comparison, charge one per constant, register read, array read, successor, predecessor and real addition in a right-hand side or index. An assignment also pays one for the write. A guard pays for both operands and one comparison. The kernel reduces the static maxima on the actual program texts as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Program & $D_a$ & Consequence\\
+\midrule
+\code{Prim.prim} & 6 & At most $6T(n,M)$ billed steps\\
+\code{greedy .weight} & 6 & At most $6T_G(n,M)$ billed steps\\
+\code{Dijkstra.dijkstra} & 9 & At most $9T_D(n,M)$ billed steps\\
+\code{SW.stoerWagner} & 9 & At most $9T_S(n,M)$ billed steps\\
+\code{computeMinCut} & 9 & Same asymptotic bound for real capacities\\
+\code{computeConnectivityFast} & 9 & Same adaptive unweighted bound\\
+\code{checkConnectivity} & 7 & Same inclusive threshold bound\\
+\bottomrule
+\end{tabular}
+\end{center}
+The maxima are exact for the syntax and give upper bounds on the ratio of total costs. They need not be attained as ratios by any input. Lean composes the first four bounds with the transfer theorem. For the last three rows, composition with the separately built upstream theorems uses the identical machine and program definitions. Both semantics abstract from bit costs and native execution.
+\src{Charges.client\_peaks, Charges.sw\_fine, Charges.dijkstra\_fine}
+
+\newpage
+\section{Prior work and scope}
+\paragraph{Time in program logics.}
+The use of time as a resource is established. Zhan and Haslbeck~\cite{zhan} combine separation logic with time credits and asymptotic reasoning for imperative Isabelle programs. Haslbeck and Lammich~\cite{refine} refine running times as well as functional specifications. Gu\'eneau and colleagues~\cite{cfml} use credits in a mechanized amortized analysis of incremental cycle detection. Nipkow and Brinkop~\cite{nipkow} mechanize algebraic amortized analysis of functional structures. Our design uses a directly quantified remaining budget in a deterministic machine semantics. The price of the short rules is that the programmer proves array updates and disjoint names explicitly. Our claim concerns the scope of the checked clients and their bounds.
+
+\paragraph{Spanning forests and heaps.}
+Guttmann~\cite{guttmann} verified Prim for several aggregation objectives in Isabelle/HOL. IsaGraphLib~\cite{isa} includes an efficient Kruskal implementation and evaluates exported implementations. Treuheit~\cite{treuheit} verified Fibonacci-heap operations in Pancake with HOL4. Within Lean, CSLib Frontier~\cite{cslib} already has a Fibonacci-heap Dijkstra bound, threshold connectivity for spanning forests and a linear-time word-RAM spanning forest theorem for natural weights fitting a word. That result uses different primitive operations and a different input representation. We make no general speed or priority claim. The example here combines real-key comparisons, a concrete multi-root hollow heap, arbitrary scratch contents, and a single-run theorem for thresholds, matchings and time.
+
+\paragraph{Shortest paths.}
+The Fibonacci-heap theorem in CSLib Frontier~\cite{cslib} uses a word RAM, a single source, bounded integer weights and compressed sparse rows. Its bound can charge the logarithmic term to $\min(n,M+1)$ vertices. Our program inserts every vertex, including isolated ones. Its different guarantees concern exact reals, arbitrary source sets, finite initial costs and signed walks with a supplied reweighting.
+
+\paragraph{Exact cuts and sparse certificates.}
+The run times in Theorem~\ref{thm:cuts} originate with Nagamochi and Ibaraki~\cite{ni}. Their sparse graph construction~\cite{sparse} already supplies the essential connectivity property. The later phase algorithm of Stoer and Wagner~\cite{sw} uses a related order. CSLib Frontier's Stoer--Wagner program has a cubic bound for a natural-weight matrix. Our input is a list of real-weight arcs. On $M=O(n)$ arcs our bound is $O(n^2\log n)$, and on $M=\Theta(n^2)$ it is cubic. The Lean project \code{mincut-lean}~\cite{gholami} uses a comparison--addition word RAM with real registers, formalizes maximum-spanning-tree threshold connectivity, and includes a costed Matula approximation program. We compare those particular declarations. Different algorithms or input models in these projects can have other guarantees.
+
+The strict threshold observation and the extra layer are consequences of the classical certificate method. Our extremal question fixes the particular prefix already paid for, allows any subset of omitted edges to be restored, and asks for the worst minimum augmentation. We found no previous statement of these two exact costs in the sources examined. The literature search was not exhaustive. Theorem~\ref{thm:repair} is independent of any claim of priority.
+
+\paragraph{Boundary of the implementation.}
+The programs specify mathematical RAM executions. They do not give floating-point error bounds, a verified code generator, or a machine-word space analysis. Prim's theorem starts at represented adjacency lists. It excludes construction of those lists from raw edge arrays. The two new complete programs start from flat arc arrays.
+
+\newpage
+\section{Verification and reproducibility}\label{sec:audit}
+\paragraph{Two builds.}
+The upstream Lean~4.37.0-rc1 development~\cite{up} contains 56 library files and 14,588 lines, counting comments and blanks. Its pinned CI run succeeded, including the build, dependency audit and proof-route checks. We inspected the source and workflow. We did not rebuild that full dependency tree locally. The upstream exercise statements with placeholders are outside its audited solution.
+
+The accompanying Lean~4.26.0 project extracts the machine and heap, omits unrelated graph declarations, adapts module syntax and lemma names, and exposes the constants in the four heap proofs. The seven original extension modules total 1,375 lines. The fifteen modules in \code{Engine} add 1,917 lines, counting comments and blanks. A clean build against pinned Mathlib succeeded. The axiom reports for the principal results contain only \code{propext}, \code{Classical.choice} and \code{Quot.sound}, or a subset. The audit covers 27 declarations. Kernel evaluation of the static charge factors uses no axioms. The new proofs contain no admitted obligations.
+
+The sharp bounds use two small scan-order representations. In \code{Repair}, each row is a finite set of earlier vertices. In \code{Multi}, the later endpoint and rank identify each edge, and the list of earlier endpoints is nondecreasing. The maximum-label condition is expressed by comparing counts in the first and by comparing all their integer thresholds in the second. Numbering by scan order gives these models directly. The translation from the upstream graph type is mathematical, without a Lean bridge between versions.
+
+\paragraph{Ordered graph enumeration.}
+A C++ enumeration checks all simple graphs of orders two through seven, retaining those whose natural order is MA. Relabeling by scan order represents every legal execution. The table counts ordered adjacency matrices at $k=\lambda$, without assigning probabilities to tie rules.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & MA orders retained & Connected & False witness exists & Cuts checked\\
+\midrule
+2 & 2 & 1 & 0 & 2\\
+3 & 6 & 3 & 0 & 18\\
+4 & 28 & 17 & 5 & 196\\
+5 & 218 & 161 & 80 & 3,270\\
+6 & 2,934 & 2,475 & 1,487 & 90,954\\
+7 & 69,050 & 62,915 & 41,246 & 4,350,150\\
+\midrule
+Total & 72,238 & 65,572 & 42,818 & 4,444,590\\
+\bottomrule
+\end{tabular}
+\end{center}
+A false witness is a size-$\lambda$ prefix cut on a connected input missing an original crossing edge. Varying $k$ from zero to $n-1$ gives 31,013,966 cut checks. The extra layer passes them all. The checker independently minimizes the repair size in 502,178 cases. For $k>0$ it branches on the missing edges of a false cut, one of which must be added. At zero it uses the number of connected components. The maxima match all 104 feasible $(n,k,a)$ cells. The branch search minimizes over all subsets of omitted edges, independently of the particular next-layer construction used in the upper bound.
+
+\newpage
+\subsection{Independent checks of the exported programs}
+The test script serializes eight RAM program trees directly from Lean. A separate Python interpreter reads the trees and implements every expression, test and command in the semantics, including the final false loop guard. It supplies deterministic pseudorandom nonzero values to untouched cells. The reference algorithms use exact integers and rational numbers. These checks can detect a mismatch between an intended input convention and a theorem that was proved about a different convention.
+
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Program & Runs & Independent comparison\\
+\midrule
+Dijkstra from flat arcs & 4,877 & Floyd--Warshall, reachability, parent chains\\
+Dijkstra from finite seeds & 4,877 & Minimum of starting cost plus distance\\
+Stoer--Wagner & 1,348 & All nontrivial cuts and returned side\\
+Generic maximum Prim & 1,098 & Components at all distinct weights\\
+Specialized maximum Prim & 1,500 & 7,426 threshold comparisons\\
+Capacitated minimum cut & 1,498 & Exhaustive minimum and marked edges\\
+Unweighted minimum cut & 1,498 & Exhaustive minimum and marked edges\\
+Inclusive threshold test & 3,361 & Decision and conditional witness\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For shortest paths the generator enumerates every loopless directed adjacency pattern through four vertices. Through three vertices it runs all source masks. At four it uses one deterministic mask per pattern. Lengths include zero. A further 250 inputs exercise fractional lengths, loops and parallel arcs. Across all runs 3,084 output entries were unreachable. The checker follows parents of every reachable vertex until a source, rejecting cycles and verifying each tight edge. It also compares the finite-seed variant with independently generated signed starting costs.
+
+The Stoer--Wagner tests use one weighting per simple undirected graph of orders two through five, followed by 250 fractional multigraph cases. The generator can split a forward capacity into two reverse capacities. The checker sums crossing arcs in one direction, verifies the original side and checks both the phase sum and its simpler upper bound. The four earlier programs use the simple graphs with positive weights and 400 additional multigraphs. Prim shifts these weights and adds two boundary inputs. The threshold decision includes 1,087 cases at equality.
+
+\paragraph{Audit of program identity.}
+The release pins the upstream commit and includes an optional comparison of its cut program source after module syntax normalization. The local project imports both new complete programs from the root module. The executable checks use those exact declarations. In particular, the Dijkstra test runs the transformed queue program, and the Stoer--Wagner test runs the loops that construct lists, save a side and renumber representatives.
+
+\paragraph{Reproduction.}
+Run \code{lake exe cache get} and \code{bash scripts/test.sh} from the project root. The script rebuilds the Lean library, compares the axiom report, exports the program trees, and checks both the Python and C++ outputs against committed results. The interpreters and test generators are independent checks outside the Lean trust boundary. The proof statements quantify over all represented inputs.
+
+\newpage
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{4pt}
+\bibitem{isa} M. Abdulaziz, T. Ammer, P. Lammich and A. Rimpapa.
+IsaGraphLib. Formally verified efficient graph algorithms in Isabelle/HOL.
+\href{https://arxiv.org/abs/2611.20039}{arXiv:2611.20039}, 2026.
+\bibitem{cslib} CSLib Frontier contributors.
+\gith{cslib-community/cslib-frontier}{1b22d2a74f4be441889ea1e17c89d126fc8a68fb}{cslib-community/cslib-frontier}, revision \code{1b22d2a7}.
+See \code{Algorithms/WordRAM} under \code{CslibFrontier}, especially \code{StoerWagner}, \code{Dijkstra/Fibonacci} and \code{MinimumSpanningForest/LinearTime}. See also the multigraph minimum spanning forest module in Foundations.
+\bibitem{dijkstra} E. W. Dijkstra. A note on two problems in connexion with graphs.
+\emph{Numer. Math.} 1 (1959), 269--271. \doi{10.1007/BF01386390}.
+\bibitem{ft} M. L. Fredman and R. E. Tarjan.
+Fibonacci heaps and their uses in improved network optimization algorithms.
+\emph{J. ACM} 34 (1987), 596--615. \doi{10.1145/28869.28874}.
+\bibitem{gholami} I. Gholami and contributors.
+\gith{igholami/mincut-lean}{c7d77365eb6bad2eaa2c50cd02e37c297a344538}{igholami/mincut-lean}, revision \code{c7d77365}.
+See \code{ExactMinCut/Model/Programs/MatulaFull.lean} and \code{ExactMinCut/Graph/MaxSpanningTree.lean}.
+\bibitem{cfml} A. Gu\'eneau, J.-H. Jourdan, A. Chargu\'eraud and F. Pottier.
+Formal proof and analysis of an incremental cycle detection algorithm.
+\emph{ITP 2019}, LIPIcs 141, 18:1--18:20. \doi{10.4230/LIPIcs.ITP.2019.18}.
+\bibitem{guttmann} W. Guttmann.
+An algebraic framework for minimum spanning tree problems.
+\emph{Theor. Comput. Sci.} 744 (2018), 37--55. \doi{10.1016/j.tcs.2018.04.012}.
+\bibitem{hollow} T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick.
+Hollow heaps. \emph{ACM Trans. Algorithms} 13 (2017), Art. 42.
+\doi{10.1145/3093240}. See also Section 2 of \href{https://arxiv.org/abs/1510.06535}{arXiv:1510.06535}.
+\bibitem{refine} M. P. L. Haslbeck and P. Lammich.
+Refinement with time -- Refining the run-time of algorithms in Isabelle/HOL.
+\emph{ITP 2019}, LIPIcs 141, 20:1--20:18. \doi{10.4230/LIPIcs.ITP.2019.20}.
+\bibitem{johnson} D. B. Johnson. Efficient algorithms for shortest paths in sparse networks.
+\emph{J. ACM} 24 (1977), 1--13. \doi{10.1145/321992.321993}.
+\bibitem{ni} H. Nagamochi and T. Ibaraki.
+Computing edge-connectivity in multigraphs and capacitated graphs.
+\emph{SIAM J. Discrete Math.} 5 (1992), 54--66. \doi{10.1137/0405004}.
+\bibitem{sparse} H. Nagamochi and T. Ibaraki.
+A linear-time algorithm for finding a sparse $k$-connected spanning subgraph of a $k$-connected graph.
+\emph{Algorithmica} 7 (1992), 583--596. \doi{10.1007/BF01758778}.
+\bibitem{nipkow} T. Nipkow and H. Brinkop. Amortized complexity verified.
+\emph{J. Autom. Reason.} 62 (2019), 367--391. \doi{10.1007/s10817-018-9459-3}.
+\bibitem{prim} R. C. Prim.
+Shortest connection networks and some generalizations.
+\emph{Bell System Technical Journal} 36 (1957), 1389--1401.
+\doi{10.1002/j.1538-7305.1957.tb01515.x}.
+\bibitem{sw} M. Stoer and F. Wagner.
+A simple min-cut algorithm. \emph{J. ACM} 44 (1997), 585--591.
+\doi{10.1145/263867.263872}.
+\bibitem{treuheit} T. Treuheit.
+A system-level implementation of a verified Fibonacci heap as priority queue.
+Master's thesis, Chalmers University of Technology, 2026.
+\href{https://hdl.handle.net/20.500.12380/311662}{hdl:20.500.12380/311662}.
+\bibitem{up} T.-A. Vu-Le, maintainer. Nagamochi and Ibaraki 1992, in Lean.
+\gith{formal-network-science/lean4-nagamochi1992}{8b0d817a1ef2a510cde1fa489c44a80cf36e13da}{formal-network-science/lean4-nagamochi1992}, revision \code{8b0d817a}.
+See \code{RunningTimes.lean}, the report, item E5, and the credits for the AI-assisted formalization.
+\href{https://github.com/formal-network-science/lean4-nagamochi1992/actions/runs/51411450377}{Lean Action CI run 51411450377}.
+\bibitem{zhan} B. Zhan and M. P. L. Haslbeck.
+Verifying asymptotic time complexity of imperative programs in Isabelle.
+\emph{IJCAR 2018}. \doi{10.1007/978-3-319-94205-6_35}.
+\end{thebibliography}
+\endgroup
+\end{document}
