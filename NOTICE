@@ -1,4 +1,4 @@
-One verified heap scan for shortest paths, spanning forests and minimum cuts
+Graph-RAM in Lean 4. Verified costs and graph certificates
 
 This distribution includes modified portions of the Lean formalization
 of Nagamochi and Ibaraki (1992), maintained by The-Anh Vu-Le.
@@ -25,3 +25,9 @@ Engine/Program.lean generalize the Prim implementation and its proofs.
 Engine/Program.lean also uses the CAPFOREST logarithmic budget argument.
 The additional Dijkstra, Stoer-Wagner, duality and reweighting proofs,
 experiments and manuscript revisions were prepared with OpenAI Codex.
+
+The GraphRAM modules extend the project with finite graph algorithms,
+certificate checkers, total solvers and a typed matrix machine. Those
+modules, the graph test suite and the expanded manuscript were prepared
+with OpenAI Codex. The manuscript identifies the classical algorithms and
+distinguishes direct algorithm proofs from verified checking of outputs.

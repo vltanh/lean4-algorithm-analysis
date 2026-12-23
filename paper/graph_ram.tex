@@ -1,6 +1,6 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage{lmodern,array,amsmath,amssymb,amsthm,booktabs,microtype}
 \usepackage[margin=26mm,top=26mm,bottom=25mm,headheight=14pt,headsep=7mm]{geometry}
 \usepackage{fancyhdr,tikz,xcolor,titlesec,enumitem}
 \usepackage[font=small,labelfont=bf]{caption}
@@ -8,11 +8,11 @@
 \definecolor{teal}{HTML}{006A68}
 \definecolor{brick}{HTML}{B64724}
 \definecolor{pale}{HTML}{E8F4F2}
-\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={One verified heap scan for shortest paths, spanning forests and minimum cuts in Lean}]{hyperref}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdftitle={Graph-RAM in Lean 4. Verified costs and graph certificates}]{hyperref}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\sffamily\small\color{navy}Verified RAM time bounds}
-\fancyhead[R]{\sffamily\small\color{teal}Shortest paths, spanning forests and cuts}
+\fancyhead[L]{\sffamily\small\color{navy}Graph-RAM in Lean 4}
+\fancyhead[R]{\sffamily\small\color{teal}Traversal, paths, forests, flows and matching}
 \fancyfoot[L]{\sffamily\footnotesize\color{navy}Research manuscript\quad / \quad 23 December 2026}
 \fancyfoot[R]{\sffamily\small\thepage}
 \renewcommand{\headrulewidth}{.3pt}
@@ -44,24 +44,22 @@
 \noindent{\sffamily\bfseries\color{teal} INTERACTIVE THEOREM PROVING\hfill LEAN 4}\par
 \vspace{7pt}
 {\noindent\color{navy}\sffamily\bfseries\fontsize{21.5}{25}\selectfont
-One verified heap scan for shortest paths,\\[2pt]spanning forests and minimum cuts\par}
+Graph-RAM in Lean 4\\[2pt]Verified costs and graph certificates\par}
 \vspace{6pt}
-\noindent{\sffamily 23 December 2026\quad\textbar\quad Conference draft with a reproducible artifact}
+\noindent{\sffamily 23 December 2026\quad\textbar\quad Research draft with a reproducible artifact}
 \par\smallskip\noindent{\color{teal}\rule{\linewidth}{.8pt}}
 
 \noindent\textbf{Abstract.}
-A graph search can choose its next vertex by the lightest path to it, the heaviest edge into it, or the total weight of edges into it. We verify one program schema in Lean~4 for all three choices. It runs a concrete hollow heap on a random-access machine with exact real addition and comparison. For $n$ vertices and $M$ adjacency entries, any fixed expression in our update language takes at most $293M+251n+92n\ell(n)+24$ steps for the entire scan, where $\ell$ is the floor of the binary logarithm. We also bound the cost of evaluating expressions.
+How much work does a graph algorithm do, and how can we tell that its answer is correct? We give Lean~4 proofs for both questions, identifying the level at which each cost is measured. A single hollow-heap scan on a real RAM supports Prim, multisource Dijkstra and Stoer--Wagner. Starting from arc arrays, Dijkstra uses $O(1+M+n+n\log n)$ steps and Stoer--Wagner uses $O(nM+n^2\log n)$. On a separate matrix machine a signed Floyd recurrence takes exactly $11n^3+10n^2+9n+4$ steps. It distinguishes finite distances, unreachable pairs and pairs with arbitrarily cheap walks.
 
-From flat arrays, directed multisource Dijkstra takes $O(1+M+n+n\log n)$ steps and Stoer--Wagner takes $O(nM+n^2\log n)$. Their proofs include construction of the adjacency lists. Dijkstra computes its own finite marker for unreachable vertices. Stoer--Wagner returns a minimum cut in the original vertex names, allowing zero capacities and different decompositions of parallel arcs. The Prim instance preserves every weight threshold simultaneously.
+We count work-list removals exactly for three traversals, prove a threshold comparison for Kruskal against even cyclic competitors, and give an input-dependent bound on Edmonds--Karp augmentations. We also determine the worst minimum cost of repairing a sparse cut certificate. A single ordering of strongly connected components gives constructive criteria for topological sorting, bipartiteness and satisfiability of binary clauses. Other implementations supply candidates to verified checkers. We state which interfaces can invoke an expensive reference search.
 
-A separate result concerns sparse cut certificates. For edge connectivity $k$, the first $k$ forests of a maximum-adjacency order can give the right value and a false witness. The worst minimum number of extra edges needed to preserve every cut through $k$ is $\max(0,n-k-2)$ in simple graphs and $n-2$ in multigraphs. We prove matching bounds for every threshold.
+\section{When can a graph algorithm share a proof?}
+Consider two edges of weights $2$ and $5$ from a scanned vertex to an unscanned one. Maximum Prim can keep only the larger offer. Dijkstra must include the cost of reaching the scanned endpoint. A minimum-cut phase must count both edges. All three searches follow the same pointers and maintain a priority queue. We extract the machine and heap from a Lean verification of Nagamochi and Ibaraki~\cite{ni,up}. Sections~2--10 separate the shared time proof from the meaning of the keys. The same distinction explains how a sparse certificate can preserve a minimum value while giving a false witness.
 
-\section{Which parts of a graph search can be reused?}
-Consider two edges of weights $2$ and $5$ from a scanned vertex to an unscanned one. Prim can keep only the larger offer. Dijkstra must include the cost of reaching the scanned endpoint. A minimum-cut phase must count both edges. All three algorithms follow the same pointers and maintain a priority queue. The mathematical meaning of the key changes.
+A second example starts with a queue containing repeated copies of the same vertex. The first removal fixes a distance, while each later removal still costs work. Section~\ref{sec:bucket} accounts for every copy. This search supplies reachability for component checks, tight-path witnesses for signed distances and the levels used by a maximum-flow algorithm. Sections~\ref{sec:connect}--\ref{sec:matching} develop these applications and the forest and matching results. Section~\ref{sec:total} separates theorems about a particular search from theorems about checked output.
 
-Our starting point is a Lean verification of Nagamochi and Ibaraki~\cite{ni,up}. We extract its machine and heap, prove a reusable execution theorem, and separate the time proof from the three interpretations of the labels. Two hazards require additional work. A minimum queue must use the real inputs the caller actually supplied. Contraction must preserve the meaning of a reported cut even after its vertex indices have changed.
-
-Throughout, $m$ counts undirected edges with multiplicity, $M$ counts stored arcs, $\lambda$ denotes unweighted edge connectivity, and $\ell(t)=\logf t$ for $t>0$ with $\ell(0)=0$. The programs may start with arbitrary scratch contents. Section~\ref{sec:audit} identifies the verification boundary.
+We write $n$ for the vertex count, $m$ for the number of edges with multiplicity, $M$ for stored arcs and $\lambda$ for unweighted edge connectivity. Put $\ell(t)=\logf t$ for $t>0$ and $\ell(0)=0$. Section~\ref{sec:audit} gives reproduction instructions.
 
 \newpage
 \section{Programs with a remaining budget}
@@ -512,6 +510,347 @@ The maxima are exact for the syntax and give upper bounds on the ratio of total 
 \src{Charges.client\_peaks, Charges.sw\_fine, Charges.dijkstra\_fine}
 
 \newpage
+\renewcommand{\src}[1]{\par\smallskip\noindent{\footnotesize\sffamily\color{teal}Lean declarations}\par\nopagebreak\noindent{\small\ttfamily\raggedright #1\par}}
+\section{From a work list to three traversals}\label{sec:bucket}
+
+A vertex can be put on the work list many times. Charging once for every vertex on the list would therefore give the wrong proof. We settle a vertex on its first removal and pay separately for discarding old copies. This yields an exact count even for a list of sources with repetitions.
+
+Each vertex has two adjacency lists, one for length zero and one for length one. Keep a current list $A$ and a reversed future list $B$. Start with $A=S$, $B=[]$ and level $k=0$. Discard a popped vertex if already labeled. Otherwise give it label $k$, prepend its zero neighbors to $A$, and put its one neighbors into $B$ in reverse order. If $A$ empties and $B$ is nonempty, reverse $B$ into $A$, clear $B$ and increment $k$. With only zero arcs this is a stack search. With only unit arcs it is a FIFO breadth-first search.
+
+\begin{theorem}[Binary lengths and exact work]\label{thm:bucket}
+For any two lists per vertex, a vertex receives a label exactly when reachable from a listed source. Its label is the smallest walk cost from any source. Let $e$ count all adjacency entries at reachable vertices, including loops and duplicates. With $p$ removals, $j$ level changes, $v$ entries moved in reversals and maximum pending list length $q$ summed over both buckets at a single instant,
+\[
+  p=|S|+e,\qquad j\le v\le e\le M,\qquad q\le p .
+\]
+In particular $2(|S|+M)$ iterations suffice. Initialization of the label vector and the degree pass are separate.
+\end{theorem}
+\begin{proof}
+Both buckets carry witnessing walks, of costs $k$ and $k+1$ respectively. Settled labels are witnessed and at most $k$. Each source retains an offer of cost zero, and each arc from a settled vertex retains an offer of at most the settled cost plus the arc length. An offer may be settled or pending in either bucket. Discarding a stale entry preserves its offer because its settled label is at most the current level. At termination every offer is settled. Induction over any competing walk proves optimality.
+
+Write $R$ for the total outdegree of unlabeled vertices. The quantity $|A|+|B|+R$ drops by one on a pop, and stays fixed on a reversal. Thus $p=|S|+M-R_{\rm final}$. Each future entry is reversed just once. More precisely the proof tracks the remaining one-arcs as a second sum. Every reversal moves at least one entry. The decreasing budget $|A|+2|B|+2R$ proves the claimed iteration limit.
+\end{proof}
+
+The event counts and pending-entry bound concern logical list states. A linked implementation can use the bound to provision entries. We make no inference about the Lean runtime's allocator from this argument.
+\src{Bucket.verified, Bucket.account, Bucket.audit, Bucket.work}
+
+\newpage
+\section{Components, separations and implications}\label{sec:connect}
+
+An explicit stack makes it possible to inspect the difference between discovery and return. The event $\mathsf{resume}(x,y)$ means that the DFS of the child $y$ has returned to $x$. Tarjan's rule propagates the child's low value on that event. On an edge to an already discovered vertex that is still active, it compares against discovery time~\cite{tarjan}. Kosaraju's implementation instead stores a finishing order and launches another search on the transposed graph.
+
+\paragraph{Checking component labels.}
+Theorem~\ref{thm:bucket} yields a decision procedure for the inductively defined path relation $R$. The checker accepts labels $b$ if, for every pair,
+\[
+   b(x)=b(y)\quad\Longleftrightarrow\quad R(x,y)\land R(y,x).
+\]
+On disagreement the total interface returns the mutual-reachability relation directly. This gives a verified equivalence relation regardless of the numbering of components. For undirected inputs both directions of each edge are inserted. A directed cycle is recognized by an arc $x\to y$ with $R(y,x)$. A proposed topological order must be a permutation and put the tail of every arc strictly before its head. Strict increase along paths rules out cycles, including loops.
+
+\paragraph{Vertex and edge deletions.}
+The low-link implementation has separate parent \emph{edge} and discovery fields. With two parallel edges between $x$ and $y$, only one is the parent edge. Ignoring both could lead to a false bridge. Write $R_{-e}$ and $R_{-v}$ for reachability after omitting one edge index or every edge incident to $v$. The verified answers are as follows.
+\begin{itemize}
+\item An edge $xy$ is a bridge exactly when $\neg R_{-e}(x,y)$.
+\item A vertex $v$ separates a previously connected pair exactly when some $x,y\ne v$ satisfy $R(x,y)$ and $\neg R_{-v}(x,y)$.
+\item For loopless inputs, the edge-block criterion compares the surviving endpoints of two edges after every vertex deletion. Choose the first endpoint unless deleted, then the other. The endpoints must stay connected for every deletion. A bridge forms its own block.
+\end{itemize}
+The Lean block specification uses this deletion criterion directly. A separate equivalence to a maximal-subgraph definition is outside the proof. As with component labels, the reference checks can cost many traversals.
+
+\paragraph{Applications.}
+For bipartiteness an edge flips parity. A path from one copy of a vertex to its opposite copy contradicts a proper coloring. For 2-SAT, put both implications of each binary clause into the implication graph. A truth assignment must respect every implication and give complementary literals opposite truth values. Mutual reachability of complementary literals rules it out. Directed Euler trails use a permutation of input arc indices and an endpoint check at every step.
+\src{Search.reach\_iff, Search.scc\_verified, Lowlink.correct, Search.odd, Search.conflict}
+
+\newpage
+\subsection{One component order for three decisions}\label{sec:rank}
+
+Consider a graph with two isolated vertices. Each has exactly one predecessor when we include the vertex itself. Counting predecessors alone would give both vertices the same number. For a directed path, on the other hand, the counts strictly increase. The following construction retains this increase and separates unrelated components.
+
+For each vertex $x$ compute $A_x=\{u:R(u,x)\}$ from the reflexive transitive closure. Let $i_x$ be the first index of $A_x$ in the list $A_0,\ldots,A_{n-1}$, starting at zero. Define
+\[
+                    k(x)=(n+1)|A_x|+i_x .
+\]
+\begin{theorem}[Component order]\label{thm:number}
+If $R(x,y)$ then $k(x)\le k(y)$. Equality holds for a pair of vertices exactly when they belong to the same strongly connected component. Sorting vertices by this key gives a topological order exactly when the graph has no directed cycle.
+\end{theorem}
+\begin{proof}
+Concatenation gives $A_x\subseteq A_y$ along a path. A strict increase of cardinality outweighs every possible index difference. Equal keys give equal sizes, then equal first indices, hence identical sets. Each vertex belongs to its own set, so equality of sets implies paths in both directions. The converse follows from the two inclusions. On an acyclic graph every arc therefore strictly increases the key. A directed cycle prevents any strictly increasing order.
+\end{proof}
+
+\paragraph{Bipartiteness.}
+Replace each vertex by two copies $x^0,x^1$. For each edge $xy$ connect $x^0$ to $y^1$ and $x^1$ to $y^0$ in both directions. If no vertex has a path between its two copies, assign color one just when $k(x^0)<k(x^1)$. The keys at the other endpoint occur in reverse order. Conversely a proper coloring, flipped on the second copy, is constant on every lifted path. This excludes a path between opposite copies.
+
+\paragraph{Binary clauses.}
+For a clause $i\lor j$, insert $\bar i\to j$ and $\bar j\to i$. A repeated literal gives a unit clause. We prove that the resulting implication models restrict to exactly the satisfying assignments of the input list. If no literal shares a component with its complement, make $i$ true when $k(\bar i)<k(i)$. For an implication $i\to j$ with $i$ true,
+\[
+            k(\bar j)\le k(\bar i)<k(i)\le k(j),
+\]
+so $j$ is true. Conflict within a component rules out every assignment. Even an arbitrary supplied complement map $b$ can be handled by encoding $x_{b(i)}=\neg x_i$ with two clauses. None of these three decisions requires enumeration. The ranking construction computes the entire reachability relation and has no claim to the linear time of an efficient SCC traversal.
+\src{Search.number\_iff, Search.sorted\_iff, Search.proper\_iff, Search.satisfiable\_iff}
+
+\newpage
+\section{Signed all-pairs distances, including negative cycles}\label{sec:floyd}
+
+Suppose the arcs are $0\to1$ of cost $4$, $1\to1$ of cost $-1$, and $1\to2$ of cost zero. Vertex $3$ is isolated. The entire answer from $0$ is
+\[
+              (0,\ -\infty,\ -\infty,\ +\infty).
+\]
+A negative cycle affects exactly the queries that can exploit it. A single error bit for the whole matrix would discard the answers for $0$ and $3$.
+
+We use a variant of Floyd's recurrence~\cite{floyd,kleene}. Entries are tagged as unreachable, a signed integer, or unbounded below. Write $D_{ij}\preceq z$ for a test that is false for unreachable, true for unbounded below, and the usual comparison for a finite entry. Initialize with the lighter of the direct arc and the empty walk where available. At pivot $p$ use a new page with
+\[
+ D'_{ij}=\min(D_{ij},D_{ip}+D_{pp}^{*}+D_{pj}),\qquad
+ d^*=\begin{cases}-\infty& d\preceq -1,\\0&\text{otherwise.}\end{cases}
+\]
+An unreachable summand makes a route unreachable even if another summand is unbounded below. The input matrix holds at most one weight per ordered pair.
+
+\begin{theorem}[All integer thresholds]\label{thm:all}
+For every input, every pair $x,y$ and every integer $z$, the final matrix satisfies
+\[
+ D_{xy}\preceq z\quad\Longleftrightarrow\quad
+ \text{there exists a walk from }x\text{ to }y\text{ of cost at most }z.
+\]
+\end{theorem}
+\begin{proof}
+Every affirmative test must be witnessed. For the new route concatenate witnesses for both legs. If the diagonal test succeeds, a closed walk of cost at most $-1$ can be repeated $\max(0,a+b-z)$ times, where the two legs cost $a,b$. This argument supplies an actual finite walk for each requested bound.
+
+For the converse, call a pivot $q$ closed when bounds $a,b$ on the two legs through $q$ imply the bound $a+b$ on the whole route. A pivot becomes closed on its own pass. If a leg to or from $p$ improves by going through $p$, the old diagonal is negative or the old leg already gives the required bound.
+
+Closure at $q$ persists. If only one leg uses $p$, combine its piece adjacent to $q$ with the other leg by the old closure at $q$. If both use $p$, the middle route is $p,q,p$. Old closure bounds the diagonal at $p$ by its cost. A nonnegative middle can be discarded. A negative middle activates the star. At the end all pivots are closed. Induction on concatenation of walks gives the reverse implication.
+\end{proof}
+\src{Closure.repeat\_loop, Closure.closed\_old, Closure.verified}
+
+\newpage
+\subsection{Exact time for a matrix machine}\label{sec:matrix}
+
+We use a second machine to make the cost of the dense triple loop explicit. The input is a read-only $n$ by $n$ matrix. A working page has the Lean type \code{Vector (Vector Cost n) n}. There are two such pages and a bank of four tagged cost registers. Each cell address has two indices chosen from the current row, column and pivot. Loop indices, a page selector and the accounting counter are separate from cost storage. One tagged addition, minimum or star is a single operation. This convention leaves the bit cost of large integers open.
+
+\begin{theorem}[Two working pages]\label{thm:matrix}
+From arbitrary initial pages and registers, the matrix program returns the answer of Theorem~\ref{thm:all} in exactly
+\[
+               11n^3+10n^2+9n+4
+\]
+matrix-machine steps. Its two working pages have $2n^2$ tagged cells, including the page used for the answer.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Operations per cell & Initialization & Pivot pass\\
+\midrule
+Read input or working page & 1 & 4\\
+Create diagonal identity entry & 1 & 0\\
+Star, two tagged additions & 0 & 3\\
+Minimum and store & 2 & 2\\
+Column guard and increment & 2 & 2\\
+\midrule
+Total & 6 & 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+Evaluate the instruction list on four arbitrary registers. Initialization loads the input entry and the identity entry and takes their minimum. The pivot code loads $D_{ij},D_{ip},D_{pp},D_{pj}$, then executes the star, additions and minimum. Register zero therefore holds the correct output regardless of old contents. Each store changes just one cell. Induction over the columns proves the update of one row and preservation of all other rows. Induction over the rows proves the whole page is overwritten.
+
+Every counted loop also pays for initialization and the final failed guard. If a cell costs $c$ including column control, a full page costs $n(nc+4)+2$. A pivot adds one page exchange, one guard and one increment. The outer loop adds two steps. Hence the total is
+\[
+       n(6n+4)+2+n\bigl(n(11n+4)+5\bigr)+2 .
+\]
+The two pages alternate. The read page stays fixed throughout a pass. Induction on the pivot list reduces the result to the recurrence of Section~\ref{sec:floyd}.
+\end{proof}
+
+The type bounds logical working storage. The machine differs from the linked-list real RAM of Section~2. The proof does not compile between the two or price the host representation of vectors.
+\src{MatrixRAM.kernel, MatrixRAM.sweep\_spec, MatrixRAM.filled, MatrixRAM.verified}
+
+\newpage
+\subsection{A common check for three other shortest-path algorithms}
+
+The candidate procedures for DAGs, Bellman--Ford and Johnson~\cite{johnson} use signed integer matrices. The DAG routine processes a proposed topological order. Bellman--Ford scans all rows $n-1$ times. One extra pass seeds a search from improved vertices, marking destinations reachable from those improvements as unbounded below. Johnson starts all vertices at zero to find a potential $h$. When the edge inequalities hold, a search from $s$ stores original costs $d(x)$ and orders the queue by $d(x)+h(s)-h(x)$. This executable implementation uses an ordered set. Its correctness interface uses the following check.
+
+\begin{theorem}[A shortest-path row certificate]\label{thm:row}
+Let $r$ contain only finite integers and unreachable entries. Require $r(s)=0$. For each finite $r(x)$, require $r(y)\preceq r(x)+w(x,y)$ on every outgoing arc. Each finite vertex must also be reachable from $s$ along tight edges, on which both endpoints are finite and equality holds. Then the equivalence in Theorem~\ref{thm:all} holds for this source and row.
+\end{theorem}
+\begin{proof}
+A tight path from the source telescopes to a walk of cost exactly $r(x)$. Conversely, induction on a walk proves that an upper bound $d$ on the label at its start yields an upper bound $d+w$ at its end, where $w$ is the cost of the walk. At a concatenation, apply the second induction hypothesis to the bound produced by the first. Starting with the zero label proves the required inequality even for walks revisiting a vertex.
+\end{proof}
+
+\paragraph{Why both tests matter.}
+For a sole arc $s\to x$ of length seven, assigning zero to both vertices satisfies the edge inequality. The tight-path requirement detects the shortfall. For arcs $s\to x$, $s\to y$, $y\to x$ of costs $7,1,1$, the labels $0,7,1$ are witnessed by the two direct arcs. The inequality at $y\to x$ detects the overestimate.
+
+\paragraph{What happens on failure.}
+The checker deliberately rejects a row containing $-\infty$. If a row fails, the single-source interface selects that row of verified closure. For the all-pairs interface, failure of any check leads to the matrix result. If Johnson cannot obtain a feasible potential, its candidate already uses closure. These branches preserve the exact three-way answer for unrestricted signed inputs. A stand-alone fast-path proof and its cost bound remain distinct obligations.
+
+The real RAM theorem in Section~\ref{sec:paths} has no row-checking or closure branch. Its nonnegative input requirement and its interpretation with supplied reduced costs are unchanged.
+\src{Closure.sound, Closure.certify, Closure.apsp, Total.bellmanFord, Total.dag}
+
+\newpage
+\section{Kruskal and the distribution of selected weights}\label{sec:kruskal}
+
+Here an undirected input consists of $m$ edge indices with endpoints in $\{0,\ldots,n-1\}$ and signed integer weights. A list of indices may contain repetitions. The component map starts as the identity. On meeting an edge between different components, keep its index and replace every occurrence of one label by the other. The implementation uses eager relabeling. This simplifies the proof and can take linear work per successful merge.
+
+For a list $L$, write $b(L)$ for its number of components including isolated vertices, and $H_z(L)$ for the number of entries heavier than $z$. Call $L$ spanning if each input edge has both endpoints in the same component of $L$. A spanning forest additionally satisfies $|L|+b(L)=n$.
+
+\begin{theorem}[Threshold comparison]\label{thm:kruskal}
+Kruskal's output $K$ is a spanning forest. For every spanning list $Q$, including lists with cycles, and every integer $z$,
+\[
+                   H_z(K)\le H_z(Q).
+\]
+For every competing spanning forest $T$ and nondecreasing function $f:\mathbb Z\to\mathbb Z$,
+\[
+           \sum_{e\in K} f(w_e)\le\sum_{e\in T} f(w_e).
+\]
+\end{theorem}
+\begin{proof}
+The image of the label map loses exactly one element on each accepted edge. The final map identifies the endpoints of every processed edge. It is finer than any labeling that respects the initial classes and identifies endpoints of the accepted edges. These three invariants follow by induction on the scan. Applied to the sorted input~\cite{kruskal}, they give spanning and the asserted length identity.
+
+After the edges of weight at most $z$, let $b_z$ labels remain. The rest of the sorted scan accepts exactly $b_z-b(K)$ edges. Start instead at the same intermediate labeling and scan only the entries of $Q$ heavier than $z$. Every lighter entry of $Q$ is already identified. The final labeling thus identifies all of $Q$ and, by spanning, all input edges. Its number of labels is at most $b(K)$. Since each considered entry removes at most one label, there were at least $b_z-b(K)$ such entries.
+
+Spanning forests have equal lengths. Sort both weight lists. If the first Kruskal weight exceeded the first competing weight, that competing weight would violate the threshold inequality. Remove both heads. At thresholds below the competing head, every remaining competing weight is heavier. At larger thresholds neither head contributes. Induction gives the sum inequality.
+\end{proof}
+
+Bor\r uvka's implementation nominates a cheapest outgoing edge per block each round. The total interface checks spanning, the length identity and the cost against Kruskal. It returns Kruskal's answer on failure. This comparison includes the work of a reference solve.
+\src{Forest.scan\_spec, Forest.minimum, Forest.optimal, Forest.solve}
+
+\newpage
+\section{Maximum flow by shortest augmentation}\label{sec:flow}
+
+Let $s\ne t$. Capacities $c_{ij}$ are nonnegative integers and both directions may have positive capacity. A skew flow satisfies $f_{ij}=-f_{ji}$ and $f_{ij}\le c_{ij}$. The net outflow $\partial f(i)=\sum_j f_{ij}$ vanishes outside $s,t$. Write $F^*$ for the minimum capacity of an $s,t$ cut. For $A$ containing $s$ and excluding $t$, cancellation inside $A$ gives
+\[
+    \partial f(s)=\sum_{i\in A,\,j\notin A}f_{ij}
+               \le\sum_{i\in A,\,j\notin A}c_{ij}=c(A).
+\]
+Thus equality proves optimality of both witnesses.
+
+\subsection{A finite potential with a parity correction}
+
+Run BFS from $s$ on arcs with $f_{ij}<c_{ij}$. Write $d_i$ for the distance with $n$ assigned to unreachable vertices. Let
+\[
+ E_*=\{(i,j): i\ne j,\ i\ne t,\ j\ne s,\ c_{ij}+c_{ji}>0\}.
+\]
+The set includes reverse residual directions even when their original capacity is zero. Define
+\begin{align*}
+ P_{ij}(f)&=\lfloor d_i/2\rfloor+
+   [\,f_{ij}=c_{ij}\ \text{and}\ d_i<d_j+(d_i\bmod 2)\,],\\
+ P(f)&=\sum_{(i,j)\in E_*}P_{ij}(f),\qquad
+ B=|E_*|\lceil n/2\rceil-P(0).
+\end{align*}
+Square brackets here denote an indicator, and $P(0)$ uses the actual initial distances.
+
+\begin{theorem}[Shortest augmentations]\label{thm:ek}
+The executable procedure \code{shortestFlow} returns a feasible maximum flow and a separating minimum cut of the same value. Its number of successful augmentations is at most
+\[
+                         \min\{F^*,B\}.
+\]
+This counts augmentations even for arbitrary integral capacities given in binary. It does not count bit operations or cost an entire BFS as one RAM instruction.
+\end{theorem}
+
+\paragraph{Why parity enters.}
+Suppose an arc is saturated on a shortest path with tail at level two and head at level three. Its score rises from one to two if levels stay unchanged. At the next step the tail could move to level three while the head stays put. Simply counting a bonus for strict increase of level along the arc would lose that credit. At an odd tail level the formula keeps the bonus even at equality. At level four the floor term has caught up. This local accounting expresses the classical distance-growth argument for Edmonds--Karp~\cite{ek}.
+\src{Flow.levels\_mono, Flow.bounded, Flow.increase, Flow.edmonds\_karp}
+
+\newpage
+\subsection{Proof of Theorem~\ref{thm:ek}}
+
+\paragraph{Paths and finite distances.}
+The traversal theorem gives shortest residual distances. A vertex at distance $k+1$ has a residual predecessor at distance $k$. Indeed the last arc of an attaining walk provides a predecessor, and any shorter prefix would improve the destination. Consequently each level from zero through a finite distance occurs at some vertex. Counting distinct levels proves that every finite distance is less than $n$.
+
+\paragraph{One augmentation.}
+When $t$ is reachable, recursively select a predecessor one level below the current vertex. Pass down the minimum of the available amount and the residual capacity. On return add the final amount to each selected entry and subtract it from its reverse. The recursive invariant states that increases use arcs from level $j$ to $j+1$ up to the current endpoint level. Earlier updates therefore cannot have touched the next pair. The same invariant carries the capacity inequalities, skew symmetry and the change of divergence at every vertex. Internal changes cancel.
+
+The initial amount is $c(\{s\})-\partial f(s)+1$. This is positive and cannot be attained, by the cut inequality applied after the augmentation. Hence some forward arc is saturated. Its tail is strictly below $d_t$ and its head is strictly above zero. Feasibility before augmentation and positive slack put the pair in $E_*$.
+
+\paragraph{Monotonicity and strict progress.}
+Distances cannot decrease. Every previously available residual arc satisfies $d_j\le d_i+1$ when directed from $i$ to $j$. A newly available arc reverses an increase and so goes down one old level. Induction along the new shortest walks proves the claim, with $n$ still an admissible upper bound for every distance.
+
+Each summand of $P$ is nondecreasing. A bonus can only be held when $d_i\le d_j$, so an augmentation cannot reduce $f_{ij}$ on that step. If the tail stays fixed, the head can only rise. If the floor term grows it pays for any lost bonus. The remaining case is a rise from $2a$ to $2a+1$. An old bonus required $d_j\ge2a+1$, enough for the new bonus. For the newly saturated pair the same cases give a \emph{strict} increase. Its old bonus was zero and its head was one level higher. Each summand is at most $\lceil n/2\rceil$.
+
+\paragraph{Exhaustion.}
+Even when the iteration counter reaches zero, a reachable sink would give one more strict increase past the ceiling. The sink is therefore unreachable on exit. The set reached from $s$ separates the terminals. Every arc leaving it is saturated, so the cut inequality is equality. Finally, each augmentation raises the value by at least one. This gives the second bound $F^*$ and completes the proof.\hfill$\square$
+
+The matrix implementation scans possible predecessors. A sparse representation and a full instruction count for those scans remain to be verified.
+\src{Flow.good\_pred, Flow.route\_spec, Flow.step, Flow.search\_spec, Flow.finish}
+
+\newpage
+\section{Reusing flow witnesses across programs and queries}\label{sec:reuse}
+\paragraph{Changing the generator.}
+The preceding proof verifies one complete solver. A second route to a solution accepts any proposed skew flow and cut that satisfy feasibility, separation and equality. The implementation offers three candidate generators. One finds a single shortest augmentation per layering. Dinic explores a blocking flow in a fixed layering and keeps track of exhausted outgoing arcs. Push--relabel starts with saturated arcs from $s$ and discharges positive excess by pushing or raising a height~\cite{dinic,pr}. All three use finite loop guards. Exhausting a guard alone says nothing about optimality.
+
+The interface \code{Flow.maxFlow} checks the proposal, using Theorem~\ref{thm:ek} if necessary. Thus it always supplies the exact primal and dual solutions on admissible inputs. The augmentation bound is for \code{shortestFlow}. The bound does not include a failed generator's work and gives no phase bound for blocking flows or discharges.
+
+\paragraph{Many terminal pairs.}
+For symmetric capacities the implementation builds a Gomory--Hu candidate using Gusfield's parent updates~\cite{gusfield}. It stores the terminal pair and flow from each phase. Subsequent changes of parent are allowed. A stored flow should be used with the terminals \emph{for which it was obtained}. The proof below does not require identifying them with the final tree endpoints.
+
+\begin{lemma}[Reusable lower bounds]
+Suppose there is a chain of directed terminal pairs from $x$ to $y$, each with a feasible flow of value at least $b$. Then every $x,y$ cut has capacity at least $b$.
+\end{lemma}
+\begin{proof}
+Start on the source side of an arbitrary separating cut. The first pair ending outside that side is separated in its forward direction. Apply the cut inequality for its stored flow.
+\end{proof}
+
+\paragraph{A checked query.}
+Compression checks feasibility of each flow and its negation in their respective directions. Each successful check retains two terminals, a value and a proof, so subsequent queries can discard the matrix. Deleting a proposed tree edge yields a candidate side by traversal. The query selects a lightest separating candidate and recomputes its capacity $b$ in the original matrix. It then searches for a chain using only verified bounds of value at least $b$. The two inequalities certify a minimum side. A failed query can use the direct solver.
+
+For example, flows of values seven from $a$ to $b$ and five from $b$ to $c$ certify a lower bound of five from $a$ to $c$. The check still needs a separating side of capacity five to declare this exact. The per-query theorem holds even for a malformed parent table. A proof that the constructor always produces a valid cut tree in $n-1$ calls with no query fallback is open in this development.
+\src{Flow.verified, Flow.maxFlow, Flow.chain\_bound, Flow.certified, Total.pairCut}
+
+\newpage
+\section{Matching, odd sets and assignment}\label{sec:matching}
+
+A matching is represented by oriented edge pairs, with at most one incidence at each vertex. A loop would contribute two and is excluded automatically. The intended input to the general matching implementation is a symmetric adjacency predicate. The verifier itself needs only the permitted orientations.
+
+\begin{theorem}[Vertex and odd-set certificate]\label{thm:matching}
+Let $U$ be a vertex set and $\mathcal B$ a list of vertex sets. Every permitted nonloop edge must touch $U$ or have both ends in some $B\in\mathcal B$. Then every matching $M$ satisfies
+\[
+               |M|\le |U|+\sum_{B\in\mathcal B}\lfloor |B|/2\rfloor .
+\]
+A valid matching attaining the bound is maximum. Overlaps, repetitions and even sets in $\mathcal B$ are permitted.
+\end{theorem}
+\begin{proof}
+Charge an edge for every incidence with $U$ and every set containing both its ends. It is charged at least once. Summing incidences over $U$ gives at most $|U|$. The edges internal to $B$ use two incidences each within $B$, out of at most $|B|$. Add the resulting integer inequalities over the list, keeping multiplicities.
+\end{proof}
+
+\paragraph{Why vertex covers alone are insufficient.}
+For a triangle, a single edge is a maximum matching. A vertex cover needs two vertices. Taking $U=\varnothing$ and the entire triangle as one block gives the sharp upper bound $\lfloor 3/2\rfloor=1$. This example is also a regression test for rejection of an empty purported matching with an empty cover.
+
+\paragraph{Two producers.}
+Hopcroft--Karp uses alternating BFS layers, then searches for disjoint shortest augmenting paths~\cite{hk}. The final reachability labels propose the cover consisting of unreached left vertices and reached right vertices. Its block list is empty. Edmonds' search maintains a base for each contracted blossom and rewrites predecessors on both arms of an odd cycle~\cite{blossom}. A final search from exposed vertices marks even vertices. Their outside neighbors propose $U$. Components after removing $U$ supply the blocks. The same certificate checker handles both outputs.
+
+\paragraph{Minimum-cost perfect assignment.}
+The Hungarian implementation uses signed integer costs~\cite{kuhn}. Check that $p$ is a permutation and $u_i+v_j\le c_{ij}$ with equality at $j=p(i)$. Summing the inequalities along any competing permutation gives the common lower bound $\sum_i u_i+\sum_j v_j$. Equality proves optimality. This argument is independent of all tie choices in selecting the next column.
+\src{Matching.odd, Matching.duality, Matching.verified, Assignment.verified}
+
+\newpage
+\section{What the total interfaces guarantee}\label{sec:total}
+
+A client of the library can ask two different questions. Does this matching have maximum cardinality? Will this particular blossom search always find a matching and a certificate that pass the check? The answer to the first question can be proved for each result without resolving the second question. Reading the type of the interface tells the caller which guarantee is available.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Problem & Evidence checked & Action on failure\\
+\midrule
+Components and SCCs & Label equivalence on every pair & Return mutual reachability\\[3pt]
+Bridges, separators and blocks & Agreement with deletion tests & Use the deletion answers\\[3pt]
+DAG, Johnson, Bellman--Ford & Source, inequalities and tight paths & Use signed Floyd closure\\[3pt]
+Bor\r uvka & Spanning forest and cost equal to Kruskal's & Return Kruskal's forest\\[3pt]
+Dinic, push--relabel & Feasible flow meeting a cut & Run shortest augmentation\\[3pt]
+Gomory--Hu query & Separating side and chain lower bound & Solve this terminal pair directly\\[3pt]
+Bipartiteness, 2-SAT & Assignment or contradiction & Compare component keys\\[3pt]
+Topological order & Order or directed cycle & Sort by component key\\[3pt]
+Hierholzer & Directed trail using all arc indices & Enumerate arc orders\\[3pt]
+Hopcroft--Karp, blossom & Matching and tight bound & Enumerate edge subsets\\[3pt]
+Hungarian & Permutation and tight potentials & Search maps for an optimal permutation\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Finite search can be expensive.}
+There are $m!$ orders of $m$ directed arcs, $2^{|A|}$ subsets of permitted ordered pairs $A$, and $n^n$ maps between two sets of size $n$. Assignment keeps only injective maps. The matching and assignment searches start with a known feasible solution. A fold maintains feasibility and dominance over all eligible alternatives seen so far. For decisions, failure to find a witness in a complete list proves nonexistence.
+
+\paragraph{Choosing an interface.}
+Where available, the optional checker returns a certified result or reports failure. The total interface pays for further work when needed. Some checks already perform an entire reference computation, as in the comparison with Kruskal. The unconditional proofs for traversal, closure, Kruskal and shortest augmentation analyze the algorithms themselves. The preceding table gives no polynomial bound for a total wrapper and no proof that every candidate passes.
+\src{Total.decideBy, Total.all\_functions, Total.best\_spec, Total.matching, Total.assignment}
+
+\newpage
+
 \section{Prior work and scope}
 \paragraph{Time in program logics.}
 The use of time as a resource is established. Zhan and Haslbeck~\cite{zhan} combine separation logic with time credits and asymptotic reasoning for imperative Isabelle programs. Haslbeck and Lammich~\cite{refine} refine running times as well as functional specifications. Gu\'eneau and colleagues~\cite{cfml} use credits in a mechanized amortized analysis of incremental cycle detection. Nipkow and Brinkop~\cite{nipkow} mechanize algebraic amortized analysis of functional structures. Our design uses a directly quantified remaining budget in a deterministic machine semantics. The price of the short rules is that the programmer proves array updates and disjoint names explicitly. Our claim concerns the scope of the checked clients and their bounds.
@@ -528,14 +867,14 @@ The run times in Theorem~\ref{thm:cuts} originate with Nagamochi and Ibaraki~\ci
 The strict threshold observation and the extra layer are consequences of the classical certificate method. Our extremal question fixes the particular prefix already paid for, allows any subset of omitted edges to be restored, and asks for the worst minimum augmentation. We found no previous statement of these two exact costs in the sources examined. The literature search was not exhaustive. Theorem~\ref{thm:repair} is independent of any claim of priority.
 
 \paragraph{Boundary of the implementation.}
-The programs specify mathematical RAM executions. They do not give floating-point error bounds, a verified code generator, or a machine-word space analysis. Prim's theorem starts at represented adjacency lists. It excludes construction of those lists from raw edge arrays. The two new complete programs start from flat arc arrays.
+The programs specify mathematical RAM executions. They do not give floating-point error bounds, a verified code generator, or a machine-word space analysis. Prim's theorem starts at represented adjacency lists. It excludes construction of those lists from raw edge arrays. The Dijkstra and Stoer--Wagner programs start from flat arc arrays. Section~\ref{sec:matrix} specifies the separate matrix machine.
 
 \newpage
 \section{Verification and reproducibility}\label{sec:audit}
 \paragraph{Two builds.}
 The upstream Lean~4.37.0-rc1 development~\cite{up} contains 56 library files and 14,588 lines, counting comments and blanks. Its pinned CI run succeeded, including the build, dependency audit and proof-route checks. We inspected the source and workflow. We did not rebuild that full dependency tree locally. The upstream exercise statements with placeholders are outside its audited solution.
 
-The accompanying Lean~4.26.0 project extracts the machine and heap, omits unrelated graph declarations, adapts module syntax and lemma names, and exposes the constants in the four heap proofs. The seven original extension modules total 1,375 lines. The fifteen modules in \code{Engine} add 1,917 lines, counting comments and blanks. A clean build against pinned Mathlib succeeded. The axiom reports for the principal results contain only \code{propext}, \code{Classical.choice} and \code{Quot.sound}, or a subset. The audit covers 27 declarations. Kernel evaluation of the static charge factors uses no axioms. The new proofs contain no admitted obligations.
+The accompanying Lean~4.26.0 project extracts the machine and heap, omits unrelated graph declarations, adapts module syntax and lemma names, and exposes the constants in the four heap proofs. The seven original extension modules total 1,375 lines. The fifteen modules in \code{Engine} add 1,917 lines, counting comments and blanks. The 21 modules in \code{GraphRAM/} add 2,846 lines. A clean build against pinned Mathlib succeeded. The axiom reports for the principal results contain only \code{propext}, \code{Classical.choice} and \code{Quot.sound}, or a subset. The audit covers 79 declarations. Kernel evaluation of the static charge factors uses no axioms. The new proofs contain no admitted obligations.
 
 The sharp bounds use two small scan-order representations. In \code{Repair}, each row is a finite set of earlier vertices. In \code{Multi}, the later endpoint and rank identify each edge, and the list of earlier endpoints is nondecreasing. The maximum-label condition is expressed by comparing counts in the first and by comparing all their integer thresholds in the second. Numbering by scan order gives these models directly. The translation from the upstream graph type is mathematical, without a Lean bridge between versions.
 
@@ -586,10 +925,42 @@ For shortest paths the generator enumerates every loopless directed adjacency pa
 The Stoer--Wagner tests use one weighting per simple undirected graph of orders two through five, followed by 250 fractional multigraph cases. The generator can split a forward capacity into two reverse capacities. The checker sums crossing arcs in one direction, verifies the original side and checks both the phase sum and its simpler upper bound. The four earlier programs use the simple graphs with positive weights and 400 additional multigraphs. Prim shifts these weights and adds two boundary inputs. The threshold decision includes 1,087 cases at equality.
 
 \paragraph{Audit of program identity.}
-The release pins the upstream commit and includes an optional comparison of its cut program source after module syntax normalization. The local project imports both new complete programs from the root module. The executable checks use those exact declarations. In particular, the Dijkstra test runs the transformed queue program, and the Stoer--Wagner test runs the loops that construct lists, save a side and renumber representatives.
+The release pins the upstream commit and includes an optional comparison of its cut program source after module syntax normalization. The local project imports both flat-array programs from the root module. The executable checks use those exact declarations. In particular, the Dijkstra test runs the transformed queue program, and the Stoer--Wagner test runs the loops that construct lists, save a side and renumber representatives.
 
 \paragraph{Reproduction.}
-Run \code{lake exe cache get} and \code{bash scripts/test.sh} from the project root. The script rebuilds the Lean library, compares the axiom report, exports the program trees, and checks both the Python and C++ outputs against committed results. The interpreters and test generators are independent checks outside the Lean trust boundary. The proof statements quantify over all represented inputs.
+Run \code{lake exe cache get} and \code{bash scripts/test.sh} from the project root. The script rebuilds the Lean library, compares the axiom report, exports the program trees, and checks both the Python and C++ outputs against committed results. It also runs \code{scripts/Suite.lean}. The interpreters and test generators are independent checks outside the Lean trust boundary. The proof statements quantify over all represented inputs.
+
+\newpage
+\subsection{Checking the six additional families}
+
+The module \code{GraphRAM} imports the new implementations and their proofs. For example, \code{GraphRAM.Flow.edmonds\_karp} is a theorem about the output of \code{shortestFlow} itself. By contrast, \code{GraphRAM.Matching.verified} quantifies over results satisfying \code{Tight}. Substituting a different matching generator leaves the second theorem applicable.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.36\linewidth}r>{\raggedright\arraybackslash}p{.44\linewidth}@{}}
+\toprule
+Inputs & Count & Comparison\\
+\midrule
+Simple graphs through five vertices & 1,100 & Matching bounds, coloring, components, deletions, forest cost\\[4pt]
+Directed graphs with loops through three vertices & 531 & Both SCC routines, orders and cycle detection\\[4pt]
+Signed inputs through eight vertices & 150 & Closure, measured matrix program, row algorithms, assignment\\[4pt]
+Directed networks & 100 & Four flow results, cut equality, augmentation bound\\[4pt]
+Symmetric networks & 100 & All 1,400 ordered queries with distinct terminals\\[4pt]
+Implication patterns on four literals & 256 & Models and all 16 Boolean maps\\[4pt]
+Two-variable clause sets & 1,024 & Solvability against all four assignments\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For simple graphs the Hopcroft--Karp test keeps the edges crossing one fixed bipartition. General matching uses the whole graph. Each graph also receives a deterministic signed weighting. The two SCC routines are compared by their induced relations, allowing arbitrary choices of component numbers. The clause test uses all subsets of the ten unordered pairs of four literals, allowing repetition within a pair. A further 64 cases cover every combination of a directed graph on two vertices and a map on those vertices.
+
+The signed test alternates unrestricted costs with instances constructed using a feasible potential. The harness compares each row with closure. It also deletes backward arcs and loops to test the DAG case and reduces lengths modulo two for 0--1 BFS. The matrix program starts with nonzero scratch contents. Johnson can call closure internally on infeasible inputs. Comparisons on those inputs exercise the branch and do not provide an independent test of the recurrence.
+
+\paragraph{Tests of rejection.}
+The suite supplies an empty matching with an empty cover on a triangle, a zero flow with a nonseparating side, and an all-zero distance row on the example in Section~\ref{sec:floyd}. It checks recovery by the total interfaces. Separate cases cover repeated sources, parallel edge identifiers and a directed Euler trail. These tests exercise executable paths. The logical guarantees come from the proofs.
+
+\paragraph{Related formalizations.}
+The pinned CSLib Frontier snapshot~\cite{cslib} also contains work on DFS, Kosaraju, Bellman--Ford, Kruskal, Edmonds--Karp, push--relabel, Gomory--Hu, Hopcroft--Karp and Hungarian assignment. A shared algorithm name does not specify an input language or cost model. Our comparisons concern the exact statements here, especially threshold quantification, the signed closure semantics and the finite augmentation potential. We make no priority claim.
 
 \newpage
 \begingroup
@@ -651,6 +1022,32 @@ See \code{RunningTimes.lean}, the report, item E5, and the credits for the AI-as
 \bibitem{zhan} B. Zhan and M. P. L. Haslbeck.
 Verifying asymptotic time complexity of imperative programs in Isabelle.
 \emph{IJCAR 2018}. \doi{10.1007/978-3-319-94205-6_35}.
+\newpage
+\item[]\hspace*{-1.6em}{\sffamily\bfseries\Large\color{navy}References for the additional algorithms}
+\par\medskip
+\setlength{\itemsep}{9pt}
+\bibitem{tarjan} R. E. Tarjan. Depth-first search and linear graph algorithms.
+\emph{SIAM J. Comput.} 1 (1972), 146--160. \doi{10.1137/0201010}.
+\bibitem{floyd} R. W. Floyd. Algorithm 97. Shortest path.
+\emph{Commun. ACM} 5 (1962), 345. \doi{10.1145/367766.368168}.
+\bibitem{kleene} P. H\"ofner and B. M\"oller. Dijkstra, Floyd and Warshall meet Kleene.
+\emph{Formal Aspects Comput.} \doi{10.1007/s00165-012-0245-4}.
+\bibitem{kruskal} J. B. Kruskal, Jr. On the shortest spanning subtree of a graph and the traveling salesman problem.
+\emph{Proc. Amer. Math. Soc.} 7 (1956), 48--50.
+\bibitem{ek} J. Edmonds and R. M. Karp. Theoretical improvements in algorithmic efficiency for network flow problems.
+\emph{J. ACM} 19 (1972), 248--264. \doi{10.1145/321694.321699}.
+\bibitem{dinic} E. A. Dinitz. Algorithm for solution of a problem of maximum flow in networks with power estimation.
+\emph{Soviet Math. Dokl.} 11 (1970), 1277--1280.
+\bibitem{pr} A. V. Goldberg and R. E. Tarjan. A new approach to the maximum-flow problem.
+\emph{J. ACM} 35 (1988), 921--940.
+\bibitem{gusfield} D. Gusfield. Very simple methods for all pairs network flow analysis.
+\emph{SIAM J. Comput.} 19 (1990), 143--155. \doi{10.1137/0219009}.
+\bibitem{hk} J. E. Hopcroft and R. M. Karp. An $n^{5/2}$ algorithm for maximum matchings in bipartite graphs.
+\emph{SIAM J. Comput.} 2 (1973), 225--231.
+\bibitem{blossom} J. Edmonds. Paths, trees, and flowers.
+\emph{Canad. J. Math.} 17 (1965), 449--467. \doi{10.4153/CJM-1965-045-4}.
+\bibitem{kuhn} H. W. Kuhn. The Hungarian method for the assignment problem.
+\emph{Naval Research Logistics Quarterly} 2 (1955), 83--97. \doi{10.1002/nav.3800020109}.
 \end{thebibliography}
 \endgroup
 \end{document}

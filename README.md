@@ -1,10 +1,91 @@
-# One verified heap scan for shortest paths, spanning forests and minimum cuts
+# Graph-RAM in Lean 4
 
-[Read the paper](paper/graph_ram.pdf) · [LaTeX source](paper/graph_ram.tex) · [Lean entry point](GraphRAM.lean) · [Axiom report](scripts/axioms.txt)
+[Paper](paper/graph_ram.pdf) · [LaTeX source](paper/graph_ram.tex) · [Lean entry point](GraphRAM.lean) · [Axiom report](scripts/axioms.txt) · [Reproduction](#reproduce-the-checks)
 
-This Lean 4 project proves correctness and running time for graph algorithms
-on an exact real RAM. One scan maintains a concrete multi-root hollow heap.
-The three clients differ in the offer made by a scanned arc from `x` to `y`.
+Which graph algorithms share the same running-time proof? Which answers can
+a caller verify without trusting the algorithm that proposed them? This project
+studies both questions. The proofs distinguish RAM instructions, traversal
+events, augmentations and correctness of checked results.
+
+## Six families of graph algorithms
+
+**Direct** means the theorem concerns the algorithm's execution or its returned
+value. **Checked** means a theorem certifies accepted answers. A total interface
+can run a second computation when a check fails. See §18 of the paper for each
+fallback and §20 for reproducibility.
+
+| Family | Direct proofs | Additional checked implementations |
+| --- | --- | --- |
+| 1. Traversal | [BFS, stack DFS and 0–1 BFS](GraphRAM/Bucket.lean), [exact work](GraphRAM/Accounting.lean), [reachability and cycles](GraphRAM/Connectivity.lean), [transitive closure, topological sorting and bipartiteness](GraphRAM/Rank.lean) | DFS finishing order, connected-component labels and parity coloring |
+| 2. Components and separators | [Component keys](GraphRAM/Rank.lean) agree exactly on mutually reachable pairs. [Deletion tests](GraphRAM/Lowlink.lean) characterize bridges, articulation points and edge blocks | [Tarjan and Kosaraju](GraphRAM/Connectivity.lean), low-link search with parent edge IDs |
+| 3. Shortest paths | [Dijkstra](Engine/Dijkstra.lean), [signed Floyd–Warshall](GraphRAM/Closure.lean) and [matrix time](GraphRAM/MatrixRAM.lean) | [DAG relaxation, Bellman–Ford and Johnson](GraphRAM/Paths.lean) |
+| 4. Spanning forests | [Maximum Prim](Prim/Optimal.lean), [minimum Kruskal](GraphRAM/Forest.lean) and [monotone objectives](GraphRAM/Boruvka.lean) | Borůvka, with a Kruskal cost comparison |
+| 5. Flows, cuts and bipartite matching | [Edmonds–Karp](GraphRAM/EdmondsKarp.lean) with [BFS levels](GraphRAM/Levels.lean) and [augmentation](GraphRAM/Route.lean), [Stoer–Wagner](Engine/StoerWagner.lean) | [Dinic and push–relabel](GraphRAM/Flow.lean), [Gomory–Hu queries](GraphRAM/CutTree.lean), [Hopcroft–Karp](GraphRAM/Augment.lean) |
+| 6. Matching and applications | [Clause-level 2-SAT](GraphRAM/Clauses.lean), [matching upper bounds](GraphRAM/Matching.lean) and [assignment duality](GraphRAM/Assignment.lean) | [Edmonds blossom](GraphRAM/Augment.lean), Hungarian assignment, [Hierholzer trails and implication-graph 2-SAT](GraphRAM/Applications.lean) |
+
+### Main results beyond the heap scan
+
+* **Traversal.** Starting with a list of sources, including repetitions, the
+  work list removes exactly the number of sources plus the total outdegree
+  of reachable vertices. This includes stale copies, loops and parallel arcs.
+* **Component order.** A rank constructed from predecessor sets is monotone
+  along paths and separates different SCCs. It gives constructive decisions for
+  topological sorting, coloring and 2-SAT without enumerating assignments or
+  vertex orders. Computing the rank uses the whole reachability relation.
+* **Signed closure.** Each ordered pair has an exact finite minimum, no walk,
+  or walks of arbitrarily negative cost. The two-page tagged-integer machine
+  takes exactly $11n^3+10n^2+9n+4$ steps from arbitrary scratch contents.
+  It uses four cost registers and two working pages of $n^2$ cells each.
+* **Kruskal.** At every threshold the result has at most as many heavier edges
+  as any spanning list, including cyclic lists. It minimizes the sum of every
+  nondecreasing integer transformation of the weights among spanning forests.
+* **Edmonds–Karp.** On a nonnegative integral capacity matrix with distinct
+  terminals, `Flow.shortestFlow` returns both a maximum flow and a minimum cut.
+  The augmentation count is bounded by the smaller of the optimum and the
+  remaining potential in §15. This is an augmentation bound. The program
+  scans matrix rows to find predecessors.
+* **Matching.** Any list of vertex subsets can supplement a vertex cover.
+  Each set contributes half its size rounded down to the upper bound.
+  Overlapping and repeated sets are allowed. Equality certifies optimality.
+
+### Using the proofs
+
+```lean
+import GraphRAM
+open GraphRAM
+
+#check Bucket.work
+#check Search.number_iff
+#check Search.satisfiable_iff
+#check MatrixRAM.verified
+#check Forest.minimum
+#check Flow.edmonds_karp
+#check Matching.verified
+
+-- The two unit clauses x and ¬x contradict each other.
+def contradiction2 : Search.Formula 1 := [(0, 0), (1, 1)]
+#eval match Total.clauses contradiction2 with
+  | .yes _ _ => true
+  | .no _ => false
+```
+
+[Total.lean](GraphRAM/Total.lean) exposes decisions or certified solutions.
+The signed path interfaces can call verified closure. `Flow.maxFlow` and
+`Total.pairCut` can invoke the direct flow solver. The Gomory–Hu proof
+certifies individual queries. A guarantee for the whole tree from the
+constructor alone remains open. Edge blocks use the surviving-endpoint
+deletion criterion on loopless multigraphs.
+
+On a rejected certificate, the total matching, assignment and Euler interfaces
+can enumerate edge subsets, maps and arc permutations respectively. Use
+`Matching.solve`, `Assignment.solve` or `Search.trail` to obtain an optional
+checked answer without that expense. A checker proof alone gives no bound
+on a candidate generator's running time or guarantee that it always passes.
+
+## A shared real RAM program
+
+One scan maintains a concrete multi-root hollow heap. The three clients
+differ in the offer made by a scanned arc from `x` to `y`.
 
 | Client | Offer | What the result certifies |
 | --- | --- | --- |
@@ -12,7 +93,7 @@ The three clients differ in the offer made by a scanned arc from `x` to `y`.
 | [Multisource Dijkstra](Engine/Dijkstra.lean) | `r[x] + w`, with reversed queue order | Shortest distances, reachability and acyclic tight parent links |
 | [Stoer–Wagner](Engine/StoerWagner.lean) | `r[y] + w` in each phase | A global minimum cut value and a side in the original vertex names |
 
-## Verified step bounds
+### Verified step bounds for heap programs
 
 Let $n$ count vertices, $M$ count stored arcs including parallel copies, and
 $L(n)=\lfloor\log_2 n\rfloor$ for positive $n$, with $L(0)=0$.
@@ -102,8 +183,19 @@ bash scripts/test.sh
 For Lean alone use `lake build` followed by `lake env lean scripts/Audit.lean`.
 The full script builds the library, checks the axiom output against
 [scripts/axioms.txt](scripts/axioms.txt), exports the eight actual program trees
-and compares the results of both independent tests to saved reference outputs.
-The imported heap and the new proofs have no admitted obligations. The audit of 27 declarations
+and compares the Python and C++ results to saved reference outputs. It also runs
+[the graph suite](scripts/Suite.lean). To repeat just that suite after building,
+run `lake env bash scripts/suite.sh`.
+
+The suite checks all 1,100 simple graphs through five vertices and all 531
+directed graphs with loops through three vertices. It tests 1,024 two-variable
+clause sets, 256 implication patterns, 64 general complement cases, 150 weighted
+inputs, 100 directed flow networks and 1,400 ordered queries on 100 symmetric
+networks. It checks candidate outputs directly, including whether the
+certificates pass. Separate examples deliberately corrupt answers and exercise
+recovery.
+
+The imported heap and the new proofs have no admitted obligations. The audit of 79 declarations
 reports only the usual Lean axioms or a subset of them.
 
 | Entry point | Contents |
@@ -134,7 +226,8 @@ the general proofs.
 
 ## Upstream Nagamochi–Ibaraki proofs
 
-The local build checks the heap, generic scan, Prim, Dijkstra and Stoer–Wagner.
+The local build includes the heap, generic scan, Prim, Dijkstra, Stoer–Wagner
+and all 21 modules in [GraphRAM](GraphRAM).
 The [original Nagamochi–Ibaraki development](https://github.com/formal-network-science/lean4-nagamochi1992/tree/8b0d817a1ef2a510cde1fa489c44a80cf36e13da)
 contains the proofs for three additional programs in §8. It uses a separate Lean
 4.37.0-rc1 project. The [pinned CI run](https://github.com/formal-network-science/lean4-nagamochi1992/actions/runs/51411450377)
@@ -142,7 +235,7 @@ passed. The full upstream proof build was not repeated locally. Those three
 programs in this repository are the same program texts after module syntax
 changes. The numerical surcharge factors are proved here on those programs.
 The two scan-order models are standalone. The translation from the upstream
-graph definitions is explained mathematically in §12.
+graph definitions is explained mathematically in §20.
 
 To fetch and independently check the full upstream development, run the
 following optional command with network access, Elan and a fresh checkout path.
