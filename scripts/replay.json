@@ -1,0 +1,18 @@
+{
+  "capacitated": 1498,
+  "check": 3361,
+  "cut_steps": 19956056,
+  "dijkstra": 4877,
+  "dijkstra_steps": 2724727,
+  "equality": 1087,
+  "fast": 1498,
+  "generic_prim": 1098,
+  "inputs": 1498,
+  "prim": 1500,
+  "prim_steps": 1086640,
+  "seeded": 4877,
+  "stoer_wagner": 1348,
+  "stoer_wagner_steps": 3550121,
+  "thresholds": 7426,
+  "unreachable": 3084
+}

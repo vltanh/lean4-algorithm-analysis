@@ -1,0 +1,20 @@
+name = "GraphRAM"
+version = "0.1.0"
+defaultTargets = ["GraphRAM"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.26.0"
+
+[[lean_lib]]
+name = "Nagamochi1992"
+
+[[lean_lib]]
+name = "Prim"
+
+[[lean_lib]]
+name = "GraphRAM"
+
+[[lean_lib]]
+name = "Engine"

@@ -1,0 +1,27 @@
+Verified RAM time bounds for minimum cuts and spanning forests in Lean
+
+This distribution includes modified portions of the Lean formalization
+of Nagamochi and Ibaraki (1992), maintained by The-Anh Vu-Le.
+https://github.com/formal-network-science/lean4-nagamochi1992
+Revision 8b0d817a1ef2a510cde1fa489c44a80cf36e13da
+License for the upstream material: Apache License 2.0 (see LICENSE).
+
+The upstream credits describe the original formalization with Claude Code.
+https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/docs/Nagamochi1992/CREDITS.md
+
+Changes in this distribution include extraction of the machine definitions
+and linked-list lemmas, removal of unrelated graph dependencies, adaptation
+of imports, syntax and lemmas for Lean 4.26.0, and exposure of numerical
+constants in the priority queue specifications. The logarithmic budget
+argument in Prim/Program.lean adapts an upstream CAPFOREST estimate.
+The executable program definitions of the upstream algorithms are retained.
+
+The new Prim formalization, cost comparison, cut-repair results, independent
+tests and accompanying manuscript were prepared with OpenAI Codex.
+No human review or endorsement by the upstream project is implied.
+
+The Engine modules build on the extracted machine. Engine/Scan.lean and
+Engine/Program.lean generalize the Prim implementation and its proofs.
+Engine/Program.lean also uses the CAPFOREST logarithmic budget argument.
+The additional Dijkstra, Stoer-Wagner, duality and reweighting proofs,
+experiments and manuscript revisions were prepared with OpenAI Codex.

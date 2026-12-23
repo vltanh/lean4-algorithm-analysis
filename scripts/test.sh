@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+lake build
+lake env lean scripts/Audit.lean | tee "$tmp/axioms.txt"
+diff -u scripts/axioms.txt "$tmp/axioms.txt"
+lake env lean scripts/Export.lean > "$tmp/programs.json"
+python3 scripts/replay.py "$tmp/programs.json" | tee "$tmp/replay.json"
+diff -u scripts/replay.json "$tmp/replay.json"
+"${CXX:-c++}" -std=c++20 -O2 scripts/orders.cpp -o "$tmp/orders"
+"$tmp/orders" | tee "$tmp/orders.csv"
+diff -u scripts/orders.csv "$tmp/orders.csv"
