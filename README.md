@@ -28,6 +28,9 @@ fallback and §20 for reproducibility.
 * **Traversal.** Starting with a list of sources, including repetitions, the
   work list removes exactly the number of sources plus the total outdegree
   of reachable vertices. This includes stale copies, loops and parallel arcs.
+  Summed over all sources, [Search.closure_work](GraphRAM/Rank.lean) gives
+  exactly $n+\sum_s e_s$ removals and at most $n(1+M)$, where $e_s$ counts
+  adjacency entries reachable from $s$.
 * **Component order.** A rank constructed from predecessor sets is monotone
   along paths and separates different SCCs. It gives constructive decisions for
   topological sorting, coloring and 2-SAT without enumerating assignments or
@@ -195,7 +198,7 @@ networks. It checks candidate outputs directly, including whether the
 certificates pass. Separate examples deliberately corrupt answers and exercise
 recovery.
 
-The imported heap and the new proofs have no admitted obligations. The audit of 79 declarations
+The imported heap and the new proofs have no admitted obligations. The audit of 80 declarations
 reports only the usual Lean axioms or a subset of them.
 
 | Entry point | Contents |

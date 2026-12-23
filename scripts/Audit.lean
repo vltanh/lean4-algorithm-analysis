@@ -78,3 +78,4 @@ import GraphRAM
 #print axioms GraphRAM.Search.satisfiable_iff
 #print axioms GraphRAM.Search.encode_iff
 #print axioms GraphRAM.Total.clauses
+#print axioms GraphRAM.Search.closure_work

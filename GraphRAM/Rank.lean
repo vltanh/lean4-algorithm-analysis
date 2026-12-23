@@ -1,4 +1,5 @@
 import GraphRAM.Applications
+import GraphRAM.Accounting
 
 /-! Ranking the condensation without assuming any SCC implementation correct.
 The tie breaker is the first occurrence of an identical predecessor set.
@@ -12,16 +13,52 @@ theorem Path.append (u : Path a x y) (v : Path a y z) : Path a x z := by
   | root => exact u
   | step _ e ih => exact .step ih e
 
-def closure (a : Row n) := cache fun i => cache (reach a i)
-theorem closure_iff : closure a x y ↔ Path a x y := by simp [closure,cache_at,reach_iff]
+/-- Materialize one DFS row per source. Keep each table outside its lookup
+lambda so partially applied functions do not rebuild it at each access. -/
+def traversals (a : Row n) := Vector.ofFn fun i => (dfs a [i]).1
+@[macro_inline] def closure (a : Row n) :=
+  let t := traversals a
+  fun i j : Fin n => t[i][j].isSome
+theorem closure_iff : closure a x y ↔ Path a x y := by
+  simpa [closure,traversals,reach] using reach_iff a x y
 
-def past (a : Row n) :=
+/-- Exact work over the rows of reflexive transitive closure. For each
+source the stack has no level changes or reversals. -/
+theorem closure_work (a : Row n) :
+    let G : Net n := ⟨a,fun _ => []⟩
+    let t := traversals a
+    ∃ p e q : Fin n → ℕ,
+      (∀ i, Ledger G 0 (Vector.replicate n none) [i] [] t[i] (p i) (e i) 0 0 (q i) ∧
+        e i = visited G t[i] ∧ q i ≤ p i) ∧
+      (∑ i, p i) = n + ∑ i, e i ∧ (∑ i, p i) ≤ n * (1 + arcs G) := by
+  intro G t
+  have row (i : Fin n) : ∃ p e q, Ledger G 0 (Vector.replicate n none) [i] [] t[i] p e 0 0 q ∧
+      e = visited G t[i] ∧ q ≤ p ∧ p = 1 + e ∧ e ≤ arcs G := by
+    obtain ⟨p,e,v,j,q,w,r,b,u,_,l,h,_⟩ := work G [i]
+    have noRev := (audit w).2.2.1
+    simp [ones,G] at noRev
+    have fv : v = 0 := by omega
+    have fj : j = 0 := by omega
+    subst v j
+    have eq : t[i] = (run G [i]).1 := by simp [t,traversals,G,dfs]
+    rw [eq]
+    exact ⟨p,e,q,w,b,h,r,u⟩
+  choose p e q u using row
+  refine ⟨p,e,q,fun i => ⟨(u i).1,(u i).2.1,(u i).2.2.1⟩,?_,?_⟩
+  · simp_rw [fun i => (u i).2.2.2.1]
+    simp [Finset.sum_add_distrib]
+  · calc
+      _ ≤ ∑ _ : Fin n, (1 + arcs G) := Finset.sum_le_sum fun i _ =>
+        (u i).2.2.2.1.le.trans (Nat.add_le_add_left (u i).2.2.2.2 1)
+      _ = _ := by simp
+
+@[macro_inline] def past (a : Row n) :=
   let r := closure a
   cache fun y => Finset.univ.filter fun i => r i y
 
 theorem past_iff : x ∈ past a y ↔ Path a x y := by simp [past,cache_at,closure_iff]
 
-def number (a : Row n) :=
+@[macro_inline] def number (a : Row n) :=
   let p := past a
   let l := List.ofFn p
   cache fun x => (n+1)*(p x).card + l.idxOf (p x)
@@ -85,7 +122,7 @@ def paired (a : Row n) (inv : Fin n → Fin n) :=
 instance (a : Row n) (inv : Fin n → Fin n) : Decidable (paired a inv) := by
   unfold paired; infer_instance
 
-def valuation (a : Row n) (inv : Fin n → Fin n) :=
+@[macro_inline] def valuation (a : Row n) (inv : Fin n → Fin n) :=
   let k := number a
   cache fun i => decide (k (inv i) < k i)
 
@@ -123,7 +160,7 @@ theorem flip_edge (e : y ∈ a x ∨ x ∈ a y) :
     simp only [liftParity,cache_at,hi,dif_neg (Nat.not_lt.mpr (Nat.le_add_right n y.val))]
     exact List.mem_map.mpr ⟨x,by simpa using e.symm,rfl⟩
 
-def paint (a : Row n) :=
+@[macro_inline] def paint (a : Row n) :=
   let k := number (liftParity a)
   cache fun i => decide (k (lo i) < k (hi i))
 

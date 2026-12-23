@@ -530,8 +530,15 @@ Both buckets carry witnessing walks, of costs $k$ and $k+1$ respectively. Settle
 Write $R$ for the total outdegree of unlabeled vertices. The quantity $|A|+|B|+R$ drops by one on a pop, and stays fixed on a reversal. Thus $p=|S|+M-R_{\rm final}$. Each future entry is reversed just once. More precisely the proof tracks the remaining one-arcs as a second sum. Every reversal moves at least one entry. The decreasing budget $|A|+2|B|+2R$ proves the claimed iteration limit.
 \end{proof}
 
+\paragraph{Reflexive transitive closure.}
+Materialize the stack search from each source as one row of a table. Let $e_s$ count adjacency entries at vertices reachable from $s$. There are no reversals or level changes, and the exact total number of removals is
+\[
+              n+\sum_s e_s\ \le\ n(1+M).
+\]
+The equality follows by summing the individual ledgers. The upper bound is attained whenever every vertex is reachable from every source. The bound concerns construction of the rows. Computing component keys from those rows takes further work.
+
 The event counts and pending-entry bound concern logical list states. A linked implementation can use the bound to provision entries. We make no inference about the Lean runtime's allocator from this argument.
-\src{Bucket.verified, Bucket.account, Bucket.audit, Bucket.work}
+\src{Bucket.verified, Bucket.audit, Bucket.work, Search.closure\_work}
 
 \newpage
 \section{Components, separations and implications}\label{sec:connect}
@@ -874,7 +881,7 @@ The programs specify mathematical RAM executions. They do not give floating-poin
 \paragraph{Two builds.}
 The upstream Lean~4.37.0-rc1 development~\cite{up} contains 56 library files and 14,588 lines, counting comments and blanks. Its pinned CI run succeeded, including the build, dependency audit and proof-route checks. We inspected the source and workflow. We did not rebuild that full dependency tree locally. The upstream exercise statements with placeholders are outside its audited solution.
 
-The accompanying Lean~4.26.0 project extracts the machine and heap, omits unrelated graph declarations, adapts module syntax and lemma names, and exposes the constants in the four heap proofs. The seven original extension modules total 1,375 lines. The fifteen modules in \code{Engine} add 1,917 lines, counting comments and blanks. The 21 modules in \code{GraphRAM/} add 2,846 lines. A clean build against pinned Mathlib succeeded. The axiom reports for the principal results contain only \code{propext}, \code{Classical.choice} and \code{Quot.sound}, or a subset. The audit covers 79 declarations. Kernel evaluation of the static charge factors uses no axioms. The new proofs contain no admitted obligations.
+The accompanying Lean~4.26.0 project extracts the machine and heap, omits unrelated graph declarations, adapts module syntax and lemma names, and exposes the constants in the four heap proofs. The seven original extension modules total 1,375 lines. The fifteen modules in \code{Engine} add 1,917 lines, counting comments and blanks. The 21 modules in \code{GraphRAM/} add 2,883 lines. A clean build against pinned Mathlib succeeded. The axiom reports for the principal results contain only \code{propext}, \code{Classical.choice} and \code{Quot.sound}, or a subset. The audit covers 80 declarations. Kernel evaluation of the static charge factors uses no axioms. The new proofs contain no admitted obligations.
 
 The sharp bounds use two small scan-order representations. In \code{Repair}, each row is a finite set of earlier vertices. In \code{Multi}, the later endpoint and rank identify each edge, and the list of earlier endpoints is nondecreasing. The maximum-label condition is expressed by comparing counts in the first and by comparing all their integer thresholds in the second. Numbering by scan order gives these models directly. The translation from the upstream graph type is mathematical, without a Lean bridge between versions.
 
