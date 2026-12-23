@@ -12,3 +12,4 @@ diff -u scripts/replay.json "$tmp/replay.json"
 "${CXX:-c++}" -std=c++20 -O2 scripts/orders.cpp -o "$tmp/orders"
 "$tmp/orders" | tee "$tmp/orders.csv"
 diff -u scripts/orders.csv "$tmp/orders.csv"
+lake env bash scripts/suite.sh
