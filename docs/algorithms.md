@@ -423,9 +423,9 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Leftist heap meld](../AlgorithmAnalysis/DataStructures/Leftist.lean#L46) | The comparison bound is the sum of right ranks minus one, truncated at zero. Interleaving equal-rank heaps attain it. | [`Leftist.Heap.meld_bound`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L128)<br>[`Leftist.Heap.meld_sharp`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L277) |
 | [Leftist heap insertion](../AlgorithmAnalysis/DataStructures/Leftist.lean#L55) | Meld a singleton in at most the current rank in key comparisons. | [`Leftist.Heap.insert_spec`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L160)<br>[`Leftist.Heap.rank_bound`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L93) |
 | [Leftist heap extract-min](../AlgorithmAnalysis/DataStructures/Leftist.lean#L215) | Remove a minimum and meld the children while preserving the remaining multiset. | [`Leftist.Heap.extractMin_spec`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L219) |
-| [Hollow heap insertion](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L38) | Constant amortized RAM budget under the represented heap invariant. | [`RAM.HollowHeap.heapInsert_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L117) |
-| [Hollow heap increase-key](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L43) | Amortized RAM bound for raising a key. | [`RAM.HollowHeap.heapIncrease_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L132) |
-| [Hollow heap delete-max](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L90) | Return a maximum and consolidate ranks. The RAM bound uses the heap potential. | [`RAM.HollowHeap.heapDeleteMax_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L160) |
+| [Hollow heap insertion](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L38) | Constant amortized RAM budget under the represented heap invariant. | [`RAM.HollowHeap.heapInsert_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L118) |
+| [Hollow heap increase-key](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L43) | Amortized RAM bound for raising a key. | [`RAM.HollowHeap.heapIncrease_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L134) |
+| [Hollow heap delete-max](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean#L90) | Return a maximum and consolidate ranks. The RAM bound uses the heap potential. | [`RAM.HollowHeap.heapDeleteMax_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L162) |
 
 ### Disjoint sets
 

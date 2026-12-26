@@ -18,8 +18,9 @@ The programs `heapInit`, `heapInsert`, `heapIncrease` and `heapDeleteMax` implem
 structure, the hollow heaps of T. D. Hansen, H. Kaplan, R. E. Tarjan and U. Zwick, *Hollow heaps*,
 ACM Trans. Algorithms 13 (2017), 42:1–42:27, in the version with several roots. As in that version,
 the logarithm in the time of a deletion is that of the number of nodes created, which counts the
-increases of keys besides the insertions; for the bound of CAPFOREST this makes no difference. The
-search for a best item is part of the deletion: no pointer to it is kept between the operations.
+increases of keys besides the insertions; it is still `O(log n)` when that number is polynomial in
+`n`. The search for a best item is part of the deletion: no pointer to it is kept between the
+operations.
 
 The amortized analysis is a variant of theirs. The potential counts the roots, the hollow nodes and
 the children of the hollow nodes. An increase of a key makes one hollow node, which keeps at most
@@ -113,7 +114,7 @@ theorem heapInit_spec : let C : ℕ := 20; ∀ (s : Memory) (κ : ℕ → ℝ),
             slot_eq := fun i hi => h₆ i (by omega)
             potential := by simp [hollowCost] }
 
-/-- **[3, Theorem 1]** (`heap:insert`). INSERT takes constant amortized time. -/
+/-- **Fredman and Tarjan (1987), Theorem 1**, insertion: it takes constant amortized time. -/
 theorem heapInsert_spec : let C : ℕ := 18; ∀ {B Φ : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ},
     IsHeap B s X κ Φ → s.nat "y" ∉ X → s.nat "size" < B →
       Within heapInsert s C fun s' => IsHeap B s' (insert (s.nat "y") X)
@@ -128,7 +129,8 @@ theorem heapInsert_spec : let C : ℕ := 18; ∀ {B Φ : ℕ} {s : Memory} {X : 
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
     ⟨_, _, _, _, by simpa using h'⟩, by simp⟩
 
-/-- **[3, Theorem 1]** (`heap:increase`). INCREASE takes constant amortized time. -/
+/-- **Fredman and Tarjan (1987), Theorem 1**, increase of a key: it takes constant amortized
+time. -/
 theorem heapIncrease_spec : let C : ℕ := 87; ∀ {B Φ : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ},
     IsHeap B s X κ Φ → s.nat "y" ∈ X → κ (s.nat "y") ≤ s.realArray "r" (s.nat "y") →
       s.nat "size" < B →
@@ -155,8 +157,8 @@ theorem heapIncrease_spec : let C : ℕ := 87; ∀ {B Φ : ℕ} {s : Memory} {X 
       ⟨L', T', ch', R', ?_⟩, by simp⟩
     simpa using h'
 
-/-- **[3, Theorem 1]** (`heap:delete-max`). FINDMAX followed by DELETEMAX takes logarithmic
-amortized time. -/
+/-- **Fredman and Tarjan (1987), Theorem 1**, deletion of an item with the largest key, with the
+search for it: it takes logarithmic amortized time. -/
 theorem heapDeleteMax_spec : let C : ℕ := 92; ∀ {B Φ k : ℕ} {s : Memory} {X : Set ℕ} {κ : ℕ → ℝ},
     IsHeap B s X κ Φ → X.Nonempty → Φ + C * (Nat.log 2 B + 1) ≤ k →
       wp heapDeleteMax (fun s' k' => ∃ Φ', IsHeap B s' (X \ {s'.nat "x"}) κ Φ' ∧

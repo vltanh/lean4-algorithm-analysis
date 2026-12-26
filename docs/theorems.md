@@ -2005,11 +2005,11 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.RAM.HollowHeap`](../AlgorithmAnalysis/RAM/HollowHeap.lean)
 
-* [`AlgorithmAnalysis.RAM.HollowHeap.IsHeap.congr`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L46)
-* [`AlgorithmAnalysis.RAM.HollowHeap.heapInit_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L62)
-* [`AlgorithmAnalysis.RAM.HollowHeap.heapInsert_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L117)
-* [`AlgorithmAnalysis.RAM.HollowHeap.heapIncrease_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L132)
-* [`AlgorithmAnalysis.RAM.HollowHeap.heapDeleteMax_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L160)
+* [`AlgorithmAnalysis.RAM.HollowHeap.IsHeap.congr`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L47)
+* [`AlgorithmAnalysis.RAM.HollowHeap.heapInit_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L63)
+* [`AlgorithmAnalysis.RAM.HollowHeap.heapInsert_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L118)
+* [`AlgorithmAnalysis.RAM.HollowHeap.heapIncrease_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L134)
+* [`AlgorithmAnalysis.RAM.HollowHeap.heapDeleteMax_spec`](../AlgorithmAnalysis/RAM/HollowHeap.lean#L162)
 
 ## [`AlgorithmAnalysis.RAM.HollowHeap.DeleteMax`](../AlgorithmAnalysis/RAM/HollowHeap/DeleteMax.lean)
 
