@@ -1,5 +1,5 @@
 module
-public import GraphRAM.Analysis.Partition
+public import GraphRAM.Analysis.SearchBound
 public import GraphRAM.Analysis.Parametric
 public import GraphRAM.Analysis.Range
 
@@ -58,12 +58,12 @@ def feasible (b : V d) (r k : ℕ) : Measured Permute.Test Bool :=
   else .pure false
 
 theorem feasible_spec (b : V d) (r k : ℕ) :
-    (feasible b r k).cost ≤ Assign.budget k (volume b) ∧
+    (feasible b r k).cost ≤ bound k (volume b) ∧
     ((feasible b r k).value = true ↔ Supports (box b) (Limited b r) k) := by
   unfold feasible
   split
-  · have a := solve_spec b r k
-    exact ⟨a.1,by simp only [Measured.map,Option.isSome_iff_ne_none,ne_eq,a.2.2,not_not]⟩
+  · have a := finite_search b r k
+    exact ⟨a.1,by simp only [Measured.map,Option.isSome_iff_ne_none,ne_eq,a.2.2.1,not_not]⟩
   · rename_i h
     exact ⟨Nat.zero_le _,⟨fun p => by contradiction,
       fun p => (h ⟨top_bound p,minimum_width p⟩).elim⟩⟩
@@ -82,7 +82,7 @@ theorem ceiling_spec (b : V d) (k : ℕ) :
     let z := ceiling b k
     (z.value = none ↔ k < (middle b).card) ∧
     (∀ r, Supports (box b) (Limited b r) k ↔ ∃ a, z.value = some a ∧ a ≤ r) ∧
-    z.cost .calls ≤ total b ∧ z.cost .work ≤ z.cost .calls * Assign.budget k (volume b) := by
+    z.cost .calls ≤ total b ∧ z.cost .work ≤ z.cost .calls * bound k (volume b) := by
   unfold ceiling
   split
   · rename_i le
@@ -105,15 +105,15 @@ theorem count_spec (b : V d) (r : ℕ) :
     (z.value = none ↔ r < total b) ∧
     (∀ k, Supports (box b) (Limited b r) k ↔ ∃ a, z.value = some a ∧ a ≤ k) ∧
     z.cost .calls ≤ Nat.clog 2 ((targets b).card + 1) ∧
-    z.cost .work ≤ z.cost .calls * Assign.budget (targets b).card (volume b) := by
+    z.cost .work ≤ z.cost .calls * bound ((targets b).card - 1) (volume b) := by
   unfold count
   split
   · rename_i le
     obtain ⟨eq,c,w⟩ := minimum (feasible b r)
       (fun k => Supports (box b) (Limited b r) k) (fun k => (feasible_spec b r k).2)
-      (fun _ _ h p => mono p h le_rfl) _ (Assign.budget (targets b).card (volume b))
+      (fun _ _ h p => mono p h le_rfl) _ (bound ((targets b).card - 1) (volume b))
       (target_bound le)
-      (fun i hi => (feasible_spec b r i).1.trans (Assign.budget_mono hi.le _))
+      (fun i hi => (feasible_spec b r i).1.trans (bound_mono (Nat.le_pred_of_lt hi) _))
     exact ⟨by simp [Joint.map,le],fun k => by simp [Joint.map,eq],c,w⟩
   · rename_i no
     refine ⟨iff_of_true rfl (lt_of_not_ge no),fun k => ?_,Nat.zero_le _,Nat.zero_le _⟩

@@ -4,6 +4,7 @@ public import GraphRAM.Analysis
 public import GraphRAM.Engine.Extensions
 public import GraphRAM.Engine.Propagation
 public import GraphRAM.Prim.Multi
+public import GraphRAM.Prim.Ties
 public import GraphRAM.Traversal.Core
 public import GraphRAM.Traversal.Kahn
 public import GraphRAM.Traversal.Metrics
@@ -25,6 +26,7 @@ public import GraphRAM.Applications.Tours
 public import GraphRAM.Applications.Hamilton
 public import GraphRAM.Applications.Square
 public import GraphRAM.Applications.Constraints
+public import GraphRAM.Applications.Implications
 public import GraphRAM.Sequences.Boundary
 public import GraphRAM.Sequences.Ordering
 public import GraphRAM.Sequences.Pattern
@@ -32,6 +34,7 @@ public import GraphRAM.Sequences.Selection
 public import GraphRAM.Sequences.Radix
 public import GraphRAM.Sequences.Subsequence
 public import GraphRAM.Structures.Huffman
+public import GraphRAM.Structures.TwoQueue
 public import GraphRAM.Structures.Leftist
 public import GraphRAM.Structures.Queue
 public import GraphRAM.Structures.SearchTree
