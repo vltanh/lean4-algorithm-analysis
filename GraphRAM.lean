@@ -24,10 +24,14 @@ public import GraphRAM.Matching.Bipartite
 public import GraphRAM.Applications.Tours
 public import GraphRAM.Applications.Hamilton
 public import GraphRAM.Applications.Square
+public import GraphRAM.Applications.Constraints
 public import GraphRAM.Sequences.Boundary
 public import GraphRAM.Sequences.Ordering
 public import GraphRAM.Sequences.Pattern
 public import GraphRAM.Sequences.Selection
+public import GraphRAM.Sequences.Radix
+public import GraphRAM.Sequences.Subsequence
+public import GraphRAM.Structures.Huffman
 public import GraphRAM.Structures.Leftist
 public import GraphRAM.Structures.Queue
 public import GraphRAM.Structures.SearchTree
