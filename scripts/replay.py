@@ -62,7 +62,7 @@ def compile_tree(node):
             return 1
     return write
 
-pr,cap,fast,check,gprim,seeded,dij,sw=map(compile_tree,json.load(open(sys.argv[1],encoding='utf8')))
+pr,cap,fast,check,gprim,seeded,dij,sw,propagate=map(compile_tree,json.load(open(sys.argv[1],encoding='utf8')))
 rng=Random(1992)
 tot=Counter()
 def memory():
@@ -147,7 +147,7 @@ for _ in range(400):
     E=[(*rng.sample(range(n),2),rng.randint(1,7)) for _ in range(rng.randint(0,5*n))]
     test_graph(n,E)
 
-# Exercise the new programs on separate inputs and independent oracles.
+# Independent oracles for shortest paths, propagation, global cuts and generic Prim.
 # The initial random cell values continue the same deterministic stream.
 from fractions import Fraction
 from math import inf
@@ -213,6 +213,14 @@ def test_paths(n,E,S):
     for v in range(n):
         assert z[True,'r',v]==min(starts[u]+dist[u][v] for u in range(n))
     tot['seeded']+=1
+
+    # Every arc offers the source key, independent of its weight.
+    env=linked(n,E,starts)
+    env.default_factory=lambda: 701
+    assert propagate(env)<=293*len(E)+251*n+92*n*lg(n)+24
+    for v in range(n):
+        assert env[True,'r',v]==max(starts[u] for u in range(n) if dist[u][v]<inf)
+    tot['maximum_seed']+=1
 
 def test_sw(n,E):
     m=flat(n,E)

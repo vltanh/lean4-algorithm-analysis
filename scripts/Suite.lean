@@ -1,5 +1,9 @@
-import GraphRAM
-/-! Differential tests on original candidates. No fallback is used to rescue a failed test. -/
+module
+public import GraphRAM
+public meta import GraphRAM
+
+@[expose] public section
+/-! Differential tests of candidate generators, checkers and total algorithms. -/
 open GraphRAM
 
 def ensure (test : Bool) (where_ : String) : IO Unit := do
@@ -19,6 +23,15 @@ def testSimple (n mask : ℕ) : IO Unit := do
   let at_ := s!"n={n} mask={mask}"
   let b := Matching.blossom g
   ensure (decide (Matching.Tight g b)) s!"blossom {at_}"
+  let (m, cover) := Matching.greedy g
+  ensure ((@decide (Matching.Valid g m) (by unfold Matching.Valid; infer_instance)) && cover == Matching.endpoints m &&
+    2 * m.card == cover.card && vs.all fun i => vs.all fun j =>
+    !g i j || decide (i ∈ cover) || decide (j ∈ cover)) s!"matching and cover {at_}"
+  let colors := Coloring.firstFit g
+  let independent := Coloring.independent g
+  ensure (vs.all fun i =>
+    colors i ≤ (a i).length && (a i).all (fun j => colors i != colors j) &&
+      (decide (i ∈ independent) || (a i).any (fun y => decide (y ∈ independent)))) s!"color and dominate {at_}"
   let side := fun x : Fin n => decide (x.val < n/2)
   let h := fun x y => g x y && side x != side y
   ensure (decide (Matching.Tight h (Matching.hopcroftKarp h side))) s!"HK {at_}"
@@ -38,8 +51,10 @@ def testSimple (n mask : ℕ) : IO Unit := do
   let actual := Lowlink.lowlink w
   ensure (decide (Lowlink.agree actual (Lowlink.reference w))) s!"lowlink {at_}"
 
+open GraphRAM.Search GraphRAM.Bucket in
 def testDirected (n mask : ℕ) : IO Unit := do
-  let a : Bucket.Row n := Matching.adj (fun i j => mask.testBit (i.val*n+j.val))
+  let a : Row n := fun x =>
+    (List.finRange n).flatMap fun y => if mask.testBit (n*x.val+y.val) then [y,y] else []
   let vs := List.finRange n
   let r := Search.strong a
   let rank := Search.number a
@@ -51,6 +66,22 @@ def testDirected (n mask : ℕ) : IO Unit := do
   ensure (vs.all fun x => vs.all fun y => (k x == k y) == r x y && (t x == t y) == r x y)
     s!"scc {n} {mask}"
   ensure ((Search.order a).isSome != Search.cycle a) s!"topological {n} {mask}"
+  let s := kahn a
+  unless decide (Topo a s.1) == !(cycle a) do throw (IO.userError s!"kahn {n} {mask}")
+  unless (kahn a).2.isEmpty == !(cycle a) do throw (IO.userError s!"kahn rejected {n} {mask}")
+  for u in List.finRange n do
+    let expected := (List.finRange n).any fun x => (a x).any fun y => (reach a y x) && (reach a x u)
+    unless (s.2.contains u) == expected do throw (IO.userError s!"kahn blocked {n} {mask}")
+    for v in List.finRange n do
+      unless (decide (distance a u v ≠ ⊤)) == reach a u v do throw (IO.userError s!"distance {n} {mask}")
+      unless cycle a || (reach a u v == reach (reduction a) u v) do throw (IO.userError s!"reduction {n} {mask}")
+    for k in [:n+2] do
+      let possible := (List.finRange n).sublists.any fun t =>
+        t.contains u && t.all fun w => k ≤ (t.filter fun z => z ≠ w && (a w).contains z).length
+      unless possible == decide (k ≤ coreNumber a u) do throw (IO.userError s!"core {n} {mask}")
+  let g : Net n := ⟨a, fun _ => []⟩
+  let maxed := decide (allPops g = n * (1 + arcs g))
+  unless maxed == (mask == 0 || decide (diameter a ≠ ⊤)) do throw (IO.userError s!"bound {n} {mask}")
 
 def testWeighted (n seed : ℕ) : IO Unit := do
   let vs := List.finRange n
@@ -68,13 +99,30 @@ def testWeighted (n seed : ℕ) : IO Unit := do
     s!"matrix machine {n} {seed}"
   let j := Closure.read (Closure.johnsonTable g)
   let dag := fun x y => if x < y then g x y else none
+  ensure (Closure.feasible g (Closure.potential g) == vs.all (fun x => a x x != .neg))
+    s!"feasible potentials {n} {seed}"
   let d := Closure.read (Closure.table dag)
+  let neg := Closure.read (Closure.table (Closure.negateWeights dag))
   let b : Closure.Input n := fun x y => (g x y).map (· % 2)
   let z := Closure.read (Closure.table b)
   let rows := fun (w : ℤ) => cache fun x => vs.filter fun y => b x y == some w
   for s in vs do
     let q := Closure.bellmanFord g s
     let p := Closure.dag dag s
+    let measured := Analysis.signed g s
+    let priced := Analysis.pricedSigned Unit 2 3 g s
+    let affected := vs.filter fun y => a s y == .neg
+    let scans := (affected.map fun y => (Closure.arcs g y).length).sum
+    let changed := (Closure.Scan.changed g s).length
+    ensure (priced.cost == 2 * (n * Analysis.arcCount g) + 3 * (changed + scans))
+      s!"priced search {n} {seed}"
+    let one := Analysis.pass dag (Closure.Scan.initial s) (Search.sorted (Closure.arcs dag))
+    let longest := Closure.dagLongest dag s
+    let shortest := Closure.dagShortest dag s
+    ensure (measured.cost == n * Analysis.arcCount g && one.cost == Analysis.arcCount dag &&
+      vs.all fun y => measured.value y == a s y && (Total.bellmanFord g s).val y == a s y &&
+        shortest y == d s y && one.value[y] == d s y &&
+        (longest y).elim .inf (fun z => Closure.Cost.val (-z)) == neg s y) s!"passes {n} {seed}"
     let u := (Bucket.run ⟨rows 0,rows 1⟩ [s]).1
     ensure (vs.all fun y => q y == a s y) s!"Bellman-Ford {n} {seed}"
     ensure (vs.all fun y => j s y == a s y) s!"Johnson {n} {seed}"
@@ -144,6 +192,12 @@ def applications : IO Unit := do
   let p := Closure.certify z (fun _ => .val 0) 0
   ensure (p.val 0 == .val 0 && p.val 1 == .neg && p.val 2 == .neg && p.val 3 == .inf)
     "negative cycle has local effect"
+  let b : Closure.Input 3 := fun x y =>
+    if x == 0 && y == 1 then some (-3) else if x == 1 && y == 2 then some (-2)
+    else if x == 0 && y == 2 then some (-4) else none
+  ensure (Bottleneck.widest b 0 2 == .bound (-3) && Bottleneck.minimax b 0 2 == .bound (-4) &&
+    Bottleneck.widest b 1 1 == .emptyWalk && Bottleneck.minimax b 2 0 == .unreachable)
+    "bottleneck thresholds"
   let a : Bucket.Row 2 := fun _ => [0,1,1]
   let d := (Bucket.bfs a [0,0]).1
   ensure (d[0] == some 0 && d[1] == some 1) "stale and duplicate entries"

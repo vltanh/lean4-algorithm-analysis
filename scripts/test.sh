@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+scratch="${XDG_STATE_HOME:-$HOME/.local/state}/agent-scratch/graph-ram"
+mkdir -p "$scratch"
+tmp="$(mktemp -d -p "$scratch" check.XXXXXXXX)"
+export TMPDIR="$tmp"
+echo "Test outputs in $tmp"
 lake build
+python3 scripts/check_sync.py
+lake env lean scripts/Example.lean
 lake env lean scripts/Audit.lean | tee "$tmp/axioms.txt"
 diff -u scripts/axioms.txt "$tmp/axioms.txt"
 lake env lean scripts/Export.lean > "$tmp/programs.json"

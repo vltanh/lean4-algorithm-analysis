@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "theorem_names": [
+    "GraphRAMChallenge.multisource",
+    "GraphRAMChallenge.globalCut",
+    "GraphRAMChallenge.simpleRepair",
+    "GraphRAMChallenge.parallelRepair",
+    "GraphRAMChallenge.traversal",
+    "GraphRAMChallenge.components",
+    "GraphRAMChallenge.closureCost",
+    "GraphRAMChallenge.blocked",
+    "GraphRAMChallenge.matrixTime",
+    "GraphRAMChallenge.signedPaths",
+    "GraphRAMChallenge.johnsonPotential",
+    "GraphRAMChallenge.kruskal",
+    "GraphRAMChallenge.shortestAugmentations",
+    "GraphRAMChallenge.matchingBound",
+    "GraphRAMChallenge.greedyPair",
+    "GraphRAMChallenge.amortized"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

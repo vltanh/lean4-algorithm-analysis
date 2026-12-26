@@ -1,0 +1,196 @@
+version: "v0.4"
+
+project:
+  name: Graph-RAM in Lean 4. Verified costs and graph certificates
+  description: >-
+    A library for proving what graph algorithms compute and how much work
+    they perform. A shared priority scan supports real RAM algorithms from
+    flat arrays. Signed matrix closure, work lists and shortest augmentations
+    have distinct cost models. Sparse cut repair has sharp worst-case
+    bounds for simple graphs and graphs with parallel edges.
+  authors:
+    - The-Anh Vu-Le
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.DS, math.CO]
+  msc2020: ["05C85", "68R10", "05C40", "05C70", "05C38", "90C35"]
+
+sources:
+  - title: Graph-RAM in Lean 4. Verified costs and graph certificates
+    type: manuscript
+    authors: [The-Anh Vu-Le]
+    location: docs/paper/main.pdf
+    relationship: formalizes
+    note: >-
+      The alignment identifies the statements compared independently.
+      The library contains further results indexed in docs/results.md.
+  - title: Computing edge-connectivity in multigraphs and capacitated graphs
+    type: article
+    authors: [Hiroshi Nagamochi, Toshihide Ibaraki]
+    location: https://doi.org/10.1137/0405004
+    relationship: background
+    note: Maximum-adjacency scans and cut algorithms.
+  - title: A linear-time algorithm for finding a sparse k-connected spanning subgraph of a k-connected graph
+    type: article
+    authors: [Hiroshi Nagamochi, Toshihide Ibaraki]
+    location: https://doi.org/10.1007/BF01758778
+    relationship: background
+    note: The repair question tests cuts of the retained subgraph.
+  - title: A simple min-cut algorithm
+    type: article
+    authors: [Mechthild Stoer, Frank Wagner]
+    location: https://doi.org/10.1145/263867.263872
+    relationship: adapts
+    note: Maximum-adjacency phases on real arc arrays with symmetric capacity sums.
+
+related_formalizations:
+  - id: https://github.com/formal-network-science/lean4-nagamochi1992
+    relationship: adapts
+    note: >-
+      Machine, programs, hollow heap and logarithmic estimate from
+      8b0d817a1ef2a510cde1fa489c44a80cf36e13da. See NOTICE.
+  - id: https://github.com/CubeJerry/directed-sssp
+    relationship: independent
+    note: Single-source Dijkstra with a hollow heap on a real RAM.
+  - id: https://github.com/cslib-community/cslib-frontier
+    relationship: independent
+    note: Graph problems with word RAM bounds. See docs/prior-work.md.
+  - id: https://github.com/igholami/mincut-lean
+    relationship: independent
+    note: Includes threshold connectivity and a costed Matula approximation.
+
+status:
+  scope: >-
+    The compared results give fixed programs for multisource reduced-cost
+    search and symmetric global cut, sharp augmentation bounds for ordered
+    cut certificates, traversal and closure work, component keys, blocked
+    vertices in Kahn's algorithm, signed matrix time and semantics, agreement
+    with Bellman-Ford, feasibility of Johnson's potential, threshold dominance
+    for Kruskal, an augmentation bound, matching inequalities and a generic
+    amortized simulation. The challenge defines the specifications independently.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex
+      tool_setup: >-
+        Lean and Mathlib 4.37.1, comparator with Lean and NanoDa, axiom
+        dependency checks, Python interpretation and C++ finite checks.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: >-
+        Develop reusable analysis rules and graph algorithms, compare the
+        literature and distinguish program proofs from output verification.
+  spend_usd: not tracked
+  notes: >-
+    The automation record describes preparation of the artifact.
+    Model details for the original development are unavailable.
+
+fidelity:
+  divergences: >-
+    Real RAM steps, matrix steps, queue events, relaxations and augmentations
+    are distinct units. The scan-order encodings for repair are standalone.
+    The tie-breaking construction in the discussion is a paper argument.
+    The original Nagamochi and Ibaraki graph theorems belong to the upstream
+    project. A checked solver can invoke a reference search. Its guarantee
+    does not imply that a proposed generator always passes or runs efficiently.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated review of the manuscript, statements and related literature
+  notes: No independent human review is claimed.
+
+alignment:
+  namespace: GraphRAMChallenge
+  statements:
+    - source: "thm:dijkstra"
+      lean: GraphRAMChallenge.multisource
+      module: Palomar.Solution
+      status: proved
+      note: Signed walk interpretation and instruction budget for a fixed program.
+    - source: "thm:sw"
+      lean: GraphRAMChallenge.globalCut
+      module: Palomar.Solution
+      status: proved
+      note: Symmetric row sums, phase sum and an optimal side in original vertex names.
+    - source: "thm:repair"
+      lean: GraphRAMChallenge.simpleRepair
+      module: Palomar.Solution
+      status: proved
+      note: Next-layer upper bound and a forcing ordered simple graph.
+    - source: "thm:repair"
+      lean: GraphRAMChallenge.parallelRepair
+      module: Palomar.Solution
+      status: proved
+      note: Next-layer upper bound and a forcing instance with parallel edge IDs.
+    - source: "thm:bucket"
+      lean: GraphRAMChallenge.traversal
+      module: Palomar.Solution
+      status: proved
+      note: Exact distances, removals, adjacency visits and pending work.
+    - source: "thm:number"
+      lean: GraphRAMChallenge.components
+      module: Palomar.Solution
+      status: proved
+      note: Mutual reachability and monotonicity along paths.
+    - source: "thm:closurecost"
+      lean: GraphRAMChallenge.closureCost
+      module: Palomar.Solution
+      status: proved
+      note: All-source stack bound and exact equality criterion.
+    - source: "thm:blocked"
+      lean: GraphRAMChallenge.blocked
+      module: Palomar.Solution
+      status: proved
+      note: Characterization of the residual set on arbitrary directed inputs.
+    - source: "thm:matrix"
+      lean: GraphRAMChallenge.matrixTime
+      module: Palomar.Solution
+      status: proved
+      note: Exact instruction count and all integer walk thresholds.
+    - source: "thm:signed"
+      lean: GraphRAMChallenge.signedPaths
+      module: Palomar.Solution
+      status: proved
+      note: Agreement of in-place passes with the matrix program and local unboundedness.
+    - source: "thm:johnson"
+      lean: GraphRAMChallenge.johnsonPotential
+      module: Palomar.Solution
+      status: proved
+      note: Feasibility of the computed integer potential.
+    - source: "thm:kruskal"
+      lean: GraphRAMChallenge.kruskal
+      module: Palomar.Solution
+      status: proved
+      note: Heavy-edge counts and all monotone changes of the weights.
+    - source: "thm:ek"
+      lean: GraphRAMChallenge.shortestAugmentations
+      module: Palomar.Solution
+      status: proved
+      note: Optimum and bound on the number of shortest augmentations.
+    - source: "thm:matching"
+      lean: GraphRAMChallenge.matchingBound
+      module: Palomar.Solution
+      status: proved
+      note: Weak duality with overlapping sets.
+    - source: "thm:pair"
+      lean: GraphRAMChallenge.greedyPair
+      module: Palomar.Solution
+      status: proved
+      note: Simultaneous approximation of matching and vertex cover.
+    - source: "thm:amortized"
+      lean: GraphRAMChallenge.amortized
+      module: Palomar.Solution
+      status: proved
+      note: Fold simulation with a state invariant and residual potential.

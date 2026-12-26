@@ -10,3 +10,7 @@ upstream-check/
 *.fdb_latexmk
 *.synctex.gz
 __pycache__/
+
+/notes
+/CLAUDE.md
+/.vscode

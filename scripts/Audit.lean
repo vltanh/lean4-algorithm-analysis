@@ -1,4 +1,97 @@
-import GraphRAM
+module
+public meta import Lean.Elab.Command
+import all GraphRAM
+import all GraphRAM.Analysis
+import all GraphRAM.Analysis.Cost
+import all GraphRAM.Analysis.Expansion
+import all GraphRAM.Analysis.Heap
+import all GraphRAM.Analysis.Reachability
+import all GraphRAM.Analysis.Relaxation
+import all GraphRAM.Analysis.Traversal
+import all GraphRAM.Applications.Applications
+import all GraphRAM.Applications.Clauses
+import all GraphRAM.Applications.Coloring
+import all GraphRAM.Applications.Total
+import all GraphRAM.Engine.Contract
+import all GraphRAM.Engine.Dijkstra
+import all GraphRAM.Engine.Distances
+import all GraphRAM.Engine.Dual
+import all GraphRAM.Engine.Extensions
+import all GraphRAM.Engine.Flow
+import all GraphRAM.Engine.Load
+import all GraphRAM.Engine.Model
+import all GraphRAM.Engine.Phase
+import all GraphRAM.Engine.Program
+import all GraphRAM.Engine.Propagation
+import all GraphRAM.Engine.Relax
+import all GraphRAM.Engine.Scan
+import all GraphRAM.Engine.Sources
+import all GraphRAM.Engine.StoerWagner
+import all GraphRAM.Engine.Update
+import all GraphRAM.Flow.CutTree
+import all GraphRAM.Flow.EdmondsKarp
+import all GraphRAM.Flow.Flow
+import all GraphRAM.Flow.Levels
+import all GraphRAM.Flow.Route
+import all GraphRAM.Forests.Boruvka
+import all GraphRAM.Forests.Forest
+import all GraphRAM.Matching.Assignment
+import all GraphRAM.Matching.Augment
+import all GraphRAM.Matching.Greedy
+import all GraphRAM.Matching.Matching
+import all GraphRAM.Nagamochi1992.Defs
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.HollowHeap.DeleteMax
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Heap
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Rank
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Slots
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.HollowHeap.Trees
+import all GraphRAM.Nagamochi1992.External.FredmanTarjan1984.PriorityQueue
+import all GraphRAM.Nagamochi1992.Machine.Basic
+import all GraphRAM.Nagamochi1992.Machine.Loops
+import all GraphRAM.Nagamochi1992.Machine.Notation
+import all GraphRAM.Nagamochi1992.Programs.Chain
+import all GraphRAM.Nagamochi1992.Programs.Code
+import all GraphRAM.Nagamochi1992.Programs.Representation
+import all GraphRAM.Paths.BellmanFord
+import all GraphRAM.Paths.Bottleneck
+import all GraphRAM.Paths.Closure
+import all GraphRAM.Paths.DAG
+import all GraphRAM.Paths.Johnson
+import all GraphRAM.Paths.MatrixRAM
+import all GraphRAM.Paths.Paths
+import all GraphRAM.Prim.Certificate
+import all GraphRAM.Prim.Charges
+import all GraphRAM.Prim.Multi
+import all GraphRAM.Prim.Optimal
+import all GraphRAM.Prim.Program
+import all GraphRAM.Prim.Repair
+import all GraphRAM.Prim.Scan
+import all GraphRAM.Traversal.Accounting
+import all GraphRAM.Traversal.Bucket
+import all GraphRAM.Traversal.Connectivity
+import all GraphRAM.Traversal.Core
+import all GraphRAM.Traversal.Coverage
+import all GraphRAM.Traversal.Kahn
+import all GraphRAM.Traversal.Lowlink
+import all GraphRAM.Traversal.Metrics
+import all GraphRAM.Traversal.Rank
+import all GraphRAM.Traversal.Reduction
+import all Palomar.Solution
+
+/-! # Axiom audit of the library and Palomar proofs -/
+
+open Lean Elab Command
+
+run_cmd do
+  let env ← getEnv
+  let allowed := [``propext, ``Classical.choice, ``Quot.sound]
+  for name in env.header.moduleNames, data in env.header.moduleData do
+    if (`GraphRAM).isPrefixOf name || name == `Palomar.Solution then
+      for c in data.constNames do
+        let axioms ← liftCoreM <| collectAxioms c
+        unless axioms.all allowed.contains do
+          throwError m!"{name} declaration {c} uses {axioms}"
+
 #print axioms Prim.prim_optimal
 #print axioms Prim.log_budget
 #print axioms Repair.sharp
@@ -79,3 +172,56 @@ import GraphRAM
 #print axioms GraphRAM.Search.encode_iff
 #print axioms GraphRAM.Total.clauses
 #print axioms GraphRAM.Search.closure_work
+#print axioms GraphRAM.Measured.amortized
+#print axioms GraphRAM.Analysis.Expansion.run_spec
+#print axioms GraphRAM.Analysis.Expansion.pending_eq
+#print axioms GraphRAM.Measured.batch_spec
+#print axioms GraphRAM.Analysis.Represents.query_spec
+#print axioms GraphRAM.Analysis.simpleGraph_spec
+#print axioms GraphRAM.Analysis.Invariant.run
+#print axioms GraphRAM.Analysis.Invariant.fine
+#print axioms GraphRAM.Analysis.traverse_ledger
+#print axioms GraphRAM.Analysis.dag_spec
+#print axioms GraphRAM.Analysis.signed_spec
+#print axioms GraphRAM.Analysis.pricedSigned_exact
+#print axioms GraphRAM.Analysis.pricedSigned_spec
+#print axioms GraphRAM.Propagation.verified
+#print axioms GraphRAM.Propagation.reachable
+#print axioms GraphRAM.Search.closure_work_eq_iff
+#print axioms GraphRAM.Search.kahn_iff
+#print axioms GraphRAM.Search.kahn_blocked
+#print axioms GraphRAM.Search.reduction_path_iff
+#print axioms GraphRAM.Search.reduction_minimal
+#print axioms GraphRAM.Search.kCore_spec
+#print axioms GraphRAM.Search.coreNumber_iff
+#print axioms GraphRAM.Search.degeneracy_le_iff
+#print axioms GraphRAM.Search.distance_le_iff
+#print axioms GraphRAM.Search.diameter_le_twice_radius
+#print axioms GraphRAM.Closure.bellmanFord_exact
+#print axioms GraphRAM.Closure.bellmanFord_cycle_iff
+#print axioms GraphRAM.Closure.floyd_neg_iff
+#print axioms GraphRAM.Closure.dagShortest_exact
+#print axioms GraphRAM.Closure.dagLongest_spec
+#print axioms GraphRAM.Closure.potential_feasible_iff
+#print axioms GraphRAM.Bottleneck.widest_iff
+#print axioms GraphRAM.Bottleneck.minimax_iff
+#print axioms GraphRAM.Bottleneck.separating_cut
+#print axioms GraphRAM.Matching.greedy_spec
+#print axioms GraphRAM.Coloring.firstFit_spec
+#print axioms GraphRAM.Coloring.independent_spec
+#print axioms GraphRAMChallenge.multisource
+#print axioms GraphRAMChallenge.globalCut
+#print axioms GraphRAMChallenge.simpleRepair
+#print axioms GraphRAMChallenge.parallelRepair
+#print axioms GraphRAMChallenge.traversal
+#print axioms GraphRAMChallenge.components
+#print axioms GraphRAMChallenge.closureCost
+#print axioms GraphRAMChallenge.blocked
+#print axioms GraphRAMChallenge.matrixTime
+#print axioms GraphRAMChallenge.signedPaths
+#print axioms GraphRAMChallenge.johnsonPotential
+#print axioms GraphRAMChallenge.kruskal
+#print axioms GraphRAMChallenge.shortestAugmentations
+#print axioms GraphRAMChallenge.matchingBound
+#print axioms GraphRAMChallenge.greedyPair
+#print axioms GraphRAMChallenge.amortized
