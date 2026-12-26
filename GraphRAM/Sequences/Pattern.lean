@@ -359,37 +359,44 @@ section Sharp
 
 variable {m q : ℕ}
 
-theorem repeated_lookup (lt : q < m) :
-    (List.replicate m true ++ [false])[q]? = some true := by
+omit [DecidableEq α] in
+theorem repeated_lookup (x y : α) (lt : q < m) :
+    (List.replicate m x ++ [y])[q]? = some x := by
   rw [List.getElem?_append_left (by simpa using lt), List.getElem?_replicate, ite_eq_left lt]
 
 /-- A final mismatch after a constant prefix compares against every
 successive border and against the first pattern character. -/
-theorem repeated_miss (a : Array ℕ) (entries : ∀ j < a.size, a[j]? = some j)
+theorem repeated_miss (x y : α) (ne : x ≠ y) (a : Array ℕ) (entries : ∀ j < a.size, a[j]? = some j)
     (bound : q ≤ a.size) (lt : q < m) :
-    (advance (List.replicate m true ++ [false]) a false (q+1) q).cost = q+1 := by
+    (advance (List.replicate m x ++ [y]) a y (q+1) q).cost = q+1 := by
   induction q with
   | zero =>
-    rw [advance, repeated_lookup lt]
-    rfl
+    rw [advance, repeated_lookup x y lt]
+    simp [Measured.bind, Measured.pure, ne]
   | succ q ih =>
     have failure : link a (q+1) = q := by simp [link, entries q (by omega)]
-    rw [advance, repeated_lookup lt]
-    simp [Measured.bind, failure]
+    rw [advance, repeated_lookup x y lt]
+    simp [Measured.bind, failure, ne]
     rw [ih (by omega) (by omega), Nat.add_comm]
 
-theorem repeated_extend (k : ℕ) (a : Array ℕ) (entries : ∀ j < a.size, a[j]? = some j)
+theorem repeated_extend (x y : α) (ne : x ≠ y) (k : ℕ) (a : Array ℕ) (entries : ∀ j < a.size, a[j]? = some j)
     (pos : 0 < a.size) (size : a.size + k = m) :
-    (extend (List.replicate m true ++ [false]) (List.replicate k true ++ [false])
-      a (a.size-1)).cost = m+k := by
+    let z := extend (List.replicate m x ++ [y]) (List.replicate k x ++ [y])
+      a (a.size-1)
+    z.cost = m+k ∧ ∀ j < m, z.value[j]? = some j := by
   induction k generalizing a with
   | zero =>
-    have cost := repeated_miss (q := a.size-1) (m := m) a entries (by omega) (by omega)
+    have cost := repeated_miss x y ne (q := a.size-1) (m := m) a entries (by omega) (by omega)
     simp only [List.replicate_zero, List.nil_append, extend, Measured.bind, Measured.pure, cost]
-    omega
+    refine ⟨by omega, ?_⟩
+    intro j lt
+    rw [Array.getElem?_push]
+    split
+    · omega
+    · exact entries j (by omega)
   | succ k ih =>
-    have hit := repeated_lookup (q := a.size-1) (m := m) (by omega)
-    have step : advance (List.replicate m true ++ [false]) a true
+    have hit := repeated_lookup x y (q := a.size-1) (m := m) (by omega)
+    have step : advance (List.replicate m x ++ [y]) a x
         (a.size-1+1) (a.size-1) = ⟨a.size, 1⟩ := by
       rw [advance, hit]
       simp [Measured.bind, Measured.pure, Nat.sub_add_cancel pos]
@@ -403,26 +410,29 @@ theorem repeated_extend (k : ℕ) (a : Array ℕ) (entries : ∀ j < a.size, a[j
     have rest := ih _ pushed (by simp) (by rw [Array.size_push]; omega)
     rw [Array.size_push, Nat.add_sub_cancel] at rest
     rw [List.replicate_succ (n := k), List.cons_append, extend, step]
-    simp only [Measured.bind, rest]
-    omega
+    simp only [Measured.bind]
+    exact ⟨by have := rest.1; omega, rest.2⟩
 
 /-- A run of equal characters followed by a different final character
 attains the failure-table comparison bound. -/
-theorem build_sharp (n : ℕ) :
-    (build (List.replicate n true ++ [false])).cost = 2*n-1 := by
+theorem build_constant (x y : α) (ne : x ≠ y) (n : ℕ) :
+    let z := build (List.replicate n x ++ [y])
+    z.cost = 2*n-1 ∧ ∀ j < n, z.value[j]? = some j := by
   cases n with
-  | zero => rfl
+  | zero => exact ⟨rfl, fun _ h => by omega⟩
   | succ n =>
     have entries : ∀ j < (#[0] : Array ℕ).size, (#[0] : Array ℕ)[j]? = some j := by
       intro j lt
       change j < 1 at lt
       obtain rfl : j = 0 := by omega
       rfl
-    have cost := repeated_extend (m := n+1) n #[0] entries (by decide)
+    have cost := repeated_extend x y ne (m := n+1) n #[0] entries (by decide)
       (show 1 + n = n+1 from Nat.add_comm _ _)
-    change (extend (List.replicate (n+1) true ++ [false])
-      (List.replicate n true ++ [false]) #[0] 0).cost = _
-    exact cost.trans (by omega)
+    exact ⟨cost.1.trans (by omega), cost.2⟩
+
+theorem build_sharp (n : ℕ) :
+    (build (List.replicate n true ++ [false])).cost = 2*n-1 :=
+  (build_constant true false (by decide) n).1
 
 theorem repeated_scan (n i : ℕ) :
     (scan [true, false] #[0, 0] (List.replicate n true) i 1 []).cost = 2*n := by
@@ -452,6 +462,132 @@ theorem kmp_sharp (n : ℕ) :
   change 1 + (scan [true, false] (build [true, false]).value
     (List.replicate n true) 0 0 []).cost = _
   rw [scan_sharp]
+
+omit [DecidableEq α] in
+private theorem final_lookup (x y : α) (m : ℕ) :
+    (List.replicate m x ++ [y])[m]? = some y := by
+  rw [List.getElem?_append_right (by simp)]
+  simp
+
+private theorem miss_all (x y z : α) (xz : x ≠ z) (yz : y ≠ z)
+    (a : Array ℕ) (entries : ∀ j < m, a[j]? = some j) (bound : q ≤ m) :
+    (advance (List.replicate m x ++ [y]) a z (q+1) q).cost = q+1 := by
+  have miss : ∀ i ≤ m, (advance (List.replicate m x ++ [y]) a z (i+1) i).cost =
+      if i = 0 then 1
+      else 1 + (advance (List.replicate m x ++ [y]) a z i (i-1)).cost := by
+    intro i hi
+    have prev : i ≠ 0 → link a i = i-1 := by
+      intro pos
+      simp [link, entries (i-1) (by omega)]
+    rw [advance]
+    rcases Nat.lt_or_eq_of_le hi with lt|rfl
+    · rw [repeated_lookup x y lt]
+      by_cases h : i = 0 <;> simp [Measured.bind, Measured.pure, xz, h, prev]
+    · rw [final_lookup]
+      by_cases h : i = 0 <;> simp [Measured.bind, Measured.pure, yz, h, prev]
+  induction q with
+  | zero => rw [miss _ bound]; rfl
+  | succ q ih =>
+    rw [miss _ bound, ite_eq_right (by omega), Nat.add_sub_cancel, ih (by omega)]
+    omega
+
+private theorem advance_repeat (x y : α) (xy : x ≠ y) (pos : 0 < m)
+    (a : Array ℕ) (entries : ∀ j < m, a[j]? = some j) (bound : q ≤ m) :
+    let r := advance (List.replicate m x ++ [y]) a x (q+1) q
+    r.cost + r.value = q+2 ∧ r.value ≤ m := by
+  rw [advance]
+  rcases Nat.lt_or_eq_of_le bound with lt|rfl
+  · rw [repeated_lookup x y lt]
+    simp [Measured.bind, Measured.pure]
+    omega
+  · cases q with
+    | zero => omega
+    | succ q =>
+      have prev : link a (q+1) = q := by simp [link, entries q (by omega)]
+      rw [final_lookup]
+      simp [Measured.bind, Measured.pure, Ne.symm xy, prev, advance,
+        repeated_lookup x y (Nat.lt_succ_self q)]
+      omega
+
+private theorem constant_scan (x y z : α) (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
+    (pos : 0 < m) (a : Array ℕ) (entries : ∀ j < m, a[j]? = some j)
+    (n i : ℕ) (acc : List ℕ) (bound : q ≤ m) :
+    (scan (List.replicate m x ++ [y]) a (List.replicate n x ++ [z]) i q acc).cost =
+      q + 2*n + 1 := by
+  induction n generalizing i q acc with
+  | zero =>
+    simp [scan, Measured.bind, Measured.pure, miss_all x y z xz yz a entries bound]
+  | succ n ih =>
+    have step := advance_repeat x y xy pos a entries bound
+    rw [List.replicate_succ, List.cons_append, scan]
+    simp only [Measured.bind, ih (i+1) _ step.2]
+    have := step.1
+    omega
+
+/-- The failure table and scan attain their bounds together at each
+pattern length at least two and each positive text length. -/
+theorem kmp_joint (x y z : α) (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
+    (m n : ℕ) (pos : 0 < m) :
+    (kmp (List.replicate m x ++ [y]) (List.replicate n x ++ [z])).cost =
+      (2*m-1) + (2*n+1) := by
+  have tab := build_constant x y xy m
+  simp only [kmp, Measured.bind, tab.1, constant_scan x y z xy xz yz pos _ tab.2 n 0 _
+    (Nat.zero_le m), Nat.zero_add]
+
+theorem kmp_empty (t : List α) : (kmp [] t).cost = 0 := by
+  have aux (cs : List α) (i : ℕ) (acc : List ℕ) :
+      (scan [] #[] cs i 0 acc).cost = 0 := by
+    induction cs generalizing i acc with
+    | nil => rfl
+    | cons c cs ih => simp [scan, advance, Measured.bind, Measured.pure, ih]
+  simp [kmp, build, Measured.bind, Measured.pure, aux]
+
+theorem kmp_single (x : α) (t : List α) : (kmp [x] t).cost = t.length := by
+  have aux (cs : List α) (i q : ℕ) (acc : List ℕ) (hq : q ≤ 1) :
+      (scan [x] #[0] cs i q acc).cost = cs.length := by
+    induction cs generalizing i q acc with
+    | nil => rfl
+    | cons c cs ih =>
+      have step : advance [x] #[0] c (q+1) q = ⟨if x = c then 1 else 0, 1⟩ := by
+        rcases Nat.lt_or_eq_of_le hq with h|rfl
+        · obtain rfl : q = 0 := by omega
+          by_cases e : x = c <;> simp [advance, Measured.bind, Measured.pure, e]
+        · by_cases e : x = c <;> simp [advance, link, Measured.bind, Measured.pure, e]
+      rw [scan, step]
+      simp only [Measured.bind, ih (i+1) (if x = c then 1 else 0) _ (by split <;> decide), List.length_cons,
+        Nat.add_comm 1]
+  simpa [kmp, build, extend, Measured.bind, Measured.pure] using aux t 0 0 [] (by decide)
+
+/-- Maximum comparison count at fixed lengths over alphabets
+containing at least three distinct symbols. -/
+def worst (m n : ℕ) :=
+  if m = 0 then 0 else if m = 1 then n else 2*(m-1)-1 + (2*n-1)
+
+theorem kmp_worst_le (p t : List α) :
+    (kmp p t).cost ≤ worst p.length t.length := by
+  match p with
+  | [] => rw [kmp_empty]; exact Nat.zero_le _
+  | [x] => rw [kmp_single]; exact Nat.le_refl _
+  | x::y::l =>
+    simpa [worst] using (kmp_bound (x::y::l) t).1
+
+theorem kmp_worst_attained (x y z : α) (xy : x ≠ y) (xz : x ≠ z) (yz : y ≠ z)
+    (m n : ℕ) :
+    ∃ p t : List α, p.length = m ∧ t.length = n ∧ (kmp p t).cost = worst m n := by
+  match m, n with
+  | 0, n => exact ⟨[], List.replicate n x, rfl, List.length_replicate, kmp_empty _⟩
+  | 1, n =>
+    refine ⟨[x], List.replicate n x, rfl, List.length_replicate, ?_⟩
+    rw [kmp_single, List.length_replicate]
+    rfl
+  | m+2, 0 =>
+    refine ⟨List.replicate (m+1) x ++ [y], [], by simp, rfl, ?_⟩
+    simp [kmp, Measured.bind, scan, Measured.pure, (build_constant x y xy (m+1)).1, worst]
+  | m+2, n+1 =>
+    refine ⟨List.replicate (m+1) x ++ [y], List.replicate n x ++ [z], by simp, by simp, ?_⟩
+    rw [kmp_joint x y z xy xz yz _ _ (by omega)]
+    simp [worst]
+    omega
 
 end Sharp
 end GraphRAM.Pattern
