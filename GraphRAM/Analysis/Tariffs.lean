@@ -100,8 +100,8 @@ def impose (b t : I → ℕ) (w : Rates I) : Rates I := fun i r =>
   if r < t i then max (w i r) (room b t w i + 1) else w i r
 
 def rates (b : I → ℕ) : List (I → ℕ) → Rates I
-  | [] => 0
   | t::ts => impose b t (rates b ts)
+  | [] => 0
 
 theorem le_impose (b t : I → ℕ) (w : Rates I) : w ≤ impose b t w := by
   intro i r

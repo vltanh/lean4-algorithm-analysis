@@ -1,5 +1,6 @@
 module
-public import GraphRAM.Analysis.Cost
+public import GraphRAM.Analysis.Core
+public import GraphRAM.Analysis.Setting
 public import GraphRAM.Analysis.Expansion
 public import GraphRAM.Analysis.Heap
 public import GraphRAM.Analysis.Traversal

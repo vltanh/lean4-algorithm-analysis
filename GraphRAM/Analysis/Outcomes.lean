@@ -291,5 +291,45 @@ theorem collect_spec (h : ∀ a, (M a).Exact (table a)) :
   · exact fun _ hx => (h _).attained _ _ ((mem_collect ..).mp hx)
 
 end Exits
+
+/-- Apply a continuation returning no further data, then read a capped
+price. Absence of a successful pair has score zero. -/
+def observe (A : Results I α) (K : α → Finset (I → ℕ)) (t : I → ℕ) :=
+  A.sup fun x => (K x.value).sup fun y => cap t (x.cost + y) + 1
+
+theorem observe_le (A : Results I α) (K : α → Finset (I → ℕ)) (t : I → ℕ) (r : ℕ) :
+    observe A K t ≤ r ↔ ∀ x ∈ A, ∀ y ∈ K x.value, cap t (x.cost+y) + 1 ≤ r := by
+  simp only [observe,Finset.sup_le_iff]
+
+theorem observe_eq (A : Results I α) (k : α → Results I Unit) (t : I → ℕ) :
+    observe A (fun a => (k a).image Joint.cost) t = score (reward t) (sequence A k) := by
+  apply le_antisymm_iff.mpr
+  rw [sequence,score_prune _ _ (reward_mono _)]
+  constructor
+  · apply (observe_le ..).mpr
+    intro x hx _ hy
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp hy
+    exact le_sup (f := fun z => reward t z + 1)
+      ((raw_sequence A k (x.thenDo v)).mpr ⟨x,v,hx,hv,rfl⟩)
+  · apply Finset.sup_le
+    intro z hz
+    obtain ⟨x,y,hx,hy,rfl⟩ := (raw_sequence A k z).mp hz
+    exact (observe_le _ _ _ _).mp le_rfl x hx _ (mem_image_of_mem Joint.cost hy)
+
+theorem contextual_raw :
+    Covered A B ↔ ∀ K : α → Finset (I → ℕ), ∀ t, observe A K t ≤ observe B K t := by
+  constructor
+  · intro h K t
+    apply (observe_le ..).mpr
+    intro x hx v hv
+    obtain ⟨y,hy,le⟩ := h _ hx
+    have bound := (observe_le B K t _).mp le_rfl y hy v (le.1 ▸ hv)
+    exact (Nat.succ_le_succ (cap_mono t (show x.cost + v ≤ y.cost + v from
+      fun i => Nat.add_le_add_right (le.2 i) _))).trans bound
+  · intro h
+    refine contextual.mpr fun k t => ?_
+    rw [← observe_eq,← observe_eq]
+    exact h _ t
+
 end Profile
 end GraphRAM
