@@ -2,7 +2,7 @@ module
 public import AlgorithmAnalysis.RAM.Logic
 
 @[expose] public section
-/-! An order-dual compiler for the additive real RAM. The code only
+/-! An order-dual compiler for real expressions built by addition and subtraction. The code only
 reverses comparisons. Negation lives entirely in the simulation proof. -/
 namespace AlgorithmAnalysis.Dual
 open AlgorithmAnalysis.RAM Function
@@ -15,17 +15,20 @@ def flip (s : Memory) : Memory := ⟨s.nat,s.natArray,fun x => -s.real x,fun x =
   induction e <;> simp_all [NatExpr.eval,flip]
 
 def good : RealExpr → Bool
-  | .one => false
-  | .add a b => good a && good b
+  | .one | .mul _ _ | .div _ _ => false
+  | .add a b | .sub a b => good a && good b
   | _ => true
 
 theorem real (e : RealExpr) (s : Memory) (h : good e = true) :
     e.eval (flip s) = -e.eval s := by
   induction e with
-  | one => contradiction
+  | one | mul | div => contradiction
   | add a b ha hb =>
     obtain ⟨x,y⟩ := Bool.and_eq_true _ _ |>.mp h
     simp [RealExpr.eval,ha x,hb y,add_comm]
+  | sub a b ha hb =>
+    obtain ⟨x,y⟩ := Bool.and_eq_true _ _ |>.mp h
+    rw [RealExpr.eval,RealExpr.eval,ha x,hb y,neg_sub_neg,neg_sub]
   | get => simp only [RealExpr.eval,nat]; rfl
   | zero => simp [RealExpr.eval]
   | reg => rfl

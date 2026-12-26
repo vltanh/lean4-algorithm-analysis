@@ -14,7 +14,7 @@ def nat : NatExpr → ℕ
 def real : RealExpr → ℕ
   | .zero | .one | .reg _ => 1
   | .get _ i => nat i + 1
-  | .add i j => real i + real j + 1
+  | .add i j | .sub i j | .mul i j | .div i j => real i + real j + 1
 def test : Test → ℕ
   | .natLt i j | .natEq i j => nat i + nat j
   | .realLt i j => real i + real j

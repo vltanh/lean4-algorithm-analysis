@@ -25,6 +25,9 @@ instance : Coe String RealExpr := ⟨.reg⟩
 scoped notation:max a:max "⟪" i "⟫" => NatExpr.get a i
 scoped notation:max a:max "⟪" i "⟫ᵣ" => RealExpr.get a i
 scoped infixl:65 " +ᵣ " => RealExpr.add
+scoped infixl:65 " -ᵣ " => RealExpr.sub
+scoped infixl:70 " *ᵣ " => RealExpr.mul
+scoped infixl:70 " /ᵣ " => RealExpr.div
 scoped infix:50 " <ₙ " => Test.natLt
 scoped infix:50 " =ₙ " => Test.natEq
 scoped infix:50 " <ᵣ " => Test.realLt

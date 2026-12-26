@@ -41,6 +41,9 @@ inductive RealExpr
   | reg (x : String)
   | get (a : String) (i : NatExpr)
   | add (e e' : RealExpr)
+  | sub (e e' : RealExpr)
+  | mul (e e' : RealExpr)
+  | div (e e' : RealExpr)
 
 /-- The value of an expression. -/
 noncomputable def RealExpr.eval (s : Memory) : RealExpr → ℝ
@@ -49,6 +52,9 @@ noncomputable def RealExpr.eval (s : Memory) : RealExpr → ℝ
   | reg x => s.real x
   | get a i => s.realArray a (i.eval s)
   | add e e' => e.eval s + e'.eval s
+  | sub e e' => e.eval s - e'.eval s
+  | mul e e' => e.eval s * e'.eval s
+  | div e e' => e.eval s / e'.eval s
 
 /-- The tests: comparisons of two numbers. -/
 inductive Test
