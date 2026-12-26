@@ -1,0 +1,132 @@
+\section{Trails, permutations and assignments}\label{sec:trails}
+
+\subsection{Using each arc once}
+For a directed multigraph keep the unused arc identities $E$.
+At vertex $x$ choose an unused outgoing arc $e=xy$. Recurse at $y$
+on $E\setminus\{e\}$, obtaining $P$ and a residual list, then
+at $x$ on that residual list, obtaining $Q$. Return $QeP$ and the
+final residual list. With no choice, return the empty trail and
+the unchanged list. This is the splicing rule of Hierholzer's
+algorithm~\cite{hierholzer}.
+
+\begin{prop}\label{prop:euler}
+There is a trail using all arc identities from $s$ to $t$ exactly
+when every tail is reachable from $s$ and
+\[
+       d^+(x)+\mathbf1_{\{x=t\}}
+          = d^-(x)+\mathbf1_{\{x=s\}}\qquad\text{for all }x.
+\]
+On such an input the recursion returns one. On arbitrary input the
+solver at a prescribed start accepts exactly when the residual
+list is empty and the returned identities form a composable chain
+starting there. The number of requests
+for a next arc is $2u+1$ where $u$ arcs have been used, hence
+$2m+1$ on success.
+\end{prop}
+\begin{proof}
+The identities in the result and the residual list always permute
+the input. A trail gives the balance equations by cancellation and
+reaches every tail. Conversely, removing $e$ leaves the balance
+from $y$ to the required end. A call with balanced endpoints but
+no outgoing choice must already be at its end. By induction the
+first subcall consumes a trail to the end, leaving a circulation.
+The second subcall therefore yields a circuit at $x$, so the splice
+has the required endpoints. The residual list contains no outgoing
+arc at any visited vertex, by induction on the same calls. A path
+from the start to the tail of an unused arc would have a first
+unused outgoing arc at a visited vertex. This proves exhaustion.
+An empty call makes one request. Each used arc creates two subcalls,
+giving $2u+1$. Finding and erasing arc identities and concatenating
+lists are uncharged. The final validation is uncharged as well.
+\end{proof}
+\src{Tours.work, run\_complete, trail\_iff, euler\_iff, solve\_spec}
+
+\subsection{Using each vertex once}
+For a prescribed start, search permutations of the other $n-1$
+vertices. An extension is permitted exactly on an arc from the
+current vertex. A final test accepts a path, or checks the return
+arc for a circuit. The output omits the repeated start. In particular
+a circuit on one vertex requires a loop. Induction on the remaining
+vertices identifies feasible leaves with Hamiltonian witnesses.
+A failed search excludes all such witnesses.
+
+For $j$ remaining elements the cost is at most
+\[
+       P(0)=1,\qquad P(j+1)=(j+1)(1+P(j)),\qquad
+       j!\le P(j)\le 4j!-2 .
+\]
+Each candidate pays for a trial and at most one recursive call.
+The factorial bounds follow by induction, checking $j=0,1$
+directly. If every vertex has every possible successor except
+the start, all extensions succeed and every circuit test fails.
+This attains $P(n-1)$ exactly. The measure counts the tests, including
+the terminal test, independently of list erasure and membership costs.
+\src{Permute.Rule.solve\_spec, Rule.exhaustive, factorial\_lower,
+budget\_slack, Hamilton.solve\_spec, Hamilton.sharp}
+
+\subsection{Finite domains and conflicting pairs}
+Let $a_1,\ldots,a_n$ enumerate variables and $D_i$ be a list of
+choices for $a_i$. Try the choices in order, stopping at the first
+successful leaf. An extension may fail immediately or update an
+arbitrary state. A terminal predicate decides acceptance. A forward
+invariant proves the postcondition on success. Conversely, to show
+that a solution prevents failure, maintain a partial state compatible
+with it along some branch at each variable. For a test on partial
+maps require every restriction of every total map passing the terminal
+test to pass the same test, even for maps outside the listed domains.
+Assigning a value at every variable yields a total map at a successful
+leaf, including the empty map for an empty variable set.
+
+With a unit per attempted extension or terminal test the full
+budget is $B_{n+1}=1$, $B_i=|D_i|(1+B_{i+1})$. Induct on the suffix
+of variables, summing the costs of the failed prefix of candidates
+and, on success, that of the first successful candidate. The full
+budget is attained when all extensions are available and every
+terminal test fails. For a uniform alphabet of size $m$ write
+$B_m(n)$ for this bound on $n$ variables. For $m\ge2$ it lies
+between $m^n$ and $3m^n-2$.
+\src{Assign.Rule.run\_spec, Rule.sound, Rule.complete, Rule.exhaustive,
+Assign.Problem.solve\_spec, Assign.Binary.solve\_spec}
+
+Apply this argument to pairwise constraints. A partial assignment
+checks a pair as soon as both values are present, including pairs
+of a variable with itself. Thus a detected violation persists
+on completion. The following predicates give witnesses on success
+and prove nonexistence on failure.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{.25\linewidth}p{.68\linewidth}@{}}
+\toprule
+Problem & Variables and constraints\\
+\midrule
+Coloring & One color per vertex. Adjacent vertices have distinct colors.\\
+Clique of size $q$ & The $q$ positions must map to pairwise adjacent vertices.\\
+Embedding & Map pattern vertices injectively to the host, preserving arcs. Induced embeddings preserve absence as well.\\
+Graph isomorphism & An induced embedding between graphs of equal order is bijective.\\
+Queens & Choose a column in each row. Columns, sums and differences of the coordinates must be distinct.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Coloring and clique use the undirected support without loops.
+Embedding keeps orientations and loops. The search for $q$ positions
+in an $n$-vertex host costs at most $B_n(q)$ tests, excluding work
+inside a test. Taking a graph complement converts the clique
+condition to independence.
+
+\subsection{Optimizing by a decision oracle}
+The existence of a coloring is monotone in the palette size.
+The absence of a clique of size $j+1$ is monotone in $j$. Bisect
+the corresponding thresholds in $[0,n]$, using that $n$ is a feasible
+endpoint. At most $\lceil\log_2(n+1)\rceil$ calls suffice, with at
+most $B_n(n)$ tests per call. At $n=0$ there are no calls. These
+bounds apply to the chromatic number, clique number and independence
+number. The complement of every independent set is a vertex cover,
+and conversely. Subtracting the independence number from $n$
+therefore gives the minimum vertex cover size. In particular
+the size of the greedy cover of Theorem~\ref{thm:pair} lies between
+this value and twice this value.
+\src{Boundary.minimum, Coloring.color\_spec, chromatic\_spec,
+Clique.find\_spec, number\_spec, independence\_spec, vertexCover\_spec,
+greedy\_bounds, Embedding.embed\_spec, isomorphism, Queens.solve\_spec}

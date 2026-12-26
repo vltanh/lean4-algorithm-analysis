@@ -1,0 +1,93 @@
+\section{Subsequences and pattern occurrences}\label{sec:patterns}
+
+\subsection{Longest increasing subsequences}
+For every attainable positive length $j$, store the least possible
+last element $a_j$ of a strictly increasing subsequence of that length.
+This is the minimum-tail version of patience sorting~\cite{patience}.
+The returned length is an optimum. The entries themselves need not
+occur in subsequence order.
+
+\begin{theorem}\label{thm:lis}
+Let $n$ be the length of the input and $k$ the length of its longest
+strictly increasing subsequence. With $L$ as in
+Section~\ref{sec:sorting} and $B(k)=\sum_{j=1}^k L(j)$, the number
+$c$ of boundary probes satisfies
+\[
+            B(k)+n-k\ \le\ c\ \le\ B(k)+(n-k)L(k+1).
+\]
+Both bounds are attained at every feasible pair $(n,k)$.
+\end{theorem}
+\begin{proof}
+A subsequence of length $j$ with last element at most $b$ exists
+exactly when $a_j$ is defined and $a_j\le b$. Dropping the last
+element shows that the defined entries are strictly increasing.
+On receiving $x$, the lengths extendible by $x$ are zero and the
+indices with $a_j<x$. Hence binary search for the first $a_j\ge x$
+finds the only entry to replace, appending $x$ if the search falls
+off the end. This proves the invariant by induction. Each increase to
+length $j$ is an all-false search on $j-1$ entries and costs $L(j)$.
+A replacement costs at least one and at most $L(k+1)$ probes. For
+$k>0$ start with a strictly increasing list of length $k$. Extra copies
+of the first entry at the beginning force one probe per replacement.
+Extra copies of the last entry at the end force a search for the last
+position, which takes $L(k+1)$ probes by the midpoint recurrence.
+The empty list realizes the remaining case.
+\end{proof}
+\src{Subsequence.Minimal.update, tails\_spec, lis\_spec, lis\_fixed,
+repeat\_first, repeat\_last}
+
+\subsection{Exact pattern matching}
+For a pattern $p$ and a text $t$ write $m=|p|$ and $n=|t|$. A
+border of a nonempty word is a proper prefix which is also a suffix,
+possibly empty. The failure table at position $j-1$ stores the longest
+border length of the prefix of length $j$. The following form of
+Knuth--Morris--Pratt~\cite{kmp} uses the border itself at a failure,
+without skipping borders on the basis of their next character.
+
+\begin{theorem}\label{thm:kmp}
+The output lists in increasing order all $i\in[0,n]$ such that $p$
+is a suffix of $t[0,i)$. This includes overlapping occurrences.
+Counting character comparisons during both construction and scanning,
+the maximum over alphabets containing distinct $x,y,z$ is
+\[
+ C(m,n)=
+ \begin{cases}
+    0 & m=0,\\
+    n & m=1,\\
+    2m-3+(2n-1)_+ & m\ge2.
+ \end{cases}
+\]
+The upper bound holds for every alphabet.
+\end{theorem}
+\begin{proof}
+Let $q$ be the greatest prefix length matched at the current end of
+the text. Every shorter candidate is a border of this prefix. At a
+mismatch, following the failure link therefore discards no extendible
+candidate. After a full match of a nonempty pattern, processing the next
+character first follows the same link without a comparison. After processing the next symbol, the greatest
+matched length $q'$ is $m$ exactly at an occurrence. During table
+construction the same proof applies with the additional restriction
+that the border must be proper. When $m=0$ every boundary qualifies,
+including zero.
+
+A transition making $c$ comparisons satisfies $c+q'\le q+2$.
+Each failed attempt above zero consumes at least one unit of matched
+length. The successful comparison can increase that length by one.
+The final symbol of a nonempty run costs at most $q+1$, since no
+position is tried twice. Summing from zero thus charges at most
+$(2s-1)_+$ for $s$ symbols. Construction handles $(m-1)_+$ symbols
+after initializing the first entry, and scanning handles $n$.
+For a singleton pattern each symbol costs exactly one.
+
+For $m\ge2$ use $p=x^{m-1}y$. The constant prefix has successive
+border lengths $0,1,\ldots,m-2$. The final mismatch brings the
+construction cost to $2m-3$. For $n>0$ take $t=x^{n-1}z$.
+Each $x$ either increases the match by one at cost one or leaves it
+at $m-1$ at cost two. Thus $c+q'=q+2$ on every such step. The
+last symbol fails at all $q+1$ candidates, giving $2n-1$ comparisons
+in the scan. An empty text incurs only the construction charge.
+\end{proof}
+List indexing, updates to the failure table and construction of the
+output lists are outside these comparison counts.
+\src{Pattern.advance\_below, build\_bound, scan\_from, kmp\_iff,
+kmp\_empty, kmp\_single, kmp\_joint, kmp\_worst\_le, kmp\_worst\_attained}

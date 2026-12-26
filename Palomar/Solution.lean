@@ -1,220 +1,144 @@
 module
-public import GraphRAM
+public import AlgorithmAnalysis.Profile
 
-/-! # Proofs of the graph algorithm specifications -/
+/-! # Joint cost bounds and local certificates -/
 
 @[expose] public section
+open Finset AlgorithmAnalysis AlgorithmAnalysis.Profile
 
-namespace GraphRAMChallenge
-open Nagamochi1992 SW Dijkstra
+namespace CostChallenge
+section Orders
+variable {P : Type} [PartialOrder P]
 
-/-- Shortest walks with any source mask and any compatible signed reweighting. -/
-theorem multisource :
-    ∃ P : Program, ∀ (G : Graph) (s : Memory), Input G s →
-      ∃ k t, Runs P s k t ∧ k ≤ 303*G.m + 265*G.n + 92*(G.n*Nat.log 2 G.n) + 39 ∧
-      ∀ c h : ℕ → ℝ, (∀ i < G.m, G.wt i = h (G.src i) + c i - h (G.dst i)) →
-        ∀ v < G.n,
-        (t.realArray "r" v < t.real "D" ↔ ∃ u L, sources s u ∧ SignedWalk G c u v L) ∧
-        (t.realArray "r" v < t.real "D" → ∃ u L, sources s u ∧ SignedWalk G c u v L ∧
-          h u + L = t.realArray "r" v + h v) ∧
-        ∀ u L, sources s u → SignedWalk G c u v L → t.realArray "r" v + h v ≤ h u + L := by
-  refine ⟨Dijkstra.dijkstra, fun G s input => ?_⟩
-  obtain ⟨k, t, run, bound, exactRow⟩ := Dijkstra.verified input
-  exact ⟨k, t, run, bound, fun _ _ eq _ hv => Dijkstra.potential exactRow eq hv⟩
+theorem exposure (U : Finset P) {k : ℕ} (F : Fin k → P → ℕ) (m : ∀ i, Monotone (F i)) :
+    Adequate U F ↔ ∀ x ∈ U, ∃ i, Exposes U (F i) x := by
+  exact adequate_iff m
 
-end GraphRAMChallenge
+theorem width (U : Finset P) (k : ℕ) : Supports U Monotone k ↔ WidthLE U k := by
+  exact monotone_probes U k
 
-namespace GraphRAMChallenge
-open Nagamochi1992 SW Finset
+theorem fixed [DecidableLE P] (A : Finset P) (k : ℕ) :
+    (∃ F : Fin k → P → ℕ, (∀ i, Monotone (F i)) ∧
+      ∀ B, Tests F A B ↔ Covered A B) ↔ (prune A).card ≤ k := by
+  exact fixed_probes A k
 
-/-- A minimum cut in the original vertex names under pairwise capacity symmetry. -/
-theorem globalCut :
-    ∃ P : Program, ∀ (G : Graph) (s : Memory), Input G s → 2 ≤ G.n →
-      (∀ x < G.n, ∀ y < G.n, G.row x y = G.row y x) →
-      ∃ k t, Runs P s k t ∧
-        k ≤ 3*G.n + 4 + ∑ i ∈ range (G.n-1),
-          (299*G.m + 255*(i+2) + 10*G.n + 92*((i+2)*Nat.log 2 (i+2)) + 37) ∧
-        G.Split (marked t) ∧ t.real "opt" = G.cut (marked t) ∧
-        ∀ c, G.Split c → t.real "opt" ≤ G.cut c := by
-  refine ⟨stoerWagner, fun G s input hn sym => ?_⟩
-  obtain ⟨k, t, run, bound, _, result⟩ := SW.verified input hn (G.symmetric_iff.mpr sym)
-  refine ⟨k, t, run, ?_, result⟩
-  unfold SW.time remaining price at bound
+end Orders
+
+section Prices
+variable {I : Type} [Fintype I]
+
+/-- A continuation can inspect the result and return any finite set of extra costs. -/
+theorem contexts {α : Type} (A B : Results I α) :
+    (∀ x ∈ A, ∃ y ∈ B, x.value = y.value ∧ x.cost ≤ y.cost) ↔
+    ∀ K : α → Finset (I → ℕ), ∀ t, observe A K t ≤ observe B K t := by
+  exact contextual_raw
+
+variable [DecidableEq I]
+
+theorem linear (b : I → ℕ) (k : ℕ) :
+    Supports (box b) LinearPrice k ↔
+      ((∀ i, b i ≤ 1) ∧ (middle b).card ≤ k) ∨
+      ∃ i, 2 ≤ b i ∧ (∀ j, j ≠ i → b j ≤ 1) ∧ 2 ^ (bits b).card ≤ k := by
+  rw [linear_box,box_width]
+
+theorem capped (b : I → ℕ) (k : ℕ) :
+    Supports (box b) SingleCap k ↔
+      (∏ i, (b i + 1)) ≤ k + (∑ i, (b i - 1)) + (if b = 0 then 0 else 1) := by
+  rw [single_count,← targets_card]
   omega
 
-end GraphRAMChallenge
+/-- The competitor need not be separable. Its value at zero is retained. -/
+theorem least (b : I → ℕ) (l : List (I → ℕ))
+    (chain : l.Pairwise (· ≤ ·)) (fit : ∀ t ∈ l, t ≤ b) :
+    let p := fee (rates b l)
+    Monotone p ∧ Diminishing p ∧ (∀ t ∈ l, ∀ y, p t ≤ p y → t ≤ y) ∧
+    ∀ f, Monotone f → Diminishing f → (∀ t ∈ l, Exposes (box b) f t) →
+      ∀ y, f 0 + p y ≤ f y := by
+  refine ⟨fee_mono _,(rates_falling b l).diminishing,?_,?_⟩
+  · intro t ht y le
+    rw [rates_clip fit y] at le
+    exact (rates_expose chain fit t ht _ (mem_box.mpr inf_le_right) le).trans inf_le_left
+  · intro f m d ok y
+    rw [rates_clip fit y]
+    exact (fee_minimum chain fit m d ok _ inf_le_right).trans (m inf_le_left)
 
-namespace GraphRAMChallenge
-open Repair
+theorem magnitude (b : I → ℕ) (l : List (I → ℕ))
+    (chain : l.Pairwise (· ≤ ·)) (fit : ∀ t ∈ l, t ≤ b) :
+    let p := fee (rates b l)
+    p b + 1 ≤ digits 0 l ∧ digits 0 l ≤ 2 ^ total b ∧
+    ((∀ i, b i ≤ 1) → p b + 1 = digits 0 l) ∧
+    (p b + 1 = 2 ^ total b ↔ (∀ i, b i ≤ 1) ∧ UnitSteps 0 b l) := by
+  have low : ∀ t ∈ l, (0 : I → ℕ) ≤ t := fun _ _ _ => Nat.zero_le _
+  refine ⟨?_,?_,?_,fee_bits_eq_iff chain fit⟩
+  · simpa [fee] using rates_digits chain fit low
+  · simpa [total] using digits_le chain fit low
+  · intro h
+    simpa [fee] using bits_digits chain fit low h
 
-/-- The next layer suffices. Some simple graph forces its full cost. -/
-theorem simpleRepair {n k a : ℕ} (hn : 2 ≤ n) (ha : a ≤ k+1) (an : a < n) :
-    (∀ B l, MA n B → mincut n l B → min l (k+1) = a →
-      Fixes n k B (keep B (k+1)) ∧ extra n k B (keep B (k+1)) ≤ cost n k a) ∧
-    ∃ B, MA n B ∧ mincut n a B ∧ mincut n (min a k) (keep B k) ∧
-      ∀ A, Fixes n k B A → extra n k B A = cost n k a := by
-  exact ⟨fun _ _ order cut eq => eq ▸ Repair.upper order cut, (Repair.sharp hn ha an).2⟩
+theorem prices (b : I → ℕ) (k : ℕ) :
+    Supports (box b) (fun f => Monotone f ∧ Diminishing f) k ↔ (middle b).card ≤ k := by
+  exact diminishing_count b k
 
-end GraphRAMChallenge
+theorem limited (b : I → ℕ) (r k : ℕ) : Supports (box b) (Limited b r) k ↔ Fits b r k := by
+  exact limited_iff b r k
 
-namespace GraphRAMChallenge
-open Multi
+theorem extremes (b : I → ℕ) (r k : ℕ) :
+    ((∃ j, Supports (box b) (Limited b r) j) ↔ total b ≤ r) ∧
+    (Supports (box b) (Limited b (2^total b - 1)) k ↔ (middle b).card ≤ k) := by
+  exact ⟨ceiling_iff b r,limited_width b k⟩
 
-/-- Parallel copies have distinct IDs. The worst minimum cost is sharp for every cap. -/
-theorem parallelRepair {n k a : ℕ} (hn : 2 ≤ n) (ha : a ≤ k+1) :
-    (∀ (G : Scan n) l, conn G (graph G) l → min l (k+1) = a →
-      Good G k (pre G (k+1)) ∧ (pre G (k+1) \ pre G k).card ≤ cost n k a) ∧
-    ∃ G : Scan n, conn G (graph G) a ∧ ∀ A, Good G k A → cost n k a ≤ (A \ pre G k).card := by
-  exact ⟨fun G _ cut eq => eq ▸ Multi.upper G hn cut, (Multi.sharp hn ha).2⟩
+theorem tradeoff (b : I → ℕ) (r k : ℕ) (small : ∀ i, b i ≤ 1)
+    (h : Supports (box b) (Limited b r) k) :
+    2 ^ total b ≤ 1 + k * Nat.log 2 (r+1) ∧
+    (k = (middle b).card → (total b / 2 + 1) * (total b - total b / 2 + 1) ≤ r + 1) := by
+  exact ⟨count_range small h,by rintro rfl; exact width_range small h⟩
 
-end GraphRAMChallenge
+theorem saturation (b : I → ℕ) :
+    (∀ f, Saturated b f → Diminishing f → f 0 + (∏ i, (b i + 1)) ≤ f b + 1) ∧
+    ∀ axes : List I, (∀ i, b i ≠ 0 → i ∈ axes) →
+      let p := price (Saturated.positional b axes)
+      Saturated b p ∧ Diminishing p ∧ p b + 1 = ∏ i, (b i + 1) := by
+  refine ⟨fun _ sat d => sat.lower d,?_⟩
+  intro axes cover
+  obtain ⟨sat,eq⟩ := Saturated.positional_spec axes cover
+  exact ⟨sat,Saturated.linear_dr _,eq⟩
 
-namespace GraphRAMChallenge
-open GraphRAM.Bucket
+theorem rigidity (b : I → ℕ) (f : (I → ℕ) → ℕ) (sat : Saturated b f) (d : Diminishing f) :
+    (f 0 + (∏ i, (b i + 1)) = f b + 1 → Set.InjOn f (box b)) ∧
+    (f 0 + (∏ i, (b i + 1)) = f b + 1 ↔
+      ∃ axes, axes.Nodup ∧ (∀ j, j ∈ axes ↔ 0 < b j) ∧
+        ∀ x ≤ b, f x = f 0 + price (Saturated.positional b axes) x) := by
+  exact ⟨sat.inj d,sat.optimal d⟩
 
-/-- Exact binary distances, removals, arc visits and bounds on shifts and peak occupancy. -/
-theorem traversal {n : ℕ} (G : Net n) (S : List (Fin n)) :
-    let d := (run G S).1
-    Exact G S d ∧ ∃ p e v j m, Ledger G 0 (Vector.replicate n none) S [] d p e v j m ∧
-      p = S.length + e ∧ e = visited G d ∧ e ≤ arcs G ∧
-      v ≤ e ∧ j ≤ v ∧ m ≤ p ∧ p+j ≤ 2*(S.length+arcs G) := by
-  exact ⟨verified G S, work G S⟩
+end Prices
 
-end GraphRAMChallenge
+section Executions
+open AlgorithmAnalysis.Profile.System
+variable {S I : Type}
 
-namespace GraphRAMChallenge
-open GraphRAM.Bucket GraphRAM.Search
+theorem ranked (M : AlgorithmAnalysis.Profile.System S I) (F : Table S I) :
+    M.Exact F ↔ ∃ r, M.Certificate F r ∧
+      ∀ s, ∀ v ∈ F s, M.Run s (r s v) v ∧ ∀ k, M.Run s k v → r s v ≤ k := by
+  exact ⟨fun h => h.ranked,fun ⟨_,c,_⟩ => c.exact⟩
 
-/-- One key per strongly connected component, monotone along paths. -/
-theorem components {n : ℕ} (a : Row n) (x y : Fin n) :
-    (number a x = number a y ↔ Path a x y ∧ Path a y x) ∧
-    (Path a x y → number a x ≤ number a y) := by
-  exact ⟨number_iff, number_mono⟩
+theorem shortRanks [Fintype S] (M : AlgorithmAnalysis.Profile.System S I) (F : Table S I) :
+    M.Exact F ↔ ∃ r, M.Certificate F r ∧ ∀ s, ∀ v ∈ F s, r s v < Fintype.card S := by
+  exact exact_bounded_iff M F
 
-end GraphRAMChallenge
+/-- Horizon k includes all successful runs with fewer than k transitions. -/
+theorem horizons [Fintype I] {n : ℕ} (N : Network n I) :
+    let M := N.system
+    ∃ F G, M.Through n F ∧ M.Through (n+1) G ∧ ∀ s,
+      ((∀ t, M.Reaches s t → F t = G t) ↔ ∀ i, ¬ M.Unbounded s i) ∧
+      (∀ J : I → Prop, (∀ t, M.Reaches s t → ∀ v ∈ G t, ∃ w ∈ F t, ∀ i, J i → v i ≤ w i) ↔
+        ∀ i, J i → ¬ M.Unbounded s i) ∧
+      ∀ i, (M.Pump s i ↔ M.Unbounded s i) ∧
+        ((∀ t, M.Reaches s t → score (· i) (G t) ≤ score (· i) (F t)) ↔ ¬ M.Unbounded s i) := by
+  refine ⟨_,_,N.through n,N.through (n+1),fun s => ⟨N.stable_all s,?_,
+    fun i => ⟨N.pump_iff s i,N.stable_one s i⟩⟩⟩
+  intro J
+  simp_rw [← N.pump_iff]
+  exact N.stable_on s J
 
-namespace GraphRAMChallenge
-open GraphRAM.Bucket GraphRAM.Search
-
-/-- Exact criterion for attaining the worst total number of stack pops. -/
-theorem closureCost {n : ℕ} (a : Row n) :
-    let G : Net n := ⟨a, fun _ => []⟩
-    allPops G ≤ n * (1 + arcs G) ∧
-    (allPops G = n * (1 + arcs G) ↔ (∀ x, a x = []) ∨ (∀ i x, Path a i x)) := by
-  intro G
-  obtain ⟨_, _, _, _, _, _, _, bound⟩ := allPops_work G
-  exact ⟨bound, closure_work_eq_iff a⟩
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Bucket GraphRAM.Search
-
-/-- The residual vertices of source deletion are precisely those downstream of a cycle. -/
-theorem blocked {n : ℕ} (a : Row n) (v : Fin n) :
-    v ∈ (kahn a).2 ↔ ∃ x y, y ∈ a x ∧ Path a y x ∧ Path a x v := by
-  exact kahn_blocked a v
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Closure GraphRAM.MatrixRAM
-
-/-- The program computes all integer threshold tests from arbitrary scratch pages. -/
-theorem matrixTime {n : ℕ} (g : Input n) (b : Bank) (u v : Table n) :
-    (program g b u v).2 = 11*n^3 + 10*n^2 + 9*n + 4 ∧ ∀ x y z,
-      le (read (program g b u v).1 x y) z ↔ ∃ w ≤ z, Walk g x y w := by
-  exact GraphRAM.MatrixRAM.verified g b u v
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Closure GraphRAM.MatrixRAM
-
-/-- Bellman–Ford agrees with the matrix program and detects every affected destination. -/
-theorem signedPaths {n : ℕ} (g : Input n) (s y : Fin n) (b : Bank) (u v : Table n) :
-    bellmanFord g s y = read (program g b u v).1 s y ∧
-    (bellmanFord g s y = Cost.neg ↔
-      ∃ p a d c, Walk g s p a ∧ Walk g p p c ∧ c < 0 ∧ Walk g p y d) := by
-  rw [(GraphRAM.MatrixRAM.run g b u v).1]
-  exact ⟨congrFun (bellmanFord_eq_floyd g s) y, bellmanFord_neg_iff g s y⟩
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Closure
-
-/-- The computed potential is feasible exactly when all closed walks are nonnegative. -/
-theorem johnsonPotential {n : ℕ} (g : Input n) :
-    feasible g (potential g) ↔ ∀ p c, Walk g p p c → 0 ≤ c := by
-  exact potential_feasible_iff g
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Forest
-
-/-- Threshold dominance against spanning lists and simultaneous monotone optimality. -/
-theorem kruskal {n m : ℕ} (G : Graph n m) :
-    Spanning G (kruskal G) ∧
-    (∀ q, Spans G q → ∀ z, heavy G z (kruskal G) ≤ heavy G z q) ∧
-    ∀ q, Spanning G q → ∀ f : ℤ → ℤ, Monotone f → total G f (kruskal G) ≤ total G f q := by
-  exact ⟨(minimum G).1, (minimum G).2, fun _ h => optimal G h⟩
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Flow
-
-/-- The augmentation counter is bounded by both the cut value and the remaining potential. -/
-theorem shortestAugmentations {n : ℕ} (c : Mat n) (s t : Fin n)
-    (nonneg : ∀ i j, 0 ≤ c i j) (st : s ≠ t) :
-    let r := shortestFlow c s t
-    Optimal c s t r.1 ∧ r.2 ≤ min (budget c s t) (cut c r.1.side).toNat := by
-  exact edmonds_karp nonneg st
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Matching
-
-/-- A cover and a list of possibly overlapping sets bound every matching. -/
-theorem matchingBound {n : ℕ} (g : Graph n) (m : Edges n) (u : SetV n) (b : List (SetV n))
-    (hm : Valid g m) (hc : Covers g u b) : m.card ≤ u.card + price b := by
-  exact duality hm hc
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM.Matching
-
-/-- A maximal matching and a vertex cover with simultaneous approximation guarantees. -/
-theorem greedyPair {n : ℕ} (g : Graph n) :
-    let m := (greedy g).1
-    let u := (greedy g).2
-    Valid g m ∧ u = endpoints m ∧ Cover g u ∧ u.card = 2 * m.card ∧
-      (∀ r, Valid g r → r.card ≤ 2 * m.card) ∧
-      (∀ s, Cover g s → u.card ≤ 2 * s.card) := by
-  have h := greedy_spec g
-  generalize greedy g = r at *
-  cases r
-  exact h
-
-end GraphRAMChallenge
-
-namespace GraphRAMChallenge
-open GraphRAM GraphRAM.Measured
-
-/-- A potential argument for a sequence of measured updates. -/
-theorem amortized {u σ α : Type} (step : σ → α → Measured u σ) (next : σ → α → σ)
-    (inv : σ → Prop) (potential : σ → Nat) (charge : α → Nat)
-    (localStep : ∀ s a, inv s →
-      (step s a).value = next s a ∧ inv (next s a) ∧
-      (step s a).cost + potential (next s a) ≤ potential s + charge a)
-    (s : σ) (hs : inv s) (l : List α) :
-    (fold step s l).value = l.foldl next s ∧ inv (fold step s l).value ∧
-    (fold step s l).cost + potential (fold step s l).value ≤
-      potential s + (l.map charge).sum := by
-  exact GraphRAM.Measured.amortized step next inv potential charge localStep s hs l
-
-end GraphRAMChallenge
+end Executions
+end CostChallenge

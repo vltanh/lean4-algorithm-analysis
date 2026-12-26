@@ -1,0 +1,78 @@
+\section{Label setting and reweighted distances}\label{sec:setting}
+
+The proof that a minimum label is final can be separated from the
+arithmetic of a distance. Let $L$ be a linear order. Give a vertex
+an initial element of $L$ or an absence mark $\top$. An arc $xy$
+acts by a monotone function $F_{xy}:L\to L$ with
+$a\le F_{xy}(a)$. A route starts at a finite seed and applies the
+arc functions in order. Use $\top$ for the minimum of an empty set.
+
+\begin{theorem}\label{thm:setting}
+Selecting a least pending label and relaxing its outgoing entries
+until no vertex remains gives the minimum attainable label at every
+vertex. Linear minimum selection and relaxation together cost
+$\binom n2+M$ events. On stopping at the selection of $t$, its label
+agrees with that of the full search and the cost is at most
+$\binom n2+M-|a[t]|$.
+\end{theorem}
+\begin{proof}
+Every finite tentative label is attainable. Settled labels are
+minimal, and all offers from settled vertices have been made.
+Consider a route to the next selected vertex. Its first pending
+vertex has a tentative label no larger than the cost of the
+corresponding prefix, by initialization or by monotonicity of the
+offer from the preceding settled vertex. The remaining extensions
+cannot lower that cost. Hence the selected label bounds the route
+from below. This proves minimality before the row is read.
+The selection scans compare against $n-1,n-2,\ldots,0$ other
+entries, including absent labels. A full pass also attempts each
+stored entry once. The stopping pass omits at least the goal row.
+\end{proof}
+\src{Setting.pick\_spec, run\_spec, goal\_spec, all\_spec, goal\_eq\_all}
+
+\subsection{Heuristics and bottlenecks}
+For signed integer weights choose $h$ satisfying
+$h(x)\le w(x,y)+h(y)$ on each arc. Seed $s$ at $h(s)$, with no
+other seeds. Use
+\[
+           F_{xy}(a)=a+w(x,y)+h(y)-h(x).
+\]
+A finite label at $t$ is the cost of a walk plus $h(t)$, by
+telescoping. Subtracting $h(t)$ at selection therefore gives the
+shortest distance. No condition on $h(t)$ is needed. This is the
+consistent-heuristic case of A*~\cite{astar}. Zero heuristic gives
+Dijkstra for nonnegative weights. The count applies to linear
+selection, independently of the heap program of Section~\ref{sec:paths}.
+
+For minimax paths adjoin a bottom value, seed $s$ there and use
+$F_{xy}(a)=\max(a,w(x,y))$. The selected value is at most $z$
+precisely when the target is reachable using only arcs of weight at
+most $z$. The bottom allows the empty walk even if every edge weight
+is negative. Unreachable vertices retain $\top$.
+\src{Setting.heuristic\_route, astar\_spec, dijkstra\_spec, astar\_eq\_floyd,
+consistent\_iff\_feasible, bottleneck\_spec, bottleneck\_minimax\_iff}
+
+\subsection{Johnson's algorithm}
+Use the all-zero initial vector and $(n-1)_+$ relaxation passes of
+Section~\ref{sec:passes} to compute $p$. The feasibility scan visits
+every arc and records whether all inequalities $p(y)\le p(x)+w(x,y)$
+hold. It can omit further comparisons after a violation.
+Failure occurs exactly when there is a negative closed walk. Otherwise
+$h=-p$ satisfies the heuristic condition. Run the full search for
+each source, undoing the shift in each row. The matrix equals the
+signed closure of Section~\ref{sec:floyd}. The algorithm returns
+failure on a negative cycle anywhere, including one in a separate
+component.
+
+The exact counter vector, in the order relaxation attempts for $p$,
+arc visits in the feasibility scan and events in the full searches, is
+\[
+     \left((n-1)_+M,\ M,\
+       \mathbf 1_{\{p\text{ feasible}\}}\,n\left(\binom n2+M\right)\right).
+\]
+Here $M$ counts the present entries of the input matrix. Building
+row lists and working with the integers are outside the charge.
+The first coordinates follow by counting whole passes. The last
+is Theorem~\ref{thm:setting} summed over sources.
+\src{AllPairs.prepare\_exact, check\_exact, rows\_exact,
+johnson\_spec, johnson\_none\_iff, johnson\_charge}

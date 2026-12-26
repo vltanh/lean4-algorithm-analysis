@@ -1,0 +1,98 @@
+\section{Components, separations and implications}\label{sec:connect}
+
+An explicit stack makes it possible to inspect the difference between discovery and return. The event $\mathsf{resume}(x,y)$ means that the DFS of the child $y$ has returned to $x$. Tarjan's rule propagates the child's low value on that event. On an edge to an already discovered vertex that is still active, it compares against discovery time~\cite{tarjan}. Kosaraju's implementation instead stores a finishing order and launches another search on the transposed graph.
+
+\subsubsection*{Checking component labels}
+Theorem~\ref{thm:bucket} yields a decision procedure for the inductively defined path relation $R$. The checker accepts labels $b$ if, for every pair,
+\[
+   b(x)=b(y)\quad\Longleftrightarrow\quad R(x,y)\land R(y,x).
+\]
+On disagreement the total interface returns the mutual-reachability relation directly. This gives a verified equivalence relation regardless of the numbering of components. For undirected inputs both directions of each edge are inserted. A directed cycle is recognized by an arc $x\to y$ with $R(y,x)$. A proposed topological order must be a permutation and put the tail of every arc strictly before its head. Strict increase along paths rules out cycles, including loops.
+
+\subsubsection*{Vertex and edge deletions}
+The low-link implementation has separate parent \emph{edge} and discovery fields. With two parallel edges between $x$ and $y$, only one is the parent edge. Ignoring both could lead to a false bridge. Write $R_{-e}$ and $R_{-v}$ for reachability after omitting one edge index or every edge incident to $v$. The verified answers are as follows.
+\begin{itemize}
+\item An edge $xy$ is a bridge exactly when $\neg R_{-e}(x,y)$.
+\item A vertex $v$ separates a previously connected pair exactly when some $x,y\ne v$ satisfy $R(x,y)$ and $\neg R_{-v}(x,y)$.
+\item For loopless inputs, the edge-block criterion compares the surviving endpoints of two edges after every vertex deletion. Choose the first endpoint unless deleted, then the other. The endpoints must stay connected for every deletion. A bridge forms its own block.
+\end{itemize}
+The block specification uses this deletion criterion directly.
+The procedure \code{Lowlink.solve} compares a proposed answer
+with the deletion tests and falls back on their results. A separate equivalence to a maximal-subgraph definition is outside the proof. As with component labels, the reference checks can cost many traversals.
+
+\subsubsection*{Applications}
+For bipartiteness an edge flips parity. A path from one copy of a vertex to its opposite copy contradicts a proper coloring. For 2-SAT~\cite{aspvall}, put both implications of each binary clause into the implication graph. A truth assignment must respect every implication and give complementary literals opposite truth values. Mutual reachability of complementary literals rules it out. Directed Euler trails use a permutation of input arc indices and an endpoint check at every step.
+\src{Search.reach\_iff, Search.scc\_verified, Lowlink.correct, Lowlink.solve, Search.odd, Search.conflict}
+
+\subsection{Component order, parity and satisfiability}\label{sec:rank}
+
+Consider a graph with two isolated vertices. Each has exactly one predecessor when we include the vertex itself. Counting predecessors alone would give both vertices the same number. For a directed path, on the other hand, the counts strictly increase. The following construction retains this increase and separates unrelated components.
+
+For each vertex $x$ compute $A_x=\{u:R(u,x)\}$ from the reflexive transitive closure. Let $i_x$ be the first index of $A_x$ in the list $A_0,\ldots,A_{n-1}$, starting at zero. Define
+\[
+                    k(x)=(n+1)|A_x|+i_x .
+\]
+\begin{theorem}[Component order]\label{thm:number}
+If $R(x,y)$ then $k(x)\le k(y)$. Equality holds for a pair of vertices exactly when they belong to the same strongly connected component. Sorting vertices by this key gives a topological order exactly when the graph has no directed cycle.
+\end{theorem}
+\begin{proof}
+Concatenation gives $A_x\subseteq A_y$ along a path. A strict increase of cardinality outweighs every possible index difference. Equal keys give equal sizes, then equal first indices, hence identical sets. Each vertex belongs to its own set, so equality of sets implies paths in both directions. The converse follows from the two inclusions. On an acyclic graph every arc therefore strictly increases the key. A directed cycle prevents any strictly increasing order.
+\end{proof}
+
+\subsubsection*{Bipartiteness}
+Replace each vertex by two copies $x^0,x^1$. For each edge $xy$ connect $x^0$ to $y^1$ and $x^1$ to $y^0$ in both directions. If no vertex has a path between its two copies, assign color one just when $k(x^0)<k(x^1)$. The keys at the other endpoint occur in reverse order. Conversely a proper coloring, flipped on the second copy, is constant on every lifted path. This excludes a path between opposite copies.
+
+\subsubsection*{Binary clauses}
+For a clause $i\lor j$, insert $\bar i\to j$ and $\bar j\to i$. A repeated literal gives a unit clause. We prove that the resulting implication models restrict to exactly the satisfying assignments of the input list. If no literal shares a component with its complement, make $i$ true when $k(\bar i)<k(i)$. For an implication $i\to j$ with $i$ true,
+\[
+            k(\bar j)\le k(\bar i)<k(i)\le k(j),
+\]
+so $j$ is true. Conflict within a component rules out every assignment. Even an arbitrary supplied complement map $b$ can be handled by encoding $x_{b(i)}=\neg x_i$ with two clauses. This key construction computes all reachability rows. The key of Theorem~\ref{thm:componentkey} suffices for the same comparisons, using the stack budget of the two passes.
+\src{Search.number\_iff, Search.sorted\_iff, Search.proper\_iff, Search.satisfiable\_iff,
+Search.holds\_iff, Search.restrict\_model, Search.encode\_iff}
+\subsection{Assumptions and the nearest satisfying model}
+With the component order of Theorem~\ref{thm:componentkey}, the
+literal comparison and the comparison on the parity lift give
+direct procedures for 2-SAT and bipartiteness. Both use $4N+M+D$
+pops on the constructed graph with $N$ vertices, $M$ stored arcs
+and $D$ distinct pairs. These bounds do not include forming the
+implications or building the lift.
+
+Suppose a truth assignment $p$ already satisfies the implications
+and the complementation law. Assume $\bar{\bar x}=x$ and
+$x\to y$ implies $\bar y\to\bar x$. A list $S$ gives literals
+that must become true. Write $U$ for all vertices reachable from
+$S$ and $\bar U$ for their complements.
+
+\begin{theorem}\label{thm:nearest}
+There is a model satisfying the assumptions if and only if no
+$x,y\in S$ admit a path from $x$ to $\bar y$. If feasible, setting
+$U$ true and $\bar U$ false, with all other values taken from $p$,
+gives the unique model closest to $p$ in Hamming distance on literals among the
+models satisfying the assumptions. A multisource traversal costs
+exactly $|S|+\sum_{x\in U}|a[x]|$ pops, counting repeated starts.
+\end{theorem}
+\begin{proof}
+A conflict forces a literal and its complement. Conversely,
+$z\in U\cap\bar U$ gives paths $x\leadsto z$ and
+$y\leadsto\bar z$ from assumptions. Reverse and complement the
+latter to get $z\leadsto\bar y$. Thus the two assigned sets are
+disjoint when no conflict exists.
+
+The set $U$ is successor closed and $\bar U$ is predecessor closed.
+For an implication with true antecedent, a forced antecedent forces
+the consequent, and a forced-false consequent would force the
+antecedent false. In the remaining case the original implication
+holds or the consequent has become true. Complementation is preserved.
+Every changed bit is forced in all solutions. A distinct solution
+changes at least one more bit. The traversal identity follows by
+charging a new request for each outgoing entry on the first visit.
+\end{proof}
+For satisfiable input, a literal is forced false precisely when it
+reaches its complement. It is forced true precisely when its
+complement reaches it. Apply the criterion to a single assumption.
+The extension procedure reports failure on conflict. The criterion
+describes what that failure proves.
+\src{Postorder.model\_spec, sat\_spec, twoColor\_spec, consequences\_spec,
+extendModel\_spec, extendModel\_nearest, literal\_forced\_false,
+literal\_forced\_true}

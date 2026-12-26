@@ -1,0 +1,21 @@
+\section{Nagamochi and Ibaraki from arrays to edge marks}\label{sec:ni}
+The separately verified upstream theorems~\cite{up} concern loopless undirected multigraphs with $n\ge2$, including disconnected and edgeless graphs. The endpoint arrays contain names in $[0,n)$ and the edges are numbered in $[0,m)$. Each entry of the capacity array is strictly positive on an input edge. For every valid starting memory, the final array \code{F} marks a minimum edge cut in the original graph.
+
+\begin{theorem}[Verified cut bounds of the upstream development]\label{thm:cuts}
+For real capacities, the program \code{computeMinCut} returns a minimum-capacity cut and its value in time $O(m+pn+n^2\ell(n))$. For unweighted multigraphs, \code{computeConnectivityFast} returns a minimum-cardinality cut and its size in time
+\[
+ O\bigl(1+m+\min\{\lambda n^2,\ pn+n^2\ell(n)\}\bigr).
+\]
+For $k>0$, \code{checkConnectivity} decides $\lambda\ge k$ and returns a minimum cut whenever $\lambda\le k$, in time $O(m+kn^2)$.
+\end{theorem}
+
+\subsubsection*{The capacitated program}
+Parallel edges are grouped by their unordered endpoint pair and their capacities added. The merge itself traverses edge lists using marks indexed by vertices, in $O(m+1)$ time. The resulting network starts with $p$ edges. Later contractions may create parallel edges again, but never increase the number of surviving edge identifiers. The program need not pay a new $O(m)$ pass in each phase.
+
+CAPFOREST repeatedly extracts a vertex of largest total incoming capacity from scanned vertices. When it scans an edge $e$ towards an unscanned vertex, it stores the updated label as $q(e)$. The cut lemma gives a lower bound $q(e)$ on any cut separating the endpoints. Some edge has $q(e)$ at least the current minimum weighted degree $\delta$ whenever the program needs to contract. The singleton attaining $\delta$ is recorded if it improves the incumbent. Any smaller cut survives contraction of this edge. This proves the recurrence behind the loop. A representative array lifts the best side back to the input, and a final pass marks its crossing edges. Each of at most $n$ phases costs $O(p+n\ell(n))$.
+
+\subsubsection*{The unweighted program}
+A bucket scan builds the forest layers once. Set $T=\lfloor p/n\rfloor+\ell(n)+1$. On a connected input the program tries prefix lengths $K=2,4,\ldots$ until the prefix cut has size below $K$ or $K>T$. The work on a prefix is $O(Kn^2)$. The geometric sum is $O(\min\{\lambda,T\}n^2)$. If the final cut is still at least $K$, then $T<K\le\lambda$ and the capacitated fallback fits the budget. The input pass and preliminary connectivity test cost $O(m+1)$, using the immediate answer when $m+1<n$. This early exit is essential when $\lambda=0$.
+
+For example, replacing each edge of a tree by $n^2$ parallel copies makes $m$ cubic while $p=n-1$. A pass over all copies at every contraction would have a quartic upper bound. The verified merge reduces the overall bound to cubic, the order of the input size. The extra pass to recover original edge identities is included.
+\src{theorem5\_1, corollary5\_1, corollary4\_1\_1\quad (upstream)}

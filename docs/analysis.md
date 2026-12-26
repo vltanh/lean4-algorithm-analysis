@@ -1,6 +1,32 @@
-# Proving correctness and cost for a graph algorithm
+# Proving an answer and a cost bound
 
-[Working client](../scripts/Example.lean) · [Public import](../GraphRAM/Analysis.lean) · [Results](results.md)
+[Run the examples](../examples/) · [Algorithms by problem](algorithms.md) · [Results](results.md) · [Theorem index](theorems.md)
+
+Use this library when the claim you need includes a **guarantee for arbitrary inputs**. You specify the operations that matter, prove the answer and the charge together, and use that contract in the next stage. A developer can bound the number of requests sent by a batch. A student can compare two search strategies under the same cost model. A verifier can prove that a program meets every budget in a contract even when its executions make different choices.
+
+| I have… | I need… | Recommended entry point |
+| --- | --- | --- |
+| A familiar problem | A function and a theorem ready to apply | [Catalog](algorithms.md), then the specific module |
+| A new recursive function | One answer and a count of comparisons, visits or calls | [`Measured`](../AlgorithmAnalysis/Core/Cost.lean) and [early exit](../examples/EarlyExit.lean) |
+| Several types of work | Costs that can be repriced independently | [`Joint`](../AlgorithmAnalysis/Core/Joint.lean) and [filtering](../examples/TwoCosts.lean) |
+| Different algorithms giving the same answer | A choice with a predictable budget | [`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) and [preprocessing](../examples/Preprocessing.lean) |
+| A representation with deferred work | A bound on the whole sequence of updates | [Potential and simulation rules](../AlgorithmAnalysis/Core/Ledger.lean) |
+| Multiple possible executions or alternative limits | An exact set of maximal costs | [`Profile`](../AlgorithmAnalysis/Profile.lean) and [budgets](../examples/Budgets.lean) |
+| A graph | Reachability, paths or a weighted scan | [Edge-list example](../examples/Reachability.lean) and [representations](layout.md#choosing-a-representation) |
+
+If the question concerns elapsed seconds, cache misses or allocation by a particular compiler, an abstract comparison count alone cannot answer it. The library's [RAM](../AlgorithmAnalysis/Nagamochi1992/Machine/Basic.lean) and [matrix machine](../AlgorithmAnalysis/Graphs/Paths/MatrixRAM.lean) give instruction bounds for their specified semantics. A separate connection to actual hardware would be required.
+
+## Run a first example
+
+From the repository root with Elan installed, run
+
+```bash
+lake exe cache get
+lake build AlgorithmAnalysis
+lake env lean examples/Start.lean
+```
+
+The [sort example](../examples/Start.lean) prints both a value and a comparison count. The theorem `insertion_spec xs` is a proof. Use `(insertion_spec xs).1` for the bound or `(insertion_spec xs).2` for the answer property. The [examples guide](../examples/README.md) explains the input, output and cost unit of each runnable file.
 
 ## Import from Lake
 
@@ -8,30 +34,104 @@ Use the toolchain in [`lean-toolchain`](../lean-toolchain). In a neighboring pro
 
 ```toml
 [[require]]
-name = "GraphRAM"
-path = "../lean4-graph-ram"
+name = "AlgorithmAnalysis"
+path = "../lean4-algorithm-analysis"
 ```
 
-For a published revision, replace `path` with `git = "https://github.com/vltanh/lean4-graph-ram.git"` and set `rev` to the desired commit. Run `lake update GraphRAM` in the consuming project. An algorithm client imports `GraphRAM.Analysis` or a focused module below. The library has no Palomar import.
+For a published revision, replace `path` with `git = "https://github.com/vltanh/lean4-algorithm-analysis.git"` and set `rev` to the desired commit. Run `lake update AlgorithmAnalysis` in the consuming project. Use `lake build AlgorithmAnalysis` before checking a standalone file with `lake env lean MyFile.lean`. Standard Lean files can copy any complete snippet on this page. In a file starting with `module`, include a `meta import` for modules whose definitions are used in `#eval` or `#guard`, as in the examples. The library has no Palomar import.
 
 | Import | Use |
 | --- | --- |
-| `GraphRAM.Analysis.Cost` | Account for an event type, compose postconditions and prove a fold bound. |
-| `GraphRAM.Analysis.Expansion` | Process a schedule with duplicate requests and a caller-defined row update. |
-| `GraphRAM.Analysis.Traversal` | Count queue events of stack, breadth-first and binary-length search. |
-| `GraphRAM.Analysis.Reachability` | Relate adjacency lists to an arbitrary relation or Mathlib simple graph. |
-| `GraphRAM.Analysis.Relaxation` | Measure an arbitrary relaxation order or combine signed passes and propagation. |
-| `GraphRAM.Analysis.Heap` | Apply the real RAM scan to a key rule and an invariant. |
-| `GraphRAM` | Import the full library, including forests, flows, matching and applications. |
+| `AlgorithmAnalysis` | Use the whole library in a single import. |
+| `AlgorithmAnalysis.Graphs` | Work with traversal, paths, forests, cuts and matchings. |
+| `AlgorithmAnalysis.Sequences` | Search, sort, compare strategies and process strings. |
+| `AlgorithmAnalysis.Structures` | Use queues, counters, trees, heaps and prefix codes. |
+| `AlgorithmAnalysis.Dynamic` | Solve sequence alignment, packing and scheduling problems. |
+| `AlgorithmAnalysis.Profile` | Compare sets of costs, optimize prices or classify finite systems. |
+| `AlgorithmAnalysis.Core` | Import the general rules, budget comparison and finite-state analysis without graph algorithms. |
+| `AlgorithmAnalysis.Graphs.Rules` | Import the core and the graph-specific rules. |
+| `AlgorithmAnalysis.Core.Joint` | Count events separately and charge a monotone price. |
+| `AlgorithmAnalysis.Core.Complexity` | Transfer exact budgets to Mathlib asymptotic bounds. |
+| `AlgorithmAnalysis.Core.Choice` | Choose a strategy and batch inputs under a uniform bound. |
+| `AlgorithmAnalysis.Graphs.Rules.EdgeList` | Convert a list of directed arcs to rows and answer queries. |
+| `AlgorithmAnalysis.Core.Cost` | Account for an event type, compose postconditions and prove a fold bound. |
+| `AlgorithmAnalysis.Graphs.Rules.Expansion` | Process a schedule with duplicate requests and a caller-defined row update. |
+| `AlgorithmAnalysis.Graphs.Rules.Traversal` | Count queue events of stack, breadth-first and binary-length search. |
+| `AlgorithmAnalysis.Graphs.Rules.Reachability` | Relate adjacency lists to an arbitrary relation or Mathlib simple graph. |
+| `AlgorithmAnalysis.Graphs.Rules.Relaxation` | Measure an arbitrary relaxation order or combine signed passes and propagation. |
+| `AlgorithmAnalysis.Graphs.Rules.Heap` | Apply the real RAM scan to a key rule and an invariant. |
+| `AlgorithmAnalysis` | Import the full library, including forests, flows, matching and applications. |
 
-## Start from an existing search
+## Write a measured function
 
-Supply a numbering `e : V ≃ Fin n`. For adjacency lists `a : Bucket.Row n`, prove `Analysis.Represents e a r` by showing that `e y ∈ a (e x) ↔ r x y`. Arbitrary row order, duplicates, directed edges and loops are allowed. If the relation is decidable, `rows e r` constructs rows by enumeration and `rows_spec` discharges the obligation.
+Decide first what a single event is. Suppose a request scans a list of IDs until a match. Charge one equality test for every item inspected. The event type makes this unit visible in signatures. A computation with `pure` returns an answer at zero cost. `Measured.tick` returns its argument and charges one event. The `do` block adds charges on the branch that actually runs.
 
 ```lean
-import GraphRAM.Analysis
+import AlgorithmAnalysis.Core.Cost
 
-open GraphRAM GraphRAM.Analysis
+open AlgorithmAnalysis
+
+inductive Comparison | equality
+
+def contains (key : Nat) : List Nat → Measured Comparison Bool
+  | [] => pure false
+  | x :: xs => do
+    let hit ← Measured.tick Comparison (key == x)
+    if hit then return true
+    contains key xs
+
+#eval contains 7 [7, 2, 7, 3]
+#eval contains 7 [2, 3, 7, 5]
+#guard (contains 7 [2, 3, 5, 8]).cost == 4
+
+theorem contains_spec (key : Nat) (xs : List Nat) :
+    (contains key xs).Ensures xs.length (fun found => found = true ↔ key ∈ xs) := by
+  induction xs with
+  | nil => simp [contains, Measured.Ensures]
+  | cons x xs ih =>
+    by_cases h : key = x
+    · simp [contains, Measured.Ensures, h]
+    · obtain ⟨cost, correct⟩ := ih
+      simp [contains, Measured.Ensures, h, correct, Nat.add_comm, cost]
+```
+
+The first call uses one test, the next uses three. The proof handles both with the same upper bound. In the miss branch, `cost` bounds the recursive call and `correct` says what its answer means. The [complete file](../examples/EarlyExit.lean) derives the exact first-position formula, a batch theorem and a linear asymptotic bound.
+
+To adapt this code, change the input and result types, put `tick` at the operation you want to count and write the postcondition in terms of the original input. Leave costs explicit for expensive helpers. `Measured.pay Comparison k` records $k$ events when you already have a justified count. Mapping an uninstrumented function over the answer is free in this model.
+
+## Start from a graph
+
+For edges numbered by `Fin n` no separate indexing proof is needed. Build rows in the given order. Each occurrence contributes one insertion. Querying a vertex against itself succeeds by the empty path.
+
+```lean
+import AlgorithmAnalysis.Graphs.Rules.EdgeList
+
+open AlgorithmAnalysis.EdgeList
+
+def roads : Edges 4 := [(0, 1), (0, 1), (1, 2)]
+def requests : Edges 4 := [(0, 2), (2, 0), (3, 3)]
+def answer := batch roads requests
+
+#eval answer.report [.insert, .pop]
+#guard answer.value == [true, false, true]
+#guard answer.cost .insert == 3
+#guard answer.cost .pop == 6
+
+example {n : Nat} (es : Edges n) (x y : Fin n) :
+    (reachable es x y).value = true ↔ Path es x y :=
+  (reachable_spec es x y).2
+```
+
+An edge list is directed. For an undirected query include both orientations. The pair `(0,1)` in `roads` occurs twice. The stack processes both copies even though it expands vertex 1 only once. On $m$ edges and $q$ queries, [`batch_spec`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean) gives $m$ row insertions and at most $q(1+m)$ pops. [`batch_exact`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean) identifies the answers and the actual pop sum. Calling `reachable` alone reports the search cost. Allocation and indexing are outside this model.
+
+### Vertices with a different type
+
+Supply a numbering `e : V ≃ Fin n`. For adjacency lists `a : Bucket.Row n`, prove `Bounds.Represents e a r` by showing that `e y ∈ a (e x) ↔ r x y`. Arbitrary row order, duplicates, directed edges and loops are allowed. If the relation is decidable, `rows e r` constructs rows by enumeration and `rows_spec` discharges the obligation.
+
+```lean
+import AlgorithmAnalysis.Graphs.Rules
+
+open AlgorithmAnalysis AlgorithmAnalysis.Bounds
 
 example {V : Type} {n : ℕ} (G : SimpleGraph V) [DecidableRel G.Adj]
     (e : V ≃ Fin n) (x y : V) :
@@ -45,7 +145,7 @@ The budget begins with represented rows. To reuse the rows across many requests,
 
 ## Charge the operations you want to count
 
-[`Measured u α`](../GraphRAM/Analysis/Cost.lean) has a value of type `α` and a natural cost. Pick `u` to name the unit. A binder requires the continuation to use the same unit. Use `reprice` to give an event an explicit price in a target unit.
+[`Measured u α`](../AlgorithmAnalysis/Core/Cost.lean) has a value of type `α` and a natural cost. Pick `u` to name the unit. A binder requires the continuation to use the same unit. Use `reprice` to give an event an explicit price in a target unit.
 
 | Goal | Rule | Obligation |
 | --- | --- | --- |
@@ -58,9 +158,102 @@ The budget begins with represented rows. To reuse the rows across many requests,
 
 An instrumented function can have a zero count while performing work outside the event model. A proof about native execution would require a semantics for that execution.
 
+## Choose a strategy for many requests
+
+Suppose each query asks for the frequency of a key. A full scan for each of $q$ queries on $n$ records always performs $qn$ comparisons. Sorting first costs at most $nd+1-2^d$ comparisons for $d=\lceil\log_2 n\rceil$, with $d=0$ when $n=0$. The sorted array supports two boundary searches at a cost of at most $2\lceil\log_2(n+1)\rceil$ per query.
+
+```lean
+import AlgorithmAnalysis.Sequences.Frequency
+
+open AlgorithmAnalysis.Frequency
+
+def records := (List.range 64).map (· % 10)
+def keys := [0, 1, 5, 8, 11, 0, 9]
+
+#eval adaptive records keys
+#guard (linear records keys).cost == 448
+#guard (indexed records keys).cost == 368
+
+example (xs qs : List Nat) :
+    (adaptive xs qs).cost ≤ qs.length * xs.length :=
+  (adaptive_spec xs qs).1.trans (min_le_left _ _)
+```
+
+[`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) takes budget numbers and delayed computations, written `fun _ => …` in Lean. The delay prevents running both algorithms to make the choice. Prove exactly the same result property for both alternatives. `cheaper_spec` gives that property with the smaller budget. The selector compares upper bounds, so either method can outperform its own estimate. The [preprocessing example](../examples/Preprocessing.lean) uses a strict inequality to prove when sorting must save comparisons.
+
+## Keep event types separate
+
+A filter tests each input and copies only the items it accepts. If downstream users might apply different prices to these operations, keep a vector until you know the price.
+
+```lean
+import AlgorithmAnalysis.Core.Joint
+
+open AlgorithmAnalysis
+inductive Event | test | copy deriving DecidableEq, Repr
+
+def keep (x : Nat) : Joint Event (Option Nat) := do
+  let ok ← Joint.tick .test (decide (x ≥ 10))
+  if ok then Joint.tick .copy (some x) else pure none
+
+#eval (keep 4).report [.test, .copy]
+#eval (keep 12).report [.test, .copy]
+#guard ((keep 12).charge Unit (fun c => c .test + 5 * c .copy)).cost == 6
+```
+
+A rejected record pays for the test only. An accepted record pays for the test and a copy. The [full example](../examples/TwoCosts.lean) proves the exact price $an+bv$ for any list with $n$ entries and $v$ retained items, where $a,b$ are the chosen prices.
+
+* `Joint.atEvent i x` places an existing scalar measurement `x` at coordinate `i`.
+* `Joint.Ensures.charge` turns a componentwise bound into a scalar bound for any monotone price.
+* `Joint.charge_bind` allows fixed nonnegative linear prices to be charged phase by phase. With a capped price, first add the vectors, then apply the cap. For example, charging only the first read across a whole job gives one unit even if multiple phases read.
+
+## State asymptotic complexity
+
+[`Bounds.Verifies l f P b`](../AlgorithmAnalysis/Core/Complexity.lean) asks for `P x (f x).value` at every input and for the cost function to be $O(b)$ along a Mathlib filter `l`. A filter can describe an input size tending to infinity or a particular family of instances. It only affects the growth statement. Use `Verifies.of_ensures` when you already have a pointwise bound and `Verifies.of_budget` when the bound needs an asymptotic simplification.
+
+```lean
+import AlgorithmAnalysis.Core.Complexity
+
+open AlgorithmAnalysis AlgorithmAnalysis.Bounds
+
+def visit (n : Nat) :=
+  Measured.count Unit (fun s _ => s + 1) 0 (List.range n)
+
+example : Verifies Filter.atTop visit (fun n answer => answer = n) id := by
+  apply Verifies.of_ensures
+  intro n
+  have steps (xs : List Nat) (s : Nat) :
+      xs.foldl (fun t _ => t + 1) s = s + xs.length := by
+    induction xs generalizing s with
+    | nil => simp
+    | cons x xs ih => simp only [List.foldl_cons, List.length_cons, ih]; omega
+  simp [visit, Measured.count_exact, Measured.Ensures, steps]
+```
+
+`OrderBound.tight` combines matching upper and lower growth bounds into a Θ statement. [`Client.linear`](../scripts/Client.lean) works uniformly for each fixed vector of prices. The equivalence `Bounds.all_prices` applies to a fixed finite counter type. Per-coordinate growth bounds by a common function give a bound for each fixed nonnegative linear price, and unit prices recover individual bounds.
+
+## Choose a proof rule for the control flow
+
+| Algorithm shape | Local obligation | Worked use |
+| --- | --- | --- |
+| [Ranked recursion](../AlgorithmAnalysis/Core/Divide.lean) | Prove that each child decreases the rank. Bound construction and joining using the child postconditions. | [Mergesort and quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean) |
+| [A table of layers](../AlgorithmAnalysis/Core/Tabulate.lean) | Establish the base row and one step from any correct previous row. The cost sums over the charged cells. | [Binary lifting](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean) |
+| [Suffix tables](../AlgorithmAnalysis/Dynamic/Grid.lean) | Prove the empty boundaries and a cell rule depending on adjacent suffixes. | [Alignment, LCS and SCS](../AlgorithmAnalysis/Dynamic/Grid.lean) |
+| [Permutations](../AlgorithmAnalysis/Core/Permute.lean) | Give state updates for each candidate and a terminal predicate. | [Hamiltonian paths and cycles](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean) |
+| [Finite domains](../AlgorithmAnalysis/Core/Constraints.lean) | Show that pruning preserves every restriction of an accepted total map. | [Coloring, cliques, embeddings and queens](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean) |
+| [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean) | Prove the predicate monotone, the upper endpoint feasible and each decision call bounded. | [Minimum price range](../AlgorithmAnalysis/Profile/Optimize.lean) |
+| [Label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean) | Edge actions preserve the order and never decrease a label. | [Consistent heuristics and bottlenecks](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean) |
+
+## Compare possible runs with alternative budgets
+
+Use [`Profile.Covered A B`](../AlgorithmAnalysis/Profile/Basic.lean) when **one** element of `B` must cover all coordinates of each outcome in `A`. Use `Joint.Ensures` instead when a single fixed budget suffices. Use [`Profile.sequence`](../AlgorithmAnalysis/Profile/Outcomes.lean) when later work depends on which result came back. It retains outcomes separately by result.
+
+[`Budgets.lean`](../examples/Budgets.lean) checks a job requiring one read and one write against `(2,0)` and `(0,2)`. Neither limit is enough. `Blocks.test` computes the answer given an upper box for the left set and a list containing each active coordinate. If a finite-state service can repeat work, `Network.peak` computes either an attained maximum, unboundedness or the absence of a returning run. A loop counts toward unbounded work only if a successful exit can follow it.
+
+See [the mathematical results](results.md#joint-costs-and-scalar-tests) for test families, price restrictions and finite-state certificates.
+
 ## Amortize repeated visits
 
-[`Expansion.run`](../GraphRAM/Analysis/Expansion.lean) takes rows `V → List E`, an update `σ → V → E → σ`, a pending set, a state and a schedule. The caller chooses the edge payload and state. A request consumes one event. When the vertex is pending, the procedure erases it and charges one more event per row entry, including duplicates.
+[`Expansion.run`](../AlgorithmAnalysis/Graphs/Rules/Expansion.lean) takes rows `V → List E`, an update `σ → V → E → σ`, a pending set, a state and a schedule. The caller chooses the edge payload and state. A request consumes one event. When the vertex is pending, the procedure erases it and charges one more event per row entry, including duplicates.
 
 For a property `I p s`, prove it initially and after folding one pending row with `update`. `Expansion.run_spec` supplies agreement with the ordinary fold, the final invariant and the inequality
 
@@ -69,18 +262,18 @@ C + \sum_{v\in P_{\rm end}} \lvert a(v)\rvert
 \leq \sum_{v\in P_{\rm start}} \lvert a(v)\rvert + \lvert L\rvert .
 $$
 
-[`Expansion.pending_eq`](../GraphRAM/Analysis/Expansion.lean) identifies the remaining set as the initial set minus the vertices requested by $L$. A second phase can spend this remaining potential. In [`Example.phase`](../scripts/Example.lean), requests `[0,0,2]` scan row zero once and leave row one pending.
+[`Expansion.pending_eq`](../AlgorithmAnalysis/Graphs/Rules/Expansion.lean) identifies the remaining set as the initial set minus the vertices requested by $L$. A second phase can spend this remaining potential. In [`Example.phase`](../scripts/Example.lean), requests `[0,0,2]` scan row zero once and leave row one pending.
 
 For a different state machine, apply `Measured.amortized`. Prove that each measured step returns the ordinary next state, preserves the invariant and satisfies $c+\Phi(s')\le\Phi(s)+b(x)$. Induction gives the full fold's value and invariant with a total charge bounded by the initial potential plus the sum of the budgets less the final potential.
 
 ## Mix relaxation and queue costs
 
-A `Closure.Input n` is a table of optional integer weights. `none` means no arc. [`Analysis.pass_exact`](../GraphRAM/Analysis/Relaxation.lean) proves that an instrumented scan returns the ordinary row. Its exact cost is the sum of the outdegrees in the supplied order. Rows skipped cost nothing and repeated rows incur repeated costs. With a topological permutation, `dag_spec` gives exactly $M$ visits and the shortest-path postcondition.
+A `Closure.Input n` is a table of optional integer weights. `none` means no arc. [`Bounds.pass_exact`](../AlgorithmAnalysis/Graphs/Rules/Relaxation.lean) proves that an instrumented scan returns the ordinary row. Its exact cost is the sum of the outdegrees in the supplied order. Rows skipped cost nothing and repeated rows incur repeated costs. With a topological permutation, `dag_spec` gives exactly $M$ visits and the shortest-path postcondition.
 
 ```lean
-import GraphRAM.Analysis
+import AlgorithmAnalysis.Graphs.Rules
 
-open GraphRAM GraphRAM.Analysis
+open AlgorithmAnalysis AlgorithmAnalysis.Bounds
 
 inductive Work | tick
 
@@ -94,12 +287,12 @@ This assigns two units to every attempted relaxation and three to every stack re
 
 ## Use a real RAM instruction bound
 
-[`Analysis.Invariant`](../GraphRAM/Analysis/Heap.lean) exposes the state of a [priority scan](../GraphRAM/Engine/Model.lean). Choose a rule built from the source key, destination key, arc weight, constants and addition. Write an assertion `I X r p` on pending vertices, keys and parents.
+[`Bounds.Invariant`](../AlgorithmAnalysis/Graphs/Rules/Heap.lean) exposes the state of a [priority scan](../AlgorithmAnalysis/Graphs/Engine/Model.lean). Choose a rule built from the source key, destination key, arc weight, constants and addition. Write an assertion `I X r p` on pending vertices, keys and parents.
 
 1. Prove `init` for all initial parent arrays and keys agreeing with the seeds on valid indices.
 2. Prove `step` for any pending maximizer and the ordered batch of outgoing offers. The batch states the effects on keys and parents independently of heap pointers.
 3. Establish `Engine.Input G m` for the represented network and memory. Apply `Invariant.run` and derive the desired result from `I ∅ r p`. Use `Invariant.fine` if expressions and comparisons should carry the syntax-based fee.
 
-[Seed propagation](../GraphRAM/Engine/Propagation.lean) is a worked client. Its rule `.src` offers the extracted key unchanged. A path witnesses each key and every settled arc has nondecreasing labels. At termination these facts identify the maximum reachable seed. The machine theorem includes heap maintenance. It assumes the linked adjacency representation. To include building it, compose a loader and its postcondition with `Analysis.sequence`.
+[Seed propagation](../AlgorithmAnalysis/Graphs/Engine/Propagation.lean) is a worked client. Its rule `.src` offers the extracted key unchanged. A path witnesses each key and every settled arc has nondecreasing labels. At termination these facts identify the maximum reachable seed. The machine theorem includes heap maintenance. It assumes the linked adjacency representation. To include building it, compose a loader and its postcondition with `Bounds.sequence`.
 
-The direct [Dijkstra](../GraphRAM/Engine/Dijkstra.lean) and [Stoer–Wagner](../GraphRAM/Engine/StoerWagner.lean) programs start from flat arrays. See the [result guide](results.md) for their input hypotheses and numerical bounds.
+The direct [Dijkstra](../AlgorithmAnalysis/Graphs/Engine/Dijkstra.lean) and [Stoer–Wagner](../AlgorithmAnalysis/Graphs/Engine/StoerWagner.lean) programs start from flat arrays. See the [result guide](results.md) for their input hypotheses and numerical bounds.

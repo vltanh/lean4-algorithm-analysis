@@ -1,4 +1,4 @@
-Graph-RAM in Lean 4. Verified costs and graph certificates
+Algorithm Analysis in Lean 4
 
 This distribution includes modified portions of the Lean formalization
 of Nagamochi and Ibaraki (1992), maintained by The-Anh Vu-Le.
@@ -6,11 +6,11 @@ https://github.com/formal-network-science/lean4-nagamochi1992
 Revision 8b0d817a1ef2a510cde1fa489c44a80cf36e13da
 Apache License 2.0 (see LICENSE).
 
-GraphRAM/Nagamochi1992 contains the extracted RAM, linked-list lemmas,
+AlgorithmAnalysis/Nagamochi1992 contains the extracted RAM, linked-list lemmas,
 programs and hollow heap. The adaptations concern dependencies, module
 interfaces, Lean syntax, library lemmas and explicit heap cost constants.
-GraphRAM/Prim/Program.lean and GraphRAM/Engine/Program.lean adapt the
-CAPFOREST logarithmic budget argument. Palomar/Challenge.lean contains
+AlgorithmAnalysis/Graphs/Prim/Program.lean and AlgorithmAnalysis/Graphs/Engine/Program.lean adapt the
+CAPFOREST logarithmic budget argument. Palomar/Applications/Challenge.lean contains
 the RAM definitions needed to state the executable specifications.
 
 See docs/CREDITS.md for attribution and source details.

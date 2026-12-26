@@ -4,7 +4,7 @@ Use the examples from the repository root with [Elan](https://github.com/leanpro
 
 ```bash
 lake exe cache get
-lake build GraphRAM
+lake build AlgorithmAnalysis
 lake env lean examples/Start.lean
 ```
 
@@ -34,7 +34,7 @@ The sample guards pin down the printed cases. Add a fresh `#eval` to experiment 
 
 Insertion sort puts the head into a sorted tail. The head of a strictly increasing list always fits at the front. In the reverse order it must pass every element of the tail. Both inputs have the same length, so their worst-case budget is the same.
 
-The proof `insertion_spec xs` has two useful projections. Take `.1` for the comparison bound and `.2` for the result property. The latter proves both that no entry was lost or duplicated and that keys are in order. Inspect [the source](../GraphRAM/Sequences/Ordering.lean) to see the comparison being charged.
+The proof `insertion_spec xs` has two useful projections. Take `.1` for the comparison bound and `.2` for the result property. The latter proves both that no entry was lost or duplicated and that keys are in order. Inspect [the source](../AlgorithmAnalysis/Sequences/Ordering.lean) to see the comparison being charged.
 
 ## Decide whether to preprocess
 
@@ -51,7 +51,7 @@ Suppose you need the number of occurrences of each requested key, including dupl
 
 On every input with 64 entries, sorting needs at most $64\cdot6+1-2^6=321$ comparisons. Locating both ends of a range needs at most $2\lceil\log_2 65\rceil=14$ more. For seven requests the bound is $321+7\cdot14=419$, strictly below the 448 comparisons that scanning must make. This conclusion holds for every arrangement of the data. The example prints actual counts, which can be lower.
 
-[`Frequency.adaptive`](../GraphRAM/Sequences/Frequency.lean) uses these upper bounds to choose a branch before running it. Only that branch runs. The bound excludes making a vector, reading list lengths and computing the budgets. In particular it does not promise to choose the fastest branch on each input.
+[`Frequency.adaptive`](../AlgorithmAnalysis/Sequences/Frequency.lean) uses these upper bounds to choose a branch before running it. Only that branch runs. The bound excludes making a vector, reading list lengths and computing the budgets. In particular it does not promise to choose the fastest branch on each input.
 
 ## Reuse a representation
 

@@ -1,0 +1,109 @@
+\section{The exact price of preserving small cuts}\label{sec:sharp}
+For a loopless graph number the vertices $0,\ldots,n-1$ in maximum-adjacency (MA) order. At each step choose any remaining vertex with the largest number of edges to selected vertices. Order each vertex's backward edges by the time their earlier endpoint was selected, breaking ties between parallel copies consistently. An edge of rank $r$, starting at one, belongs to layer $E_r$. Write $H_b$ for the spanning graph formed from the first $b$ layers. These are the forests of the unweighted scan~\cite{sparse,ni}.
+
+For a side $S$, let $\partial_A S$ be the set of individual edges leaving it in $A$. A \emph{repair} at level $k$ is an unweighted spanning subgraph $H_k\subseteq A\subseteq G$ such that
+\begin{equation}\label{eq:repair}
+ |\partial_A S|\le k\quad\Longrightarrow\quad \partial_A S=\partial_G S
+ \qquad\text{for every }S.
+\end{equation}
+The cost is $|E(A)\setminus E(H_k)|$. This measures extra edges needed to make every small answer trustworthy. An algorithm allowed to consult the input and find just one good witness faces a different task.
+
+\begin{theorem}[Sharp repair cost]\label{thm:repair}
+Fix $n\ge2$, an arbitrary threshold $k\ge0$, and the capped connectivity $a=\min\{\lambda(G),k+1\}$. Over all graphs and MA orders in each feasible class, the largest minimum repair cost is
+\[
+\begin{array}{c|cc}
+ & a\le k & a=k+1\\ \hline
+ \text{Simple graphs} & \max(0,n-k-2) & n-k-1\\
+ \text{Multigraphs} & n-2 & n-1
+\end{array}
+\]
+In all cases $H_{k+1}$ is a repair. The right column groups all $\lambda>k$ together. Its lower bounds use $\lambda=k+1$. The left column holds for each exact $\lambda\le k$, including $\lambda=k$.
+\end{theorem}
+
+\begin{lemma}[The frontier argument]\label{lem:front}
+If an edge of rank $s$ crosses a cut, then an edge of each rank $1,\ldots,s$ crosses that cut.
+\end{lemma}
+\begin{proof}
+Color the two sides differently. Suppose there is no bichromatic rank-$r$ edge. Call an unscanned vertex active when it has at least $r$ edges to scanned vertices. At every step all active vertices have the same color. Initially there are none. If any are active the next selected vertex is active by maximality. Each newly active vertex receives its $r$th edge from the selected vertex and therefore has its color. The same conclusion holds if the active set had been empty. A group of parallel copies can take a vertex past the threshold in one step, but one copy still has rank $r$.
+
+Now consider an edge from the current vertex to a later one whose rank is at least $r$. If the later endpoint was already active, the two colors agree. Otherwise this group contains the $r$th edge to that endpoint, so again the colors agree. This proves the contrapositive.
+\end{proof}
+
+If $H_{k+1}$ omits any crossing edge, it retains at least $k+1$ distinct crossing edges by Lemma~\ref{lem:front}. This proves~\eqref{eq:repair}. The identical argument for $H_k$ has a strict inequality. At equality $\lambda=k$, $H_k$ still has minimum value $k$. For $k\ge1$ a minimum edge set in $H_k$ can fail to disconnect $G$. This is why Corollary~4.1(1) of~\cite{ni} requires the extra layer for recovering cut sets. That extra layer preserves its asymptotic time bound.
+\src{Repair.active, Repair.sufficient, Multi.active, Multi.enough}
+
+\subsection{Why the bounds are sharp}
+\begin{proof}[Proof of Theorem~\ref{thm:repair}, continued]
+Let $d_j$ count the backward edges of vertex $j$. Layer $k+1$ contributes one edge per $d_j>k$. The first vertex contributes none. In simple graphs $d_j\le j$, excluding the first $k+1$ vertices when present. This proves both upper bounds for $a=k+1$.
+
+Suppose $\lambda\le k$. The first vertex on the opposite side of a minimum cut from vertex zero has all its backward edges crossing. It cannot contribute, giving $n-2$ in multigraphs. In a simple graph with $n\ge k+2$, suppose every vertex after the first $k+1$ contributes. Then $d_{k+1}=k+1$. At each earlier step $i$, vertex $k+1$ offered label $i$, forcing $d_i=i$ by maximality. Thus the first $k+2$ vertices form a clique. A cut splitting it costs at least $k+1$. Otherwise the first vertex opposite the clique has at least $k+1$ backward edges crossing. Both contradict $\lambda\le k$. This excludes one further vertex. For $n\le k+1$ the layer is empty.
+
+For a matching simple graph, each vertex $j$ except the last joins the first $\min(j,k+1)$ vertices. The last joins the first $a$. This order is MA since no later label at step $i$ exceeds $\min(i,k+1)$. The first $a+1$ vertices form a clique and each subsequent vertex has at least $a$ backward edges, so every nontrivial cut costs at least $a$. The last singleton attains it. Each vertex with $k+1$ backward edges has no later neighbor, so its singleton forces its missing edge in any repair. Their number gives the two entries in the table.
+
+For a multigraph take a star with one spoke of multiplicity $a$ and $n-2$ of multiplicity $k+1$. Scan the center first and the distinguished leaf last. Each leaf of multiplicity $k+1$ forces its missing copy. When $a=0$ the distinguished leaf is isolated.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,vertex/.style={circle,draw=navy,fill=white,inner sep=1.5pt,minimum size=6mm,font=\small\sffamily\bfseries},line cap=round]
+\foreach \s/\title in {0/{Prefix $H_2$},7.3/{Full graph $G$}}{
+\begin{scope}[xshift=\s cm]
+\coordinate (a) at (0,1.45);\coordinate (b) at (4.7,1.45);\coordinate (c) at (2.35,2.03);
+\coordinate (d) at (2.35,3.04);\coordinate (e) at (2.35,.87);\coordinate (f) at (2.35,-.14);
+\draw[navy,thick] (a)--(b)--(c)--cycle;
+\foreach \v in {d,e,f}{\draw[navy!65,thick] (a)--(\v)--(b);}
+\ifdim\s pt>1pt
+\draw[brick,very thick,dashed] (c)--(d) (c)--(e);
+\fi
+\foreach \v/\i in {a/0,b/1,c/2}{\node[vertex] at (\v){\i};}
+\foreach \v/\i in {d/3,e/4}{\node[vertex,draw=brick,text=brick] at (\v){\i};}
+\node[vertex,fill=pale,draw=teal,text=teal] at (f){5};
+\node[font=\small\sffamily\bfseries,text=navy] at (2.35,-.81) {\title};
+\end{scope}}
+\end{tikzpicture}
+\caption{For $n=6$, $k=2$, the prefix makes $\{3\}$ and $\{4\}$ look like minimum-cut sides. Each dashed edge repairs exactly one of those answers. Vertex 5 gives a genuine cut of size two throughout.}
+\end{figure}
+\src{Repair.upper, Repair.forced, Repair.sharp, Multi.forced, Multi.sharp}
+\subsection{A gap independent of tie breaking}
+
+Let $C$ be a clique of size $s$. Join each member of an independent
+set $R$ of size $r$ to all of $C$. The only other vertex $p$ has
+exactly $k$ neighbors, all in $C$. Assume $k\ge1$, $s\ge k+2$ and
+$r\ge2$.
+
+\begin{theorem}\label{thm:ties}
+The only minimum bipartition isolates $p$. Its size is $k$, and every
+other nontrivial cut costs at least $s$. In every MA order, at least
+$r-1$ members of $R$ occur after the entire clique. Each such singleton
+is a minimum side in $H_k$ of size $k$, with original cut size $s$.
+Every repair adds at least one edge for each of these late vertices.
+The possible counts of late vertices are exactly $r-1$ and $r$.
+\end{theorem}
+\begin{proof}
+Any split other than the one isolating $p$ separates some $a\in C$
+from some $x\in R$. Otherwise all vertices of $C\cup R$ would be
+together. For every $y\in C$ take $ya$ if $y$ is on the side of $x$
+and $yx$ otherwise. The edges to $a$ lie within $C$, and the others
+have endpoint $x\notin C$. They give $s$ distinct crossing edges.
+
+If $u,v\in R$ in this order both preceded the last clique vertex,
+write $c$ for the number of clique vertices scanned before $v$.
+The label of $v$ would be $c$, while the last clique vertex would
+have label at least $c+1$ because of $u$. This contradicts maximality.
+The scan putting the clique first, then $R$, then $p$ is MA. So is
+the scan putting a member of $R$ first, followed by the clique, the
+rest of $R$ and finally $p$.
+
+Each late vertex has $s$ backward edges and no later neighbor. Exactly
+$k$ of those edges survive. A cut in $H_k$ of size below $k$ would
+be unchanged from the input by Lemma~\ref{lem:front}. Such a cut
+cannot be nontrivial, so the late singletons attain the minimum.
+Failing to add an edge at any of them violates \eqref{eq:repair}.
+They are pairwise nonadjacent, so the required edges are distinct.
+\end{proof}
+
+In particular the ratio $s/k$ and the number of false minimum sides
+can grow independently. The argument concerns the set of minimum
+sides, regardless of which of them a cut algorithm returns.
+\src{Repair.Split.second\_cut, unique\_min, scarce, singleton, prefix\_min,
+forced\_exposed, all\_exposed, scarce\_sharp}

@@ -1,0 +1,96 @@
+\section{Attainment from local certificates}\label{sec:cert}
+
+How can one know that a table supplied to a test contains the actual
+maximal costs? We first give a criterion independent of how the table
+was computed. In this section neither the states $S$ nor the counters
+$I$ need be finite.
+
+A system consists of acceptable exits $E\subseteq S$ and transitions
+$s\xrightarrow{a}t$ labelled by $a\in\N^I$. A successful run is a
+finite path ending in $E$. Stopping at an exit is optional. Its length
+is the number of transitions and its cost is the sum of their labels.
+Write $R(s)$ for the set of successful costs from $s$. Taking $E=S$
+records all finite prefixes. With finitely many possible results one
+may take exits separately for each result and form the tagged union
+of the corresponding rows, as in Section~\ref{sec:observations}.
+
+A table $F$ assigns a finite set $F(s)\subseteq\N^I$ to each state.
+It is \emph{exact} if its rows are antichains and
+\[
+                         F(s)\subseteq R(s)\subseteq\down F(s).
+\]
+It is \emph{closed} if
+\begin{align}
+  s\in E &\ \Longrightarrow\ 0\in\down F(s), \label{eq:stop}\\
+  s\xrightarrow{a}t,\ w\in F(t)
+         &\ \Longrightarrow\ a+w\in\down F(s). \label{eq:edge}
+\end{align}
+By induction on run length, every closed table bounds every successful
+cost. Every exact table is closed by attainment in the successor
+row. It follows that an exact table is least among closed tables for
+rowwise coverage, and unique by the antichain condition.
+
+Closure alone allows fictitious entries. At an accepting state with
+just a zero-cost loop, the row $\{v\}$ for $v>0$ satisfies closure.
+It even equals the maximal elements of $\{0\}\cup\{v\}$. The only
+attained cost is zero.
+
+\begin{definition}
+A certificate for $F$ consists of antichain rows, closure and a function
+$\rho:S\times\N^I\to\N$ such that each $v\in F(s)$ has a justification.
+Either $s\in E$ and $v=0$, or there exist $s\xrightarrow{a}t$ and
+$w\in F(t)$ with
+\begin{equation}\label{eq:ranked}
+                   v=a+w,\qquad \rho(t,w)<\rho(s,v).
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Ranked witnesses]\label{thm:ranked}
+A table is exact if and only if it has a certificate. In an exact
+table the shortest length realizing each entry gives a valid rank.
+\end{theorem}
+
+\begin{proof}
+Given a certificate, induction on the rank realizes each entry by a
+successful run of length at most its rank. Closure supplies the upper
+bound.
+
+Conversely suppose $F$ is exact. We show that any suffix of a run
+realizing an entry realizes an entry of its own row. For the first
+step write $v=a+u$ with $v\in F(s)$, $s\xrightarrow{a}t$ and
+$u\in R(t)$. Choose $w\in F(t)$ above $u$. Closure gives $z\in F(s)$
+with
+\[
+                     v=a+u\le a+w\le z .
+\]
+The antichain condition forces $v=z$. Cancellation gives $u=w$.
+Iterating proves the suffix claim. Choose the shortest realizing
+length as rank on entries, and zero elsewhere. A shortest realization
+of positive length has a suffix of strictly smaller length realizing
+an entry, so \eqref{eq:ranked} follows. The zero-length case is a
+permitted stop.
+\end{proof}
+
+\begin{corollary}[Short witnesses]\label{thm:shortRanks}
+For finite $S$ of cardinality $n$, exactness is equivalent to the
+existence of a certificate with $\rho(s,v)<n$ on every entry.
+\end{corollary}
+
+\begin{proof}
+Follow the selected justifications down to a stop. The residual cost
+never increases. If a state occurred twice, its two residuals would
+be comparable entries in the same row and hence equal. This contradicts
+strict descent of the rank of the state and residual together. The
+realization therefore has fewer than $n$ transitions. Apply
+Theorem~\ref{thm:ranked} with shortest lengths. The converse is the
+same theorem.
+\end{proof}
+
+This bound concerns witnesses. A system with a zero-cost loop may
+have successful runs of arbitrarily large length and a finite exact
+table. To require a length bound as well, charge a separate unit on
+each transition.
+
+\src{\code{Certificates} contains \code{System.Exact.tail},
+\code{System.Exact.ranked}, \code{System.Certificate.realize},
+\code{System.exact\_iff} and \code{System.exact\_bounded\_iff}.}

@@ -1,0 +1,441 @@
+# Algorithms by problem
+
+Choose an area and a problem below. Each algorithm name opens its definition. The right column links to the corresponding Lean declarations. The [result guide](results.md) gives detailed bounds and the [theorem index](theorems.md) lists the supporting lemmas.
+
+* **Direct** entries concern the specified algorithm, under the stated hypotheses.
+* **† Checked** entries give a candidate and a certificate test. A total procedure may fall back to a different solver. A successful check gives no running-time guarantee for the candidate.
+* **‡ Upstream** entries link local programs to graph-level proofs in the [pinned development](verification.md). These cut programs use loopless undirected multigraphs on at least two vertices.
+
+A cost is measured in the indicated operations. A proof about the value alone leaves the cost unspecified. In graph problems `n` counts vertices, `m` edges and `M` stored arcs. For a list `n` denotes its length. The prefix `AlgorithmAnalysis.` is omitted from library names where applicable.
+
+## Contents
+
+* **[Graph algorithms](#graph-algorithms)**
+  * [Traversal and reachability](#traversal-and-reachability)
+  * [Unweighted routes and metrics](#unweighted-routes-and-metrics)
+  * [Dependencies and directed cycles](#dependencies-and-directed-cycles)
+  * [Components and separators](#components-and-separators)
+  * [Vertex peeling](#vertex-peeling)
+  * [Functional graphs and rooted trees](#functional-graphs-and-rooted-trees)
+  * [Single source and multisource paths](#single-source-and-multisource-paths)
+  * [All pairs and reweighting](#all-pairs-and-reweighting)
+  * [Bottlenecks and propagation](#bottlenecks-and-propagation)
+  * [Spanning trees and forests](#spanning-trees-and-forests)
+  * [Global cuts and connectivity](#global-cuts-and-connectivity)
+  * [Sparse cut certificates](#sparse-cut-certificates)
+  * [Maximum flow and terminal cuts](#maximum-flow-and-terminal-cuts)
+  * [Matching and assignment](#matching-and-assignment)
+  * [Trails and tours](#trails-and-tours)
+  * [Coloring and independent sets](#coloring-and-independent-sets)
+  * [Cliques and embeddings](#cliques-and-embeddings)
+  * [Implications and satisfiability](#implications-and-satisfiability)
+* **[Search and ordering](#search-and-ordering)**
+  * [Finding a boundary](#finding-a-boundary)
+  * [Batch frequencies](#batch-frequencies)
+  * [Sorting by comparison](#sorting-by-comparison)
+  * [Sorting by digits](#sorting-by-digits)
+  * [Selection and extrema](#selection-and-extrema)
+* **[Sequences and strings](#sequences-and-strings)**
+  * [Subsequences and alignments](#subsequences-and-alignments)
+  * [Pattern matching](#pattern-matching)
+  * [Prefix coding](#prefix-coding)
+* **[Data structures](#data-structures)**
+  * [Queues and counters](#queues-and-counters)
+  * [Binary search trees](#binary-search-trees)
+  * [Segment trees](#segment-trees)
+  * [Priority queues](#priority-queues)
+  * [Disjoint sets](#disjoint-sets)
+* **[Optimization and constraint solving](#optimization-and-constraint-solving)**
+  * [Packing and partition](#packing-and-partition)
+  * [Scheduling intervals](#scheduling-intervals)
+  * [Backtracking](#backtracking)
+* **[Reusable analysis](#reusable-analysis)**
+  * [Recurrences and repeated work](#recurrences-and-repeated-work)
+  * [Generic graph scans](#generic-graph-scans)
+  * [Joint costs and alternatives](#joint-costs-and-alternatives)
+  * [Scalar tests and price optimization](#scalar-tests-and-price-optimization)
+  * [Finite transition systems](#finite-transition-systems)
+
+## Graph algorithms
+
+### Traversal and reachability
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Depth-first search (DFS)](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L198) | Reachability from a source list. One stack pop per start and per outgoing entry of a visited vertex. | [`Bucket.verified`](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L188)<br>[`Bounds.stack_exact`](../AlgorithmAnalysis/Graphs/Rules/Traversal.lean#L44) |
+| [Breadth-first search (BFS)](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L199) | Multisource hop distances on directed adjacency lists. Unreachable vertices have no finite label. | [`Bucket.verified`](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L188)<br>[`Search.distance_le_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L69) |
+| [0–1 BFS](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L33) | Distances for binary lengths. Pops and changes of level cost at most twice the sum of source and arc counts. | [`Bucket.verified`](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L188)<br>[`Bounds.traverse_spec`](../AlgorithmAnalysis/Graphs/Rules/Traversal.lean#L37) |
+| [Indexed reachability](../AlgorithmAnalysis/Graphs/Rules/Reachability.lean#L47) | Boolean query on caller-defined vertices or a Mathlib simple graph. At most $1+M$ pops. | [`Bounds.Represents.query_spec`](../AlgorithmAnalysis/Graphs/Rules/Reachability.lean#L50)<br>[`Bounds.simpleGraph_spec`](../AlgorithmAnalysis/Graphs/Rules/Reachability.lean#L61) |
+| [Reachability from an edge list](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L86)<br>[`EdgeList.rows`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L33)<br>[`EdgeList.table`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L27) | Reflexive directed reachability. Preserve parallel arcs and row order. At most $1+m$ stack pops after building the rows. | [`EdgeList.reachable_spec`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L89)<br>[`EdgeList.rows_filter`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L50)<br>[`EdgeList.table_cost`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L35) |
+| [Batch reachability](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L96) | Share adjacency lists across $q$ requests. Charge $m$ insertions once and at most $q(1+m)$ pops. | [`EdgeList.batch_spec`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L110)<br>[`EdgeList.batch_exact`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L101) |
+| [Transitive closure](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L22) | All reflexive reachability pairs by repeated DFS. Sharp bound of $n(1+M)$ pops. | [`Search.closure_iff`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L25)<br>[`Search.closure_work_eq_iff`](../AlgorithmAnalysis/Graphs/Traversal/Coverage.lean#L91) |
+
+### Unweighted routes and metrics
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Shortest path by reverse BFS](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L41) | Returns a simple shortest route, lexicographically least for sorted rows. Counts queue work and forward inspections separately. | [`Routes.shortest_spec`](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L192)<br>[`Routes.shortest_least`](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L261)<br>[`Routes.shortest_inspections`](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L457) |
+| [Shortest path membership](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L345) | Use forward and reverse distances to identify all vertices lying on some shortest route. | [`Routes.through_iff`](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L359)<br>[`Routes.midpoint`](../AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L406) |
+| [Eccentricity](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L111) | Maximum directed distance from a vertex, finite exactly when every destination is reachable. | [`Search.eccentricity_le_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L124)<br>[`Search.eccentricity_finite_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L137) |
+| [Radius](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L115) | Least eccentricity, with infinity for an absent finite center. | [`Search.radius_le_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L132)<br>[`Search.radius_finite_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L148) |
+| [Diameter](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L114) | Greatest directed distance. The twice-radius bound assumes symmetric adjacency. | [`Search.diameter_finite_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L142)<br>[`Search.diameter_le_twice_radius`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L166) |
+| [Center](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L119) | Vertices attaining the minimum eccentricity. | [`Search.center_iff`](../AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L152) |
+
+### Dependencies and directed cycles
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Cycle detection by reachability](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L41) | Look for an arc whose head reaches its tail. Self-loops count. | [`Search.cycle_iff`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L44) |
+| [Kahn topological sort](../AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L82) | Orders a DAG. The residual set is precisely the vertices downstream of directed cycles. | [`Search.kahn_iff`](../AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L134)<br>[`Search.kahn_blocked`](../AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L98) |
+| [DFS topological sort](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L37) | Reverse finish order is topological exactly on DAGs. The forest uses $2n+M$ stack requests. | [`Postorder.topo_iff`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L449)<br>[`Postorder.forest_spec`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L433)<br>Checked variant† [`Search.topological`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L72) → [`Total.topo`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L83) |
+| [Transitive reduction](../AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L20) | The DAG reduction preserves reachability and every retained arc is necessary. | [`Search.reduction_path_iff`](../AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L67)<br>[`Search.reduction_minimal`](../AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L48) |
+
+### Components and separators
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Connected components](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L34) | Root tags characterize components on symmetric rows. A full forest charges $2n+M$ requests. | [`Postorder.components_spec`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L529)<br>[`Postorder.forest_spec`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L433)<br>Checked variant† [`Search.components`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L71) → [`Total.components`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L171) |
+| [Kosaraju SCC](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L469) | Two DFS passes identify mutual reachability. Transpose construction is excluded from the stack count. | [`Postorder.kosaraju_spec`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L506)<br>Checked variant† [`Search.kosaraju`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L73) → [`Total.kosaraju`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L170) |
+| [Tarjan SCC](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L83)†<br>[`Search.checkedSCC`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L115) | The checker compares label equality with mutual reachability. It can return the reference relation. | [`Search.scc_verified`](../AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L119)<br>Checked by [`Total.tarjan`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L169) |
+| [Component ranks](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L19) | Component order from finishing times and a search on the transpose. | [`Postorder.ranks_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L47) |
+| [Predecessor set ranks](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L64)<br>[`Search.sorted`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L100) | An all-sources reachability construction gives equal keys exactly on the same strongly connected component. | [`Search.number_iff`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L84)<br>[`Search.number_mono`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L78)<br>[`Search.sorted_iff`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L104) |
+| [Bridges and articulation points by deletion](../AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L32) | Tests reachability after vertex or edge deletion. Parallel edges have different identifiers. | [`Lowlink.correct`](../AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L44) |
+| [Lowlink bridges, cut vertices and blocks](../AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L53)† | The lowlink output is compared to the deletion characterization of the returned relations. | [`Lowlink.correct`](../AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L44)<br>Checked by [`Lowlink.solve`](../AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L109) |
+
+### Vertex peeling
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [k-core](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L64) | Greatest induced set with the required minimum outdegree. Counts distinct nonself neighbors. | [`Search.kCore_spec`](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L66)<br>[`Search.kCore_iff`](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L71) |
+| [Core numbers](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L79) | The largest core threshold containing each vertex. | [`Search.coreNumber_iff`](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L83) |
+| [Degeneracy](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L103) | Maximum core number, characterized by the degree condition on every induced subgraph. | [`Search.degeneracy_le_iff`](../AlgorithmAnalysis/Graphs/Traversal/Core.lean#L107) |
+
+### Functional graphs and rooted trees
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Floyd cycle finding](../AlgorithmAnalysis/Graphs/Traversal/Cycle.lean#L232) | Find the entry, stem and period under repeated application of a function. Sharp bounds count function calls. | [`Cycle.floyd_spec`](../AlgorithmAnalysis/Graphs/Traversal/Cycle.lean#L253)<br>[`Cycle.detect_cost_bound`](../AlgorithmAnalysis/Graphs/Traversal/Cycle.lean#L212)<br>[`Cycle.floyd_sharp`](../AlgorithmAnalysis/Graphs/Traversal/Cycle.lean#L313) |
+| [Binary lifting](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L22) | Store iterates at powers of two. A table with $h$ levels costs $nh$ cells. | [`Lifting.build_spec`](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L66) |
+| [Ancestor queries](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L27) | Jump $d$ steps for $d<2^h$ in exactly $h$ bit tests. Larger indices are reduced modulo $2^h$. | [`Lifting.jump_spec`](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L85)<br>[`Lifting.jump_mod`](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L107) |
+| [Lowest common ancestor (LCA)](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L48) | Given the rooted depth invariant and enough levels, alignment and simultaneous lifting use at most $3h+1$ tests. | [`Lifting.lca_exact`](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L228)<br>[`Lifting.lca_spec`](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L270) |
+
+### Single source and multisource paths
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Dijkstra with a hollow heap](../AlgorithmAnalysis/Graphs/Engine/Dijkstra.lean#L18) | Nonnegative real arcs, a source mask and tight parents. Includes flat input loading in the RAM step bound. | [`Dijkstra.verified`](../AlgorithmAnalysis/Graphs/Engine/Dijkstra.lean#L105) |
+| [Dijkstra with seed costs](../AlgorithmAnalysis/Graphs/Engine/Dual.lean#L101) | Start at any finite seed price on represented arc lists. Feasible reweighting interprets signed distances. | [`Dijkstra.seeded`](../AlgorithmAnalysis/Graphs/Engine/Distances.lean#L164)<br>[`Dijkstra.potential`](../AlgorithmAnalysis/Graphs/Engine/Extensions.lean#L90) |
+| [Dijkstra with a target](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L25) | Use a zero heuristic on nonnegative integer weights. Stop when the target is selected. | [`Setting.dijkstra_spec`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L94)<br>[`Setting.goal_spec`](../AlgorithmAnalysis/Graphs/Rules/Setting.lean#L251) |
+| [A* search](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L25) | A consistent integer heuristic permits early stopping. Counts minimum comparisons and relaxation attempts. | [`Setting.astar_spec`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L76)<br>[`Setting.astar_eq_floyd`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L104) |
+| [Bellman–Ford](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L109)<br>[`Closure.signedRow`](../AlgorithmAnalysis/Graphs/Paths/BellmanFord.lean#L356)<br>[`Total.bellmanFord`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L165) | In-place passes followed by reachability from changed vertices. Classifies each destination separately. | [`Closure.bellmanFord_exact`](../AlgorithmAnalysis/Graphs/Paths/BellmanFord.lean#L295)<br>[`Closure.bellmanFord_neg_iff`](../AlgorithmAnalysis/Graphs/Paths/BellmanFord.lean#L311) |
+| [Priced Bellman–Ford](../AlgorithmAnalysis/Graphs/Rules/Relaxation.lean#L48) | Independent prices for relaxation attempts and stack pops. Includes downstream propagation. | [`Bounds.pricedSigned_exact`](../AlgorithmAnalysis/Graphs/Rules/Relaxation.lean#L66)<br>[`Bounds.pricedSigned_spec`](../AlgorithmAnalysis/Graphs/Rules/Relaxation.lean#L80) |
+| [DAG shortest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L73) | One pass through vertices in topological order on signed DAGs. The pass counts present arcs. | [`Closure.dagShortest_exact`](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L77)<br>[`Bounds.dag_spec`](../AlgorithmAnalysis/Graphs/Rules/Relaxation.lean#L29)<br>Checked variant† [`Closure.dag`](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L96) → [`Total.dag`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L167) |
+| [DAG longest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L118) | Negate integer weights and solve in topological order. Requires acyclicity. | [`Closure.dagLongest_spec`](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L120) |
+| [Checking a shortest-path row](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L24)<br>[`Closure.certify`](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L86) | A zero source, tight paths to finite vertices and outgoing inequalities certify a row. The total wrapper can use signed closure on failure. | [`Closure.sound`](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L35) |
+
+### All pairs and reweighting
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Floyd–Warshall closure](../AlgorithmAnalysis/Graphs/Paths/Closure.lean#L84) | Classifies every pair as unreachable, finite or unbounded below. Arbitrary signed integer entries. | [`Closure.verified`](../AlgorithmAnalysis/Graphs/Paths/Closure.lean#L180)<br>[`Closure.bellmanFord_eq_floyd`](../AlgorithmAnalysis/Graphs/Paths/BellmanFord.lean#L380) |
+| [Floyd matrix machine](../AlgorithmAnalysis/Graphs/Paths/MatrixRAM.lean#L112) | Tagged signed closure on alternating pages. Exactly $11n^3+10n^2+9n+4$ instructions. | [`MatrixRAM.verified`](../AlgorithmAnalysis/Graphs/Paths/MatrixRAM.lean#L156) |
+| [Johnson potentials](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L117) | A feasible potential exists exactly in the absence of negative closed walks. | [`Closure.potential_minimum`](../AlgorithmAnalysis/Graphs/Paths/Johnson.lean#L121)<br>[`Closure.potential_feasible_iff`](../AlgorithmAnalysis/Graphs/Paths/Johnson.lean#L148)<br>[`Closure.exists_feasible_iff`](../AlgorithmAnalysis/Graphs/Paths/Johnson.lean#L160) |
+| [Johnson all-pairs paths](../AlgorithmAnalysis/Graphs/Paths/AllPairs.lean#L41) | Returns the matrix or rejects a negative cycle. Counts relaxation attempts, feasibility visits and the comparisons and relaxations in all searches. | [`AllPairs.johnson_spec`](../AlgorithmAnalysis/Graphs/Paths/AllPairs.lean#L115)<br>[`AllPairs.johnson_exact`](../AlgorithmAnalysis/Graphs/Paths/AllPairs.lean#L103) |
+| [Johnson with ordered sets](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L149)†<br>[`Closure.apsp`](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L151) | Check rows of a reweighted ordered-set search. The fallback uses Floyd–Warshall and covers reachable negative cycles. | [`Closure.sound`](../AlgorithmAnalysis/Graphs/Paths/Paths.lean#L35)<br>[`Closure.verified`](../AlgorithmAnalysis/Graphs/Paths/Closure.lean#L180)<br>Checked by [`Total.johnson`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L168) |
+
+### Bottlenecks and propagation
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Widest paths](../AlgorithmAnalysis/Graphs/Paths/Bottleneck.lean#L40) | Maximize the least edge value. A separating cut certifies a finite optimum. | [`Bottleneck.widest_iff`](../AlgorithmAnalysis/Graphs/Paths/Bottleneck.lean#L81)<br>[`Bottleneck.separating_cut`](../AlgorithmAnalysis/Graphs/Paths/Bottleneck.lean#L113) |
+| [Minimax paths](../AlgorithmAnalysis/Graphs/Paths/Bottleneck.lean#L45) | Minimize the greatest edge value by threshold reachability. | [`Bottleneck.minimax_iff`](../AlgorithmAnalysis/Graphs/Paths/Bottleneck.lean#L100) |
+| [Minimax label setting](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L127) | Use a maximum along each path and minimum over paths. Costs are selection comparisons and relaxations. | [`Setting.bottleneck_spec`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L161)<br>[`Setting.bottleneck_minimax_iff`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L169) |
+| [Maximum seed propagation](../AlgorithmAnalysis/Graphs/Engine/Program.lean#L18) | The source-key rule finds the greatest seed reaching each vertex in the shared RAM scan. | [`Propagation.verified`](../AlgorithmAnalysis/Graphs/Engine/Propagation.lean#L83)<br>[`Propagation.reachable`](../AlgorithmAnalysis/Graphs/Engine/Propagation.lean#L87) |
+
+### Spanning trees and forests
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Prim](../AlgorithmAnalysis/Graphs/Prim/Program.lean#L18) | Maximum forest on symmetric real-weight lists with a common sentinel below every weight. Preserves threshold connectivity and optimizes monotone transformed totals. | [`Prim.prim_runs`](../AlgorithmAnalysis/Graphs/Prim/Program.lean#L215)<br>[`Prim.prim_optimal`](../AlgorithmAnalysis/Graphs/Prim/Optimal.lean#L186) |
+| [Kruskal](../AlgorithmAnalysis/Graphs/Forests/Forest.lean#L131) | Minimum spanning forest with integer weights, characterized at all weight thresholds. | [`Forest.minimum`](../AlgorithmAnalysis/Graphs/Forests/Forest.lean#L138)<br>[`Forest.optimal`](../AlgorithmAnalysis/Graphs/Forests/Boruvka.lean#L46) |
+| [Kruskal with union by size](../AlgorithmAnalysis/Graphs/Forests/SortedForest.lean#L28) | Mergesort and disjoint sets reproduce the edge identities, including ties. Counts key comparisons and parent reads. | [`SortedForest.kruskal_spec`](../AlgorithmAnalysis/Graphs/Forests/SortedForest.lean#L84)<br>[`Disjoint.kruskal_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L386) |
+| [Borůvka](../AlgorithmAnalysis/Graphs/Forests/Boruvka.lean#L70)† | The wrapper checks spanning and comparison to the Kruskal cost. On failure it returns the reference solution. | [`Forest.optimal`](../AlgorithmAnalysis/Graphs/Forests/Boruvka.lean#L46)<br>Checked by [`Forest.solve`](../AlgorithmAnalysis/Graphs/Forests/Boruvka.lean#L92) |
+
+### Global cuts and connectivity
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Stoer–Wagner](../AlgorithmAnalysis/Graphs/Engine/StoerWagner.lean#L11) | Minimum cut in original vertex names for nonnegative symmetric real capacities and at least two vertices. | [`SW.verified`](../AlgorithmAnalysis/Graphs/Engine/StoerWagner.lean#L90)<br>[`SW.Graph.symmetric_iff`](../AlgorithmAnalysis/Graphs/Engine/Extensions.lean#L43) |
+| [CAPFOREST](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L455)‡ | Maximum-adjacency ordering and edge labels for a capacitated multigraph. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Results.lean#L155) |
+| [Nagamochi–Ibaraki min cut](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L459)‡ | Loopless multigraph with positive real capacities. Returns the minimum value and marks crossing edge identities. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Results.lean#L293) |
+| [Edge connectivity by contraction](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L424)‡ | Return the edge connectivity and mark a minimum cut in $O(1+mn)$ RAM steps. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Results.lean#L38) |
+| [Edge connectivity by doubling](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L444)‡ | Use sparse prefixes to return the value and a minimum cut in $O(1+m+\lambda n^2)$ steps. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Doubling.lean#L146) |
+| [Hybrid edge connectivity](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L472)‡ | A minimum cardinality edge cut in an unweighted multigraph. Combines doubling and the unit-capacity solver. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Fast.lean#L146) |
+| [Threshold connectivity](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L437)‡ | Tests edge connectivity against a positive threshold. Returns a minimum cut at or below the threshold. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Doubling.lean#L34) |
+
+### Sparse cut certificates
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Sparse subgraph construction](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L428)‡ | Select forest layers for the supplied threshold. | [Graph proof](https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/Nagamochi1992/Programs/Results.lean#L133) |
+| [Simple graph prefix repair](../AlgorithmAnalysis/Graphs/Prim/Repair.lean#L22) | Restore the next layer in maximum-adjacency order. Sharp worst repair cost and separate bounds for tie choices. | [`Repair.upper`](../AlgorithmAnalysis/Graphs/Prim/Repair.lean#L195)<br>[`Repair.sharp`](../AlgorithmAnalysis/Graphs/Prim/Repair.lean#L309)<br>[`Repair.Split.scarce_sharp`](../AlgorithmAnalysis/Graphs/Prim/Ties.lean#L350) |
+| [Multigraph prefix repair](../AlgorithmAnalysis/Graphs/Prim/Multi.lean#L21) | Preserve edge identities across small cuts. Sharp bounds count restored parallel edges separately. | [`Multi.upper`](../AlgorithmAnalysis/Graphs/Prim/Multi.lean#L100)<br>[`Multi.sharp`](../AlgorithmAnalysis/Graphs/Prim/Multi.lean#L195) |
+
+### Maximum flow and terminal cuts
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Edmonds–Karp](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L121) | Maximum flow and equal cut for nonnegative integer capacities and distinct terminals. Bounds successful augmentations. | [`Flow.edmonds_karp`](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L123)<br>[`Flow.increase`](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L29) |
+| [Layered shortest augmentation](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L127)† | Proposes a flow and side. The separate shortest-flow solver handles unsuccessful checks. | [`Flow.verified`](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L81)<br>Checked by [`Flow.maxFlow`](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L137) |
+| [Dinic](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L128)† | Layered blocking-flow candidate. Certify conservation, capacity and equality with the cut value. | [`Flow.verified`](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L81)<br>Checked by [`Flow.maxFlow`](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L137) |
+| [Push–relabel](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L131)† | Preflow candidate. The same flow and cut checker certifies accepted answers. | [`Flow.verified`](../AlgorithmAnalysis/Graphs/Flow/Flow.lean#L81)<br>Checked by [`Flow.maxFlow`](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L137) |
+| [Gomory–Hu pair queries](../AlgorithmAnalysis/Graphs/Flow/CutTree.lean#L21)†<br>[`Flow.query`](../AlgorithmAnalysis/Graphs/Flow/CutTree.lean#L84)<br>[`Flow.certified`](../AlgorithmAnalysis/Graphs/Flow/CutTree.lean#L95) | Given a tree and certified bonds, a separating side and a chain certify a single pair cut. The fallback solves that pair directly. | [`Flow.chain_bound`](../AlgorithmAnalysis/Graphs/Flow/CutTree.lean#L62)<br>Checked by [`Total.pairCut`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L175) |
+
+### Matching and assignment
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Greedy maximal matching](../AlgorithmAnalysis/Graphs/Matching/Greedy.lean#L29) | Maximal matching and a factor-two bound on maximum cardinality. | [`Matching.greedy_spec`](../AlgorithmAnalysis/Graphs/Matching/Greedy.lean#L102) |
+| [Endpoint vertex cover](../AlgorithmAnalysis/Graphs/Matching/Greedy.lean#L33) | The endpoints of the greedy matching cover all nonloop edges within twice the optimum. | [`Matching.greedy_spec`](../AlgorithmAnalysis/Graphs/Matching/Greedy.lean#L102)<br>[`Matching.Cover.bound`](../AlgorithmAnalysis/Graphs/Matching/Greedy.lean#L93) |
+| [Bipartite matching and minimum cover](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L59) | Integral flow yields a maximum matching and minimum cover of equal size. Each augmentation adds one matched pair. | [`Bipartite.solve_spec`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L235)<br>[`Bipartite.solve_exact`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L321) |
+| [Hall assignment](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L459)<br>[`Bipartite.assignment`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L427) | Find an injection on permitted pairs or a deficient left set. The cut attains maximum deficiency. | [`Bipartite.assignment_spec`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L433)<br>[`Bipartite.hall_witness`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L399)<br>[`Bipartite.hall_deficiency`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L367)<br>[`Bipartite.hall_iff`](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L405) |
+| [Hopcroft–Karp](../AlgorithmAnalysis/Graphs/Matching/Augment.lean#L110)† | For a supplied bipartition, test the matching against a vertex cover. A total fallback can enumerate edge subsets. | [`Matching.verified`](../AlgorithmAnalysis/Graphs/Matching/Matching.lean#L79)<br>Checked by [`Total.hopcroftKarp`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L162) |
+| [Edmonds blossom](../AlgorithmAnalysis/Graphs/Matching/Augment.lean#L82)† | Check a matching against vertex and odd-set charges. The sets may overlap. | [`Matching.verified`](../AlgorithmAnalysis/Graphs/Matching/Matching.lean#L79)<br>[`Matching.duality`](../AlgorithmAnalysis/Graphs/Matching/Matching.lean#L53)<br>Checked by [`Total.blossom`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L161) |
+| [Hungarian assignment](../AlgorithmAnalysis/Graphs/Matching/Assignment.lean#L42)† | Signed square cost matrix. Verify a permutation with tight feasible potentials or search all maps. | [`Assignment.verified`](../AlgorithmAnalysis/Graphs/Matching/Assignment.lean#L33)<br>Checked by [`Total.assignment`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L124) |
+
+### Trails and tours
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Hierholzer Euler trail](../AlgorithmAnalysis/Graphs/Applications/Tours.lean#L31) | Uses each directed arc identity once from a prescribed start. Exactly $2m+1$ outgoing-arc requests on success. Excludes list search and validation. | [`Tours.euler_iff`](../AlgorithmAnalysis/Graphs/Applications/Tours.lean#L276)<br>[`Tours.solve_spec`](../AlgorithmAnalysis/Graphs/Applications/Tours.lean#L293)<br>Checked variant† [`Search.hierholzer`](../AlgorithmAnalysis/Graphs/Applications/Applications.lean#L97) → [`Total.euler`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L90) |
+| [Hamiltonian path](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean#L22) | With the closure flag off, search permutations after a fixed start. Charges extension and terminal tests. | [`Hamilton.solve_spec`](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean#L53) |
+| [Hamiltonian cycle](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean#L22) | With the closure flag on, require the last vertex to connect to the start. The factorial search budget is sharp. | [`Hamilton.solve_spec`](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean#L53)<br>[`Hamilton.sharp`](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean#L74) |
+
+### Coloring and independent sets
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Bipartite coloring](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L157)<br>[`Search.paint`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L166) | Pair opposite copies of every vertex. Loops prevent two-colorability. Counts stack requests. | [`Postorder.twoColor_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L163)<br>Checked variant† [`Search.bipartite`](../AlgorithmAnalysis/Graphs/Applications/Applications.lean#L81) → [`Total.color`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L52) |
+| [First-fit coloring](../AlgorithmAnalysis/Graphs/Applications/Coloring.lean#L49) | A proper greedy coloring of the loopless undirected support. Each color is at most the vertex degree, starting from zero. | [`Coloring.firstFit_spec`](../AlgorithmAnalysis/Graphs/Applications/Coloring.lean#L98) |
+| [Exact k-coloring](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L32) | Color the loopless undirected support within the palette or prove that no such coloring exists. Charges assignment tests. | [`Coloring.color_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L34) |
+| [Chromatic number](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L52) | Find the least feasible palette for the loopless undirected support by binary search. Counts oracle calls and the work inside them. | [`Coloring.chromatic_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L54) |
+| [Maximal independent set](../AlgorithmAnalysis/Graphs/Applications/Coloring.lean#L51) | The zero color class of first-fit is independent and dominates every excluded vertex. | [`Coloring.independent_spec`](../AlgorithmAnalysis/Graphs/Applications/Coloring.lean#L105) |
+| [Independence number](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L141) | Maximum size by solving the clique problem in the complement. | [`Clique.independence_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L144) |
+| [Minimum vertex cover size](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L142) | Subtract the independence number from the order. Bounds the greedy cover against this optimum. | [`Clique.vertexCover_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L171)<br>[`Clique.greedy_bounds`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L184) |
+
+### Cliques and embeddings
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Clique search](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L78) | Return a clique of a specified size in the loopless undirected support or decide nonexistence. | [`Clique.find_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L80)<br>[`Clique.has_iff`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L93) |
+| [Clique number](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L117) | Binary search on the first impossible clique size gives the maximum cardinality. | [`Clique.number_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L119) |
+| [Subgraph embedding](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L205) | Find an injection preserving arcs. The induced mode preserves absent arcs as well, including loops. | [`Embedding.embed_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L208) |
+| [Graph isomorphism](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L205) | An induced embedding at equal order decides isomorphism of directed graphs. | [`Embedding.isomorphism`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L226) |
+
+### Implications and satisfiability
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [2-SAT](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L105)<br>[`Postorder.model`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L70)<br>[`Search.valuation`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L128) | Paired implication graphs yield a satisfying assignment or a contradiction. Charges DFS stack requests. | [`Postorder.sat_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L108)<br>[`Postorder.model_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L75)<br>[`Search.satisfiable_iff`](../AlgorithmAnalysis/Graphs/Applications/Clauses.lean#L74) |
+| [Checking an implication model](../AlgorithmAnalysis/Graphs/Applications/Applications.lean#L33)†<br>[`Total.clauses`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L60) | Test the proposed valuation or certify a contradictory pair by mutual reachability. The total decision covers arbitrary complement maps. | [`Search.conflict`](../AlgorithmAnalysis/Graphs/Applications/Applications.lean#L23)<br>[`Search.encode_iff`](../AlgorithmAnalysis/Graphs/Applications/Clauses.lean#L85)<br>[`Search.satisfiable_iff`](../AlgorithmAnalysis/Graphs/Applications/Clauses.lean#L74)<br>Checked by [`Total.sat`](../AlgorithmAnalysis/Graphs/Applications/Total.lean#L70) |
+| [Implication closure](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L197)<br>[`Search.implication`](../AlgorithmAnalysis/Graphs/Applications/Clauses.lean#L39) | Multisource propagation from assumptions. Counts repeated starts and outgoing entries of reached literals. | [`Postorder.consequences_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L202) |
+| [Nearest satisfying model](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L275) | Enforce assumptions on a valid initial model of a paired implication graph. On success the Hamming distance on literals is uniquely minimal. | [`Postorder.extendModel_spec`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L325)<br>[`Postorder.extendModel_nearest`](../AlgorithmAnalysis/Graphs/Applications/Implications.lean#L349) |
+
+## Search and ordering
+
+### Finding a boundary
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Linear search](../AlgorithmAnalysis/Core/Threshold.lean#L23) | Find the first true index or the right endpoint. Exact probe count without a monotonicity hypothesis. | [`Boundary.linear_spec`](../AlgorithmAnalysis/Core/Threshold.lean#L48) |
+| [Binary search](../AlgorithmAnalysis/Core/Threshold.lean#L37) | First true index for a monotone predicate. Sharp worst probe count, optimal among deterministic binary query trees. | [`Boundary.binary_spec`](../AlgorithmAnalysis/Core/Threshold.lean#L77)<br>[`Boundary.sharp`](../AlgorithmAnalysis/Core/Threshold.lean#L108)<br>[`Boundary.optimal`](../AlgorithmAnalysis/Core/Threshold.lean#L189) |
+| [Exponential search](../AlgorithmAnalysis/Sequences/Boundary.lean#L21) | For a monotone predicate double the search range until a known boundary, then bisect the gap. Cost depends on the answer position. | [`Boundary.exponential_spec`](../AlgorithmAnalysis/Sequences/Boundary.lean#L70) |
+| [Lower bound](../AlgorithmAnalysis/Sequences/Boundary.lean#L83) | First key at least the query in a sorted vector. | [`Boundary.lower_spec`](../AlgorithmAnalysis/Sequences/Boundary.lean#L112) |
+| [Upper bound](../AlgorithmAnalysis/Sequences/Boundary.lean#L86) | First key strictly greater than the query in a sorted vector. | [`Boundary.upper_spec`](../AlgorithmAnalysis/Sequences/Boundary.lean#L120) |
+| [Equal range](../AlgorithmAnalysis/Sequences/Boundary.lean#L128) | In a sorted vector recover the whole block of equal keys and its multiplicity using two binary searches. | [`Boundary.locate_spec`](../AlgorithmAnalysis/Sequences/Boundary.lean#L131)<br>[`Boundary.locate_count`](../AlgorithmAnalysis/Sequences/Boundary.lean#L168) |
+
+### Batch frequencies
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Repeated scans](../AlgorithmAnalysis/Sequences/Frequency.lean#L35)<br>[`Frequency.scan`](../AlgorithmAnalysis/Sequences/Frequency.lean#L20) | Return the multiplicity of every query key in order. Exactly $qn$ equality tests on $n$ entries and $q$ requests. | [`Frequency.scan_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L27)<br>[`Frequency.linear_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L38) |
+| [Sort and search](../AlgorithmAnalysis/Sequences/Frequency.lean#L83)<br>[`Frequency.query`](../AlgorithmAnalysis/Sequences/Frequency.lean#L65) | Sort once and compute both range endpoints for each request. At most $nd+1-2^d+2q\lceil\log_2(n+1)\rceil$ comparisons for $d=\lceil\log_2(\max(1,n))\rceil$. | [`Frequency.indexed_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L88)<br>[`Frequency.query_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L70) |
+| [Choosing a frequency strategy](../AlgorithmAnalysis/Sequences/Frequency.lean#L108) | Use the smaller comparison budget. A strict advantage over scanning follows when the sort and search bound is below $qn$. | [`Frequency.adaptive_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L112)<br>[`Frequency.cheaper_index`](../AlgorithmAnalysis/Sequences/Frequency.lean#L100) |
+
+### Sorting by comparison
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Insertion sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L32) | Comparison count lies between the inversion count and that count plus at most $n-1$ for nonempty inputs. | [`Ordering.insertion_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L132)<br>[`Ordering.insertion_adaptive`](../AlgorithmAnalysis/Sequences/Ordering.lean#L270)<br>[`Ordering.insertion_decreasing`](../AlgorithmAnalysis/Sequences/Ordering.lean#L298) |
+| [Selection sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L517) | Extract a minimum on each pass. Exactly $n(n-1)/2$ comparisons in total. | [`Ordering.selectionSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L520)<br>[`Ordering.passes_agree`](../AlgorithmAnalysis/Sequences/Ordering.lean#L528) |
+| [Bubble sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L518) | Right-to-left adjacent comparisons. The same exact cost as selection sort. | [`Ordering.bubbleSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L524)<br>[`Ordering.passes_agree`](../AlgorithmAnalysis/Sequences/Ordering.lean#L528) |
+| [Mergesort](../AlgorithmAnalysis/Sequences/Ordering.lean#L48)<br>[`Ordering.merge`](../AlgorithmAnalysis/Sequences/Ordering.lean#L36) | Balanced halves and ordered merge. At most $nd+1-2^d$ comparisons for ceiling log $d$, with $d=0$ on empty input. | [`Ordering.mergeSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L194)<br>[`Ordering.mergeSort_comparisons`](../AlgorithmAnalysis/Sequences/Ordering.lean#L393) |
+| [Quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean#L83)<br>[`Ordering.partition`](../AlgorithmAnalysis/Sequences/Ordering.lean#L50) | First pivot, sending ties right. Nondecreasing lists attain the quadratic comparison bound. | [`Ordering.quickSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L216)<br>[`Ordering.quickSort_increasing`](../AlgorithmAnalysis/Sequences/Ordering.lean#L320) |
+| [Leftist heapsort](../AlgorithmAnalysis/Structures/Leftist.lean#L62)<br>[`Leftist.Heap.load`](../AlgorithmAnalysis/Structures/Leftist.lean#L55)<br>[`Leftist.Heap.drain`](../AlgorithmAnalysis/Structures/Leftist.lean#L57) | Build a meldable heap, then drain it in order. At most $3n\lfloor\log_2(n+1)\rfloor$ key comparisons. | [`Leftist.Heap.sort_bound`](../AlgorithmAnalysis/Structures/Leftist.lean#L248)<br>[`Leftist.Heap.sort_eq_mergeSort`](../AlgorithmAnalysis/Structures/Leftist.lean#L270) |
+
+### Sorting by digits
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Stable bucket distribution](../AlgorithmAnalysis/Sequences/Radix.lean#L28) | Preserves record order inside each finite bucket. Counts record insertions and bucket visits. | [`Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L112) |
+| [LSD radix sort](../AlgorithmAnalysis/Sequences/Radix.lean#L244) | Stable by processed low digits. Each pass costs $n+r$ insertions and bucket visits in radix $r$. | [`Radix.pass_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L249)<br>[`Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L266)<br>[`Radix.Stable.eq_mergeSort`](../AlgorithmAnalysis/Sequences/Radix.lean#L156) |
+
+### Selection and extrema
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Quickselect](../AlgorithmAnalysis/Sequences/Selection.lean#L29) | Zero-based rank with duplicate keys and out-of-range failure. Exact comparison count on sorted input. | [`Ordering.selectK_spec`](../AlgorithmAnalysis/Sequences/Selection.lean#L42)<br>[`Ordering.selectK_rank`](../AlgorithmAnalysis/Sequences/Selection.lean#L135)<br>[`Ordering.selectK_sorted_cost`](../AlgorithmAnalysis/Sequences/Selection.lean#L82) |
+| [Median](../AlgorithmAnalysis/Sequences/Selection.lean#L31) | Select index $n/2$ rounded down, the upper median of a nonempty list. | [`Ordering.median_spec`](../AlgorithmAnalysis/Sequences/Selection.lean#L142) |
+| [Pairwise minimum and maximum](../AlgorithmAnalysis/Sequences/Selection.lean#L158) | Both extremes in one paired scan with an exact comparison count, including the empty case. | [`Ordering.extrema_spec`](../AlgorithmAnalysis/Sequences/Selection.lean#L204)<br>[`Ordering.extrema_select`](../AlgorithmAnalysis/Sequences/Selection.lean#L225) |
+
+## Sequences and strings
+
+### Subsequences and alignments
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33) | Maintain least possible tails by binary search. Tight lower and upper probe counts for fixed input and output lengths. | [`Subsequence.lis_spec`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L255)<br>[`Subsequence.lis_fixed`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L424)<br>[`Subsequence.repeat_first`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L461)<br>[`Subsequence.repeat_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L503) |
+| [Longest common subsequence (LCS)](../AlgorithmAnalysis/Dynamic/Grid.lean#L97) | Return a longest common subsequence. One interior cell per pair of positions. | [`Grid.lcs_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L111) |
+| [Shortest common supersequence (SCS)](../AlgorithmAnalysis/Dynamic/Grid.lean#L303) | Return a shortest supersequence. Its length plus the LCS length equals the sum of input lengths. | [`Grid.scs_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L374)<br>[`Grid.scs_lcs`](../AlgorithmAnalysis/Dynamic/Grid.lean#L385) |
+| [Levenshtein edit distance](../AlgorithmAnalysis/Dynamic/Grid.lean#L155) | Minimum unit-cost alignment by the Wagner–Fischer recurrence. Metric laws and bounds via the LCS length. | [`Grid.edit_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L190)<br>[`Grid.edit_triangle`](../AlgorithmAnalysis/Dynamic/Grid.lean#L296)<br>[`Grid.edit_lcs`](../AlgorithmAnalysis/Dynamic/Grid.lean#L438) |
+
+### Pattern matching
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Failure table construction](../AlgorithmAnalysis/Sequences/Pattern.lean#L50) | The longest proper border for every nonempty prefix. Sharp character-comparison bound. | [`Pattern.build_bound`](../AlgorithmAnalysis/Sequences/Pattern.lean#L240)<br>[`Pattern.build_sharp`](../AlgorithmAnalysis/Sequences/Pattern.lean#L433) |
+| [Knuth–Morris–Pratt (KMP)](../AlgorithmAnalysis/Sequences/Pattern.lean#L59) | All occurrence endpoints including overlaps. Sharp joint preprocessing and scan bound for each length pair over alphabets of size at least three. | [`Pattern.kmp_iff`](../AlgorithmAnalysis/Sequences/Pattern.lean#L353)<br>[`Pattern.kmp_worst_le`](../AlgorithmAnalysis/Sequences/Pattern.lean#L566)<br>[`Pattern.kmp_worst_attained`](../AlgorithmAnalysis/Sequences/Pattern.lean#L574) |
+
+### Prefix coding
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Huffman by linear selection](../AlgorithmAnalysis/Structures/Huffman.lean#L68) | Minimum weighted binary prefix length. Exactly $(n-1)^2$ weight comparisons on nonempty input. | [`Huffman.huffman_spec`](../AlgorithmAnalysis/Structures/Huffman.lean#L417)<br>[`Huffman.huffman_prefix_optimal`](../AlgorithmAnalysis/Structures/Huffman.lean#L559) |
+| [Huffman with two queues](../AlgorithmAnalysis/Structures/TwoQueue.lean#L41) | Start with sorted weights. Sharp maximum of $\max(0,2n-5)$ queue-front comparisons. | [`Huffman.TwoQueue.sorted_best`](../AlgorithmAnalysis/Structures/TwoQueue.lean#L332)<br>[`Huffman.TwoQueue.sorted_sharp`](../AlgorithmAnalysis/Structures/TwoQueue.lean#L143)<br>[`Huffman.TwoQueue.sorted_bound`](../AlgorithmAnalysis/Structures/TwoQueue.lean#L99) |
+| [Huffman with presorting](../AlgorithmAnalysis/Structures/TwoQueue.lean#L378) | Sort by weight and label before merging. Same optimal objective as linear selection. | [`Huffman.TwoQueue.encode_bound`](../AlgorithmAnalysis/Structures/TwoQueue.lean#L406)<br>[`Huffman.TwoQueue.agrees`](../AlgorithmAnalysis/Structures/TwoQueue.lean#L428) |
+| [Prefix code decoding](../AlgorithmAnalysis/Structures/Huffman.lean#L42) | Accept exactly the complete leaf paths for a single codeword. | [`Huffman.decode_iff`](../AlgorithmAnalysis/Structures/Huffman.lean#L151)<br>[`Huffman.paths_spec`](../AlgorithmAnalysis/Structures/Huffman.lean#L126) |
+
+## Data structures
+
+### Queues and counters
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [FIFO queue from two stacks](../AlgorithmAnalysis/Structures/Queue.lean#L45)<br>[`Queue.step`](../AlgorithmAnalysis/Structures/Queue.lean#L33) | Sequence of pushes and pops, including empty pops. Sharp request and transfer count. | [`Queue.run_spec`](../AlgorithmAnalysis/Structures/Queue.lean#L92)<br>[`Queue.run_bound`](../AlgorithmAnalysis/Structures/Queue.lean#L84)<br>[`Queue.worst_iff`](../AlgorithmAnalysis/Structures/Queue.lean#L143) |
+| [Binary counter](../AlgorithmAnalysis/Structures/Queue.lean#L186)<br>[`BinaryCounter.increment`](../AlgorithmAnalysis/Structures/Queue.lean#L180) | A popcount potential accounts for every bit flip. The upper bound from zero is attained at powers of two. | [`BinaryCounter.run_spec`](../AlgorithmAnalysis/Structures/Queue.lean#L210)<br>[`BinaryCounter.from_zero_sharp`](../AlgorithmAnalysis/Structures/Queue.lean#L269) |
+
+### Binary search trees
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Lookup](../AlgorithmAnalysis/Structures/SearchTree.lean#L102) | Membership in a valid tree. The height is the exact worst successful visit count for a nonempty tree. | [`SearchTree.search_spec`](../AlgorithmAnalysis/Structures/SearchTree.lean#L154)<br>[`SearchTree.search_height`](../AlgorithmAnalysis/Structures/SearchTree.lean#L297) |
+| [Insertion](../AlgorithmAnalysis/Structures/SearchTree.lean#L108) | Insert a missing key or retain the tree on a duplicate. At most one path of visits. | [`SearchTree.put_spec`](../AlgorithmAnalysis/Structures/SearchTree.lean#L174)<br>[`SearchTree.put_duplicate`](../AlgorithmAnalysis/Structures/SearchTree.lean#L288) |
+| [Deletion](../AlgorithmAnalysis/Structures/SearchTree.lean#L116)<br>[`SearchTree.popMin`](../AlgorithmAnalysis/Structures/SearchTree.lean#L35) | Remove a key if present, including successor extraction within the height bound. | [`SearchTree.erase_spec`](../AlgorithmAnalysis/Structures/SearchTree.lean#L250)<br>[`SearchTree.erase_absent`](../AlgorithmAnalysis/Structures/SearchTree.lean#L292) |
+| [Median rebuilding](../AlgorithmAnalysis/Structures/SearchTree.lean#L42) | Minimum height with the same inorder sequence. Exactly $n$ constructed nodes. | [`SearchTree.balance_spec`](../AlgorithmAnalysis/Structures/SearchTree.lean#L77)<br>[`SearchTree.height_lower`](../AlgorithmAnalysis/Structures/SearchTree.lean#L65)<br>[`SearchTree.rebalance`](../AlgorithmAnalysis/Structures/SearchTree.lean#L259) |
+
+### Segment trees
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Segment tree construction](../AlgorithmAnalysis/Structures/SegmentTree.lean#L41) | Build a perfect tree over an arbitrary monoid using $n-1$ joins for $n$ leaves. | [`SegmentTree.build_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L80) |
+| [Point update](../AlgorithmAnalysis/Structures/SegmentTree.lean#L47) | Replace a value and repair stored products. One join per level for an in-range update and none out of range. | [`SegmentTree.set_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L95) |
+| [Range query](../AlgorithmAnalysis/Structures/SegmentTree.lean#L55) | Ordered product of a clipped half-open range. Sharp worst cost of $\max(0,2h-1)$ joins at height $h$. | [`SegmentTree.query_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L206)<br>[`SegmentTree.query_worst`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L272)<br>[`SegmentTree.query_after_set`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L281) |
+
+### Priority queues
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Leftist heap meld](../AlgorithmAnalysis/Structures/Leftist.lean#L44) | The comparison bound is the sum of right ranks minus one, truncated at zero. Interleaving equal-rank heaps attain it. | [`Leftist.Heap.meld_bound`](../AlgorithmAnalysis/Structures/Leftist.lean#L128)<br>[`Leftist.Heap.meld_sharp`](../AlgorithmAnalysis/Structures/Leftist.lean#L303) |
+| [Leftist heap insertion](../AlgorithmAnalysis/Structures/Leftist.lean#L53) | Meld a singleton in at most the current rank in key comparisons. | [`Leftist.Heap.insert_spec`](../AlgorithmAnalysis/Structures/Leftist.lean#L160)<br>[`Leftist.Heap.rank_bound`](../AlgorithmAnalysis/Structures/Leftist.lean#L93) |
+| [Leftist heap extract-min](../AlgorithmAnalysis/Structures/Leftist.lean#L215) | Remove a minimum and meld the children while preserving the remaining multiset. | [`Leftist.Heap.extractMin_spec`](../AlgorithmAnalysis/Structures/Leftist.lean#L219) |
+| [Hollow heap insertion](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L129) | Constant amortized RAM budget under the represented heap invariant. | [`heapInsert_spec`](../AlgorithmAnalysis/Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L117) |
+| [Hollow heap increase-key](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L134) | Amortized RAM bound for raising a key. | [`heapIncrease_spec`](../AlgorithmAnalysis/Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L132) |
+| [Hollow heap delete-max](../AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L181) | Return a maximum and consolidate ranks. The RAM bound uses the heap potential. | [`heapDeleteMax_spec`](../AlgorithmAnalysis/Nagamochi1992/External/FredmanTarjan1984/PriorityQueue.lean#L160) |
+
+### Disjoint sets
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Find](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L32) | Follow parent pointers under the component size invariant. Logarithmic parent reads. | [`Disjoint.Valid.find_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L109)<br>[`Disjoint.Valid.component_bound`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L140) |
+| [Union by size](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L37) | Join the smaller component to the larger and report whether they merged. | [`Disjoint.Valid.unite_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L239) |
+| [Path compression](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L449) | Same charged reads as finding the root. Subsequent immediate lookup on this path uses at most two reads. | [`Disjoint.compress_reads`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L462)<br>[`Disjoint.Valid.compress_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L501)<br>[`Disjoint.Valid.find_after_compress`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L507) |
+| [Incremental connectivity](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L43) | After a list of unions, root equality agrees with connectivity. | [`Disjoint.stream_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L319)<br>[`Disjoint.ClosureOf.connected_iff`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L304) |
+
+## Optimization and constraint solving
+
+### Packing and partition
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [0/1 knapsack](../AlgorithmAnalysis/Dynamic/Packing.lean#L43) | Maximum profit and an attaining sublist at capacity $c$. Exactly $n(c+1)$ cells, including zero-weight choices. | [`Packing.pack_spec`](../AlgorithmAnalysis/Dynamic/Packing.lean#L111)<br>[`Packing.pack_perm`](../AlgorithmAnalysis/Dynamic/Packing.lean#L136) |
+| [Subset sum](../AlgorithmAnalysis/Dynamic/Packing.lean#L46) | Construct a sublist with prescribed sum or certify impossibility. | [`Packing.subsetSum_spec`](../AlgorithmAnalysis/Dynamic/Packing.lean#L143) |
+| [Equal partition](../AlgorithmAnalysis/Dynamic/Packing.lean#L49) | Reject odd totals without a table and solve subset sum at half the total otherwise. | [`Packing.partition_spec`](../AlgorithmAnalysis/Dynamic/Packing.lean#L188)<br>[`Packing.partition_cost`](../AlgorithmAnalysis/Dynamic/Packing.lean#L181) |
+| [Two-processor scheduling](../AlgorithmAnalysis/Dynamic/Packing.lean#L240) | Split the jobs to minimize both makespan and load difference. | [`Packing.balance_spec`](../AlgorithmAnalysis/Dynamic/Packing.lean#L245)<br>[`Packing.partition_iff_balance`](../AlgorithmAnalysis/Dynamic/Packing.lean#L270) |
+
+### Scheduling intervals
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Earliest finish first](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L25) | Maximum-cardinality compatible sublist in finish order. One test per job. | [`Scheduling.greedy_spec`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L69)<br>[`Scheduling.greedy_positive`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L278) |
+| [Weighted interval scheduling](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L151) | Optimal compatible sublist in start order. One reward comparison per job plus binary search probes for compatible successors. | [`Scheduling.solve_spec`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L231)<br>[`Scheduling.solve_positive`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L292)<br>[`Scheduling.solve_sharp`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L357)<br>[`Scheduling.solve_budget`](../AlgorithmAnalysis/Dynamic/Scheduling.lean#L326) |
+
+### Backtracking
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Permutation search](../AlgorithmAnalysis/Core/Permute.lean#L109) | Search permutations of the input occurrences without replacement, testing prefixes and leaves. Sharp factorial budget. | [`Permute.Rule.solve_spec`](../AlgorithmAnalysis/Core/Permute.lean#L169)<br>[`Permute.factorial_bound`](../AlgorithmAnalysis/Core/Permute.lean#L225)<br>[`Permute.Rule.sharp`](../AlgorithmAnalysis/Core/Permute.lean#L197) |
+| [Finite domain search](../AlgorithmAnalysis/Core/Assign.lean#L69) | Search a list of domains with arbitrary state. Charge extensions and leaf tests. | [`Assign.Rule.run_spec`](../AlgorithmAnalysis/Core/Assign.lean#L99)<br>[`Assign.budget_bound`](../AlgorithmAnalysis/Core/Assign.lean#L49) |
+| [Constraint satisfaction](../AlgorithmAnalysis/Core/Constraints.lean#L58) | A safe test may prune partial assignments. Return a satisfying total map or prove infeasibility. | [`Assign.Problem.solve_spec`](../AlgorithmAnalysis/Core/Constraints.lean#L97) |
+| [Binary constraints](../AlgorithmAnalysis/Core/Constraints.lean#L165) | Test unary domains and pairwise restrictions while assigning finite variables. | [`Assign.Binary.solve_spec`](../AlgorithmAnalysis/Core/Constraints.lean#L167) |
+| [N-queens](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L248) | Find a nonattacking placement or certify none exists. Counts attempts and terminal tests. | [`Queens.solve_spec`](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L250) |
+
+## Reusable analysis
+
+### Recurrences and repeated work
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Measured fold](../AlgorithmAnalysis/Core/Cost.lean#L94) | Accumulate charges in stateful steps. A projection and a potential transfer exact balances or upper bounds. | [`Measured.fold_exact`](../AlgorithmAnalysis/Core/Cost.lean#L146)<br>[`Measured.simulate_exact`](../AlgorithmAnalysis/Core/Ledger.lean#L22)<br>[`Measured.simulate_bound`](../AlgorithmAnalysis/Core/Ledger.lean#L51) |
+| [Batch evaluation](../AlgorithmAnalysis/Core/Cost.lean#L118) | Keep results in input order and sum their individual charges. | [`Measured.batch_spec`](../AlgorithmAnalysis/Core/Cost.lean#L129)<br>[`Measured.batch_exact`](../AlgorithmAnalysis/Core/Cost.lean#L122)<br>[`Measured.batch_uniform`](../AlgorithmAnalysis/Core/Choice.lean#L29) |
+| [Choosing by cost bound](../AlgorithmAnalysis/Core/Choice.lean#L17) | Execute a branch with the smaller budget. Both branches must satisfy the same result specification in the same cost unit. | [`Measured.cheaper_spec`](../AlgorithmAnalysis/Core/Choice.lean#L20) |
+| [Divide and conquer](../AlgorithmAnalysis/Core/Divide.lean#L26) | Ranked recursion with terminal, single-call and split cases. Prove a postcondition and cost recurrence together. | [`Divide.solve_spec`](../AlgorithmAnalysis/Core/Divide.lean#L69)<br>[`Divide.solve_rel`](../AlgorithmAnalysis/Core/Divide.lean#L50) |
+| [Layered dynamic programming](../AlgorithmAnalysis/Core/Tabulate.lean#L38) | Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant. | [`Measured.layers_spec`](../AlgorithmAnalysis/Core/Tabulate.lean#L59)<br>[`Measured.layers_cost`](../AlgorithmAnalysis/Core/Tabulate.lean#L52) |
+| [Suffix grid](../AlgorithmAnalysis/Dynamic/Grid.lean#L34) | A rectangular recurrence uses the horizontal, vertical and diagonal suffix values. One charge per interior cell. | [`Grid.solve_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L70) |
+| [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L25) | Optimize via a monotone decision oracle, accounting separately for calls and their internal work. | [`Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L59)<br>[`Boundary.minimum`](../AlgorithmAnalysis/Core/Parametric.lean#L69) |
+
+### Generic graph scans
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Worklist expansion](../AlgorithmAnalysis/Graphs/Rules/Expansion.lean#L37) | Analyze a fixed schedule of possibly repeated requests with a local invariant and explicit costs for requests and entries. | [`Bounds.Expansion.run_spec`](../AlgorithmAnalysis/Graphs/Rules/Expansion.lean#L42) |
+| [Label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean#L55) | Order-preserving edge actions that never decrease a label. Stop at a selected goal or settle all labels. | [`Setting.goal_spec`](../AlgorithmAnalysis/Graphs/Rules/Setting.lean#L251)<br>[`Setting.all_spec`](../AlgorithmAnalysis/Graphs/Rules/Setting.lean#L267)<br>[`Setting.goal_eq_all`](../AlgorithmAnalysis/Graphs/Rules/Setting.lean#L296) |
+| [Priority scan on the real RAM](../AlgorithmAnalysis/Graphs/Engine/Program.lean#L18) | Supply a key rule and a client invariant for represented lists. Includes heap and scan work. | [`Engine.greedy_spec`](../AlgorithmAnalysis/Graphs/Engine/Program.lean#L193)<br>[`Engine.generic_time`](../AlgorithmAnalysis/Graphs/Engine/Program.lean#L229) |
+
+### Joint costs and alternatives
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Linear repricing](../AlgorithmAnalysis/Core/Joint.lean#L73)<br>[`Profile.price`](../AlgorithmAnalysis/Profile/Prices.lean#L18) | Price a vector of event counts. Composition respects addition, and fixed linear prices characterize finite-coordinate growth bounds. | [`Joint.charge_bind`](../AlgorithmAnalysis/Core/Joint.lean#L89)<br>[`Bounds.all_prices`](../AlgorithmAnalysis/Core/Complexity.lean#L93) |
+| [RAM instruction prices](../AlgorithmAnalysis/Graphs/Prim/Charges.lean#L27) | Pay a base instruction cost and a surcharge for each executed event. Transfer and erase costs on the same run. | [`Charges.transfer`](../AlgorithmAnalysis/Graphs/Prim/Charges.lean#L53)<br>[`Charges.erase`](../AlgorithmAnalysis/Graphs/Prim/Charges.lean#L84)<br>[`Charges.peaks`](../AlgorithmAnalysis/Graphs/Prim/Charges.lean#L103) |
+| [Pareto pruning](../AlgorithmAnalysis/Profile/Basic.lean#L74) | Keep maximal budgets. Every discarded vector has a single witness covering it. | [`Profile.prune_covers`](../AlgorithmAnalysis/Profile/Basic.lean#L85)<br>[`Profile.prune_minimal`](../AlgorithmAnalysis/Profile/Basic.lean#L96) |
+| [Sequential composition](../AlgorithmAnalysis/Profile/Outcomes.lean#L134) | Respect the result of each alternative when selecting the next computation. Pruning either stage is exact. | [`Profile.sequence_prune`](../AlgorithmAnalysis/Profile/Outcomes.lean#L182)<br>[`Profile.sequence_prune_right`](../AlgorithmAnalysis/Profile/Outcomes.lean#L188)<br>[`Profile.contextual_raw`](../AlgorithmAnalysis/Profile/Outcomes.lean#L319) |
+
+### Scalar tests and price optimization
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Symmetric chain decomposition](../AlgorithmAnalysis/Profile/Box.lean#L163)<br>[`Profile.chainPoint`](../AlgorithmAnalysis/Profile/Box.lean#L265) | Encode a point of an integer box by its chain and rank. Decode a point at any rank covered by that chain. | [`Profile.chainCode_spec`](../AlgorithmAnalysis/Profile/Box.lean#L180)<br>[`Profile.chainPoint_inv`](../AlgorithmAnalysis/Profile/Box.lean#L281)<br>[`Profile.chainPoint_spec`](../AlgorithmAnalysis/Profile/Box.lean#L299) |
+| [Box comparison](../AlgorithmAnalysis/Profile/Compile.lean#L24) | Test joint coverage with a price per middle-rank point. The left set lies in the box and the axis list covers all active coordinates. | [`Profile.test_spec`](../AlgorithmAnalysis/Profile/Compile.lean#L111)<br>[`Profile.probe_spec`](../AlgorithmAnalysis/Profile/Compile.lean#L99) |
+| [Least chain price](../AlgorithmAnalysis/Profile/Tariffs.lean#L102)<br>[`Profile.fee`](../AlgorithmAnalysis/Profile/Tariffs.lean#L21) | Construct pointwise least normalized prices with diminishing returns that expose a prescribed chain. | [`Profile.fee_minimum`](../AlgorithmAnalysis/Profile/Minimum.lean#L176)<br>[`Profile.rates_expose`](../AlgorithmAnalysis/Profile/Tariffs.lean#L142)<br>[`Profile.rates_falling`](../AlgorithmAnalysis/Profile/Tariffs.lean#L122) |
+| [Block price compilation](../AlgorithmAnalysis/Profile/Blocks.lean#L178)<br>[`Profile.Blocks.eval`](../AlgorithmAnalysis/Profile/Blocks.lean#L38)<br>[`Profile.Blocks.test`](../AlgorithmAnalysis/Profile/Blocks.lean#L199) | Compile rank differences into evaluable blocks using a list covering the active axes. Counts entries written and read. | [`Profile.Blocks.compile_cost`](../AlgorithmAnalysis/Profile/Blocks.lean#L183)<br>[`Profile.Blocks.response_cost`](../AlgorithmAnalysis/Profile/Blocks.lean#L187)<br>[`Profile.Blocks.test_spec`](../AlgorithmAnalysis/Profile/Blocks.lean#L216) |
+| [Affordable chain partition](../AlgorithmAnalysis/Profile/Partition.lean#L157) | Return a feasible partition or prove the test and price limits incompatible. The budget counts search tests. | [`Profile.Partition.solve_spec`](../AlgorithmAnalysis/Profile/Partition.lean#L321)<br>[`Profile.Partition.solve_bound`](../AlgorithmAnalysis/Profile/SearchBound.lean#L187) |
+| [Minimum price ceiling](../AlgorithmAnalysis/Profile/Optimize.lean#L71)<br>[`Profile.Partition.feasible`](../AlgorithmAnalysis/Profile/Optimize.lean#L56) | At a fixed test budget find the least feasible integer ceiling, or fail if the width exceeds that budget. | [`Profile.Partition.ceiling_spec`](../AlgorithmAnalysis/Profile/Optimize.lean#L81) |
+| [Minimum test count](../AlgorithmAnalysis/Profile/Optimize.lean#L76) | At a fixed ceiling find the least sufficient number of tests, or reject an inadequate ceiling. | [`Profile.Partition.count_spec`](../AlgorithmAnalysis/Profile/Optimize.lean#L103) |
+
+### Finite transition systems
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Frontier iteration](../AlgorithmAnalysis/Profile/Iteration.lean#L186)<br>[`Profile.Network.step`](../AlgorithmAnalysis/Profile/Iteration.lean#L133) | Compute exact finite maximal budgets at every state or report a failure of uniform boundedness. | [`Profile.Network.solve_some`](../AlgorithmAnalysis/Profile/Iteration.lean#L196)<br>[`Profile.Network.solve_none`](../AlgorithmAnalysis/Profile/Iteration.lean#L206)<br>[`Profile.Network.solve_bound`](../AlgorithmAnalysis/Profile/Iteration.lean#L256) |
+| [Per-state classification](../AlgorithmAnalysis/Profile/Queries.lean#L120) | Separate starts with exact bounded rows from those with an unbounded coordinate. Counts candidates and propagation steps. | [`Profile.Network.classify_spec`](../AlgorithmAnalysis/Profile/Queries.lean#L124)<br>[`Profile.Network.classify_cost`](../AlgorithmAnalysis/Profile/Queries.lean#L145) |
+| [Per-coordinate peak](../AlgorithmAnalysis/Profile/Queries.lean#L155) | Distinguish unreachable, unbounded and attained finite maxima for a specified coordinate. | [`Profile.Network.peak_spec`](../AlgorithmAnalysis/Profile/Queries.lean#L167)<br>[`Profile.Network.peak_cost`](../AlgorithmAnalysis/Profile/Queries.lean#L162) |

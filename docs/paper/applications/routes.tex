@@ -1,0 +1,95 @@
+\section{Route witnesses and depth-first forests}\label{sec:routes}
+
+\subsection{Recovering a shortest path}
+On a directed graph with unit lengths, breadth-first search from $t$
+in the transpose gives the distances $d(x,t)$. Starting at $s$,
+choose the first neighbor whose finite label is one smaller. If
+$d(s,t)=\infty$, return failure before inspecting any forward row.
+
+\begin{prop}\label{prop:route}
+The procedure returns a simple shortest path if one exists. If the
+rows are nondecreasing it returns the lexicographically least shortest
+path. For a returned path $x_0,\ldots,x_h$ the number of adjacency
+entries inspected during reconstruction is exactly
+\[
+    \sum_{j<h}\bigl(1+\operatorname{index}_{a[x_j]}(x_{j+1})\bigr)
+    \le M ,
+\]
+where the index starts at zero and refers to the first occurrence.
+The search on the transpose costs at most $2(1+D)$ queue events
+for $D$ distinct directed pairs. Transpose construction is excluded.
+\end{prop}
+\begin{proof}
+The first step of a shortest walk witnesses an eligible neighbor.
+Every remaining suffix of a shortest walk is shortest. Conversely,
+each choice decreases a natural distance by one until it reaches
+zero, where the current vertex is $t$. Strict descent precludes
+repetitions and bounds the inspections by the combined row lengths.
+At the first disagreement with a competing shortest path its next
+vertex was eligible, so the search chose a vertex no larger.
+The transpose lists each ordered pair at most once. Apply the
+traversal estimate of Section~\ref{sec:bucket} to those lists.
+\end{proof}
+
+A vertex $v$ occurs on some shortest path exactly when the distances
+are finite and $d(s,v)+d(v,t)=d(s,t)$. Concatenating the witnessing
+walks cannot produce a repeated vertex, since removing the
+intervening nonempty circuit would improve the distance. In
+particular, distance $h<\infty$ admits a midpoint at distances
+$\lfloor h/2\rfloor$ and $\lceil h/2\rceil$.
+\src{Routes.shortest\_spec, shortest\_least, shortest\_inspections,
+through\_iff, through\_at, midpoint}
+
+\subsection{Recording return times}
+A depth-first forest takes a permutation of the vertices as roots.
+Each root gives a visit request with its own tag. A fresh visit
+assigns the tag, schedules the children with this tag, then a finish
+request. An already tagged vertex needs no further requests. Prepend
+the vertex on finishing to form reverse postorder $L$.
+
+\begin{prop}\label{prop:forest}
+The forest processes exactly $2n+M$ requests. Each vertex is assigned
+the earliest root reaching it, and $L$ is a permutation. With the
+natural root order, $L$ is topological exactly when there is no
+directed cycle. On a symmetric adjacency relation, tag equality is
+equivalent to connectivity.
+\end{prop}
+\begin{proof}
+Count the $n$ initial requests and the outgoing entries and finish
+request introduced once per fresh vertex. Every vertex has its own
+initial request, so all eventually finish. Every tag traces back
+through the visit requests to its root. Before a later root starts,
+every outgoing entry of every vertex reached by an earlier root
+has been processed. Induction on paths gives the earliest-root rule.
+An edge to an unfinished ancestor gives a cycle. In an acyclic graph
+every destination therefore finishes before its source. Conversely
+a topological permutation excludes all directed cycles. In a
+symmetric graph vertices in the same component have identical sets
+of reaching roots.
+\end{proof}
+
+\subsection{The component order from Kosaraju's algorithm}
+Use $L$ as the root list in the transpose. Write $r(v)$ for the
+second tag and $k(v)$ for the index of $r(v)$ in $L$.
+
+\begin{theorem}\label{thm:componentkey}
+For a path from $u$ to $v$ one has $k(u)\le k(v)$. Keys coincide
+exactly on the strongly connected components. The passes use
+$4n+M+D$ stack pops. Constructing the transpose, finding indices and
+comparing keys are outside this count.
+\end{theorem}
+\begin{proof}
+The second tag is the first vertex in $L$ reachable from the given
+one in the original graph. Taking minima over these reachable sets
+proves the inequality. To see why $r(v)$ can reach $v$, consider the
+first discovered vertex of the component of $v$ during the first
+pass. Before it finishes, it reaches every vertex of the component.
+Any vertex reachable from the component but unable to return must
+finish earlier. Indeed it is already finished or becomes a descendant.
+An active ancestor would have a return path. Thus the first reachable
+vertex in $L$ is in the component. Equal keys give a common tag and
+mutual reachability. The converse follows by the inequality in both
+directions. Add the counts of Proposition~\ref{prop:forest}.
+\end{proof}
+\src{Postorder.forest\_spec, topo\_iff, components\_spec, kosaraju\_spec,
+ranks\_spec, rank\_lt}

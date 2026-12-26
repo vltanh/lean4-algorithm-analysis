@@ -1,0 +1,169 @@
+\section{Range and number of prices}\label{sec:range}
+
+\subsection{An exact recurrence}
+Let $C=(t^1,\ldots,t^h)$ be a weakly increasing list in the box and
+let $p\le b$ lie below every entry. Set $t^0=p$ and define
+\[
+ \digit(p,C)=\prod_{j=1}^h(1+\rank t^j-\rank t^{j-1}),\qquad
+ H(p,C)=1+P_C(b)-P_C(p).
+\]
+Both quantities are one on the empty list. Put $D=\rank b$.
+
+\begin{theorem}[Magnitude]\label{thm:magnitude}
+For every such list,
+\begin{equation}\label{eq:binary}
+             H(p,C)\le\digit(p,C)\le 2^{D-\rank p}.
+\end{equation}
+Equality in the first inequality holds exactly when each coordinate
+increases at most once along $p,t^1,\ldots,t^h$. Equality throughout
+holds exactly when $b_i-p_i\le 1$ for all $i$, the sequence ends at
+$b$ and each step raises rank by at most one.
+\end{theorem}
+
+\begin{proof}
+Write $C=(t,L)$, $w=w^L$ and put
+\[
+ q_i=\sum_{t_i\le r<b_i}w_i(r),\qquad
+ R=\sum_i q_i=P_L(b)-P_L(t),\qquad \delta_i=t_i-p_i .
+\]
+In \eqref{eq:impose} the new rate below $t_i$ is precisely $1+R-q_i$.
+Indeed, a positive old rate is the maximum of lower bounds imposed at
+later targets. Their thresholds are weakly higher and the tables at
+the times of imposition were coordinatewise smaller than or equal to
+$w$. Thus none of those bounds exceeds $1+Q_i(t,w)$.
+
+The increment from $p$ to $t$ is $\sum_i\delta_i(1+R-q_i)$ and the
+increment from $t$ to $b$ is $R$. Rearrangement gives
+\begin{equation}\label{eq:overlap}
+ H(p,C)+\sum_i\delta_i q_i=(1+\rank t-\rank p)H(t,L).
+\end{equation}
+The rate $w_i(r)$ is positive precisely when a member $u$ of $L$
+has $u_i>r$. Thus $\delta_i q_i>0$ precisely when coordinate $i$
+increases on this step and again later. Iterating \eqref{eq:overlap}
+proves the first bound and its equality condition.
+
+For a nonnegative integer $a$, $1+a\le 2^a$ with equality exactly at
+$a=0,1$. Apply this to the rank differences. Their sum reaches
+$D-\rank p$ exactly when the sequence reaches $b$. For equality
+throughout, no coordinate can increase on separate steps, so each
+gap $b_i-p_i$ is at most one. Conversely, these gaps preclude a
+repeated increase and the remaining conditions give equality in the
+second bound.
+\end{proof}
+
+In particular, on a Boolean box ($b_i\le 1$) the product at $p=0$
+is the exact minimum of $1+f(b)$ for a price as in
+Theorem~\ref{thm:least}. Even when only the ordering of its values
+matters, such an integer price may require exponentially large values.
+
+\subsection{Width and an explicit partition}
+Put $m=\lfloor D/2\rfloor$ and $W=|\{x\in\grid:\rank x=m\}|$.
+Equivalently, $W$ is the coefficient of $z^m$ in
+$\prod_i(1+z+\cdots+z^{b_i})$. The constant product is one when
+$I$ is empty.
+
+\begin{theorem}[Prices on a box]\label{thm:prices}
+The minimum number of monotone prices with diminishing returns
+adequate on $\grid$ is $W$. The prices can be chosen to decide
+$A\cov B'$ whenever $A\subseteq\grid$ and $B'$ is any finite subset of
+$\N^I$.
+\end{theorem}
+
+\begin{proof}
+Each rank level is an antichain, giving the lower bound by
+Theorem~\ref{thm:width}. For the upper bound it suffices by
+Proposition~\ref{prop:digits} to partition the box into $W$ chains.
+For this use a
+symmetric chain decomposition~\cite{BTK}, a partition into chains
+visiting every rank from some $a$ through $D-a$. Each chain has
+exactly one member of rank $m$.
+
+For clarity we describe the partition and its inverse. Start with the
+zero vector. Suppose the previously included axes have total cap $N$
+and consider a chain in their box starting at rank $a$. Let
+$v\in[0,N-2a]$ be the position on that chain measured from its
+start. Adjoin an axis of cap $M$, with value $u$. Partition this
+rectangle by the index
+\[
+                          j=\min(v,M-u).
+\]
+For fixed $j$, first advance $u$ from $0$ to $M-j$ at $v=j$,
+then advance $v$ from $j$ to $N-2a$ at $u=M-j$, counting the corner
+once. The ranks run from $a+j$ through $N+M-a-j$. Conversely, to
+recover the point of total rank $z$ on this chain set
+\[
+               v=\max(j,z-a-(M-j)),\qquad u=z-a-v,
+\]
+then recurse at rank $a+v$. A chain is indexed by the previous
+chain's key together with $j$. Its starting rank is the sum of
+these successive indices. This proves the partition assertion by
+induction and permits enumeration from the middle points.
+
+Use $P_C$ on each chain. By Theorem~\ref{thm:least} the exposure is
+valid on all of $\N^I$, which proves the comparison with arbitrary
+$B'$ by the sufficiency argument of Theorem~\ref{thm:exposure}.
+\end{proof}
+
+For the family just constructed, omitting the price indexed by a
+middle point $y$ fails on $\{y\}$ against the rest of its level.
+Every remaining price exposes a different middle point and hence
+values it strictly above $y$.
+
+\subsection{A simultaneous bound}
+For $k,r\in\N$, let $\mathcal F_b(k,r)$ mean that $k$ monotone prices with diminishing
+returns are adequate on $\grid$ and each has value at most $r$ at $b$.
+The ceiling applies to the price, before the shift in the score.
+
+\begin{theorem}[Constrained partition]\label{thm:limited}
+The condition $\mathcal F_b(k,r)$ holds if and only if $\grid$ admits
+a partition into $k$ chains $C$ with $P_C(b)\le r$ for every part.
+Empty parts are allowed.
+\end{theorem}
+\begin{proof}
+Assign each point to a price exposing it. Theorem~\ref{thm:exposure}
+gives chains, and Theorem~\ref{thm:least} bounds their prices by
+the given ones. Conversely use $P_C$ on each part and apply the same
+theorems. Repeated entries in a chain list have no effect on the
+least price since they impose the same exposure requirements.
+\end{proof}
+
+\begin{corollary}[Extreme budgets]\label{thm:extremes}
+Some $k$ satisfies $\mathcal F_b(k,r)$ exactly when $r\ge D$.
+Also, $\mathcal F_b(k,2^D-1)$ holds exactly when $k\ge W$.
+\end{corollary}
+\begin{proof}
+The price exposing $b$ must have value at least $P_{(b)}(b)=D$.
+The caps $\clp_t$ for $t\in\grid$ suffice at this ceiling
+(Theorem~\ref{thm:capped} identifies a minimal subfamily).
+Theorems~\ref{thm:width} and~\ref{thm:prices} give the width bound
+and a partition attaining it. By Theorem~\ref{thm:magnitude} every
+part meets the ceiling $2^D-1$, so Theorem~\ref{thm:limited}
+applies, padding by empty parts if necessary.
+\end{proof}
+
+\begin{corollary}[Boolean tradeoff]\label{thm:tradeoff}
+If $b_i\le 1$ for every $i$ and $\mathcal F_b(k,r)$ holds, then
+\[
+           2^D\le 1+k\lfloor\log_2(r+1)\rfloor.
+\]
+When $k=W$ one has the further constraint
+$(m+1)(D-m+1)\le r+1$.
+\end{corollary}
+\begin{proof}
+Assign each nonzero point to a price exposing it. Each price gets a
+chain by Theorem~\ref{thm:exposure}, with least price bounded by $r$
+by Theorem~\ref{thm:least}. List its points in increasing order. Each contributes a factor of at least
+two to $\digit(0,C)$. Theorem~\ref{thm:magnitude} therefore bounds
+the number of such points by $\lfloor\log_2(r+1)\rfloor$. Count them
+over the partition and add the origin. At width, the $W$ middle
+points require $W$ distinct prices, so every price exposes a middle
+point. This includes $m=0$. In particular a price exposing $b$ exposes
+some $x$ of rank $m$. Apply the product formula to $(x,b)$ alone.
+\end{proof}
+
+\src{\code{Digits} proves \code{rates\_step},
+\code{rates\_digits\_iff} and \code{fee\_gap\_eq\_iff}.
+The partition, reconstruction and testing results are in
+\code{Box} and \code{Compile}. Theorems \code{limited\_iff},
+\code{ceiling\_iff}, \code{limited\_width}, \code{count\_range}
+and \code{width\_range} are in \code{Capacity} and \code{Range}.}

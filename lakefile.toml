@@ -1,6 +1,6 @@
-name = "GraphRAM"
+name = "AlgorithmAnalysis"
 version = "0.1.0"
-defaultTargets = ["GraphRAM", "Palomar"]
+defaultTargets = ["AlgorithmAnalysis", "Palomar"]
 
 [[require]]
 name = "mathlib"
@@ -8,8 +8,8 @@ scope = "leanprover-community"
 rev = "v4.37.1"
 
 [[lean_lib]]
-name = "GraphRAM"
+name = "AlgorithmAnalysis"
 
 [[lean_lib]]
 name = "Palomar"
-roots = ["Palomar.Challenge", "Palomar.Solution"]
+roots = ["Palomar.Challenge", "Palomar.Solution", "Palomar.Applications.Challenge", "Palomar.Applications.Solution"]

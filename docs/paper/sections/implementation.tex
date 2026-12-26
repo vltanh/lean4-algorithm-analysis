@@ -1,0 +1,98 @@
+\section{From proofs to a reusable analysis}\label{sec:implementation}
+
+\subsection{Compiling a test}
+The recurrence of Section~\ref{sec:tariffs} need not store a rate for
+each individual unit of a large coordinate. Retain one block for
+each step from $p$ to $t$ on a chain, taking $p=0$ initially. In a
+backwards pass, the suffix stores the vector $q$ used in
+\eqref{eq:overlap}, initially zero. For a step form
+\begin{equation}\label{eq:block}
+       c_i=1+\sum_j q_j-q_i,\qquad
+       q'_i=q_i+(t_i-p_i)c_i .
+\end{equation}
+Store $(p,t,c)$ and pass $q'$ to the preceding step. The contribution
+of this block at $x$ is
+\[
+                   \sum_i c_i\bigl(\min(x_i,t_i)-p_i\bigr)_+ .
+\]
+To verify the pass, induct on the suffix. Equation~\eqref{eq:impose}
+and the proof of Theorem~\ref{thm:magnitude} give the rate $c_i$
+throughout $[p_i,t_i)$. Later in the backwards pass only rates
+strictly below $p_i$ can change. Hence $q'_i$ is the correct remaining
+charge above $p_i$, and summing the block contributions evaluates
+$P_C$ on arbitrary inputs, including those outside the box.
+
+For $d=|I|$ and a list of length $h$, the construction writes $dh$
+coordinate entries and one evaluation reads $dh$ entries. A write
+tabulates the pair $(q'_i,c_i)$, and a read visits one coordinate of
+a block. The sum $\sum_j q_j$ is outside the count. For the
+partition of Theorem~\ref{thm:prices}, with every positive axis present
+in the axis list, each point belongs to exactly
+one schedule. Thus forming every block table costs $d|\grid|$ writes,
+and evaluating all prices on one vector costs $d|\grid|$ reads.
+The event counts refer to the block operations. Generating the
+schedules, reducing maxima, checking inequalities and the bit costs
+of arithmetic are separate matters. In particular, minimizing the
+number of scalar observations need not minimize the work of deciding
+coverage when the vectors are already available.
+
+\input{sections/optimization}
+
+\subsection{Specifications and cost units}
+The Lean module \code{AlgorithmAnalysis.Core} allows an input type $X$
+and a result type $Y(x)$ depending on the input. A deterministic
+computation supplies a result together with a natural count in a
+named unit, or a vector of counts indexed by an event type. Sequential
+composition passes the actual result and adds the costs.
+An assertion about a returned value may therefore determine the
+budget of the continuation. The executable version of
+\eqref{eq:compose} uses a finite counter type and decidable equality
+of final answers. For operations on a persistent state, a local
+potential inequality
+\[
+       c(s,a)+p(s')\le p(s)+q(\nu(s),a)
+\]
+can be used along with preservation of an invariant and an abstract
+state update for the view $\nu$. Summing over a trace bounds actual
+cost plus final potential by initial potential plus the abstract
+charges. Local equalities give an exact balance.
+
+The specification \code{Bounds.Verifies} requires its postcondition
+at every input and a big-$O$ bound along a chosen filter on $X$.
+The separation matters for small inputs. A pointwise budget proves
+both requirements once the postcondition and the asymptotic estimate
+for that budget are supplied. For fixed finite $I$ and
+$c:X\to\N^I$, along any such filter,
+\[
+ \bigl(\forall i,\ c_i=O(g)\bigr)
+ \quad\Longleftrightarrow\quad
+ \bigl(\forall w\in\N^I,\ \textstyle\sum_i w_i c_i=O(g)\bigr).
+\]
+Use a finite sum of constant multiples for the forward direction
+and unit weights for the reverse direction. This assertion concerns
+a common order of growth, with constants allowed to depend on $w$.
+It does not imply that linear prices decide exact alternative budgets
+as in Theorem~\ref{thm:linear}.
+
+\subsection{Reproducibility and scope}
+The \href{https://github.com/vltanh/lean4-algorithm-analysis}{source repository}
+contains the Lean development, executable comparisons with direct
+enumerations, and a separate companion on applications. The module
+\code{AlgorithmAnalysis.Profile} provides the comparison and
+transition-system theorems. The files \code{Palomar/Challenge.lean}
+and \code{Palomar/Solution.lean} specify and prove the selected
+statements with matching types. The metadata pairs their names
+with theorem labels in the source of this article.
+
+The finite-state procedure requires nonnegative additive event counts
+and a specified success condition. It certifies costs of successful
+runs. Claims about termination, a bound on every prefix, or a
+particular machine implementation require the corresponding semantic
+hypotheses. The search bound leaves room for a different algorithm.
+A natural goal is a bound polynomial in the size of the explicit
+box and the bit length of the budgets.
+
+\src{\code{Blocks.eval\_spec}, \code{Blocks.test\_spec} and
+\code{Blocks.all\_entries} verify the block representation.
+\code{Joint}, \code{Ledger} and \code{Complexity} give composition,
+potential accounting and the theorem \code{Bounds.all\_prices}.}

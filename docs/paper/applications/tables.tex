@@ -1,0 +1,123 @@
+\section{Optimal witnesses from tables}\label{sec:tables}
+
+\subsection{Comparing sequences}
+A rectangular recurrence gives boundary values when either suffix
+is empty. At a pair of nonempty suffixes a rule receives their heads
+and the entries obtained by removing the first head, the second, or
+both. Evaluating rows from the last suffix and entries from right to
+left ensures that each dependency has an answer. To prove a predicate
+of the two suffixes and their entry, it suffices to verify the boundary
+rules and preservation by this one cell. Induction over the rows and
+within each row proves the predicate at the initial pair. For input
+lengths $m,n$ exactly $mn$ interior cells are charged. Boundary values,
+list lengths, indexing and witness construction have no separate charge.
+
+\begin{theorem}\label{thm:grid}
+The common subsequence and common supersequence rules return
+witnesses of maximum and minimum length respectively. Denote their
+lengths by $u,v$. The edit rule returns the least alignment cost $d$
+with unit insertion, deletion and substitution costs. Then
+\[
+        u+v=m+n,\qquad
+        \max\{m,n\}\le d+u,\qquad d+2u\le m+n.
+\]
+The edit cost is a metric, and $d+m=n$ holds exactly when the first
+sequence is a subsequence of the second.
+\end{theorem}
+\begin{proof}
+For subsequences take the longer answer from the two single removals
+and, at equal heads, compare it with the common head prepended to the
+diagonal answer. A competing witness either omits a head or uses both.
+For supersequences take the shorter of the answers obtained by
+restoring a removed head, allowing the common head to serve both
+sequences. Follow the embeddings of a common subsequence. If either skips
+a head, charge a single removal. If both use their heads, charge
+a diagonal removal. Induction bounds the computed length by $m+n$
+minus the length of this subsequence.
+Conversely, embeddings into any common supersequence share at least
+$m+n$ minus its length in positions, giving a common subsequence of
+that size or larger. These inequalities give optimality and the
+identity.
+
+For edits, minimize over the possible first alignment columns as
+in the Wagner--Fischer recurrence~\cite{edit}. Swapping the rows
+preserves cost. Zero cost forces equality, and matching corresponding
+columns of the shared sequence composes alignments at no greater
+than the sum of their costs. These facts give the metric laws.
+Matched positions yield a common subsequence of length at least
+$\max\{m,n\}-d$. Deleting down to a longest common subsequence then
+inserting the missing entries gives the upper bound. If $d+m=n$,
+the matched positions include all $m$ entries. Conversely an embedding
+admits an insertion-only alignment of cost $n-m$.
+\end{proof}
+\src{Grid.solve\_spec, lcs\_spec, scs\_spec, common\_of\_super, scs\_lcs,
+edit\_spec, Align.compose, edit\_zero\_iff, edit\_symm, edit\_triangle,
+edit\_sublist\_iff, edit\_lcs}
+
+\subsection{Capacity constraints}
+An item has a natural weight and a natural profit. Each occurrence
+may be taken at most once, even when it weighs zero. For the suffix
+beginning at $i$, let $F_i(j)$ be the best profit at capacity $j$
+together with a sublist attaining it.
+
+\begin{prop}\label{prop:packing}
+The $0/1$ knapsack table returns an optimal feasible sublist, using
+exactly $n(c+1)$ cells at capacity $c$. With profits equal to weights
+the table decides subset sum and returns a witness on success.
+For total weight $S$, equal partition rejects odd $S$ without a
+table and otherwise uses capacity $S/2$. A table at capacity
+$\lfloor S/2\rfloor$ yields a division between two identical processors
+minimizing both maximum load and absolute load difference.
+\end{prop}
+\begin{proof}
+A feasible sublist either skips the head or selects it and uses
+the next row at residual capacity. Both choices are feasible when
+the head fits. Maximizing between them preserves the invariant for
+every column starting from the empty row. There is one charged
+cell per item and capacity from $0$ through $c$. Setting profit equal
+to weight attains value $c$ exactly for an exact sum. Complementing
+the chosen occurrences gives a division of the multiset. In every
+division the smaller load is at most $\lfloor S/2\rfloor$.
+Maximizing it minimizes the other load and their difference.
+\end{proof}
+The cell bound depends on the numeric capacity. It is
+pseudopolynomial in the usual binary representation.
+\src{Packing.table\_spec, pack\_spec, pack\_mono, pack\_perm, subsetSum\_spec,
+partition\_cost, partition\_spec, balance\_spec, partition\_iff\_balance}
+
+\subsection{Compatible intervals}
+Jobs have natural start and finish times with start at most finish.
+An earlier job in a schedule must finish by the start of each later
+job. Rewards are natural numbers. Presorting, table access and list
+construction are outside the comparison count.
+
+\begin{prop}\label{prop:interval}
+In nondecreasing finish order the earliest-finish scan returns a
+maximum-cardinality feasible sublist using exactly $n$ compatibility
+tests. In nondecreasing start order the weighted recurrence returns
+a maximum-reward feasible sublist with sharp worst comparison count
+\[
+                      n+\sum_{j=1}^{n} L(j).
+\]
+For strictly positive durations both optima apply to all feasible
+arrangements of the input jobs.
+\end{prop}
+\begin{proof}
+The first compatible job finishes no later than the first job of a
+nonempty competitor and can take its place without obstructing any
+later choice. Induction on the remaining list proves the greedy
+claim, charging once per job.
+
+In start order, jobs following a selected head must lie in the suffix
+starting with the first compatible start. Find that position by binary
+search and compare the head reward plus the corresponding suffix
+optimum with the optimum obtained by skipping the head. The split of
+competitors proves the invariant. At remaining length $j$, the
+compatibility search among $j-1$ jobs costs at most $L(j)$ and the
+reward comparison costs one. Repeating one job of positive duration
+makes every search all false. Finally, positive durations force
+strict increase in both starts and finishes along a feasible schedule,
+so any such schedule occurs in the respective sorted order.
+\end{proof}
+\src{Scheduling.greedy\_spec, greedy\_positive, next\_spec, table\_spec,
+solve\_spec, solve\_positive, table\_cost, solve\_budget, solve\_sharp}

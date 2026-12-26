@@ -1,0 +1,35 @@
+\section{Changing the unit of time}\label{sec:units}
+An assignment can contain nested expressions. Their size is unbounded across programs even though the grammar excludes calls to arbitrary Lean functions. An independent charging relation on the same syntax measures the cost of evaluating the expressions.
+
+Give each executed event an additional natural charge $a(P)$ depending on its program node. An assignment or skip is a leaf, and a conditional or while guard is an event at its control node. Sequencing is free. The relation $\mathsf{Bill}_a(P,s,u,t)$ shares the single-step leaf transitions with $\Runs$ and supplies its own sequence, branch and loop constructors. Define $D_a(P)$ by taking the maximum of $1+a$ over the syntactic events of $P$. An untaken branch affects this maximum but incurs no runtime charge.
+
+\begin{theorem}[Transfer]\label{thm:transfer}
+For any $a$, program $P$ and memories $s,t$, if $\Runs(P,s,k,t)$ and $D_a(P)\le d$, then
+\[
+  \exists u,\quad \mathsf{Bill}_a(P,s,u,t)\ \land\ k\le u\le dk .
+\]
+Conversely every billed run erases to a run with the same initial and final memories.
+\end{theorem}
+\begin{proof}
+Induct on the derivation of $\Runs$, holding $d$ fixed. A leaf costs between one and $d$. Sequencing adds both induction inequalities. A branch adds the charge of its guard to the chosen branch. A continuing loop adds the guard, the body and the recursively billed loop. The final false guard costs between one and $d$. Erasure is induction on the second derivation, with the guard costs reset to one.
+\end{proof}
+
+For a concrete comparison, charge one per constant, register read, array read, successor, predecessor and real addition in a right-hand side or index. An assignment also pays one for the write. A guard pays for both operands and one comparison. The kernel reduces the static maxima on the actual program texts as follows.
+\begin{center}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Program & $D_a$ & Consequence\\
+\midrule
+\code{Prim.prim} & 6 & At most $6T(n,M)$ billed steps\\
+\code{greedy .weight} & 6 & At most $6T_G(n,M)$ billed steps\\
+\code{Dijkstra.dijkstra} & 9 & At most $9T_D(n,M)$ billed steps\\
+\code{SW.stoerWagner} & 9 & At most $9T_S(n,M)$ billed steps\\
+\code{computeMinCut} & 9 & Same asymptotic bound for real capacities\\
+\code{computeConnectivityFast} & 9 & Same adaptive unweighted bound\\
+\code{checkConnectivity} & 7 & Same inclusive threshold bound\\
+\bottomrule
+\end{tabular}
+\end{center}
+The syntax maxima bound ratios of total costs. No input need attain those ratios. The local transfer proofs apply to Prim, the generic scan, Dijkstra and Stoer--Wagner. Applying the factors to the upstream cut theorems relies on the shared machine and program definitions. Both semantics abstract from bit costs and native execution.
+\src{Charges.client\_peaks, Charges.sw\_fine, Charges.dijkstra\_fine}

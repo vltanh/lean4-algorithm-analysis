@@ -1,10 +1,10 @@
 module
-public import GraphRAM
-public meta import GraphRAM
+public import AlgorithmAnalysis
+public meta import AlgorithmAnalysis
 
 @[expose] public section
 /-! Differential tests of candidate generators, checkers and total algorithms. -/
-open GraphRAM
+open AlgorithmAnalysis
 
 def ensure (test : Bool) (where_ : String) : IO Unit := do
   if !test then throw (IO.userError where_)
@@ -51,7 +51,7 @@ def testSimple (n mask : ℕ) : IO Unit := do
   let actual := Lowlink.lowlink w
   ensure (decide (Lowlink.agree actual (Lowlink.reference w))) s!"lowlink {at_}"
 
-open GraphRAM.Search GraphRAM.Bucket in
+open AlgorithmAnalysis.Search AlgorithmAnalysis.Bucket in
 def testDirected (n mask : ℕ) : IO Unit := do
   let a : Row n := fun x =>
     (List.finRange n).flatMap fun y => if mask.testBit (n*x.val+y.val) then [y,y] else []
@@ -109,17 +109,17 @@ def testWeighted (n seed : ℕ) : IO Unit := do
   for s in vs do
     let q := Closure.bellmanFord g s
     let p := Closure.dag dag s
-    let measured := Analysis.signed g s
-    let priced := Analysis.pricedSigned Unit 2 3 g s
+    let measured := Bounds.signed g s
+    let priced := Bounds.pricedSigned Unit 2 3 g s
     let affected := vs.filter fun y => a s y == .neg
     let scans := (affected.map fun y => (Closure.arcs g y).length).sum
     let changed := (Closure.Scan.changed g s).length
-    ensure (priced.cost == 2 * (n * Analysis.arcCount g) + 3 * (changed + scans))
+    ensure (priced.cost == 2 * (n * Bounds.arcCount g) + 3 * (changed + scans))
       s!"priced search {n} {seed}"
-    let one := Analysis.pass dag (Closure.Scan.initial s) (Search.sorted (Closure.arcs dag))
+    let one := Bounds.pass dag (Closure.Scan.initial s) (Search.sorted (Closure.arcs dag))
     let longest := Closure.dagLongest dag s
     let shortest := Closure.dagShortest dag s
-    ensure (measured.cost == n * Analysis.arcCount g && one.cost == Analysis.arcCount dag &&
+    ensure (measured.cost == n * Bounds.arcCount g && one.cost == Bounds.arcCount dag &&
       vs.all fun y => measured.value y == a s y && (Total.bellmanFord g s).val y == a s y &&
         shortest y == d s y && one.value[y] == d s y &&
         (longest y).elim .inf (fun z => Closure.Cost.val (-z)) == neg s y) s!"passes {n} {seed}"

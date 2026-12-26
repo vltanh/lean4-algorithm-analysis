@@ -1,10 +1,10 @@
 module
-public import GraphRAM.Analysis.Core
-public meta import GraphRAM.Analysis.Core
+public import AlgorithmAnalysis.Core
+public meta import AlgorithmAnalysis.Core
 
 @[expose] public section
 /-! # Select records and price testing and copying separately -/
-open GraphRAM
+open AlgorithmAnalysis
 namespace CopyIf
 
 inductive Work | test | copy

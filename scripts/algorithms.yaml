@@ -1,0 +1,802 @@
+Graph algorithms:
+  Traversal and reachability:
+    Depth-first search (DFS):
+      code: Bucket.dfs
+      proof: [Bucket.verified, Bounds.stack_exact]
+      scope: Reachability from a source list. One stack pop per start and per outgoing entry of a visited vertex.
+    Breadth-first search (BFS):
+      code: Bucket.bfs
+      proof: [Bucket.verified, Search.distance_le_iff]
+      scope: Multisource hop distances on directed adjacency lists. Unreachable vertices have no finite label.
+    "0–1 BFS":
+      code: Bucket.run
+      proof: [Bucket.verified, Bounds.traverse_spec]
+      scope: Distances for binary lengths. Pops and changes of level cost at most twice the sum of source and arc counts.
+    Indexed reachability:
+      code: Bounds.query
+      proof: [Bounds.Represents.query_spec, Bounds.simpleGraph_spec]
+      scope: Boolean query on caller-defined vertices or a Mathlib simple graph. At most $1+M$ pops.
+    Reachability from an edge list:
+      code: EdgeList.reachable
+      related: [EdgeList.rows, EdgeList.table]
+      proof: [EdgeList.reachable_spec, EdgeList.rows_filter, EdgeList.table_cost]
+      scope: Reflexive directed reachability. Preserve parallel arcs and row order. At most $1+m$ stack pops after building the rows.
+    Batch reachability:
+      code: EdgeList.batch
+      proof: [EdgeList.batch_spec, EdgeList.batch_exact]
+      scope: Share adjacency lists across $q$ requests. Charge $m$ insertions once and at most $q(1+m)$ pops.
+    Transitive closure:
+      code: Search.closure
+      proof: [Search.closure_iff, Search.closure_work_eq_iff]
+      scope: All reflexive reachability pairs by repeated DFS. Sharp bound of $n(1+M)$ pops.
+  Unweighted routes and metrics:
+    Shortest path by reverse BFS:
+      code: Routes.shortest
+      proof: [Routes.shortest_spec, Routes.shortest_least, Routes.shortest_inspections]
+      scope: Returns a simple shortest route, lexicographically least for sorted rows. Counts queue work and forward inspections separately.
+    Shortest path membership:
+      code: Routes.through
+      proof: [Routes.through_iff, Routes.midpoint]
+      scope: Use forward and reverse distances to identify all vertices lying on some shortest route.
+    Eccentricity:
+      code: Search.eccentricity
+      proof: [Search.eccentricity_le_iff, Search.eccentricity_finite_iff]
+      scope: Maximum directed distance from a vertex, finite exactly when every destination is reachable.
+    Radius:
+      code: Search.radius
+      proof: [Search.radius_le_iff, Search.radius_finite_iff]
+      scope: Least eccentricity, with infinity for an absent finite center.
+    Diameter:
+      code: Search.diameter
+      proof: [Search.diameter_finite_iff, Search.diameter_le_twice_radius]
+      scope: Greatest directed distance. The twice-radius bound assumes symmetric adjacency.
+    Center:
+      code: Search.center
+      proof: Search.center_iff
+      scope: Vertices attaining the minimum eccentricity.
+  Dependencies and directed cycles:
+    Cycle detection by reachability:
+      code: Search.cycle
+      proof: Search.cycle_iff
+      scope: Look for an arc whose head reaches its tail. Self-loops count.
+    Kahn topological sort:
+      code: Search.kahn
+      proof: [Search.kahn_iff, Search.kahn_blocked]
+      scope: Orders a DAG. The residual set is precisely the vertices downstream of directed cycles.
+    DFS topological sort:
+      alternative: [Search.topological, Total.topo]
+      code: Postorder.order
+      proof: [Postorder.topo_iff, Postorder.forest_spec]
+      scope: Reverse finish order is topological exactly on DAGs. The forest uses $2n+M$ stack requests.
+    Transitive reduction:
+      code: Search.reduction
+      proof: [Search.reduction_path_iff, Search.reduction_minimal]
+      scope: The DAG reduction preserves reachability and every retained arc is necessary.
+  Components and separators:
+    Connected components:
+      alternative: [Search.components, Total.components]
+      code: Postorder.forest
+      proof: [Postorder.components_spec, Postorder.forest_spec]
+      scope: Root tags characterize components on symmetric rows. A full forest charges $2n+M$ requests.
+    Kosaraju SCC:
+      alternative: [Search.kosaraju, Total.kosaraju]
+      code: Postorder.kosaraju
+      proof: Postorder.kosaraju_spec
+      scope: Two DFS passes identify mutual reachability. Transpose construction is excluded from the stack count.
+    Tarjan SCC:
+      related: [Search.checkedSCC]
+      code: Search.tarjan
+      proof: Search.scc_verified
+      checked: Total.tarjan
+      scope: The checker compares label equality with mutual reachability. It can return the reference relation.
+    Component ranks:
+      code: Postorder.ranks
+      proof: Postorder.ranks_spec
+      scope: Component order from finishing times and a search on the transpose.
+    Predecessor set ranks:
+      related: [Search.sorted]
+      code: Search.number
+      proof: [Search.number_iff, Search.number_mono, Search.sorted_iff]
+      scope: An all-sources reachability construction gives equal keys exactly on the same strongly connected component.
+    Bridges and articulation points by deletion:
+      code: Lowlink.reference
+      proof: Lowlink.correct
+      scope: Tests reachability after vertex or edge deletion. Parallel edges have different identifiers.
+    Lowlink bridges, cut vertices and blocks:
+      code: Lowlink.lowlink
+      proof: Lowlink.correct
+      checked: Lowlink.solve
+      scope: The lowlink output is compared to the deletion characterization of the returned relations.
+  Vertex peeling:
+    k-core:
+      code: Search.kCore
+      proof: [Search.kCore_spec, Search.kCore_iff]
+      scope: Greatest induced set with the required minimum outdegree. Counts distinct nonself neighbors.
+    Core numbers:
+      code: Search.coreNumber
+      proof: Search.coreNumber_iff
+      scope: The largest core threshold containing each vertex.
+    Degeneracy:
+      code: Search.degeneracy
+      proof: Search.degeneracy_le_iff
+      scope: Maximum core number, characterized by the degree condition on every induced subgraph.
+  Functional graphs and rooted trees:
+    Floyd cycle finding:
+      code: Cycle.floyd
+      proof: [Cycle.floyd_spec, Cycle.detect_cost_bound, Cycle.floyd_sharp]
+      scope: Find the entry, stem and period under repeated application of a function. Sharp bounds count function calls.
+    Binary lifting:
+      code: Lifting.build
+      proof: Lifting.build_spec
+      scope: Store iterates at powers of two. A table with $h$ levels costs $nh$ cells.
+    Ancestor queries:
+      code: Lifting.jump
+      proof: [Lifting.jump_spec, Lifting.jump_mod]
+      scope: Jump $d$ steps for $d<2^h$ in exactly $h$ bit tests. Larger indices are reduced modulo $2^h$.
+    Lowest common ancestor (LCA):
+      code: Lifting.lca
+      proof: [Lifting.lca_exact, Lifting.lca_spec]
+      scope: Given the rooted depth invariant and enough levels, alignment and simultaneous lifting use at most $3h+1$ tests.
+  Single source and multisource paths:
+    Dijkstra with a hollow heap:
+      code: Dijkstra.dijkstra
+      proof: Dijkstra.verified
+      scope: Nonnegative real arcs, a source mask and tight parents. Includes flat input loading in the RAM step bound.
+    Dijkstra with seed costs:
+      code: Dual.dijkstra
+      proof: [Dijkstra.seeded, Dijkstra.potential]
+      scope: Start at any finite seed price on represented arc lists. Feasible reweighting interprets signed distances.
+    Dijkstra with a target:
+      code: Setting.astar
+      proof: [Setting.dijkstra_spec, Setting.goal_spec]
+      scope: Use a zero heuristic on nonnegative integer weights. Stop when the target is selected.
+    A* search:
+      code: Setting.astar
+      proof: [Setting.astar_spec, Setting.astar_eq_floyd]
+      scope: A consistent integer heuristic permits early stopping. Counts minimum comparisons and relaxation attempts.
+    Bellman–Ford:
+      related: [Closure.signedRow, Total.bellmanFord]
+      code: Closure.bellmanFord
+      proof: [Closure.bellmanFord_exact, Closure.bellmanFord_neg_iff]
+      scope: In-place passes followed by reachability from changed vertices. Classifies each destination separately.
+    Priced Bellman–Ford:
+      code: Bounds.pricedSigned
+      proof: [Bounds.pricedSigned_exact, Bounds.pricedSigned_spec]
+      scope: Independent prices for relaxation attempts and stack pops. Includes downstream propagation.
+    DAG shortest paths:
+      alternative: [Closure.dag, Total.dag]
+      code: Closure.dagShortest
+      proof: [Closure.dagShortest_exact, Bounds.dag_spec]
+      scope: One pass through vertices in topological order on signed DAGs. The pass counts present arcs.
+    DAG longest paths:
+      code: Closure.dagLongest
+      proof: Closure.dagLongest_spec
+      scope: Negate integer weights and solve in topological order. Requires acyclicity.
+    Checking a shortest-path row:
+      code: Closure.passes
+      related: [Closure.certify]
+      proof: Closure.sound
+      scope: A zero source, tight paths to finite vertices and outgoing inequalities certify a row. The total wrapper can use signed closure on failure.
+  All pairs and reweighting:
+    Floyd–Warshall closure:
+      code: Closure.floyd
+      proof: [Closure.verified, Closure.bellmanFord_eq_floyd]
+      scope: Classifies every pair as unreachable, finite or unbounded below. Arbitrary signed integer entries.
+    Floyd matrix machine:
+      code: MatrixRAM.program
+      proof: MatrixRAM.verified
+      scope: Tagged signed closure on alternating pages. Exactly $11n^3+10n^2+9n+4$ instructions.
+    Johnson potentials:
+      code: Closure.potential
+      proof: [Closure.potential_minimum, Closure.potential_feasible_iff, Closure.exists_feasible_iff]
+      scope: A feasible potential exists exactly in the absence of negative closed walks.
+    Johnson all-pairs paths:
+      code: AllPairs.johnson
+      proof: [AllPairs.johnson_spec, AllPairs.johnson_exact]
+      scope: Returns the matrix or rejects a negative cycle. Counts relaxation attempts, feasibility visits and the comparisons and relaxations in all searches.
+    Johnson with ordered sets:
+      code: Closure.johnson
+      related: [Closure.apsp]
+      checked: Total.johnson
+      proof: [Closure.sound, Closure.verified]
+      scope: Check rows of a reweighted ordered-set search. The fallback uses Floyd–Warshall and covers reachable negative cycles.
+  Bottlenecks and propagation:
+    Widest paths:
+      code: Bottleneck.widest
+      proof: [Bottleneck.widest_iff, Bottleneck.separating_cut]
+      scope: Maximize the least edge value. A separating cut certifies a finite optimum.
+    Minimax paths:
+      code: Bottleneck.minimax
+      proof: Bottleneck.minimax_iff
+      scope: Minimize the greatest edge value by threshold reachability.
+    Minimax label setting:
+      code: Setting.bottleneck
+      proof: [Setting.bottleneck_spec, Setting.bottleneck_minimax_iff]
+      scope: Use a maximum along each path and minimum over paths. Costs are selection comparisons and relaxations.
+    Maximum seed propagation:
+      code: Engine.greedy
+      proof: [Propagation.verified, Propagation.reachable]
+      scope: The source-key rule finds the greatest seed reaching each vertex in the shared RAM scan.
+  Spanning trees and forests:
+    Prim:
+      code: Prim.prim
+      proof: [Prim.prim_runs, Prim.prim_optimal]
+      scope: Maximum forest on symmetric real-weight lists with a common sentinel below every weight. Preserves threshold connectivity and optimizes monotone transformed totals.
+    Kruskal:
+      code: Forest.kruskal
+      proof: [Forest.minimum, Forest.optimal]
+      scope: Minimum spanning forest with integer weights, characterized at all weight thresholds.
+    Kruskal with union by size:
+      code: SortedForest.kruskal
+      proof: [SortedForest.kruskal_spec, Disjoint.kruskal_spec]
+      scope: Mergesort and disjoint sets reproduce the edge identities, including ties. Counts key comparisons and parent reads.
+    Borůvka:
+      code: Forest.boruvka
+      proof: Forest.optimal
+      checked: Forest.solve
+      scope: The wrapper checks spanning and comparison to the Kruskal cost. On failure it returns the reference solution.
+  Global cuts and connectivity:
+    Stoer–Wagner:
+      code: SW.stoerWagner
+      proof: [SW.verified, SW.Graph.symmetric_iff]
+      scope: Minimum cut in original vertex names for nonnegative symmetric real capacities and at least two vertices.
+    CAPFOREST:
+      code: Nagamochi1992.Programs.runCapforest
+      upstream: Nagamochi1992/Programs/Results.lean#L155
+      scope: Maximum-adjacency ordering and edge labels for a capacitated multigraph.
+    Nagamochi–Ibaraki min cut:
+      code: Nagamochi1992.Programs.computeMinCut
+      upstream: Nagamochi1992/Programs/Results.lean#L293
+      scope: Loopless multigraph with positive real capacities. Returns the minimum value and marks crossing edge identities.
+    Edge connectivity by contraction:
+      code: Nagamochi1992.Programs.computeConnectivity
+      upstream: Nagamochi1992/Programs/Results.lean#L38
+      scope: Return the edge connectivity and mark a minimum cut in $O(1+mn)$ RAM steps.
+    Edge connectivity by doubling:
+      code: Nagamochi1992.Programs.computeConnectivityDoubling
+      upstream: Nagamochi1992/Programs/Doubling.lean#L146
+      scope: Use sparse prefixes to return the value and a minimum cut in $O(1+m+\lambda n^2)$ steps.
+    Hybrid edge connectivity:
+      code: Nagamochi1992.Programs.computeConnectivityFast
+      upstream: Nagamochi1992/Programs/Fast.lean#L146
+      scope: A minimum cardinality edge cut in an unweighted multigraph. Combines doubling and the unit-capacity solver.
+    Threshold connectivity:
+      code: Nagamochi1992.Programs.checkConnectivity
+      upstream: Nagamochi1992/Programs/Doubling.lean#L34
+      scope: Tests edge connectivity against a positive threshold. Returns a minimum cut at or below the threshold.
+  Sparse cut certificates:
+    Sparse subgraph construction:
+      code: Nagamochi1992.Programs.sparseSubgraph
+      upstream: Nagamochi1992/Programs/Results.lean#L133
+      scope: Select forest layers for the supplied threshold.
+    Simple graph prefix repair:
+      code: Repair.keep
+      proof: [Repair.upper, Repair.sharp, Repair.Split.scarce_sharp]
+      scope: Restore the next layer in maximum-adjacency order. Sharp worst repair cost and separate bounds for tie choices.
+    Multigraph prefix repair:
+      code: Multi.pre
+      proof: [Multi.upper, Multi.sharp]
+      scope: Preserve edge identities across small cuts. Sharp bounds count restored parallel edges separately.
+  Maximum flow and terminal cuts:
+    Edmonds–Karp:
+      code: Flow.shortestFlow
+      proof: [Flow.edmonds_karp, Flow.increase]
+      scope: Maximum flow and equal cut for nonnegative integer capacities and distinct terminals. Bounds successful augmentations.
+    Layered shortest augmentation:
+      code: Flow.edmondsKarp
+      proof: Flow.verified
+      checked: Flow.maxFlow
+      scope: Proposes a flow and side. The separate shortest-flow solver handles unsuccessful checks.
+    Dinic:
+      code: Flow.dinic
+      proof: Flow.verified
+      checked: Flow.maxFlow
+      scope: Layered blocking-flow candidate. Certify conservation, capacity and equality with the cut value.
+    Push–relabel:
+      code: Flow.pushRelabel
+      proof: Flow.verified
+      checked: Flow.maxFlow
+      scope: Preflow candidate. The same flow and cut checker certifies accepted answers.
+    Gomory–Hu pair queries:
+      related: [Flow.query, Flow.certified]
+      code: Flow.gomoryHu
+      proof: Flow.chain_bound
+      checked: Total.pairCut
+      scope: Given a tree and certified bonds, a separating side and a chain certify a single pair cut. The fallback solves that pair directly.
+  Matching and assignment:
+    Greedy maximal matching:
+      code: Matching.greedy
+      proof: Matching.greedy_spec
+      scope: Maximal matching and a factor-two bound on maximum cardinality.
+    Endpoint vertex cover:
+      code: Matching.endpoints
+      proof: [Matching.greedy_spec, Matching.Cover.bound]
+      scope: The endpoints of the greedy matching cover all nonloop edges within twice the optimum.
+    Bipartite matching and minimum cover:
+      code: Bipartite.solve
+      proof: [Bipartite.solve_spec, Bipartite.solve_exact]
+      scope: Integral flow yields a maximum matching and minimum cover of equal size. Each augmentation adds one matched pair.
+    Hall assignment:
+      related: [Bipartite.assignment]
+      code: Bipartite.hall
+      proof: [Bipartite.assignment_spec, Bipartite.hall_witness, Bipartite.hall_deficiency, Bipartite.hall_iff]
+      scope: Find an injection on permitted pairs or a deficient left set. The cut attains maximum deficiency.
+    Hopcroft–Karp:
+      code: Matching.hopcroftKarp
+      proof: Matching.verified
+      checked: Total.hopcroftKarp
+      scope: For a supplied bipartition, test the matching against a vertex cover. A total fallback can enumerate edge subsets.
+    Edmonds blossom:
+      code: Matching.blossom
+      proof: [Matching.verified, Matching.duality]
+      checked: Total.blossom
+      scope: Check a matching against vertex and odd-set charges. The sets may overlap.
+    Hungarian assignment:
+      code: Assignment.hungarian
+      proof: Assignment.verified
+      checked: Total.assignment
+      scope: Signed square cost matrix. Verify a permutation with tight feasible potentials or search all maps.
+  Trails and tours:
+    Hierholzer Euler trail:
+      alternative: [Search.hierholzer, Total.euler]
+      code: Tours.solve
+      proof: [Tours.euler_iff, Tours.solve_spec]
+      scope: Uses each directed arc identity once from a prescribed start. Exactly $2m+1$ outgoing-arc requests on success. Excludes list search and validation.
+    Hamiltonian path:
+      code: Hamilton.solve
+      proof: Hamilton.solve_spec
+      scope: With the closure flag off, search permutations after a fixed start. Charges extension and terminal tests.
+    Hamiltonian cycle:
+      code: Hamilton.solve
+      proof: [Hamilton.solve_spec, Hamilton.sharp]
+      scope: With the closure flag on, require the last vertex to connect to the start. The factorial search budget is sharp.
+  Coloring and independent sets:
+    Bipartite coloring:
+      related: [Search.paint]
+      alternative: [Search.bipartite, Total.color]
+      code: Postorder.twoColor
+      proof: Postorder.twoColor_spec
+      scope: Pair opposite copies of every vertex. Loops prevent two-colorability. Counts stack requests.
+    First-fit coloring:
+      code: Coloring.firstFit
+      proof: Coloring.firstFit_spec
+      scope: A proper greedy coloring of the loopless undirected support. Each color is at most the vertex degree, starting from zero.
+    Exact k-coloring:
+      code: Coloring.color
+      proof: Coloring.color_spec
+      scope: Color the loopless undirected support within the palette or prove that no such coloring exists. Charges assignment tests.
+    Chromatic number:
+      code: Coloring.chromatic
+      proof: Coloring.chromatic_spec
+      scope: Find the least feasible palette for the loopless undirected support by binary search. Counts oracle calls and the work inside them.
+    Maximal independent set:
+      code: Coloring.independent
+      proof: Coloring.independent_spec
+      scope: The zero color class of first-fit is independent and dominates every excluded vertex.
+    Independence number:
+      code: Clique.independence
+      proof: Clique.independence_spec
+      scope: Maximum size by solving the clique problem in the complement.
+    Minimum vertex cover size:
+      code: Clique.vertexCover
+      proof: [Clique.vertexCover_spec, Clique.greedy_bounds]
+      scope: Subtract the independence number from the order. Bounds the greedy cover against this optimum.
+  Cliques and embeddings:
+    Clique search:
+      code: Clique.find
+      proof: [Clique.find_spec, Clique.has_iff]
+      scope: Return a clique of a specified size in the loopless undirected support or decide nonexistence.
+    Clique number:
+      code: Clique.number
+      proof: Clique.number_spec
+      scope: Binary search on the first impossible clique size gives the maximum cardinality.
+    Subgraph embedding:
+      code: Embedding.embed
+      proof: Embedding.embed_spec
+      scope: Find an injection preserving arcs. The induced mode preserves absent arcs as well, including loops.
+    Graph isomorphism:
+      code: Embedding.embed
+      proof: Embedding.isomorphism
+      scope: An induced embedding at equal order decides isomorphism of directed graphs.
+  Implications and satisfiability:
+    "2-SAT":
+      related: [Postorder.model, Search.valuation]
+      code: Postorder.sat
+      proof: [Postorder.sat_spec, Postorder.model_spec, Search.satisfiable_iff]
+      scope: Paired implication graphs yield a satisfying assignment or a contradiction. Charges DFS stack requests.
+    Checking an implication model:
+      code: Search.twoSAT
+      related: [Total.clauses]
+      proof: [Search.conflict, Search.encode_iff, Search.satisfiable_iff]
+      checked: Total.sat
+      scope: Test the proposed valuation or certify a contradictory pair by mutual reachability. The total decision covers arbitrary complement maps.
+    Implication closure:
+      related: [Search.implication]
+      code: Postorder.consequences
+      proof: Postorder.consequences_spec
+      scope: Multisource propagation from assumptions. Counts repeated starts and outgoing entries of reached literals.
+    Nearest satisfying model:
+      code: Postorder.extendModel
+      proof: [Postorder.extendModel_spec, Postorder.extendModel_nearest]
+      scope: Enforce assumptions on a valid initial model of a paired implication graph. On success the Hamming distance on literals is uniquely minimal.
+
+Search and ordering:
+  Finding a boundary:
+    Linear search:
+      code: Boundary.linear
+      proof: Boundary.linear_spec
+      scope: Find the first true index or the right endpoint. Exact probe count without a monotonicity hypothesis.
+    Binary search:
+      code: Boundary.binary
+      proof: [Boundary.binary_spec, Boundary.sharp, Boundary.optimal]
+      scope: First true index for a monotone predicate. Sharp worst probe count, optimal among deterministic binary query trees.
+    Exponential search:
+      code: Boundary.exponential
+      proof: Boundary.exponential_spec
+      scope: For a monotone predicate double the search range until a known boundary, then bisect the gap. Cost depends on the answer position.
+    Lower bound:
+      code: Boundary.lower
+      proof: Boundary.lower_spec
+      scope: First key at least the query in a sorted vector.
+    Upper bound:
+      code: Boundary.upper
+      proof: Boundary.upper_spec
+      scope: First key strictly greater than the query in a sorted vector.
+    Equal range:
+      code: Boundary.locate
+      proof: [Boundary.locate_spec, Boundary.locate_count]
+      scope: In a sorted vector recover the whole block of equal keys and its multiplicity using two binary searches.
+  Batch frequencies:
+    Repeated scans:
+      code: Frequency.linear
+      related: [Frequency.scan]
+      proof: [Frequency.scan_exact, Frequency.linear_exact]
+      scope: Return the multiplicity of every query key in order. Exactly $qn$ equality tests on $n$ entries and $q$ requests.
+    Sort and search:
+      code: Frequency.indexed
+      related: [Frequency.query]
+      proof: [Frequency.indexed_spec, Frequency.query_spec]
+      scope: Sort once and compute both range endpoints for each request. At most $nd+1-2^d+2q\lceil\log_2(n+1)\rceil$ comparisons for $d=\lceil\log_2(\max(1,n))\rceil$.
+    Choosing a frequency strategy:
+      code: Frequency.adaptive
+      proof: [Frequency.adaptive_spec, Frequency.cheaper_index]
+      scope: Use the smaller comparison budget. A strict advantage over scanning follows when the sort and search bound is below $qn$.
+  Sorting by comparison:
+    Insertion sort:
+      code: Ordering.insertion
+      proof: [Ordering.insertion_spec, Ordering.insertion_adaptive, Ordering.insertion_decreasing]
+      scope: Comparison count lies between the inversion count and that count plus at most $n-1$ for nonempty inputs.
+    Selection sort:
+      code: Ordering.selectionSort
+      proof: [Ordering.selectionSort_spec, Ordering.passes_agree]
+      scope: Extract a minimum on each pass. Exactly $n(n-1)/2$ comparisons in total.
+    Bubble sort:
+      code: Ordering.bubbleSort
+      proof: [Ordering.bubbleSort_spec, Ordering.passes_agree]
+      scope: Right-to-left adjacent comparisons. The same exact cost as selection sort.
+    Mergesort:
+      related: [Ordering.merge]
+      code: Ordering.mergeSort
+      proof: [Ordering.mergeSort_spec, Ordering.mergeSort_comparisons]
+      scope: Balanced halves and ordered merge. At most $nd+1-2^d$ comparisons for ceiling log $d$, with $d=0$ on empty input.
+    Quicksort:
+      related: [Ordering.partition]
+      code: Ordering.quickSort
+      proof: [Ordering.quickSort_spec, Ordering.quickSort_increasing]
+      scope: First pivot, sending ties right. Nondecreasing lists attain the quadratic comparison bound.
+    Leftist heapsort:
+      related: [Leftist.Heap.load, Leftist.Heap.drain]
+      code: Leftist.Heap.sort
+      proof: [Leftist.Heap.sort_bound, Leftist.Heap.sort_eq_mergeSort]
+      scope: Build a meldable heap, then drain it in order. At most $3n\lfloor\log_2(n+1)\rfloor$ key comparisons.
+  Sorting by digits:
+    Stable bucket distribution:
+      code: Radix.distribute
+      proof: Radix.distribute_spec
+      scope: Preserves record order inside each finite bucket. Counts record insertions and bucket visits.
+    LSD radix sort:
+      code: Radix.sort
+      proof: [Radix.pass_spec, Radix.sort_spec, Radix.Stable.eq_mergeSort]
+      scope: Stable by processed low digits. Each pass costs $n+r$ insertions and bucket visits in radix $r$.
+  Selection and extrema:
+    Quickselect:
+      code: Ordering.selectK
+      proof: [Ordering.selectK_spec, Ordering.selectK_rank, Ordering.selectK_sorted_cost]
+      scope: Zero-based rank with duplicate keys and out-of-range failure. Exact comparison count on sorted input.
+    Median:
+      code: Ordering.median
+      proof: Ordering.median_spec
+      scope: Select index $n/2$ rounded down, the upper median of a nonempty list.
+    Pairwise minimum and maximum:
+      code: Ordering.extrema
+      proof: [Ordering.extrema_spec, Ordering.extrema_select]
+      scope: Both extremes in one paired scan with an exact comparison count, including the empty case.
+
+Sequences and strings:
+  Subsequences and alignments:
+    Longest increasing subsequence length:
+      code: Subsequence.lis
+      proof: [Subsequence.lis_spec, Subsequence.lis_fixed, Subsequence.repeat_first, Subsequence.repeat_last]
+      scope: Maintain least possible tails by binary search. Tight lower and upper probe counts for fixed input and output lengths.
+    Longest common subsequence (LCS):
+      code: Grid.lcs
+      proof: Grid.lcs_spec
+      scope: Return a longest common subsequence. One interior cell per pair of positions.
+    Shortest common supersequence (SCS):
+      code: Grid.scs
+      proof: [Grid.scs_spec, Grid.scs_lcs]
+      scope: Return a shortest supersequence. Its length plus the LCS length equals the sum of input lengths.
+    Levenshtein edit distance:
+      code: Grid.edit
+      proof: [Grid.edit_spec, Grid.edit_triangle, Grid.edit_lcs]
+      scope: Minimum unit-cost alignment by the Wagner–Fischer recurrence. Metric laws and bounds via the LCS length.
+  Pattern matching:
+    Failure table construction:
+      code: Pattern.build
+      proof: [Pattern.build_bound, Pattern.build_sharp]
+      scope: The longest proper border for every nonempty prefix. Sharp character-comparison bound.
+    Knuth–Morris–Pratt (KMP):
+      code: Pattern.kmp
+      proof: [Pattern.kmp_iff, Pattern.kmp_worst_le, Pattern.kmp_worst_attained]
+      scope: All occurrence endpoints including overlaps. Sharp joint preprocessing and scan bound for each length pair over alphabets of size at least three.
+  Prefix coding:
+    Huffman by linear selection:
+      code: Huffman.huffman
+      proof: [Huffman.huffman_spec, Huffman.huffman_prefix_optimal]
+      scope: Minimum weighted binary prefix length. Exactly $(n-1)^2$ weight comparisons on nonempty input.
+    Huffman with two queues:
+      code: Huffman.TwoQueue.sorted
+      proof: [Huffman.TwoQueue.sorted_best, Huffman.TwoQueue.sorted_sharp, Huffman.TwoQueue.sorted_bound]
+      scope: Start with sorted weights. Sharp maximum of $\max(0,2n-5)$ queue-front comparisons.
+    Huffman with presorting:
+      code: Huffman.TwoQueue.encode
+      proof: [Huffman.TwoQueue.encode_bound, Huffman.TwoQueue.agrees]
+      scope: Sort by weight and label before merging. Same optimal objective as linear selection.
+    Prefix code decoding:
+      code: Huffman.decode
+      proof: [Huffman.decode_iff, Huffman.paths_spec]
+      scope: Accept exactly the complete leaf paths for a single codeword.
+
+Data structures:
+  Queues and counters:
+    FIFO queue from two stacks:
+      related: [Queue.step]
+      code: Queue.run
+      proof: [Queue.run_spec, Queue.run_bound, Queue.worst_iff]
+      scope: Sequence of pushes and pops, including empty pops. Sharp request and transfer count.
+    Binary counter:
+      related: [BinaryCounter.increment]
+      code: BinaryCounter.run
+      proof: [BinaryCounter.run_spec, BinaryCounter.from_zero_sharp]
+      scope: A popcount potential accounts for every bit flip. The upper bound from zero is attained at powers of two.
+  Binary search trees:
+    Lookup:
+      code: SearchTree.search
+      proof: [SearchTree.search_spec, SearchTree.search_height]
+      scope: Membership in a valid tree. The height is the exact worst successful visit count for a nonempty tree.
+    Insertion:
+      code: SearchTree.put
+      proof: [SearchTree.put_spec, SearchTree.put_duplicate]
+      scope: Insert a missing key or retain the tree on a duplicate. At most one path of visits.
+    Deletion:
+      related: [SearchTree.popMin]
+      code: SearchTree.erase
+      proof: [SearchTree.erase_spec, SearchTree.erase_absent]
+      scope: Remove a key if present, including successor extraction within the height bound.
+    Median rebuilding:
+      code: SearchTree.balance
+      proof: [SearchTree.balance_spec, SearchTree.height_lower, SearchTree.rebalance]
+      scope: Minimum height with the same inorder sequence. Exactly $n$ constructed nodes.
+  Segment trees:
+    Segment tree construction:
+      code: SegmentTree.build
+      proof: SegmentTree.build_spec
+      scope: Build a perfect tree over an arbitrary monoid using $n-1$ joins for $n$ leaves.
+    Point update:
+      code: SegmentTree.set
+      proof: SegmentTree.set_spec
+      scope: Replace a value and repair stored products. One join per level for an in-range update and none out of range.
+    Range query:
+      code: SegmentTree.query
+      proof: [SegmentTree.query_spec, SegmentTree.query_worst, SegmentTree.query_after_set]
+      scope: Ordered product of a clipped half-open range. Sharp worst cost of $\max(0,2h-1)$ joins at height $h$.
+  Priority queues:
+    Leftist heap meld:
+      code: Leftist.Heap.meld
+      proof: [Leftist.Heap.meld_bound, Leftist.Heap.meld_sharp]
+      scope: The comparison bound is the sum of right ranks minus one, truncated at zero. Interleaving equal-rank heaps attain it.
+    Leftist heap insertion:
+      code: Leftist.Heap.insert
+      proof: [Leftist.Heap.insert_spec, Leftist.Heap.rank_bound]
+      scope: Meld a singleton in at most the current rank in key comparisons.
+    Leftist heap extract-min:
+      code: Leftist.Heap.extractMin
+      proof: Leftist.Heap.extractMin_spec
+      scope: Remove a minimum and meld the children while preserving the remaining multiset.
+    Hollow heap insertion:
+      code: Nagamochi1992.Programs.heapInsert
+      proof: Nagamochi1992.External.FredmanTarjan1984.heapInsert_spec
+      scope: Constant amortized RAM budget under the represented heap invariant.
+    Hollow heap increase-key:
+      code: Nagamochi1992.Programs.heapIncrease
+      proof: Nagamochi1992.External.FredmanTarjan1984.heapIncrease_spec
+      scope: Amortized RAM bound for raising a key.
+    Hollow heap delete-max:
+      code: Nagamochi1992.Programs.heapDeleteMax
+      proof: Nagamochi1992.External.FredmanTarjan1984.heapDeleteMax_spec
+      scope: Return a maximum and consolidate ranks. The RAM bound uses the heap potential.
+  Disjoint sets:
+    Find:
+      code: Disjoint.find
+      proof: [Disjoint.Valid.find_spec, Disjoint.Valid.component_bound]
+      scope: Follow parent pointers under the component size invariant. Logarithmic parent reads.
+    Union by size:
+      code: Disjoint.unite
+      proof: Disjoint.Valid.unite_spec
+      scope: Join the smaller component to the larger and report whether they merged.
+    Path compression:
+      code: Disjoint.compress
+      proof: [Disjoint.compress_reads, Disjoint.Valid.compress_spec, Disjoint.Valid.find_after_compress]
+      scope: Same charged reads as finding the root. Subsequent immediate lookup on this path uses at most two reads.
+    Incremental connectivity:
+      code: Disjoint.stream
+      proof: [Disjoint.stream_spec, Disjoint.ClosureOf.connected_iff]
+      scope: After a list of unions, root equality agrees with connectivity.
+
+Optimization and constraint solving:
+  Packing and partition:
+    "0/1 knapsack":
+      code: Packing.pack
+      proof: [Packing.pack_spec, Packing.pack_perm]
+      scope: Maximum profit and an attaining sublist at capacity $c$. Exactly $n(c+1)$ cells, including zero-weight choices.
+    Subset sum:
+      code: Packing.subsetSum
+      proof: Packing.subsetSum_spec
+      scope: Construct a sublist with prescribed sum or certify impossibility.
+    Equal partition:
+      code: Packing.partition
+      proof: [Packing.partition_spec, Packing.partition_cost]
+      scope: Reject odd totals without a table and solve subset sum at half the total otherwise.
+    Two-processor scheduling:
+      code: Packing.balance
+      proof: [Packing.balance_spec, Packing.partition_iff_balance]
+      scope: Split the jobs to minimize both makespan and load difference.
+  Scheduling intervals:
+    Earliest finish first:
+      code: Scheduling.greedy
+      proof: [Scheduling.greedy_spec, Scheduling.greedy_positive]
+      scope: Maximum-cardinality compatible sublist in finish order. One test per job.
+    Weighted interval scheduling:
+      code: Scheduling.solve
+      proof: [Scheduling.solve_spec, Scheduling.solve_positive, Scheduling.solve_sharp, Scheduling.solve_budget]
+      scope: Optimal compatible sublist in start order. One reward comparison per job plus binary search probes for compatible successors.
+  Backtracking:
+    Permutation search:
+      code: Permute.Rule.solve
+      proof: [Permute.Rule.solve_spec, Permute.factorial_bound, Permute.Rule.sharp]
+      scope: Search permutations of the input occurrences without replacement, testing prefixes and leaves. Sharp factorial budget.
+    Finite domain search:
+      code: Assign.Rule.run
+      proof: [Assign.Rule.run_spec, Assign.budget_bound]
+      scope: Search a list of domains with arbitrary state. Charge extensions and leaf tests.
+    Constraint satisfaction:
+      code: Assign.Problem.solve
+      proof: Assign.Problem.solve_spec
+      scope: A safe test may prune partial assignments. Return a satisfying total map or prove infeasibility.
+    Binary constraints:
+      code: Assign.Binary.solve
+      proof: Assign.Binary.solve_spec
+      scope: Test unary domains and pairwise restrictions while assigning finite variables.
+    N-queens:
+      code: Queens.solve
+      proof: Queens.solve_spec
+      scope: Find a nonattacking placement or certify none exists. Counts attempts and terminal tests.
+
+Reusable analysis:
+  Recurrences and repeated work:
+    Measured fold:
+      code: Measured.fold
+      proof: [Measured.fold_exact, Measured.simulate_exact, Measured.simulate_bound]
+      scope: Accumulate charges in stateful steps. A projection and a potential transfer exact balances or upper bounds.
+    Batch evaluation:
+      code: Measured.batch
+      proof: [Measured.batch_spec, Measured.batch_exact, Measured.batch_uniform]
+      scope: Keep results in input order and sum their individual charges.
+    Choosing by cost bound:
+      code: Measured.cheaper
+      proof: Measured.cheaper_spec
+      scope: Execute a branch with the smaller budget. Both branches must satisfy the same result specification in the same cost unit.
+    Divide and conquer:
+      code: Divide.solve
+      proof: [Divide.solve_spec, Divide.solve_rel]
+      scope: Ranked recursion with terminal, single-call and split cases. Prove a postcondition and cost recurrence together.
+    Layered dynamic programming:
+      code: Measured.layers
+      proof: [Measured.layers_spec, Measured.layers_cost]
+      scope: Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant.
+    Suffix grid:
+      code: Grid.solve
+      proof: Grid.solve_spec
+      scope: A rectangular recurrence uses the horizontal, vertical and diagonal suffix values. One charge per interior cell.
+    Parametric search:
+      code: Boundary.priced
+      proof: [Boundary.priced_spec, Boundary.minimum]
+      scope: Optimize via a monotone decision oracle, accounting separately for calls and their internal work.
+  Generic graph scans:
+    Worklist expansion:
+      code: Bounds.Expansion.run
+      proof: Bounds.Expansion.run_spec
+      scope: Analyze a fixed schedule of possibly repeated requests with a local invariant and explicit costs for requests and entries.
+    Label setting:
+      code: Setting.search
+      proof: [Setting.goal_spec, Setting.all_spec, Setting.goal_eq_all]
+      scope: Order-preserving edge actions that never decrease a label. Stop at a selected goal or settle all labels.
+    Priority scan on the real RAM:
+      code: Engine.greedy
+      proof: [Engine.greedy_spec, Engine.generic_time]
+      scope: Supply a key rule and a client invariant for represented lists. Includes heap and scan work.
+  Joint costs and alternatives:
+    Linear repricing:
+      related: [Profile.price]
+      code: Joint.charge
+      proof: [Joint.charge_bind, Bounds.all_prices]
+      scope: Price a vector of event counts. Composition respects addition, and fixed linear prices characterize finite-coordinate growth bounds.
+    RAM instruction prices:
+      code: Charges.fee
+      proof: [Charges.transfer, Charges.erase, Charges.peaks]
+      scope: Pay a base instruction cost and a surcharge for each executed event. Transfer and erase costs on the same run.
+    Pareto pruning:
+      code: Profile.prune
+      proof: [Profile.prune_covers, Profile.prune_minimal]
+      scope: Keep maximal budgets. Every discarded vector has a single witness covering it.
+    Sequential composition:
+      code: Profile.sequence
+      proof: [Profile.sequence_prune, Profile.sequence_prune_right, Profile.contextual_raw]
+      scope: Respect the result of each alternative when selecting the next computation. Pruning either stage is exact.
+  Scalar tests and price optimization:
+    Symmetric chain decomposition:
+      code: Profile.chainCode
+      related: [Profile.chainPoint]
+      proof: [Profile.chainCode_spec, Profile.chainPoint_inv, Profile.chainPoint_spec]
+      scope: Encode a point of an integer box by its chain and rank. Decode a point at any rank covered by that chain.
+    Box comparison:
+      code: Profile.test
+      proof: [Profile.test_spec, Profile.probe_spec]
+      scope: Test joint coverage with a price per middle-rank point. The left set lies in the box and the axis list covers all active coordinates.
+    Least chain price:
+      related: [Profile.fee]
+      code: Profile.rates
+      proof: [Profile.fee_minimum, Profile.rates_expose, Profile.rates_falling]
+      scope: Construct pointwise least normalized prices with diminishing returns that expose a prescribed chain.
+    Block price compilation:
+      related: [Profile.Blocks.eval, Profile.Blocks.test]
+      code: Profile.Blocks.compile
+      proof: [Profile.Blocks.compile_cost, Profile.Blocks.response_cost, Profile.Blocks.test_spec]
+      scope: Compile rank differences into evaluable blocks using a list covering the active axes. Counts entries written and read.
+    Affordable chain partition:
+      code: Profile.Partition.solve
+      proof: [Profile.Partition.solve_spec, Profile.Partition.solve_bound]
+      scope: Return a feasible partition or prove the test and price limits incompatible. The budget counts search tests.
+    Minimum price ceiling:
+      related: [Profile.Partition.feasible]
+      code: Profile.Partition.ceiling
+      proof: Profile.Partition.ceiling_spec
+      scope: At a fixed test budget find the least feasible integer ceiling, or fail if the width exceeds that budget.
+    Minimum test count:
+      code: Profile.Partition.count
+      proof: Profile.Partition.count_spec
+      scope: At a fixed ceiling find the least sufficient number of tests, or reject an inadequate ceiling.
+  Finite transition systems:
+    Frontier iteration:
+      related: [Profile.Network.step]
+      code: Profile.Network.solve
+      proof: [Profile.Network.solve_some, Profile.Network.solve_none, Profile.Network.solve_bound]
+      scope: Compute exact finite maximal budgets at every state or report a failure of uniform boundedness.
+    Per-state classification:
+      code: Profile.Network.classify
+      proof: [Profile.Network.classify_spec, Profile.Network.classify_cost]
+      scope: Separate starts with exact bounded rows from those with an unbounded coordinate. Counts candidates and propagation steps.
+    Per-coordinate peak:
+      code: Profile.Network.peak
+      proof: [Profile.Network.peak_spec, Profile.Network.peak_cost]
+      scope: Distinguish unreachable, unbounded and attained finite maxima for a specified coordinate.

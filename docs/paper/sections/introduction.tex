@@ -1,0 +1,146 @@
+\section{A choice of budgets}\label{sec:intro}
+
+Suppose a computation may read two records or write two records, but
+never does both. The budgets $(2,0)$ and $(0,2)$ cover its executions.
+A different computation reads one record and writes one. It fits
+neither budget, yet for all nonnegative unit prices $u,v$,
+\[
+                     u+v\leq\max\{2u,2v\}.
+\]
+A price paying only for the first event of each kind separates the
+computations. Its value is two on $(1,1)$ and one on each budget.
+
+In general, write $A\cov B$ when each vector in $A$ is bounded
+coordinatewise by \emph{one} vector in $B$. The set $B$ can consist of
+resource allowances or of the outcomes of another program. A test
+compares maxima of the same monotone function on the two sets. A
+family is \emph{adequate} if passing every test is equivalent to
+$A\cov B$ for every pair of sets in the specified universe.
+
+\subsection{Main results}
+In a finite universe one price can separate every target in a
+chain from the alternatives that miss it. Incomparable targets
+require different prices. The minimum number of arbitrary monotone
+prices is the width of the underlying order. This fact is a form of
+the classical embedding theorem for finite distributive lattices
+\cite{Dilworth,Trotter}. We study the effect of restricting the
+arithmetic of the tests.
+
+For a finite box $B=\prod_{i\in I}\{0,\ldots,b_i\}$ put $D=\sum_i b_i$
+and let $W$ count its points of coordinate sum $\lfloor D/2\rfloor$.
+We use nonnegative integer prices. A price has \emph{diminishing
+returns} if a given increase in the counters costs weakly less at
+a larger initial vector.
+
+\begin{itemize}
+\item Exactly $W$ tests suffice under diminishing returns. For each
+specified chain, Theorem~\ref{thm:least} constructs the pointwise least
+normalized price that separates its targets. It is a sum of one-variable
+functions. The lower bound applies even to prices that couple the
+coordinates.
+\item A partition with an explicit numerical constraint on every part
+characterizes the feasible pairs of test count and price ceiling
+(Theorem~\ref{thm:limited}). For Boolean counters a chain fits a
+ceiling $r$ exactly when $\prod_j(1+\Delta_j)\le r+1$, where the
+$\Delta_j$ are its rank increases starting from zero.
+Even a symmetric chain decomposition can use more range than necessary
+(Section~\ref{sec:square}). The search of
+Section~\ref{sec:optimization} computes the minimum of either budget
+when the other is fixed.
+\item For one price exposing a point at every rank, the least span
+is $|B|-1$. At equality the price must read the counters as digits
+in some order, up to an additive constant
+(Theorems~\ref{thm:saturation} and~\ref{thm:rigidity}).
+\item For linear prices the alternatives are $W$, an exponential in the
+number of Boolean coordinates, or impossibility. For a single cap per
+coordinate with unit marginal price, the optimal effective set of
+targets is unique (Theorems~\ref{thm:linear} and~\ref{thm:capped}).
+\end{itemize}
+
+The same order describes what to retain during an analysis.
+Theorem~\ref{thm:contexts} gives a test for replacing a computation in
+every result-dependent continuation. For possibly cyclic control flow,
+Theorem~\ref{thm:ranked} characterizes exact tables by local obligations.
+Theorem~\ref{thm:horizons} detects unbounded cost at an individual
+start, including the case in which a large finite alternative conceals
+a growing sequence there. The proofs apply to successful executions.
+Taking every state as an acceptable exit observes all finite prefixes.
+
+\subsection{Previous work}\label{sec:prior}
+The Hoare order on sets is inclusion of their lower closures.
+Crespi, Hamel, Rocca and Schrage~\cite{Crespi} use families of
+monotone scalar functions to induce relations on sets by comparing
+infima. Their hull is an intersection of upper level sets and depends
+on the chosen family. Geilen, Basten, Theelen
+and Otten~\cite{Geilen} study the preservation of optimal values by Pareto
+reduction. Bistarelli, Montanari, Rossi and Santini~\cite[\S6]{Bistarelli}
+combine alternatives and concatenate path costs using a Hoare
+powerdomain. Pareto products occur in algebraic dynamic
+programming~\cite{Saule}, and Ramusat, Maniu and Senellart~\cite{Ramusat}
+use embeddings in products of chains in provenance algorithms.
+
+For the lattice of ideals of a finite order $U$, its join-irreducible
+elements are the nonempty principal ideals. This is the concrete form
+of Birkhoff's representation~\cite{Birkhoff}. Dilworth's decomposition
+and embedding theorems~\cite[Theorems 1.1 and 1.2]{Dilworth} connect
+the width of $U$ with the dimension of this lattice.
+Trotter~\cite[Theorems 1 and 7]{Trotter} treats bounds on the sizes of
+the chains in the product. For an ideal lattice, embedding into a
+product of chains of size $q\ge2$ corresponds to partitioning the
+underlying order into chains of at most $q-1$ elements, one per
+factor, allowing empty parts. Our price ceiling $r$ gives $r+2$
+score values including the empty score. Requiring diminishing returns
+can distinguish chains of equal length. The proof of the chain
+partition theorem uses a finite splitting argument in the tradition
+of Perles~\cite{Perles}. Wong~\cite{Wong} formalizes this proof in
+Lean for orders on finite index sets. Here the chain labels are
+available for an arbitrary finite partially ordered type and are
+used to construct separating prices. The symmetric chains for boxes
+are those of
+de Bruijn, van Ebbenhorst Tengbergen and Kruyswijk~\cite{BTK}.
+
+Deng, van Glabbeek, Morgan and Zhang~\cite[Theorem 1]{Deng} show the
+sufficiency of linear rewards in $[0,1]^N$ for the Hoare comparison
+of subsets of $[0,1]^N$ when the right-hand set is compact and convex.
+Maximizing a linear function cannot distinguish a set from its convex
+hull. This is the source of the example above and of the distinction
+between convex coverage and Pareto coverage in decision
+problems~\cite{Roijers}. A capped price measures the sum of the deficits
+from an aspiration point, up to sign and an additive constant.
+Goal programming uses such deficits~\cite{Ogryczak}, and large
+weights can enforce lexicographic priorities~\cite{Sherali}.
+The diminishing-return condition used here is the integer-lattice
+condition of Soma and Yoshida~\cite{Soma}. The question we ask about
+a chain is which price is least among \emph{all} such functions that
+separate every prescribed target from its forbidden alternatives.
+
+The equality case of Theorem~\ref{thm:rigidity} connects ordered
+digits and unique additive representations. Gupte~\cite{Gupte}
+studies the lexicographic
+order induced by rapidly increasing weights on bounded integer
+variables. Nathanson~\cite{Nathanson} gives de Bruijn's classification
+of additive systems for the nonnegative integers, where uniqueness
+of representation is assumed. Huxley, Lettington and
+Schmidt~\cite[Theorem 6.7]{HLS} classify finite sum systems for
+consecutive integers by ordered factorizations. Once injectivity
+and additivity hold in our equality case, the sets
+$\{0,w_i,\ldots,b_iw_i\}$ on the active axes form such a system.
+Here injectivity and additivity themselves follow from exposure on
+every level, diminishing returns and equality in the volume bound.
+
+Result-indexed costs are central to Haslbeck's NREST
+formalization~\cite{Nrest} and to the refinement framework of
+Haslbeck and Lammich~\cite{HaslbeckL}. Where a supremum summarizes
+the costs leading to one result, we retain an antichain of attainable
+vectors for that result. Haslbeck and Nipkow~\cite{HaslbeckN}
+give sound and complete Hoare logics for time bounds.
+Chatterjee, Fu and Goharshady~\cite{Chatterjee} characterize termination
+time by measure functions. Avanzini and Yamada~\cite{Avanzini} give
+ranking functions for strong boundedness of weighted reductions, and
+Ahrens et al.~\cite{Ahrens} study semiring values of reductions.
+Fixed-point inequalities paired with progress witnesses are used
+by Chatterjee et al.~\cite{Certificates} to certify reachability and
+rewards in Markov decision processes. Here a progress witness belongs
+to a state and a claimed maximal vector. It certifies the existence
+of a finite realization of that claim. There can be arbitrarily long
+executions of the same cost.

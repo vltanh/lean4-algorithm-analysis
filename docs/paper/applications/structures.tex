@@ -1,0 +1,124 @@
+\section{Data structures and amortized costs}\label{sec:structures}
+
+\subsection{Stack transfers and bit flips}
+A FIFO queue has state $(F,R)$ with contents $F$ followed by the
+reverse of $R$. Pushes go to $R$. A pop with empty $F$ transfers
+all of $R$ to $F$ before trying to remove the first element.
+The recorded answers distinguish an empty pop from a successful pop.
+A binary counter stores the low bit first and grows on a carry.
+
+\begin{prop}\label{prop:amortized}
+From the empty queue, $n$ requests have at most $(2n-1)_+$ units
+of cost, counting requests and individual transfers. For $n>1$,
+equality holds exactly for $n-1$ pushes followed by a pop.
+For $n$ increments from zero the bit flip count is
+$2n-\operatorname{popcount}(n)$. At $n>0$ it equals $2n-1$
+exactly when $n$ is a power of two.
+\end{prop}
+\begin{proof}
+Project the queue to its contents and the list of observed answers.
+A step under this projection appends an element or removes the head
+when present. The cost plus the change in $|R|$ is two on a push
+and one on a pop. Consequently the saving from $2n$ is precisely
+the number of pops plus the final length of $R$. At $n>1$ a saving
+of one forces a single pop and an empty rear stack at the end.
+These conditions place the pop last, and the converse follows by
+transferring the preceding pushes.
+
+A carry clears the initial run of ones and sets a zero, extending
+the counter if necessary. This increases the represented number by
+one. Flips plus change in population count equal two. The sum
+telescopes, and a positive integer has a single set bit precisely
+at a power of two.
+\end{proof}
+\src{Queue.step\_spec, simulate, run\_spec, run\_bound, worst\_iff,
+BinaryCounter.increment\_spec, run\_spec, from\_zero, from\_zero\_sharp}
+
+\subsection{Binary search trees}
+Height counts occupied nodes on a longest path. Validity means that
+the inorder sequence is strictly increasing. Charge one visit per
+occupied node, including successor extraction during deletion.
+
+\begin{prop}\label{prop:bst}
+Lookup, insertion and deletion each use at most the initial height
+$h$ in visits. Some successful lookup costs $h$ on each nonempty
+valid tree. Insertion raises height by at most one and deletion never
+raises it. Inserting a present key or erasing an absent key leaves
+the tree unchanged. Rebuilding by medians constructs exactly $n$
+nodes with the same inorder sequence and minimum height $L(n+1)$.
+\end{prop}
+\begin{proof}
+Strict separation at the root confines any search to one child.
+Deleting a root with nonempty right child replaces it by the least
+key of that child, taken along the left spine. This preserves
+separation and takes at most the unused portion of the path budget.
+Induction proves the set operations and the height bounds. A key on a
+deepest occupied node realizes the lookup bound. A tree of height $h$
+has at most $2^h-1$ nodes. Splitting the list at its median gives
+child lengths differing by at most one, both at most
+$2^{L(n+1)-1}-1$ for $n>0$. Induction gives the least height and
+charges one node per entry. Traversal and list splitting are excluded
+from this construction count.
+\end{proof}
+\src{SearchTree.search\_spec, search\_height, put\_spec, put\_duplicate,
+popMin\_valid, erase\_spec, erase\_absent, height\_lower, balance\_spec,
+rebalance}
+
+\subsection{Meldable priority queues}
+A leftist heap is heap ordered and its right child has rank no larger
+than its left child. Rank is the length of the right spine. The
+empty heap has rank zero. Meld compares the roots, recurses down
+the right of the smaller one and restores the rank inequality by
+exchanging children as needed.
+
+\begin{prop}\label{prop:leftist}
+Melding heaps of ranks $a,b$ yields a valid heap on their multiset
+union and uses at most $(a+b-1)_+$ key comparisons. The rank of an
+$n$-node heap is at most $\lfloor\log_2(n+1)\rfloor$. Both estimates
+are sharp. Inserting $n$ keys into an empty heap and then repeatedly
+extracting a minimum sorts in at most
+$3n\lfloor\log_2(n+1)\rfloor$ key comparisons.
+\end{prop}
+\begin{proof}
+Each comparison decreases the remaining sum of ranks by one,
+and comparisons stop when a heap is empty. The smaller root bounds
+all remaining keys from below. Reconstruction maintains the multiset
+and the rank rule. Both children of a rank $d>0$ heap have rank at
+least $d-1$, so there are at least $2^d-1$ keys. Perfect trees give
+equality. Assign the keys $x+2j$ and $x+1+2j$ at depth $j$ in
+two perfect trees of equal positive rank. The right spines interleave until
+only one node remains between them. Insertion melds a singleton
+and extraction melds the children. The respective bounds per call
+are one and two times $\lfloor\log_2(n+1)\rfloor$ at size at most $n$.
+\end{proof}
+Rank arithmetic and child swaps are uncharged.
+\src{Leftist.Heap.rank\_bound, meld\_bound, rank\_sharp, meld\_sharp,
+insert\_spec, extractMin\_spec, sort\_bound, sort\_eq\_mergeSort}
+
+\subsection{Ordered range products}
+At each internal node of a perfect segment tree store the product
+of its left and right subtrees in that order. The values may belong
+to any monoid. Charge one unit for joining two products, including
+joins with the identity.
+
+\begin{prop}\label{prop:segment}
+At height $h$ there are $N=2^h$ leaves. Building uses $N-1$ joins.
+A point replacement uses $h$ joins inside the array and zero outside.
+A query for $[i,j)$ returns the product obtained by taking the first
+$j$ leaves and dropping the first $i$ of these. The worst query cost
+is $(2h-1)_+$, and for prefixes and suffixes it is $h$.
+\end{prop}
+\begin{proof}
+The stored invariant follows by splitting a list into equal halves
+and multiplying their products. Replacement visits one path. Empty
+and fully covered nodes need no join. A partial query charges the
+root and restricts to both halves, clipping the bounds and retaining
+left-to-right order. A prefix or suffix has at most one partial child
+at each level. In the general case, either at most one child is partial
+or the partial intervals are a suffix and a prefix. Induction thus
+gives the bound $1+2(h-1)$ for $h>0$. Omitting the last or first
+leaf attains the one-sided bound. Omitting both attains the general
+bound at $h\ge2$. A prefix suffices at smaller heights.
+\end{proof}
+\src{SegmentTree.build\_spec, set\_spec, query\_spec, query\_after\_set,
+query\_cost, prefix\_sharp, suffix\_sharp, query\_sharp, query\_worst}

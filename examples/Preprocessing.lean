@@ -1,6 +1,6 @@
 module
-public import GraphRAM.Sequences.Frequency
-public meta import GraphRAM.Sequences.Frequency
+public import AlgorithmAnalysis.Sequences.Frequency
+public meta import AlgorithmAnalysis.Sequences.Frequency
 
 @[expose] public section
 /-! # When does presorting pay for frequency queries?
@@ -8,7 +8,7 @@ public meta import GraphRAM.Sequences.Frequency
 All comparisons of two keys have unit price. Sorting is charged once.
 The budget ignores list lengths, vector construction and arithmetic.
 -/
-open GraphRAM.Frequency
+open AlgorithmAnalysis.Frequency
 
 def data := (List.range 64).map (· % 10)
 def requests := [0, 1, 5, 8, 11, 0, 9]

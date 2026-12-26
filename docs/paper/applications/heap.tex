@@ -1,0 +1,31 @@
+\section{A hollow heap verified as a RAM program}\label{sec:heap}
+The scan must repeatedly extract a largest label and increase labels discovered along edges. The development instantiates this interface with the multi-root hollow heap of Hansen, Kaplan, Tarjan and Zwick~\cite{hollow}. The roles of minimum and maximum are exchanged. The required costs are those familiar from Fibonacci heaps~\cite{ft}.
+
+\subsection{Full nodes, hollow nodes and ranks}
+A full node holds a live item. Increasing the key of an item creates a new root, moves the item there, and leaves its former node hollow. A full rank-$r$ node has children of ranks $r-1,\ldots,0$. The old node keeps at most its two highest-ranked children and passes the tail to the new node. This is a constant-length change to sibling pointers even when the tail is long.
+
+At deletion the program destroys hollow roots, promotes their children, links full roots of equal rank, and collects the remaining roots from an array of rank slots. It returns the item at a largest root, which becomes hollow. Finding that item is part of deletion. There is no separately verified constant-time peek, meld or arbitrary deletion in this interface.
+
+Let $a_r$ be the number of live structural nodes of rank $r$, counting hollow ones. A node of rank $r+1$ or $r+2$ has a child of rank $r$. Each child has a unique parent, hence
+\[
+ a_r\ge a_{r+1}+a_{r+2}\ge 2a_{r+2}.
+\]
+If the heap has ever created at most $B$ nodes, the presence of rank $s$ implies $2^{\lfloor s/2\rfloor}\le B$. Counting by rank avoids recursive subtree-size annotations. The logarithm is in nodes created, which can exceed the number of current items.
+
+\subsection{Where the steps go}
+Let $R$ count roots and let $H$ sum one plus the number of children over hollow nodes. The heap invariant has a credit parameter $\Phi\ge18R+23H$. Destroying a hollow node releases credit for scanning its children. Linking two roots reduces the root count. A new hollow node created by an increase contributes at most three units to $H$.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Program & Steps $t$ & Credit after the call\\
+\midrule
+Initialize & $t\le20(B+1)$ & $\Phi'=0$\\
+Insert a fresh item & $t\le18$ & $\Phi'=\Phi+18$\\
+Increase a present key & $t\le87$ & $\Phi'=\Phi+87$\\
+Extract a maximum & $t+\Phi'\le\Phi+92(\ell(B)+1)$ & $\Phi'\ge0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Insertion and increase require a free node. Extraction requires a nonempty heap and budget at least $\Phi+92(\ell(B)+1)$. To budget an insertion, a client must cover both its execution and the increase in stored credit. Section~\ref{sec:cost} accounts for both explicitly.
+\src{heapInit\_spec, heapInsert\_spec, heapIncrease\_spec, heapDeleteMax\_spec}

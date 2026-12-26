@@ -1,0 +1,136 @@
+\section{Finite horizons and unbounded counters}\label{sec:iteration}
+
+Assume $S$ and $I$ finite. The outgoing transitions of each state are
+given by a finite list, possibly with repetitions. Put $n=|S|$.
+With $Z_s=\{0\}$ if $s\in E$ and $Z_s=\varnothing$ otherwise, define
+\begin{equation}\label{eq:iterate}
+ \begin{split}
+   F_0(s)&=\varnothing,\\
+   F_{j+1}(s)&=\front\Bigl(Z_s\cup
+     \bigcup_{s\xrightarrow{a}t}\{a+v:v\in F_j(t)\}\Bigr).
+ \end{split}
+\end{equation}
+
+\begin{lemma}\label{lem:horizons}
+The row $F_j(s)$ is the exact summary of successful costs of runs of
+length strictly less than $j$ from $s$. In particular
+$F_j(s)\cov F_{j+1}(s)$.
+\end{lemma}
+\begin{proof}
+There are no runs of negative length. In the induction step separate
+a stop from a first transition. Addition by a fixed label preserves
+coverage, so Lemma~\ref{lem:prune} permits maximization before
+extension. Inclusion of the two sets of runs gives the last assertion.
+\end{proof}
+
+Write $s\leadsto t$ for reachability by a finite segment, including
+one of length zero, without an exit condition. A counter $i$ is
+\emph{unbounded from $s$} if for every $M$ there is $v\in R(s)$ with
+$v_i\ge M$. A \emph{productive cycle for $i$ from $s$} consists of a
+reachable $t$, a segment from $t$ to itself with positive total in $i$,
+and some successful run from $t$. The closed segment may repeat states.
+
+\begin{theorem}[Two horizons]\label{thm:horizons}
+For every start $s$, counter $i$ is unbounded from $s$ exactly when
+there is a productive cycle for $i$ from $s$. More generally, for
+$J\subseteq I$ all counters in $J$ are bounded from $s$ if and only if
+\begin{equation}\label{eq:projected}
+  \forall t\ (s\leadsto t)\quad
+  \forall v\in F_{n+1}(t)\quad
+  \exists w\in F_n(t)\quad \forall i\in J,\ v_i\le w_i .
+\end{equation}
+For $J=I$ the test is equality of the two rows at each reachable $t$.
+For $J=\{i\}$ it is the comparison
+$\score_{\pi_i}(F_{n+1}(t))\le\score_{\pi_i}(F_n(t))$ there, where
+$\pi_i(v)=v_i$.
+\end{theorem}
+
+\begin{proof}
+Iteration of a productive cycle followed by the successful suffix
+gives arbitrarily large values in the indicated counter. Suppose
+there is no productive cycle for any $i\in J$. In a successful run
+from a reachable state, every segment between occurrences of the
+same state has zero cost on $J$. Otherwise the prefix and suffix
+exhibit a productive cycle. Delete such segments until the run
+visits each state at most once. This preserves \emph{all} selected
+coordinates simultaneously and leaves fewer than $n$ transitions.
+Lemma~\ref{lem:horizons} gives \eqref{eq:projected}.
+
+Conversely assume \eqref{eq:projected}. At any reachable state every
+successful run is bounded on $J$ by a single member of its $F_n$ row.
+Prove this by induction on length. A stop is covered in $F_{n+1}$.
+For a first transition, use induction to bound the suffix by a point
+of $F_n$ at the successor. Extend this point by the first label.
+Equation~\eqref{eq:iterate} gives a covering point in $F_{n+1}$.
+In both cases use \eqref{eq:projected} to return to $F_n$.
+Finiteness bounds each selected counter.
+
+This proves the equivalences. For all coordinates the opposite
+coverage is automatic by Lemma~\ref{lem:horizons}, so equality follows
+by thinness of the rows. For one coordinate, taking the shifted
+maximum is exactly the indicated coverage test, even for empty rows.
+\end{proof}
+
+\begin{example}\label{ex:masked}
+Take states $s,t,d,e$ with only $e$ accepting. The transitions are
+\[
+ s\xrightarrow{(100,1)}e,\quad
+ s\xrightarrow{(0,0)}t,\quad
+ t\xrightarrow{(1,0)}t,\quad
+ t\xrightarrow{(0,1)}e,\quad
+ d\xrightarrow{(1,0)}d.
+\]
+At $s$, both $F_4$ and $F_5$ equal $\{(100,1)\}$, yet the first
+counter is unbounded. At $t$ the rows are $\{(2,1)\}$ and $\{(3,1)\}$.
+Their difference reveals the growth. The second counter has attained
+maximum one at $s$. The loop at $d$ gives no successful run, so its
+row is empty. Checking only the queried row would give the wrong
+answer at $s$, and treating every positive loop as productive would
+give the wrong answer at $d$.
+\end{example}
+
+\subsection{Solving and accounting}
+A global solver returns $F_n$ when $F_n=F_{n+1}$. Otherwise it returns
+\code{none}, indicating that some counter is unbounded from some
+state. In the equality case \eqref{eq:iterate}
+gives closure and Lemma~\ref{lem:horizons} gives attainment. Conversely,
+if there is a uniform bound then Theorem~\ref{thm:horizons} gives
+equality. For separate answers, mark rows failing the chosen test and
+propagate marks backwards for $(n-1)_+$ rounds. Every reachable mark
+has a simple path to it, so this marks exactly the starts that can
+reach a failure. Unmarked starts have exact $F_n$ rows for the full
+test. For a single counter the marked starts have unbounded cost in
+that counter. At an unmarked start a zero score means there is no
+successful run, and a positive score minus one is an attained maximum.
+
+Let $M$ count the listed transitions with multiplicities and let
+$e=|E|$. Count a candidate each time the recurrence proposes a stop
+or an extension of a successor entry, before deleting duplicates or
+dominated vectors. Computing the pair of horizons by successive stored
+layers costs exactly
+\begin{equation}\label{eq:events}
+        \sum_{j=0}^{n}\Bigl(e+
+                  \sum_{(s,a,t)\text{ listed}} |F_j(t)|\Bigr)
+\end{equation}
+candidates. Backwards propagation costs $(n-1)_+ M$ listed transition
+inspections in a separate counter. Both formulas follow by adding the
+per-row counts at each step. In particular repetitions affect the
+charge even though the table is a set.
+
+If $b$ bounds all successful runs, each row has size at most the
+middle level size $W(b)$, by Theorem~\ref{thm:prices} and its chain
+partition. Since $F_0$ is empty, \eqref{eq:events} is at most
+\[
+                    (n+1)e+nM W(b).
+\]
+The same bound holds without a boundedness hypothesis by taking
+$b_i=(n-1)_+\max_{(s,a,t)} a_i$, with empty maximum zero. Indeed, the
+rows read by the last step come from runs of length less than $n$.
+These counts exclude the cost of pruning, comparing sets and performing
+arithmetic on the counters.
+
+\src{In \code{Iteration} see \code{through}, \code{solve\_some},
+\code{solve\_none}, \code{run\_cost} and \code{solve\_worst}.
+\code{Pumping} and \code{Local} give \code{Inside.shorten},
+\code{pump\_iff} and \code{stable\_on}. In \code{Queries} see
+\code{classify\_spec}, \code{peak\_spec} and their cost theorems.}

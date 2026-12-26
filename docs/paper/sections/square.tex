@@ -1,0 +1,95 @@
+\section{A sharp example}\label{sec:square}
+
+Write $xy$ for the point $(x,y)$ of $\{0,1,2\}^2$. The width is
+three. Linear prices fail, and single caps need the effective targets
+$20,02,11,12,21,22$. With diminishing returns the tradeoff can be
+computed exactly.
+
+\begin{proposition}\label{prop:square}
+The minimal feasible pairs $(k,r)$ in the product order are
+$(5,4),(4,5),(3,6)$. If each chain of a symmetric chain
+decomposition must be exposed in its entirety by one price, the
+least possible ceiling is $8$.
+\end{proposition}
+
+\begin{proof}
+The following partitions give the upper bounds. Entries in the last
+column are $P_C(22)$ in the order of the chains, computed by
+\eqref{eq:impose}.
+\[
+\begin{array}{cll}
+\toprule
+ r&\text{Chains}&\text{Values}\\
+\midrule
+4 &(00,10,20),\ (01,02),\ (11,12),\ (21),\ (22)&2,2,4,3,4\\
+5 &(00,10,20,21),\ (01,02,12),\ (11),\ (22)&5,5,2,4\\
+6 &(00,10,20,21),\ (01,02,12),\ (11,22)&5,5,6\\
+\bottomrule
+\end{array}
+\]
+For example, in the last partition the prices on the box are
+$2x+\min(y,1)$, $\min(x,1)+2y$ and
+$x+y+\min(x,1)+\min(y,1)$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.28cm,y=1.06cm,
+   guide/.style={line width=.3pt,black!19},
+   first/.style={inkblue,line width=1.5pt},
+   second/.style={redbrown,line width=1.35pt,dash pattern=on 4pt off 2pt},
+   third/.style={darkteal,line width=1.5pt,densely dotted,line cap=round},
+   dot/.style={circle,inner sep=1.8pt,fill=white,font=\small,draw,thin}]
+ \foreach \a in {0,3.7}{
+   \begin{scope}[shift={(\a,0)}]
+   \foreach \i in {0,1,2}{
+    \draw[guide] (\i,0) -- (\i,2);
+    \draw[guide] (0,\i) -- (2,\i);
+   }
+   \end{scope}
+ }
+ \draw[first] (0,0) -- (2,0) -- (2,1);
+ \draw[second] (0,1) -- (0,2) -- (1,2);
+ \draw[third] (1,1) -- (2,2);
+ \foreach \x/\y/\c in {0/0/inkblue,1/0/inkblue,2/0/inkblue,2/1/inkblue,
+     0/1/redbrown,0/2/redbrown,1/2/redbrown,1/1/darkteal,2/2/darkteal}
+     \node[dot,draw=\c,text=black] at (\x,\y) {$\x\y$};
+ \node at (1,-.59) {\small Ceiling $6$};
+ \begin{scope}[shift={(3.7,0)}]
+ \draw[first] (0,0) -- (2,0) -- (2,2);
+ \draw[second] (0,1) -- (1,1) -- (1,2);
+ \foreach \x/\y/\c in {0/0/inkblue,1/0/inkblue,2/0/inkblue,2/1/inkblue,
+     2/2/inkblue,0/1/redbrown,1/1/redbrown,1/2/redbrown,0/2/darkteal}
+     \node[dot,draw=\c,text=black] at (\x,\y) {$\x\y$};
+ \node at (1,-.59) {\small Symmetric, ceiling $8$};
+ \end{scope}
+\end{tikzpicture}
+\caption{Partitions at width. A diagonal step in the left partition
+skips rank three. On the right the origin and the top must lie in
+the same saturated chain.}\label{fig:grid}
+\end{figure}
+
+Theorems~\ref{thm:width} and~\ref{thm:prices} give $k\ge3$, and
+Corollary~\ref{thm:extremes} gives $r\ge4$. By
+Theorem~\ref{thm:exposure} a price can only expose comparable pairs.
+At $r=4$ no
+price can expose distinct members of
+$\{20,02,12,21,22\}$. Indeed, up to exchanging the axes, its comparable
+pairs are $(20,21),(20,22),(12,22)$, whose least prices at the top are
+$5,8,6$, respectively. At $r=5$ use $\{20,11,02,22\}$. Each of the
+first three points is incomparable with the other two and requires
+$8,6,8$, respectively, to be priced with $22$. These obstructions
+prove the lower bounds by Theorem~\ref{thm:least}.
+
+A symmetric chain containing $00$ reaches $22$ and visits ranks one
+and two. Up to exchanging the axes it contains either $(10,20,22)$
+or $(10,11,22)$. The marginal tables on the two axes for these lists
+are respectively $((3,3),(1,1))$ and $((4,1),(2,1))$. Both sum to
+eight. The partition on the right in Figure~\ref{fig:grid} attains
+this ceiling with prices having values $8,6,2$ at the top for the
+chains starting at $00,01,02$, respectively.
+\end{proof}
+
+\src{\code{AlgorithmAnalysis.Profile.Square} contains the covering and
+obstruction criteria and the proofs \code{Square.frontier} and
+\code{Square.symmetric\_frontier}. The finite arithmetic uses kernel
+reduction.}

@@ -1,0 +1,147 @@
+\section{Rigidity at the minimum span}\label{sec:saturation}
+
+The product estimate in Theorem~\ref{thm:magnitude} is an upper bound.
+There is a complementary lower bound when a price exposes a point
+of every rank. In this section $f:\N^I\to\N$ has diminishing returns.
+Say $f$ is \emph{saturated on the box} if, for each $0\le r\le D$,
+it exposes some $p\in\grid$ with $\rank p=r$. The exposed points
+then form a chain by comparing their scores, as in the last step of
+the proof of Theorem~\ref{thm:exposure}. In particular $b$ is exposed.
+
+Monotonicity on the box follows in this situation. Indeed, for
+$x\le y\le b$ put $z=y-x$. Since $x\le b-z$, diminishing returns give
+\[
+            f(y)-f(x)\ge f(b)-f(b-z)\ge0.
+\]
+The last inequality follows from exposure of $b$.
+
+\begin{theorem}[Volume bound]\label{thm:saturation}
+For a saturated price,
+\begin{equation}\label{eq:volume}
+              f(b)-f(0)+1\ \ge\ |\grid|=\prod_i(b_i+1).
+\end{equation}
+Equality is attained by reading the coordinates as mixed-radix
+digits in any order, with radices $b_i+1$.
+\end{theorem}
+
+\begin{proof}
+For $S\subseteq I$ let $z_S(p)$ agree with $b$ on $S$ and with $p$
+elsewhere, and let $V_S(p)=\prod_{i\in S}(b_i-p_i+1)$.
+We claim that for every exposed $p$ and every $S$,
+\begin{equation}\label{eq:face}
+              1+f(z_S(p))-f(p)\ge V_S(p).
+\end{equation}
+Induct downwards in rank, starting with equality at $b$. For $p<b$,
+the next exposed point is $t=p+e_i$ for some $i$. If $i\notin S$,
+the face at $t$ is the translate by $e_i$ of the face at $p$, with
+the same volume. By diminishing returns,
+\[
+         f(z_S(p))-f(p)\ge f(z_S(t))-f(t).
+\]
+Thus \eqref{eq:face} follows from the induction hypothesis in this
+case. If $i\in S$, put $L=S\setminus\{i\}$. The case just proved
+applies to $L$ at $p$. Since $z_L(p)$ misses $t$,
+\[
+             f(t)-f(p)\ge 1+f(z_L(p))-f(p)\ge V_L(p).
+\]
+Add \eqref{eq:face} for $S$ at $t$ and use
+$z_S(t)=z_S(p)$ and $V_S(p)=V_S(t)+V_L(p)$. This proves the claim.
+The origin is exposed by every price, so $p=0,S=I$ gives
+\eqref{eq:volume}.
+
+For an ordering $i_1,\ldots,i_d$ of the positive axes the reading is
+\begin{equation}\label{eq:positional}
+             L(x)=\sum_{j=1}^d x_{i_j}\prod_{l>j}(b_{i_l}+1).
+\end{equation}
+Starting from zero, increase the first digit to its maximum, then
+the next, and so on. At each target a competitor missing a completed
+digit or the current digit, with all earlier digits full, loses more
+than it can gain from the less significant digits. Thus every target
+is exposed. The identity $L(b)+1=\prod_i(b_i+1)$ follows by induction
+on the digit list.
+\end{proof}
+
+The lower bound \eqref{eq:volume} has the form of a counting argument
+for an injection. The hypothesis, however, singles out just one
+point per rank. Injectivity on the whole box is a consequence of
+equality.
+
+\begin{theorem}[Rigidity]\label{thm:rigidity}
+For a saturated price with diminishing returns, equality holds in
+\eqref{eq:volume} if and only if $f(x)=f(0)+L(x)$ on $\grid$ for some
+ordering in \eqref{eq:positional}. In this case the price assumes
+each integer from $f(0)$ through $f(b)$ exactly once.
+\end{theorem}
+
+\begin{proof}
+The converse follows by evaluation. For the forward implication
+we first establish injectivity, then additivity, and finally the order
+of the digits.
+
+\smallskip\noindent
+\emph{Injectivity.}
+Suppose equality holds in \eqref{eq:face} for $S=I$ at an exposed $p$.
+We prove injectivity on $[p,b]$ by induction downwards in rank.
+The top case is immediate. Write $t=p+e_i$ for the next exposed
+point, $L'=I\setminus\{i\}$, $z=z_{L'}(p)$ and $v=V_{L'}(p)$.
+Equality in the proof of \eqref{eq:face} forces equality at $t$ for
+$S=I$, and
+\[
+           f(t)-f(p)=1+f(z)-f(p)=1+f(z+e_i)-f(t)=v .
+\]
+Consequently $f(z+e_i)-f(z)=v$. The marginal of $e_i$ is the same
+at $p$ and $z$. By diminishing returns it equals $v$ at every point
+of $[p,z]$.
+
+By induction $f$ is injective on $[t,b]$. Translation by $e_i$ maps
+$[p,z]$ into $[t,b]$ and adds the constant $v$ to the price.
+This gives injectivity on $[p,z]$ as well. Exposure of $t$ puts the
+values on $[p,z]$ strictly below $f(t)$, while monotonicity puts the
+values on $[t,b]$ at or above $f(t)$. These disjoint regions cover
+$[p,b]$. At $p=0$, equality in \eqref{eq:volume} now shows that all
+integer values in the stated interval occur.
+
+\smallskip\noindent
+\emph{Additivity.}
+For $x\in\grid$, diminishing returns imply
+\[
+                  f(b)-f(b-x)\le f(x)-f(0).
+\]
+Each side runs bijectively through $\{0,\ldots,|\grid|-1\}$.
+Summing over $x$ forces equality pointwise. For $x+y\le b$ apply
+diminishing returns at $0,x,b-y$ to obtain
+\[
+       f(y)-f(0)\ge f(x+y)-f(x)\ge f(b)-f(b-y)=f(y)-f(0).
+\]
+Thus $f(x)-f(0)=\sum_i w_i x_i$ on the box, by unit increments,
+with $w_i=f(e_i)-f(0)$ for the positive axes and zero otherwise.
+
+\smallskip\noindent
+\emph{Digit order.}
+Write $g(x)=\sum_i w_i x_i$. The zero box needs no digits.
+Otherwise let $e_i$ be the exposed point of rank one and put
+$c=b-b_i e_i$. Exposure forces $w_i>g(c)$. For every $r\le\rank c$
+the exposed point of rank $r+b_i$ has coordinate $i$ full. Indeed,
+if it lacked a unit there, the point $b_i e_i$ would have greater
+price but could not dominate it, by the rank condition. Project the
+exposed point to the box $[0,c]$ by zeroing digit $i$. Any competitor
+in $[0,c]$ can be lifted by restoring that full digit, so the
+projection is exposed there at rank $r$.
+
+Put $V=\prod_{j\ne i}(b_j+1)$. By Theorem~\ref{thm:saturation} on
+this smaller box and integrality, $V\le g(c)+1\le w_i$. The identity
+\[
+       V(b_i+1)=g(b)+1=g(c)+1+b_i w_i
+\]
+forces $g(c)+1=w_i=V$. Induction on the remaining box gives
+\eqref{eq:positional}, with $i$ as the most significant digit.
+\end{proof}
+
+In any symmetric chain decomposition the chain through zero visits
+every rank. Pricing its members together therefore requires a ceiling
+of at least $|\grid|-1$. The width bound alone makes no such demand.
+
+\src{\code{Saturation} proves \code{Saturated.face},
+\code{Saturated.lower} and \code{Saturated.positional\_spec}.
+\code{Rigidity} gives the translation lemma, injectivity and additivity.
+\code{Positional} proves the classification in \code{Saturated.optimal}.}

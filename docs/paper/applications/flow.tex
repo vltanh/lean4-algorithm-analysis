@@ -1,0 +1,21 @@
+\section{Reusing flow witnesses across programs and queries}\label{sec:reuse}
+\subsubsection*{Changing the generator}
+The preceding proof verifies one complete solver. A second route to a solution accepts any proposed skew flow and cut that satisfy feasibility, separation and equality. The implementation offers three candidate generators. One finds a single shortest augmentation per layering. Dinic explores a blocking flow in a fixed layering and keeps track of exhausted outgoing arcs. Push--relabel starts with saturated arcs from $s$ and discharges positive excess by pushing or raising a height~\cite{dinic,pr}. All three use finite loop guards. Exhausting a guard alone says nothing about optimality.
+
+The interface \code{Flow.maxFlow} checks the proposal, using Theorem~\ref{thm:ek} if necessary. Thus it always supplies the exact primal and dual solutions on admissible inputs. The augmentation bound is for \code{shortestFlow}. The bound does not include a failed generator's work and gives no phase bound for blocking flows or discharges.
+
+\subsubsection*{Many terminal pairs}
+For symmetric capacities the implementation builds a Gomory--Hu candidate using Gusfield's parent updates~\cite{gusfield}. It stores the terminal pair and flow from each phase. Subsequent changes of parent are allowed. A stored flow should be used with the terminals \emph{for which it was obtained}. The proof below does not require identifying them with the final tree endpoints.
+
+\begin{lemma}[Reusable lower bounds]
+Suppose there is a chain of directed terminal pairs from $x$ to $y$, each with a feasible flow of value at least $b$. Then every $x,y$ cut has capacity at least $b$.
+\end{lemma}
+\begin{proof}
+Start on the source side of an arbitrary separating cut. The first pair ending outside that side is separated in its forward direction. Apply the cut inequality for its stored flow.
+\end{proof}
+
+\subsubsection*{A checked query}
+Compression checks feasibility of each flow and its negation in their respective directions. Each successful check retains two terminals, a value and a proof, so subsequent queries can discard the matrix. Deleting a proposed tree edge yields a candidate side by traversal. The query selects a lightest separating candidate and recomputes its capacity $b$ in the original matrix. It then searches for a chain using only verified bounds of value at least $b$. The two inequalities certify a minimum side. A failed query can use the direct solver.
+
+For example, flows of values seven from $a$ to $b$ and five from $b$ to $c$ certify a lower bound of five from $a$ to $c$. The check still needs a separating side of capacity five to declare this exact. The per-query theorem holds even for a malformed parent table. A proof that the constructor always produces a valid cut tree in $n-1$ calls with no query fallback is open in this development.
+\src{Flow.verified, Flow.maxFlow, Flow.chain\_bound, Flow.certified, Total.pairCut}

@@ -1,0 +1,44 @@
+\section{What a bound counts}\label{sec:introduction}
+
+Consider parallel edges of weights $2$ and $5$ from a scanned vertex
+to an unscanned one. Maximum Prim can keep the larger offer. Dijkstra
+must account for the cost of reaching the scanned endpoint.
+A minimum-cut phase must count both edges. These searches can follow
+the same pointers and execute the same priority-queue program.
+The proof about keys changes with the problem. The accounting for
+memory operations can be shared.
+
+Here is a different issue. A queue may contain several copies of
+one vertex. The first removal settles a distance. Every removal
+costs work. A statement about the set of settled vertices would miss
+some of these events. Section~\ref{sec:bucket} gives an accounting
+identity that includes the stale copies. Similar choices arise in
+sequence algorithms. A comparison with a pattern character may be
+cheap even when indexing the pattern is expensive. The price of a
+comparison is therefore meaningful only alongside a description of
+the representation and the operation counted.
+
+\subsection{Reading the results}
+The measurement rules in Section~\ref{sec:analysis} apply to arbitrary
+inputs and outputs. The operational semantics in
+Sections~\ref{sec:ram} to~\ref{sec:units} give a separate route to
+machine bounds, including the cost of the priority queue. We use the
+machine and heap from the verification of Nagamochi and
+Ibaraki~\cite{up}. Results about graph problems are grouped by
+reachability, path costs, spanning forests, cuts, flows and
+matching. Section~\ref{sec:total} describes the guarantees of
+interfaces that check a proposed answer.
+Sections~\ref{sec:sorting} to~\ref{sec:tables} give comparison,
+amortization and table arguments. The nested list in \code{README.md}
+links each algorithm to its definition. The catalog
+\code{docs/algorithms.md} links each result to its proof.
+
+Unless specified otherwise, $n$ counts vertices, $m$ counts edges
+with multiplicity, $M$ counts stored arcs and $\lambda$ denotes
+unweighted edge connectivity. Put $\ell(t)=\logf t$ for $t>0$ and
+$\ell(0)=0$. For a sequence $n$ denotes its length. The mathematical
+arguments below use ordinary integer arithmetic. A subtraction in
+a natural-valued Lean bound truncates at zero. References to Lean
+declarations omit the namespace \code{AlgorithmAnalysis} where appropriate.
+Section~\ref{sec:audit} gives instructions for checking the proofs
+and running the executable examples.

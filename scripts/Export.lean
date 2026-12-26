@@ -1,6 +1,6 @@
 module
-public import GraphRAM
-public meta import GraphRAM
+public import AlgorithmAnalysis
+public meta import AlgorithmAnalysis
 public import Lean.Data.Json
 
 @[expose] public section

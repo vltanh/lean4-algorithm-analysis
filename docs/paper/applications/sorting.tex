@@ -1,0 +1,161 @@
+\section{Search, selection and sorting}\label{sec:sorting}
+
+\subsection{Finding a boundary}
+A probe reveals one Boolean value $p(i)$. On $[s,s+n)$ return
+the first true index $a$, using $s+n$ if the set is empty. A linear
+scan uses precisely $\min\{n,a+1-s\}$ probes for arbitrary $p$.
+Write $L(j)=\lceil\log_2 j\rceil$ for $j\ge1$, and $L(0)=0$.
+
+\begin{theorem}\label{thm:threshold}
+For monotone $p$ a deterministic binary query tree of worst cost at
+most $d$ for this problem exists if and only if $d\ge L(n+1)$.
+The lower midpoint rule attains the bound on the constantly false
+predicate. Starting at zero, an exponential search followed by binary
+search uses at most $2L(a+1)+1$ probes.
+\end{theorem}
+\begin{proof}
+The step predicates with jumps at $s,\ldots,s+n$ require distinct
+answers. An adaptive tree of depth $d$ on these inputs realizes at
+most $2^d$ of them, by splitting at the first answer. Queries outside
+the interval do not change this argument. On $n+1$ entries, testing
+$s+\lfloor n/2\rfloor$ leaves either $\lfloor n/2\rfloor$ entries
+or $\lceil n/2\rceil$, and the latter case recurs on the false input.
+For exponential search~\cite{bentley}, probe $2^j-1$ while in range.
+At the first true probe or the right endpoint, the gap left after
+$j$ failures has at most $2^j-1$ untested entries, and $a+1\ge
+2^j$ for $j=0$ or $a+1>2^{j-1}$ otherwise. Thus $j\le L(a+1)$
+and at most $j$ binary probes remain.
+\end{proof}
+For a sorted vector, searching separately for the first key $\ge x$
+and the first key $>x$ yields an interval containing precisely the
+copies of $x$. Its length gives the multiplicity. The searches together
+use at most $2L(n+1)$ probes.
+\src{Boundary.linear\_spec, binary\_spec, sharp, Tree.capacity, optimal,
+exponential\_spec, locate\_spec, locate\_count, locate\_mem}
+
+\subsection{Comparison sorts}
+Let $P(j)=\binom j2$ and let $I$ be the number of strict inversions
+in the input. Each comparison of keys has unit cost. The results
+below concern an arbitrary linear order. In particular, duplicates
+are allowed.
+
+\begin{prop}\label{prop:comparison}
+The following algorithms return the same ordered permutation. For
+$n$ entries their comparison counts $c$ satisfy
+\[
+\begin{array}{ll}
+ \text{Insertion sort} & I\le c\le \min\{P(n),I+(n-1)_+\},\\
+ \text{Selection and bubble sorts} & c=P(n),\\
+ \text{Mergesort} & c\le nL(n)+1-2^{L(n)},\\
+ \text{Quicksort with first pivot} & c\le P(n).
+\end{array}
+\]
+The bound $P(n)$ is attained on strictly decreasing inputs for
+insertion sort and nondecreasing inputs for quicksort.
+\end{prop}
+\begin{proof}
+Insert the head into the recursively sorted tail. Passing a smaller
+key pays for an inversion, and at most one stopping comparison is
+needed per nonempty tail. A selection pass carries a running minimum.
+A bubble pass compares adjacent keys from the right, moving a minimum
+to the front. Each uses $n-1$ comparisons on a nonempty input and
+leaves a permutation of the other entries.
+Merging nonempty halves costs at most $n-1$. For a budget at depth
+$d$ with $1\le n\le 2^d$, use the bound $nd+1-2^d$ when the split
+tree has depth $d=L(n)$. More explicitly, a child of size $u$
+has $L(u)\le d-1$, and $uj+1-2^j$ is nonincreasing for $j\ge L(u)$.
+When $L(u)<d-1$ in a balanced split, $u=2^{d-2}$, so the bound
+is unchanged at $j=d-1$. Adding the child bounds gives the claim.
+For quicksort, put keys strictly smaller than the pivot on the left
+and the others on the right. If the subproblem sizes are $u,v$, the
+identity $P(n)=P(u)+P(v)+uv+n-1$ pays for the partition. A sorted
+input always has $u=0$. The recursive invariants give sortedness
+and preservation of multiplicities, which determine the result.
+\end{proof}
+\src{Ordering.insertion\_spec, insertion\_adaptive, insertion\_decreasing,
+selectionSort\_spec, bubbleSort\_spec, mergeSort\_comparisons,
+quickSort\_spec, quickSort\_increasing, agree, passes\_agree}
+
+\subsection{When to build an index}
+Consider $q$ requests for the multiplicities of keys in a list of
+length $n$. A comparison tests equality or order between two keys.
+
+\begin{prop}\label{prop:batch}
+There is a procedure returning the multiplicities in request order
+in at most
+\[
+        \min\{qn,\; nL(n)+1-2^{L(n)}+2qL(n+1)\}
+\]
+comparisons. When the second bound is strictly smaller, sorting
+once and searching uses strictly fewer comparisons than the full
+scans on every input of these lengths.
+\end{prop}
+\begin{proof}
+For each key, a full scan sums its equality indicators using exactly
+$n$ tests. Alternatively, mergesort preserves every multiplicity.
+In a vector of its output, the difference between the upper and
+lower boundaries is the same sum. Proposition~\ref{prop:comparison}
+pays for sorting. Theorem~\ref{thm:threshold} gives the bound for
+each boundary. Add the charges in input order and choose by budget
+as in Section~\ref{sec:analysis}. The first cost is exact, so
+strict inequality of the bounds suffices for the last claim.
+\end{proof}
+
+For example, on $64$ keys, sorting uses at most $321$ comparisons
+and each request at most $14$ more. At $q=7$, the bound is $419$
+against $448$ for scanning. At $q=1$ the scan budget is smaller.
+The count excludes vector construction, list lengths and arithmetic.
+\src{Frequency.linear\_exact, query\_spec, indexed\_spec, cheaper\_index,
+adaptive\_spec}
+
+\subsection{Ranks and extremes}
+\begin{prop}\label{prop:selection}
+Quickselect uses at most $P(n)$ comparisons. It returns $x$ at
+zero-based index $k$ precisely when
+\[
+              |\{i:a_i<x\}|\le k<|\{i:a_i\le x\}|.
+\]
+It fails for $k\ge n$. On nondecreasing inputs the count is
+$P(n)-P((n-1-k)_+)$. The choice $k=\lfloor n/2\rfloor$ gives
+the upper median of a nonempty input. A paired scan finds both
+extremes in exactly $\lfloor 3(n-1)_+/2\rfloor$ comparisons.
+\end{prop}
+\begin{proof}
+Partition as in quicksort. The pivot has index $u$ in the
+concatenated sorted result. On the left keep $k$, on the right
+subtract $u+1$, and at equality stop. The same budget pays for
+either call. On sorted inputs the recurrence charges $n-1$ and,
+for $k>0$, reduces both $n$ and $k$ by one. The formula for the
+rank follows by splitting the sorted output at its block of copies
+of $x$. For extremes compare each pair once, sending the smaller
+key to the minimum and the larger to the maximum. The counts start
+at $0,0,1$ for lengths $0,1,2$ and grow by three for each further pair.
+\end{proof}
+\src{Ordering.selectK\_spec, selectK\_rank, selectK\_sorted\_cost,
+median\_spec, extrema\_spec, extrema\_select}
+
+\subsection{Stable distribution}
+For a record with natural key $u$ and radix $r>0$, the digit at
+position $i$ is $\lfloor u/r^i\rfloor\bmod r$. A distribution pass
+inserts records into the buckets from right to left by prepending,
+then visits the buckets in increasing order.
+
+\begin{prop}\label{prop:radix}
+After $i$ passes starting at the least significant digit, the result
+is a stable permutation ordered by $u\bmod r^i$. The cost is exactly
+$i(n+r)$ record insertions and bucket visits combined. For keys
+below $r^i$ the output agrees record for record with stable mergesort
+by key.
+\end{prop}
+\begin{proof}
+Distribution preserves the filtered list at every digit. The next
+remainder is the new digit times $r^i$ plus the preceding remainder,
+which is strictly below $r^i$. The stable concatenation therefore
+orders by the next remainder and preserves each equal-key subsequence.
+Such an order is unique, even for distinct records with the same key.
+Each pass inserts every record once and visits every bucket once.
+\end{proof}
+The count excludes digit arithmetic, the implementation of bucket
+updates and the cost of copying lists.
+\src{Radix.distribute\_spec, Stable.combine, Stable.eq\_mergeSort,
+pass\_spec, sort\_spec}

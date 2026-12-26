@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Palomar.Applications.Challenge",
+  "solution_module": "Palomar.Applications.Solution",
+  "theorem_names": [
+    "ApplicationChallenge.multisource",
+    "ApplicationChallenge.globalCut",
+    "ApplicationChallenge.simpleRepair",
+    "ApplicationChallenge.parallelRepair",
+    "ApplicationChallenge.traversal",
+    "ApplicationChallenge.components",
+    "ApplicationChallenge.closureCost",
+    "ApplicationChallenge.blocked",
+    "ApplicationChallenge.matrixTime",
+    "ApplicationChallenge.signedPaths",
+    "ApplicationChallenge.johnsonPotential",
+    "ApplicationChallenge.kruskal",
+    "ApplicationChallenge.shortestAugmentations",
+    "ApplicationChallenge.matchingBound",
+    "ApplicationChallenge.greedyPair",
+    "ApplicationChallenge.amortized"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,60 @@
+\section{Reusing a proof of cost and correctness}\label{sec:analysis}
+The type \code{Measured} pairs a value with a natural cost in a specified unit. The assertion
+\[
+                 X.\mathsf{Ensures}(B,Q)
+        \quad\Longleftrightarrow\quad
+                 X.\mathsf{cost}\le B\ \land\ Q(X.\mathsf{value})
+\]
+lets the next phase use the postcondition. Sequencing adds budgets in a common unit. Changing units requires a price. Mapping a function over an answer charges no events.
+
+\subsubsection*{Batching and choosing}
+If processing $x$ returns $f(x)$ within $b(x)$ units, then processing
+a list $X$ in order returns its image under $f$ within
+$\sum_{x\in X} b(x)$ units, counting repetitions. This follows by
+induction, adding the charge of each head to that of its tail.
+A constant bound $b$ per request gives $|X|b$.
+For two procedures satisfying the same postcondition with proved
+budgets $a,b$, running the former when $a\le b$ and the latter
+otherwise gives budget $\min(a,b)$. The procedures are passed as
+functions so only the chosen one runs. Computing the budgets is a
+separate charge. Proposition~\ref{prop:batch} applies these rules
+to deciding when to build an index.
+\src{Measured.batch\_exact, batch\_uniform, cheaper\_spec}
+
+\begin{theorem}[Simulation with residual credit]\label{thm:amortized}
+Let $f(s,x)$ perform a measured update. On states satisfying $I$, suppose it returns $g(s,x)$, preserves $I$ and satisfies
+\[
+       c(s,x)+\Phi(g(s,x))\le\Phi(s)+b(x),
+\]
+where $c$ is its recorded cost and both $\Phi$ and $b$ are natural valued. Starting at $s_0$ satisfying $I$, the measured left fold on a list $L$ returns the ordinary left fold $s_f$ of $g$, satisfies $I(s_f)$ and incurs total charge $C$ with
+\[
+                    C+\Phi(s_f)\le\Phi(s_0)+\sum_{x\in L} b(x).
+\]
+\end{theorem}
+\begin{proof}
+The empty list costs zero. For a head $x$, apply induction to the tail at $g(s_0,x)$. Add the local inequality and cancel the intermediate potential.
+\end{proof}
+
+\subsubsection*{An adjacency scan}
+Let $P$ contain the pending vertices and let $\Phi(P)$ be their total outdegree. A request for $v$ costs one. If $v\in P$, fold a supplied update over its row, charge one per entry and erase $v$ from $P$. The potential drop pays for the entire row. Even with repeated requests the total is bounded by the initial potential plus the schedule length, less the potential of omitted vertices.
+
+\subsubsection*{A client with its own vertex type}
+Let $e:V\simeq\{0,\ldots,n-1\}$ be an indexing and $a$ an adjacency list with $e(y)\in a[e(x)]$ exactly when $R(x,y)$. List paths correspond to the reflexive transitive closure of $R$, hence to Mathlib reachability for a simple graph. By Theorem~\ref{thm:bucket}, a batch of $q$ queries on represented lists returns answers in input order within $q(1+M)$ stack pops.
+
+For a list of $m$ directed arcs, recursively build the rows of the
+tail and prepend the head's target in its source row. Each row is
+the list of targets obtained by filtering for that source, in input
+order and with multiplicities. Induction on the arc list proves
+this description, a total row length of $m$, and a charge of $m$
+insertions. Forming the table once and using it for every query
+gives the joint bound $(m,q(1+m))$ on insertions and pops.
+\src{EdgeList.rows\_filter, arc\_count, reachable\_spec, batch\_exact, batch\_spec}
+
+\subsubsection*{A client of the real RAM}
+Instantiate the scan of Section~\ref{sec:engine} with the offer $r[x]$ along every outgoing arc of $x$. Each key is a seed witnessed by a path. Pending keys never exceed any settled key, and arcs leaving settled vertices have nondecreasing labels. Extracting a maximum and propagating it preserves these assertions. At termination induction along paths gives
+\[
+                  r[y]=\max\{s[u]: u\leadsto y\}.
+\]
+Thus one run answers reachability from every upper level set of the seeds. The invariant rule supplies the bound $293M+251n+92n\ell(n)+24$ from the represented lists.
+\src{Measured.amortized, Expansion.run\_spec, Bounds.simpleGraph\_spec,\\
+Bounds.Invariant.run, Propagation.verified, Propagation.reachable}

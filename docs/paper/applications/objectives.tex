@@ -1,0 +1,25 @@
+\section{Path objectives and greedy certificates}\label{sec:greedy}
+\subsubsection*{Shortest and longest paths in a DAG}
+Any topological permutation supports a single relaxation pass. Every arc points to a later vertex. Induction along a competing walk therefore puts the correct upper bound at its last vertex by the time that vertex is scanned. Every finite entry is witnessed. Negating the weights gives the longest attainable cost, useful for critical paths in precedence graphs. Both scans visit exactly $M$ arcs when supplied with an order. Computing the order is a separate operation. The executable \code{dagShortest} and \code{dagLongest} use component keys.
+
+\subsubsection*{Widest and minimax paths}
+For integer threshold $b$, run a stack search on arcs of weight at least $b$. For distinct endpoints any successful walk has a least edge weight, so testing the finite set of input weights suffices. The greatest successful threshold is the widest-path value $z$. From the source, keep only arcs of weight strictly greater than $z$ and take the reachable side. Every arc leaving it has weight at most $z$, and the destination is outside. Thus the side certifies the upper bound. Negation gives the dual problem of minimizing the maximum edge weight. The empty walk satisfies every threshold, while an unreachable destination satisfies none. Separate tags represent these outcomes.
+
+\begin{theorem}[Greedy matching and endpoint cover]\label{thm:pair}
+Visit the ordered pairs of a Boolean adjacency matrix in reverse enumeration order. Accept a nonloop edge if both endpoints are free. For the resulting matching $F$ and occupied set $U$, the set $U$ covers every nonloop edge and
+\[
+           |U|=2|F|,\qquad |F'|\le 2|F|,\qquad |U|\le2|U'|
+\]
+for every matching $F'$ and every vertex cover $U'$.
+\end{theorem}
+\begin{proof}
+Accepted edges have disjoint endpoints. Every skipped nonloop edge already has an occupied endpoint, and occupancy persists. For any matching and any cover, charge each matching edge to an incident vertex in the cover. Disjointness bounds the number of charges by the cover size. Apply this inequality to $F',U$ and to $F,U'$.
+\end{proof}
+
+\subsubsection*{A color class that dominates}
+For coloring, discard loops and count a neighbor if either orientation occurs. Process the vertex list from right to left. At $v$, the colors on processed neighbors form a set $S$. The least unused natural number is at most $|S|\le\deg(v)$. Every edge has differently colored ends because its later assignment avoids the earlier color. Every vertex assigned a positive color had a neighbor colored zero. Hence the zero class is independent and dominates its complement, which proves maximality. The independent set need not have maximum cardinality.
+
+The guarantees here concern mathematical outcomes. In particular the matching routine enumerates ordered pairs, the core routine rescans a set and the bottleneck routine can search repeatedly. Efficient sparse implementations need their own work proofs.
+\src{Bounds.dag\_spec, Closure.dagLongest\_spec, Bottleneck.widest\_iff,\\
+Bottleneck.minimax\_iff, Bottleneck.separating\_cut, Matching.greedy\_spec,\\
+Coloring.firstFit\_spec, Coloring.independent\_spec}

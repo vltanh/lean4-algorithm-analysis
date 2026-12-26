@@ -1,0 +1,54 @@
+\section{Stoer--Wagner with a sparse representation}\label{sec:sw}
+Represent an undirected graph by $M$ directed arcs of nonnegative real weight. Let $w(x,y)$ sum the weights of all copies from $x$ to $y$. Require $w(x,y)=w(y,x)$ for all vertices. A weight-five arc in one direction may be balanced by arcs of weights two and three in the other direction. Write $w(A,B)$ for the sum from $A$ to $B$. Distributing the finite sums proves that pairwise symmetry is equivalent to $w(A,B)=w(B,A)$ for every two subsets, even overlapping ones. A cut has value $w(\bar C,C)$, counting each undirected capacity once.
+
+\begin{theorem}[Sparse Stoer--Wagner]\label{thm:sw}
+For $n\ge2$ the program \code{SW.stoerWagner} returns a nonempty proper side of an exact global minimum cut in the original vertices and its value. A bound on its number of steps is
+\[
+ T_S(n,M)=3n+4+\sum_{k=2}^n\bigl(299M+255k+10n+92k\ell(k)+37\bigr).
+\]
+This is at most $3n+4+(n-1)(299M+265n+92n\ell(n)+37)$. With one arc in each direction per edge this gives $O(mn+n^2\log n)$.
+\end{theorem}
+
+\subsection{Why the last pair is safe}
+At a phase with $k$ live vertices, set the seeds to zero and use $d=r[y]+w$. The scan computes a maximum-adjacency order~\cite{sw}. Let $A$ be the vertices already extracted. For each remaining $y$, its key equals $w(A,\{y\})$. Indeed, the batch adds exactly the weight of each eligible entry, including every parallel copy. A zero-weight entry needs no change. Marking $x$ settled before scanning its list excludes loops.
+
+Fix any two-coloring $c$. Let $P(A)$ be the crossing weight inside $A$, counted once, and let $I(A,y)$ be the weight entering $y$ from vertices in $A$ of the other color. After any extraction with most recent vertex $b$, the invariant is
+\[
+       c(b)\ne c(y)\quad\Longrightarrow\quad
+       r[y]\le P(A)+I(A,y)\qquad(y\notin A).
+\]
+For the empty set all keys vanish, so the previous register may be arbitrary. Write $x$ for the next maximizer. Adding $x$ raises $P$ by $I(A,x)$, using symmetry. For a remaining $y$ opposite $x$, both $r[y]$ and $I(A,y)$ increase by $w(x,y)$. If $b$ and $x$ have the same color, the old inequality for $y$ suffices. Otherwise, before the update,
+\[
+     r[y]\le r[x]\le P(A)+I(A,x)=P(A\cup\{x\}).
+\]
+This proves the invariant for every coloring at once, independently of tie choices.
+In the example of Section~\ref{sec:engine}, the order $A,B,C,D$ ends with $C,D$. The three units of capacity incident to $D$ give a cut separating them. The invariant rules out a cheaper such cut. Only cuts keeping $C,D$ together need to be considered after the merge.
+\src{SW.Graph.symmetric\_iff, SW.Graph.dominates, SW.Graph.invariant}
+
+\subsection{From a phase to a global optimum}
+Immediately before the last extraction, let $s$ be the previous vertex and $t$ the remaining one. The key of $t$ is exactly the singleton cut of $t$. For any coloring separating $s,t$, the invariant bounds that key by the full cut weight. Thus the phase produces a minimum $s,t$ cut. This holds even when the answer is zero.
+
+The program stores a surjection $f$ from the original vertices to $0,\ldots,k-1$. Each phase uses the original arc weights with endpoints mapped by $f$. A cut of the projected graph has exactly the capacity of its preimage in the original graph. Surjectivity guarantees that a nontrivial side stays nontrivial. This avoids a second proof about rounding, aggregation or reconstruction of edge identifiers.
+
+The first phase stores its answer unconditionally. A later phase stores it only if the value strictly improves. Storing it writes the mask $[f(i)=t]$ on all original vertices \emph{before} changing $f$. To merge the last pair, redirect $t$ to $s$, then rename the old last index $k-1$ to $t$. This order handles $s=k-1$ and $t=k-1$ as well. The proof constructs a coloring on the new indices for every old coloring equal at $s,t$, and proves equality of the two lifted cuts.
+
+For each original cut the outer invariant retains a disjunction. Either a stored witness has value at most that cut, or a cut of the current graph realizes its value. A phase covers all surviving cuts separating $s,t$ by the phase lemma. The others survive the merge. At one remaining index no nontrivial cut survives. The stored witness therefore attains the global minimum.
+
+\subsection{Every pass is charged}
+At every phase the loader clears the $k$ heads and seeds, then scatters all $M$ flat arc indices into lists keyed by current source, storing current destinations. Induction on the length of the processed prefix identifies each list with precisely its source's indices in reverse insertion order. The sum of their lengths is $M$. Arcs internal to a block stay in memory and are charged. The algorithm never enumerates absent vertex pairs.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Phase with $k$ live blocks & Maximum cost\\
+\midrule
+Reset and scatter & $4k+6M+4$\\
+Heap scan & $293M+251k+92k\ell(k)+24$\\
+Test and optionally save the cut & $4n+5$\\
+Redirect and renumber & $6n+3$\\
+Outer guard & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The identity partition uses $3n+3$ steps. Adding the table for $k=n,\ldots,2$ and the final guard proves Theorem~\ref{thm:sw}. Monotonicity gives its simpler bound. This proof counts stored arcs with multiplicity throughout.
+\src{SW.History.next, SW.load\_spec, SW.round\_spec, SW.verified}

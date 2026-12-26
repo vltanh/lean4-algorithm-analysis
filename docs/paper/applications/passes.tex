@@ -1,0 +1,23 @@
+\section{Relaxation passes and local negative cycles}\label{sec:passes}
+A pass visits each listed vertex and scans its outgoing arcs in order. Updates take effect immediately. This detail prevents interpreting pass $i$ as the minimum over walks with at most $i$ arcs. A single pass can propagate through an entire path.
+
+\begin{theorem}[Signed single-source distances]\label{thm:signed}
+Initialize $s$ to zero and all other labels to $\infty$. After $n-1$ full passes let $D$ be the row. Run another pass and collect its changed vertices $U$. Return $-\infty$ at vertices reachable from $U$, and $D$ elsewhere. The result equals row $s$ of the matrix program in Theorem~\ref{thm:matrix} for arbitrary scratch values. The entry at $y$ is $-\infty$ exactly when a walk from $s$ to $y$ can visit a negative closed walk.
+\end{theorem}
+\begin{proof}
+Every finite provisional label has a witnessing walk. A bound at $x$ propagates along any one outgoing edge in the next pass, since updates can only decrease labels. Consider a competing walk of cost $w$ ending at $y$. Either it passes a negative closed subwalk or repeated vertices allow deletion of nonnegative detours. In the latter case at most $n-1$ arcs suffice to witness a cost at most $w$. The Lean induction records a set of visited vertices together with prefix bounds and suffix witnesses. A return to a vertex either exhibits the negative walk or reuses its recorded bound. Therefore a vertex improving beyond pass $n-1$ must be affected. Every descendant is affected as well.
+
+For the converse, suppose $y$ is unmarked. All vertices that reach $y$ have unchanged labels in the extra pass. Each arc between them satisfies its final triangle inequality. Induction along a walk from $s$ bounds $D(y)$ by its cost. This excludes a negative closed detour on such a route, since repetitions would violate a finite integer bound. On a marked route repetition realizes every integer upper threshold. The threshold tests determine the tagged answer uniquely, giving equality with matrix closure.
+\end{proof}
+
+\begin{theorem}[Johnson potential]\label{thm:johnson}
+Starting all vertices at zero and running $n-1$ passes gives a feasible potential exactly when every closed walk has nonnegative cost. In that case its value at $y$ is the minimum cost of a walk from any start to $y$.
+\end{theorem}
+\begin{proof}
+Relaxation commutes with the pointwise minimum over starting sources, since adding a fixed weight and taking a minimum preserve this operation. Thus the simultaneous run is the lower envelope of the separate runs. With no negative closed walk the preceding bounds give attained minima. Appending each arc proves feasibility. Conversely summing the feasible inequalities around any closed walk gives nonnegative total weight.
+\end{proof}
+
+\subsubsection*{Pricing the phases}
+If $A$ is the set reachable from $U$, put $p=|U|+\sum_{x\in A}\deg^+(x)$. Prices $a,b\ge0$ in natural units per relaxation attempt and per stack removal give exactly $a nM+b p\le a nM+b(n+M)$. This excludes matrix-to-list conversion and the comparisons that form $U$.
+\src{Closure.bellmanFord\_exact, Closure.bellmanFord\_neg\_iff,\\
+Closure.potential\_feasible\_iff, Bounds.pricedSigned\_exact}

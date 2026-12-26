@@ -1,0 +1,27 @@
+\section{Stack, FIFO and binary distances}\label{sec:bucket}
+
+A vertex can be put on the work list many times. Charging once for every vertex on the list would therefore give the wrong proof. We settle a vertex on its first removal and pay separately for discarding old copies. This yields an exact count even for a list of sources with repetitions.
+
+Each vertex has two adjacency lists, one for length zero and one for length one. Keep a current list $A$ and a reversed future list $B$. Start with $A=S$, $B=[]$ and level $k=0$. Discard a popped vertex if already labeled. Otherwise give it label $k$, prepend its zero neighbors to $A$, and put its one neighbors into $B$ in reverse order. If $A$ empties and $B$ is nonempty, reverse $B$ into $A$, clear $B$ and increment $k$. With only zero arcs this is a stack search. With only unit arcs it is a FIFO breadth-first search.
+
+\begin{theorem}[Binary lengths and exact work]\label{thm:bucket}
+For any two lists per vertex, a vertex receives a label exactly when reachable from a listed source. Its label is the smallest walk cost from any source. Let $e$ count all adjacency entries at reachable vertices, including loops and duplicates. With $p$ removals, $j$ level changes, $v$ entries transferred from the future bucket and maximum pending list length $q$ summed over both buckets at a single instant,
+\[
+  p=|S|+e,\qquad j\le v\le e\le M,\qquad q\le p .
+\]
+In particular $2(|S|+M)$ iterations suffice. Initialization of the label vector and the degree pass are separate.
+\end{theorem}
+\begin{proof}
+Both buckets carry witnessing walks, of costs $k$ and $k+1$ respectively. Settled labels are witnessed and at most $k$. Each source retains an offer of cost zero, and each arc from a settled vertex retains an offer of at most the settled cost plus the arc length. An offer may be settled or pending in either bucket. Discarding a stale entry preserves its offer because its settled label is at most the current level. At termination every offer is settled. Induction over any competing walk proves optimality.
+
+Write $R$ for the total outdegree of unlabeled vertices. The quantity $|A|+|B|+R$ drops by one on a pop, and stays fixed on a reversal. Thus $p=|S|+M-R_{\rm final}$. Each future entry transfers to the current bucket once. More precisely the proof tracks the remaining one-arcs as a second sum. Each level change transfers at least one entry. The decreasing budget $|A|+2|B|+2R$ proves the claimed iteration limit.
+\end{proof}
+
+\begin{theorem}[Closure cost]\label{thm:closurecost}
+Stack search from each vertex uses $n+\sum_s e_s\le n(1+M)$ pops, where $e_s$ counts entries at vertices reachable from $s$. Equality in the upper bound holds exactly for edgeless or strongly connected graphs.
+\end{theorem}
+\begin{proof}
+Sum the ledgers. Equality requires every source to reach each vertex of positive outdegree. If any such vertex exists, a sink cannot reach it. Hence all vertices have positive outdegree and the condition is strong connectivity. The converse follows by substitution.
+\end{proof}
+These counts exclude construction of component keys and any allocation costs.
+\src{Bucket.verified, Bucket.work, Search.closure\_work, Search.closure\_work\_eq\_iff}

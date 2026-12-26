@@ -1,0 +1,57 @@
+\section{Successor maps and rooted trees}\label{sec:successor}
+
+\subsection{Floyd's cycle finder}
+Let $f$ be a function on a finite set of size $n$, with start $x$.
+The iterates have a stem of length $\mu$ and a cycle of period
+$\lambda>0$. Here $\lambda$ denotes a period, irrespective of any
+graph connectivity parameter. Choose the first repeat. The states
+at positions $0,\ldots,\mu+\lambda-1$ are distinct, and
+$\mu+\lambda\le n$.
+
+\begin{prop}\label{prop:cycle}
+Put $k=\min\{j>0:j\ge\mu,\ \lambda\mid j\}$. Detecting the first
+meeting, locating the cycle entry and measuring its period use
+exactly $3k+2\mu+\lambda$ successor evaluations. The maximum is
+$\max(4n,5n-4)$. Equality requires and suffices that either
+$\mu=0,\ \lambda=n,\ n\le4$ or
+$\mu=n-1,\ \lambda=1,\ n\ge4$.
+\end{prop}
+\begin{proof}
+The positions $j$ and $2j$ agree at positive time exactly under the
+conditions defining $k$. The search makes three successor calls per
+round. Reset one pointer to $x$ and advance both at unit speed.
+Their offset is a multiple of the period, so the first agreement
+is at $\mu$. One lap from the entry measures the period.
+If $\mu=0$ the cost is $4\lambda$. Otherwise $k\le\mu+\lambda-1$
+and the cost is at most $5(\mu+\lambda)-\lambda-3\le5n-4$.
+The equality conditions follow directly. A cycle on all vertices
+and, for $n\ge 2$, a path into a fixed point attain the respective bounds.
+\end{proof}
+\src{Cycle.detect\_spec, meeting\_time, detect\_sharp\_iff,
+floyd\_spec, floyd\_sharp}
+
+\subsection{Binary lifting}
+Tabulate the maps $f^{2^i}$ for $0\le i<h$ by repeated squaring.
+Each row uses $n$ writes. Testing each of the low $h$ bits of $z$
+computes $f^{z\bmod 2^h}(x)$ in exactly $h$ bit tests. The proof
+splits off the low bit and applies induction to $f^2$ and
+$\lfloor z/2\rfloor$. This holds even on a cycle.
+
+For a parent map $p$ assume a fixed root, a depth function zero
+exactly there, and depth decreasing by one on every other parent
+step. Depths are below $n$ since vertices along a path to the root
+have distinct depths. Set $h=\lceil\log_2 n\rceil$. Align the two
+depths by jumps, including a jump of zero for an already aligned
+vertex. If the aligned vertices coincide, return that vertex.
+Otherwise consider the powers in decreasing order, moving both
+vertices by the current power precisely when their ancestors differ.
+Their first common ancestor is then one parent step away.
+Indeed the test for a displacement is false for all displacements
+at or above the first meeting time. The moves accumulate the largest
+displacement below it. The result is an ancestor of both vertices
+and has every common ancestor above it. The charge is $2h$ when
+alignment suffices and $3h+1$ otherwise, counting each simultaneous
+level test and the last step once. The comparison immediately after
+alignment is uncharged.
+\src{Lifting.build\_spec, jump\_spec, jump\_mod, together\_spec,
+lca\_exact, lca\_clog}

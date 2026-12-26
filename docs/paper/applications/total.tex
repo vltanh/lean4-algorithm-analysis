@@ -1,0 +1,39 @@
+\section{What the total interfaces guarantee}\label{sec:total}
+
+A client of the library can ask two different questions. Does this matching have maximum cardinality? Will this particular blossom search always find a matching and a certificate that pass the check? The answer to the first question can be proved for each result without resolving the second question. Reading the type of the interface tells the caller which guarantee is available.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\linewidth}>{\raggedright\arraybackslash}p{.34\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Problem & Evidence checked & Action on failure\\
+\midrule
+Components and SCCs & Label equivalence on every pair & Return mutual reachability\\[3pt]
+Bridges, separators and blocks & Agreement with deletion tests & Use the deletion answers\\[3pt]
+DFS-based DAG, Johnson & Source, inequalities and tight paths & Use signed Floyd closure\\[3pt]
+Bor\r uvka & Spanning forest and cost equal to Kruskal's & Return Kruskal's forest\\[3pt]
+Dinic, push--relabel & Feasible flow attaining a cut bound & Run shortest augmentation\\[3pt]
+Gomory--Hu query & Separating side and chain lower bound & Solve this terminal pair directly\\[3pt]
+Bipartiteness, 2-SAT & Assignment or contradiction & Compare component keys\\[3pt]
+Topological order & Order or directed cycle & Sort by component key\\[3pt]
+Hierholzer & Directed trail using all arc indices & Enumerate arc orders\\[3pt]
+Hopcroft--Karp, blossom & Matching and tight bound & Enumerate edge subsets\\[3pt]
+Hungarian & Permutation and tight potentials & Search maps for an optimal permutation\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These are the interfaces in \code{AlgorithmAnalysis.Total}. For example,
+\code{Total.kosaraju} checks proposed labels, \code{Total.euler}
+checks an arc list, and \code{Total.johnson} certifies rows.
+The direct procedures \code{Postorder.kosaraju}, \code{Tours.solve}
+and \code{AllPairs.johnson} have separate proofs about the algorithms'
+own outputs. Likewise, \code{Postorder.sat} uses an implication graph
+and a proved order on its components.
+
+\subsubsection*{Finite search can be expensive}
+There are $m!$ orders of $m$ directed arcs, $2^{|A|}$ subsets of permitted ordered pairs $A$, and $n^n$ maps between two sets of size $n$. Assignment keeps only injective maps. The matching and assignment searches start with a known feasible solution. A fold maintains feasibility and dominance over all eligible alternatives seen so far. For decisions, failure to find a witness in a complete list proves nonexistence.
+
+\subsubsection*{Choosing an interface}
+Where available, the optional checker returns a certified result or reports failure. The total interface pays for further work when needed. Some checks already perform an entire reference computation, as in the comparison with Kruskal. The unconditional proofs for traversal, closure, Kruskal and shortest augmentation analyze the algorithms themselves. The preceding table gives no polynomial bound for a total wrapper and no proof that every candidate passes.
+\src{Total.decideBy, Total.all\_functions, Total.best\_spec, Total.matching, Total.assignment}

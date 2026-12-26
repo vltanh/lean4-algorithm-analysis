@@ -1,22 +1,29 @@
 #!/usr/bin/env bash
-# Check the full, separately versioned graph development in a new directory.
+# Check the separately versioned graph development at its pinned revision.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-scratch="${XDG_STATE_HOME:-$HOME/.local/state}/agent-scratch/graph-ram"
+scratch="${XDG_STATE_HOME:-$HOME/.local/state}/agent-scratch/algorithm-analysis"
 mkdir -p "$scratch"
 dest="${1:-$scratch/upstream-check}"
-if [[ -e "$dest" ]]; then echo "Choose a fresh checkout path." >&2; exit 1; fi
 sha=8b0d817a1ef2a510cde1fa489c44a80cf36e13da
-git init -q "$dest"
+if [[ ! -e "$dest" ]]; then
+  git init -q "$dest"
+  git -C "$dest" remote add origin https://github.com/formal-network-science/lean4-nagamochi1992.git
+  git -C "$dest" fetch --depth 1 origin "$sha"
+  git -C "$dest" checkout --detach FETCH_HEAD
+fi
 cd "$dest"
-git remote add origin https://github.com/formal-network-science/lean4-nagamochi1992.git
-git fetch --depth 1 origin "$sha"
-git checkout --detach FETCH_HEAD
-test "$(git rev-parse HEAD)" = "$sha"
+if [[ "$(git rev-parse HEAD)" != "$sha" ]] || ! git diff --quiet HEAD --; then
+  echo "Use a clean checkout at $sha or a fresh directory." >&2
+  exit 1
+fi
+while read -r path line; do
+  sed -n "${line}p" "$path" | grep -q '^theorem '
+done < <(sed -n 's/.*upstream: \(.*\)#L\([0-9]*\)$/\1 \2/p' "$root/scripts/algorithms.yaml")
 # Compare the definitions from the opening namespace through the end of the file.
 sed -n '/^namespace Nagamochi1992/,$p' Nagamochi1992/Programs/Code.lean |
-  diff -u - <(sed -n '/^namespace Nagamochi1992/,$p' "$root/GraphRAM/Nagamochi1992/Programs/Code.lean")
-lake exe cache get
+  diff -u - <(sed -n '/^namespace Nagamochi1992/,$p' "$root/AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean")
+if [[ ! -d .lake/packages/mathlib/.lake/build/lib/lean/Mathlib ]]; then lake exe cache get; fi
 lake build
 lake build NetworkScience NetSciGraphTheory
 lake env lean scripts/Audit.lean

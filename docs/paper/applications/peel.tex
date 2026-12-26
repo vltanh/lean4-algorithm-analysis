@@ -1,0 +1,20 @@
+\section{Dependencies, distances and induced subgraphs}\label{sec:peel}
+Suppose a scheduler repeatedly emits a vertex whose prerequisites have all been emitted. On an input with a cycle, the vertices left waiting carry information beyond the failure of a topological sort. Kahn's procedure~\cite{kahn} here rescans the remaining vertices and breaks ties by index.
+
+\begin{theorem}[Blocked vertices]\label{thm:blocked}
+Write $R$ for reflexive reachability. A vertex $v$ remains when source removal stops if and only if some arc $x\to y$ satisfies $R(y,x)$ and $R(x,v)$. The emitted list is a topological order exactly when the input is acyclic.
+\end{theorem}
+\begin{proof}
+Every predecessor of an emitted vertex occurs strictly earlier. This excludes each directed cycle and every vertex downstream of it. Conversely, among remaining vertices reaching $v$ choose $x$ with smallest component key from Theorem~\ref{thm:number}. It has a remaining predecessor $u$, since removal stopped. The key at $u$ cannot exceed that at $x$, so they agree. Thus $x$ reaches $u$. The arc $u\to x$ closes a walk that can reach $v$. If the remainder is empty, the predecessor property and the partition of the input give the order.
+\end{proof}
+
+\subsubsection*{Which dependencies are necessary?}
+For a DAG, keep $x\to y$ if $x\ne y$, $R(x,y)$ and no distinct intermediate $z$ satisfies $R(x,z)$ and $R(z,y)$. The resulting rows have no duplicates. If an intermediate exists, the two subproblems have smaller gaps in component order. Induction gives a path of retained arcs. In any other presentation of the same reachability relation, the first nonloop step from $x$ toward a retained $y$ must reach $y$ itself, since any other endpoint would be an intermediate. This proves both preservation and minimality of the transitive reduction~\cite{agu}.
+
+\subsubsection*{How far can a signal travel?}
+Breadth-first rows define $d(x,y)$, taking value $\infty$ for a missing label. Take the maximum in each row for eccentricity, then the maximum and minimum of the eccentricities for diameter and radius. The center consists of all minimizers. Diameter is finite precisely under mutual reachability. Radius is finite when some vertex reaches every vertex. For example, the single arc $x\to y$ on two vertices gives radius one and infinite diameter. With symmetric lists the triangle inequality through a center bounds diameter by twice the radius. On an empty graph diameter is zero and radius is infinite.
+
+\subsubsection*{Which vertices survive a degree requirement?}
+Repeatedly remove all vertices with fewer than $k$ distinct outgoing neighbors other than themselves in the remaining set. Every set meeting the requirement survives every round by inclusion. Each changing round decreases cardinality. The fixed point therefore gives the greatest $k$-core. A vertex's core number is at least $k$ exactly when it belongs to this set. The largest core number is at most $d$ exactly when every nonempty induced subgraph contains a vertex of outdegree at most $d$. This gives the degeneracy criterion with symmetric lists. The proof concerns simultaneous removal. Batagelj and Zaver\v{s}nik~\cite{cores} use degree ordering for efficiency.
+\src{Search.kahn\_blocked, Search.reduction\_path\_iff, Search.reduction\_minimal,\\
+Search.diameter\_le\_twice\_radius, Search.kCore\_spec, Search.degeneracy\_le\_iff}

@@ -1,9 +1,9 @@
 module
-public import GraphRAM.Analysis.EdgeList
-public meta import GraphRAM.Analysis.EdgeList
+public import AlgorithmAnalysis.Graphs.Rules.EdgeList
+public meta import AlgorithmAnalysis.Graphs.Rules.EdgeList
 
 @[expose] public section
-open GraphRAM.EdgeList
+open AlgorithmAnalysis.EdgeList
 
 def check (es : Edges 3) (qs : List (Fin 3 × Fin 3)) : IO Unit := do
   let reach (p : Fin 3 × Fin 3) :=

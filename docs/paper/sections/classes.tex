@@ -1,0 +1,95 @@
+\section{Restricted arithmetic}\label{sec:classes}
+
+With arbitrary combinations of caps, the width bound presents no
+obstruction. We compare two common restrictions. A \emph{linear}
+price uses fixed nonnegative integer weights, $f(x)=\sum_i w_ix_i$.
+A \emph{single cap} is $\clp_t$ with all its positive marginals
+equal to one.
+
+\begin{theorem}[Linear prices]\label{thm:linear}
+Let $d=|\{i:b_i=1\}|$. The minimum size of an adequate linear family
+on $\grid$ is
+\[
+ \begin{cases}
+   W,& b_i\le 1\text{ for all }i,\\
+   2^d,&\text{exactly one axis has }b_i\ge 2,\\
+   \infty,&\text{at least two axes have }b_i\ge 2.
+ \end{cases}
+\]
+Here $\infty$ means that even the class of all linear prices fails.
+\end{theorem}
+
+\begin{proof}
+If $x$ is exposed by $w$ and $i\ne j$ with $x_i>0$ and $x_j<b_j$,
+the point $x-e_i+e_j$ is in the box and fails to dominate $x$.
+Hence
+\begin{equation}\label{eq:exchange}
+                          w_i>w_j .
+\end{equation}
+Two strictly interior coordinates would force both strict inequalities.
+Conversely, suppose at most one coordinate is interior. For nonempty
+$I$ let $i$ be that coordinate if it exists, and any axis otherwise.
+Give it weight one, give every other positive coordinate weight
+$b_i+1$, and use weight zero elsewhere. A competitor missing a
+positive coordinate other than $i$ cannot gain enough on $i$ to
+compensate, since all the other positive coordinates are full.
+A competitor missing only $i$ loses there. This proves exposure.
+The empty index set needs just the zero function.
+
+When every $b_i\le 1$, each cap agrees on the box with a linear
+function whose weights are the indicators of the positive entries of
+the cap. Apply Proposition~\ref{prop:digits} and the middle level
+bound. If at least two axes admit the value two, choose the point
+with one on each of these axes and zero elsewhere. It violates the
+necessary condition just proved.
+
+Finally let $i$ be the unique axis of cap at least two. At $x_i=1$,
+choose any subset $S$ of the unit axes on which to put ones and use
+zeros on the remaining axes. From \eqref{eq:exchange}, the unit axes
+of weight strictly greater than $w_i$ must be exactly $S$.
+Consequently distinct $S$ need distinct prices. For each $S$ the
+weights $1$ on $i$, $b_i+1$ on $S$ and zero elsewhere work for the
+entire line with this pattern. This attains the bound.
+\end{proof}
+
+For a single cap the effective target is $t\wedge b$, since this
+replacement leaves its values on the box unchanged. For $b\ne0$
+let $T$ consist of the box points with at least two positive coordinates
+together with the full positive axis endpoints $b_i e_i$.
+For $b=0$ set $T=\{0\}$.
+
+\begin{theorem}[Single caps]\label{thm:capped}
+A family of single caps is adequate if and only if its effective
+targets include $T$. Thus $T$ is the unique inclusion-minimal set of
+effective targets and the minimum family size is
+\begin{equation}\label{eq:capcount}
+     |T|=\prod_i (b_i+1)-\sum_i(b_i-1)_+-\ind_{\{b\ne0\}},
+       \qquad u_+=\max(u,0).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take $t\le b$. If $\clp_t$ exposes $x$, comparing with $x\wedge t$
+shows $x\le t$. If $x_i>0$ and $j\ne i$ with $x_j<t_j$, exchanging a
+unit from $i$ to $j$ gives a tie with a forbidden point.
+Conversely, if $x\le t$ and there is no such exchange, a competitor
+missing a positive coordinate $i$ loses at least one on that
+coordinate and can gain on no other. This proves the criterion.
+
+For $x$ with at least two positive coordinates, any $j$ with $x_j<t_j$
+would allow an exchange from some $i\ne j$. Hence $t=x$ is required.
+For a full positive endpoint the only positive coordinate is already
+at its cap, and again there can be no slack elsewhere. These targets
+expose themselves. The cap at the full endpoint of an axis exposes
+all positive points on the same axis. Every cap exposes zero, and
+even a singleton box needs a test to distinguish it from the empty
+set. Hence the stated targets are necessary and sufficient by
+Theorem~\ref{thm:exposure}. For $b\ne0$, the omitted points are therefore the origin and
+the disjoint interiors of the positive axes. This gives
+\eqref{eq:capcount}.
+\end{proof}
+
+\src{\code{LinearPrices} proves \code{linear\_point} and
+\code{linear\_box}. The corresponding results in \code{Single} are
+\code{cap\_point}, \code{single\_adequate}, \code{single\_unique}
+and \code{targets\_card}.}

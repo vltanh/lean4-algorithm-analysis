@@ -1,6 +1,6 @@
 module
-public import GraphRAM.Analysis.Core
-public meta import GraphRAM.Analysis.Core
+public import AlgorithmAnalysis.Core
+public meta import AlgorithmAnalysis.Core
 
 @[expose] public section
 /-! # Check a run against a choice of resource budgets
@@ -8,7 +8,7 @@ public meta import GraphRAM.Analysis.Core
 Counter 0 measures reads and counter 1 measures writes. A run must
 fit one offered budget in every coordinate at once.
 -/
-open GraphRAM.Profile
+open AlgorithmAnalysis.Profile
 namespace Limits
 
 def counts (reads writes : Nat) : Fin 2 → Nat := fun i => if i = 0 then reads else writes

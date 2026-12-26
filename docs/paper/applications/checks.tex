@@ -1,0 +1,111 @@
+\section{Verification and reproducibility}\label{sec:audit}
+\subsubsection*{Build and proof boundary}
+Lean and Mathlib are pinned to version 4.37.1.
+To use the rules for arbitrary functions, import \code{AlgorithmAnalysis.Core}.
+For graph representations and priority scans use
+\code{AlgorithmAnalysis.Graphs.Rules}. The umbrella import
+\code{AlgorithmAnalysis} exposes the algorithms and their proofs. The graph-level theorems in Section~\ref{sec:ni} belong to the separate upstream project~\cite{up}. The local extraction contains its program texts, machine and heap. The source comparison uses the pinned upstream revision.
+
+The source catalog in \code{docs/algorithms.md} links each procedure
+to its definition and proof. For a runnable example, execute
+\code{lake env lean examples/Preprocessing.lean} after building the
+library. The file applies Proposition~\ref{prop:batch} to a concrete
+list and proves a strict comparison bound for arbitrary input keys.
+The file \code{examples/Reachability.lean} separates building an
+input representation from using it across requests.
+
+The independent statements in \code{Palomar.Applications.Challenge} have placeholder proofs. The corresponding proofs in \code{Palomar.Applications.Solution} import only the library. The comparator checks the declarations named in \code{Palomar/Applications/comparator.json}. The axiom audit traverses the declarations of all library and solution modules and allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+The sharp bounds use scan-order representations. In \code{Repair} each row is a finite set of earlier vertices. In \code{Multi} the later endpoint and rank identify each edge, and the list of earlier endpoints is nondecreasing. The maximum-label condition compares counts in the first model and all their integer thresholds in the second. The theorems take the ordered graph representations as input. Transferring a particular upstream scan requires identifying its vertices and ranks with these inputs. In Theorem~\ref{thm:ties} the clique and its neighbors can have any labels satisfying the MA condition.
+
+\subsubsection*{Ordered graph enumeration}
+A C++ enumeration checks all simple graphs of orders two through seven, retaining those whose natural order is MA. Relabeling by scan order represents every legal execution. The table counts ordered adjacency matrices at $k=\lambda$, without assigning probabilities to tie rules.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$n$ & MA orders retained & Connected & False witness exists & Cuts checked\\
+\midrule
+2 & 2 & 1 & 0 & 2\\
+3 & 6 & 3 & 0 & 18\\
+4 & 28 & 17 & 5 & 196\\
+5 & 218 & 161 & 80 & 3,270\\
+6 & 2,934 & 2,475 & 1,487 & 90,954\\
+7 & 69,050 & 62,915 & 41,246 & 4,350,150\\
+\midrule
+Total & 72,238 & 65,572 & 42,818 & 4,444,590\\
+\bottomrule
+\end{tabular}
+\end{center}
+A false witness is a size-$\lambda$ prefix cut on a connected input missing an original crossing edge. For $k=0,\ldots,n-1$ the checker minimizes over all subsets of omitted edges. For $k>0$ it branches on the missing edges of a false cut, one of which must be added. At zero it uses the number of connected components. The maxima match the formula in each feasible cell. The table is reproducible from \code{scripts/orders.csv}.
+
+\subsection{Independent checks of the exported programs}
+The test script serializes RAM program trees directly from Lean. A separate Python interpreter reads the trees and implements every expression, test and command in the semantics, including the final false loop guard. It supplies deterministic pseudorandom nonzero values to untouched cells. The reference algorithms use exact integers and rational numbers. These checks can detect a mismatch between an intended input convention and a theorem that was proved about a different convention.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Program & Independent comparison\\
+\midrule
+Dijkstra from flat arcs & Distances, reachability, parent chains\\
+Dijkstra from finite seeds & Minimum starting cost plus distance\\
+Seed propagation & Maximum initial value among predecessors\\
+Stoer--Wagner & All nontrivial cuts and returned side\\
+Generic and specialized Prim & Components at distinct weight thresholds\\
+Capacitated and unweighted cuts & Exhaustive minimum and marked edges\\
+Inclusive threshold test & Decision and conditional witness\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For shortest paths the generator enumerates every loopless directed adjacency pattern through four vertices. Through three vertices it runs all source masks. At four it uses one deterministic mask per pattern. Lengths include zero. Other inputs exercise fractional lengths, loops and parallel arcs. The checker follows parents of every reachable vertex until a source, rejecting cycles and verifying each tight edge. It also compares the finite-seed variant with independently generated signed starting costs.
+
+The Stoer--Wagner tests use one weighting per simple undirected graph of orders two through five, plus fractional multigraph cases. The generator can split a forward capacity into two reverse capacities. The checker sums crossing arcs in one direction, verifies the original side and checks both the phase sum and its simpler upper bound. The upstream cut programs use positive weights. Prim also receives shifted weights and boundary inputs. The threshold cases include equality. The numerical results are in \code{scripts/replay.json}.
+
+\subsubsection*{Audit of program identity}
+The release pins the upstream commit and includes an optional comparison of its cut program source after module syntax normalization. The local project imports both flat-array programs from the root module. The executable checks use those exact declarations. In particular, the Dijkstra test runs the transformed queue program, and the Stoer--Wagner test runs the loops that construct lists, save a side and renumber representatives.
+
+\subsubsection*{Reproduction}
+Run \code{lake exe cache get} and \code{bash scripts/test.sh} from the project root. The script rebuilds the Lean library, compares the axiom report, exports the program trees, and checks both the Python and C++ outputs against committed results. It also runs \code{scripts/Suite.lean}. The interpreters and test generators are independent checks outside the Lean trust boundary. The proof statements quantify over all represented inputs.
+
+\subsection{Differential tests on finite graphs}
+The Lean suite tests both mathematical algorithms and proposed witnesses. For example, \code{Flow.edmonds\_karp} concerns the output of \code{shortestFlow} itself. The corresponding test checks the returned cut, flow and augmentation count. The theorem \code{Matching.verified} applies to any output satisfying \code{Tight}. The test asks whether each candidate satisfies that hypothesis before any fallback.
+
+\begin{center}
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{.6\linewidth}@{}}
+\toprule
+Input & Comparison\\
+\midrule
+Simple graphs through five vertices & Matching bounds, endpoint covers, greedy coloring, independent sets, components, edge deletions and spanning cost\\[4pt]
+Directed graphs through three vertices & SCC labels, orders, blocked vertices, reduction, core numbers, distances and closure work\\[4pt]
+Signed inputs through eight vertices & Signed rows, matrix steps, potential feasibility, longest paths, priced relaxations and stack removals\\[4pt]
+Directed and symmetric networks & Flow values, cuts, augmentation budget and certificates for each distinct terminal pair\\[4pt]
+Binary clauses and implication graphs & Solvability against enumeration of all assignments\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For simple graphs the Hopcroft--Karp test keeps edges crossing a fixed bipartition. General matching uses the whole graph. Each graph receives a deterministic signed weighting for the spanning tests. For directed graphs the suite permits loops and duplicates every present arc. It compares component relations independently of label names and uses enumeration of induced subgraphs for core numbers. The blocked-set test searches for a cycle upstream of each target.
+
+Signed tests alternate unrestricted inputs with instances built from a feasible potential. The harness deletes backward arcs and loops for DAGs, and reduces lengths modulo two for 0--1 BFS. The matrix machine starts with nonzero scratch contents. Johnson can call closure on infeasible inputs, so those tests exercise the branch without giving an independent check of closure. The Hungarian test uses a square signed cost table.
+
+\subsubsection*{Tests of rejection}
+The suite supplies an empty matching with an empty cover on a triangle, a zero flow with a nonseparating side, and an all-zero distance row on the example in Section~\ref{sec:floyd}. It checks recovery by the total interfaces. Separate cases cover repeated sources, parallel edge identifiers and a directed Euler trail. These tests exercise executable paths. The logical guarantees come from the proofs.
+
+\subsection{Sequence, structure and optimization tests}
+The executable tests in \code{scripts/tests} include comparisons
+against naive substring occurrence lists, sublist enumeration,
+permutations, subset sums, truth tables and finite search trees.
+Range products are tested in order, including after updates.
+Prefix coding is compared with a recurrence that enumerates
+possible splits. Separate tests exercise families attaining comparison
+bounds, including repeated keys, long border chains and queue ties.
+The tests measure the events of the programs they invoke.
+
+\subsubsection*{What to inspect}
+The catalog in \code{docs/algorithms.md} groups algorithms by problem
+and links to the definitions and proofs. The result guide in
+\code{docs/results.md} separates algorithm theorems from witness checks. The generated index in \code{docs/theorems.md} links theorem names to source locations. The example in \code{scripts/Example.lean} proves a bound for a batch
+of graph queries. The independent client in \code{scripts/Client.lean}
+proves counting and asymptotic properties of a user-defined procedure.

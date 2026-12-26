@@ -1,0 +1,91 @@
+\section{Signed all-pairs distances, including negative cycles}\label{sec:floyd}
+
+Suppose the arcs are $0\to1$ of cost $4$, $1\to1$ of cost $-1$, and $1\to2$ of cost zero. Vertex $3$ is isolated. The entire answer from $0$ is
+\[
+              (0,\ -\infty,\ -\infty,\ +\infty).
+\]
+A negative cycle affects exactly the queries that can exploit it. A single error bit for the whole matrix would discard the answers for $0$ and $3$.
+
+We use a variant of Floyd's recurrence~\cite{floyd,kleene}. Entries are tagged as unreachable, a signed integer, or unbounded below. Write $D_{ij}\preceq z$ for a test that is false for unreachable, true for unbounded below, and the usual comparison for a finite entry. Initialize with the lighter of the direct arc and the empty walk where available. At pivot $p$ use a new page with
+\[
+ D'_{ij}=\min(D_{ij},D_{ip}+D_{pp}^{*}+D_{pj}),\qquad
+ d^*=\begin{cases}-\infty& d\preceq -1,\\0&\text{otherwise.}\end{cases}
+\]
+An unreachable summand makes a route unreachable even if another summand is unbounded below. The input matrix holds at most one weight per ordered pair.
+
+\begin{theorem}[All integer thresholds]\label{thm:all}
+For every input, every pair $x,y$ and every integer $z$, the final matrix satisfies
+\[
+ D_{xy}\preceq z\quad\Longleftrightarrow\quad
+ \text{there exists a walk from }x\text{ to }y\text{ of cost at most }z.
+\]
+\end{theorem}
+\begin{proof}
+Every affirmative test must be witnessed. For the new route concatenate witnesses for both legs. If the diagonal test succeeds, a closed walk of cost at most $-1$ can be repeated $\max(0,a+b-z)$ times, where the two legs cost $a,b$. This argument supplies an actual finite walk for each requested bound.
+
+For the converse, call a pivot $q$ closed when bounds $a,b$ on the two legs through $q$ imply the bound $a+b$ on the whole route. A pivot becomes closed on its own pass. If a leg to or from $p$ improves by going through $p$, the old diagonal is negative or the old leg already gives the required bound.
+
+Closure at $q$ persists. If only one leg uses $p$, combine its piece adjacent to $q$ with the other leg by the old closure at $q$. If both use $p$, the middle route is $p,q,p$. Old closure bounds the diagonal at $p$ by its cost. A nonnegative middle can be discarded. A negative middle activates the star. At the end all pivots are closed. Induction on concatenation of walks gives the reverse implication.
+\end{proof}
+\src{Closure.repeat\_loop, Closure.closed\_old, Closure.verified}
+
+\subsection{Exact time for a matrix machine}\label{sec:matrix}
+
+We use a second machine to make the cost of the dense triple loop explicit. The input is a read-only $n$ by $n$ matrix. A working page has the Lean type \code{Vector (Vector Cost n) n}. There are two such pages and a bank of four tagged cost registers. Each cell address has two indices chosen from the current row, column and pivot. Loop indices, a page selector and the accounting counter are separate from cost storage. One tagged addition, minimum or star is a single operation. This convention leaves the bit cost of large integers open.
+
+\begin{theorem}[Two working pages]\label{thm:matrix}
+From arbitrary initial pages and registers, the matrix program returns the answer of Theorem~\ref{thm:all} in exactly
+\[
+               11n^3+10n^2+9n+4
+\]
+matrix-machine steps. Its two working pages have $2n^2$ tagged cells, including the page used for the answer.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Operations per cell & Initialization & Pivot pass\\
+\midrule
+Read input or working page & 1 & 4\\
+Create diagonal identity entry & 1 & 0\\
+Star, two tagged additions & 0 & 3\\
+Minimum and store & 2 & 2\\
+Column guard and increment & 2 & 2\\
+\midrule
+Total & 6 & 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{proof}
+Evaluate the instruction list on four arbitrary registers. Initialization loads the input entry and the identity entry and takes their minimum. The pivot code loads $D_{ij},D_{ip},D_{pp},D_{pj}$, then executes the star, additions and minimum. Register zero therefore holds the correct output regardless of old contents. Each store changes just one cell. Induction over the columns proves the update of one row and preservation of all other rows. Induction over the rows proves the whole page is overwritten.
+
+Every counted loop also pays for initialization and the final failed guard. If a cell costs $c$ including column control, a full page costs $n(nc+4)+2$. A pivot adds one page exchange, one guard and one increment. The outer loop adds two steps. Hence the total is
+\[
+       n(6n+4)+2+n\bigl(n(11n+4)+5\bigr)+2 .
+\]
+The two pages alternate. The read page stays fixed throughout a pass. Induction on the pivot list reduces the result to the recurrence of Section~\ref{sec:floyd}.
+\end{proof}
+
+The type bounds logical working storage. The machine differs from the linked-list real RAM of Section~\ref{sec:ram}. The proof does not compile between the two or price the host representation of vectors.
+\src{MatrixRAM.kernel, MatrixRAM.sweep\_spec, MatrixRAM.filled, MatrixRAM.verified}
+
+\subsection{Checking a proposed shortest-path row}
+
+For an integer matrix, Johnson's algorithm~\cite{johnson} starts all vertices at zero to find a potential $h$. When the edge inequalities hold, a search from $s$ stores original costs $d(x)$ and orders the queue by $d(x)+h(s)-h(x)$. The implementation uses an ordered set. The checker below can accept its answer, a row proposed by a DFS-based DAG routine, or an external witness.
+
+\begin{theorem}[A shortest-path row certificate]\label{thm:row}
+Let $r$ contain only finite integers and unreachable entries. Require $r(s)=0$. For each finite $r(x)$, require $r(y)\preceq r(x)+w(x,y)$ on every outgoing arc. Each finite vertex must also be reachable from $s$ along tight edges, on which both endpoints are finite and equality holds. Then the equivalence in Theorem~\ref{thm:all} holds for this source and row.
+\end{theorem}
+\begin{proof}
+A tight path from the source telescopes to a walk of cost exactly $r(x)$. Conversely, induction on a walk proves that an upper bound $d$ on the label at its start yields an upper bound $d+w$ at its end, where $w$ is the cost of the walk. At a concatenation, apply the second induction hypothesis to the bound produced by the first. Starting with the zero label proves the required inequality even for walks revisiting a vertex.
+\end{proof}
+
+\subsubsection*{Why both tests matter}
+For a sole arc $s\to x$ of length seven, assigning zero to both vertices satisfies the edge inequality. The tight-path requirement detects the shortfall. For arcs $s\to x$, $s\to y$, $y\to x$ of costs $7,1,1$, the labels $0,7,1$ are witnessed by the two direct arcs. The inequality at $y\to x$ detects the overestimate.
+
+\subsubsection*{What happens on failure}
+The checker rejects a row containing $-\infty$. If a row fails, \code{Closure.certify} selects the corresponding row of signed matrix closure. The all-pairs interface selects the whole matrix upon any failure. If Johnson cannot obtain a feasible potential, its candidate uses closure directly. Thus the wrapper remains correct even if an ordered-set search fails to produce a valid row. This argument supplies no running time bound for the wrapper.
+
+The nonnegative real RAM procedure in Section~\ref{sec:paths} and the in-place integer Bellman--Ford procedure in Section~\ref{sec:passes} have direct correctness proofs. Neither depends on this checker. For the DAG pass, a proof that the supplied order is topological suffices.
+\src{Closure.sound, Closure.certify, Closure.apsp, Closure.signedRow, Total.dag}

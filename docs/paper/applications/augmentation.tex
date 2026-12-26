@@ -1,0 +1,56 @@
+\section{Maximum flow by shortest augmentation}\label{sec:flow}
+
+Let $s\ne t$. Capacities $c_{ij}$ are nonnegative integers and both directions may have positive capacity. A skew flow satisfies $f_{ij}=-f_{ji}$ and $f_{ij}\le c_{ij}$. The net outflow $\partial f(i)=\sum_j f_{ij}$ vanishes outside $s,t$. Write $F^*$ for the minimum capacity of an $s,t$ cut. For $A$ containing $s$ and excluding $t$, cancellation inside $A$ gives
+\[
+    \partial f(s)=\sum_{i\in A,\,j\notin A}f_{ij}
+               \le\sum_{i\in A,\,j\notin A}c_{ij}=c(A).
+\]
+Thus equality proves optimality of both witnesses.
+
+\subsection{A finite potential with a parity correction}
+
+Run BFS from $s$ on arcs with $f_{ij}<c_{ij}$. Write $d_i$ for the distance with $n$ assigned to unreachable vertices. Let
+\[
+ E_*=\{(i,j): i\ne j,\ i\ne t,\ j\ne s,\ c_{ij}+c_{ji}>0\}.
+\]
+The set includes reverse residual directions even when their original capacity is zero. Define
+\begin{align*}
+ P_{ij}(f)&=\lfloor d_i/2\rfloor+
+   [\,f_{ij}=c_{ij}\ \text{and}\ d_i<d_j+(d_i\bmod 2)\,],\\
+ P(f)&=\sum_{(i,j)\in E_*}P_{ij}(f),\qquad
+ B=|E_*|\lceil n/2\rceil-P(0).
+\end{align*}
+Square brackets here denote an indicator, and $P(0)$ uses the actual initial distances.
+
+\begin{theorem}[Shortest augmentations]\label{thm:ek}
+The executable procedure \code{shortestFlow} returns a feasible maximum flow and a separating minimum cut of the same value. Its number of successful augmentations is at most
+\[
+                         \min\{F^*,B\}.
+\]
+This counts augmentations even for arbitrary integral capacities given in binary. It does not count bit operations or cost an entire BFS as one RAM instruction.
+\end{theorem}
+
+\subsubsection*{Why parity enters}
+Suppose an arc is saturated on a shortest path with tail at level two and head at level three. Its score rises from one to two if levels stay unchanged. At the next step the tail could move to level three while the head stays put. Simply counting a bonus for strict increase of level along the arc would lose that credit. At an odd tail level the formula keeps the bonus even at equality. At level four the floor term has caught up. This local accounting expresses the classical distance-growth argument for Edmonds--Karp~\cite{ek}.
+\src{Flow.levels\_mono, Flow.bounded, Flow.increase, Flow.edmonds\_karp}
+
+\subsection{Proof of Theorem~\ref{thm:ek}}
+
+\subsubsection*{Paths and finite distances}
+The traversal theorem gives shortest residual distances. A vertex at distance $k+1$ has a residual predecessor at distance $k$. Indeed the last arc of an attaining walk provides a predecessor, and any shorter prefix would improve the destination. Consequently each level from zero through a finite distance occurs at some vertex. Counting distinct levels proves that every finite distance is less than $n$.
+
+\subsubsection*{One augmentation}
+When $t$ is reachable, recursively select a predecessor one level below the current vertex. Pass down the minimum of the available amount and the residual capacity. On return add the final amount to each selected entry and subtract it from its reverse. The recursive invariant states that increases use arcs from level $j$ to $j+1$ up to the current endpoint level. Earlier updates therefore cannot have touched the next pair. The same invariant carries the capacity inequalities, skew symmetry and the change of divergence at every vertex. Internal changes cancel.
+
+The initial amount is $c(\{s\})-\partial f(s)+1$. This is positive and cannot be attained, by the cut inequality applied after the augmentation. Hence some forward arc is saturated. Its tail is strictly below $d_t$ and its head is strictly above zero. Feasibility before augmentation and positive slack put the pair in $E_*$.
+
+\subsubsection*{Monotonicity and strict progress}
+Distances cannot decrease. Every previously available residual arc satisfies $d_j\le d_i+1$ when directed from $i$ to $j$. A newly available arc reverses an increase and so goes down one old level. Induction along the new shortest walks proves the claim, with $n$ still an admissible upper bound for every distance.
+
+Each summand of $P$ is nondecreasing. A bonus can only be held when $d_i\le d_j$, so an augmentation cannot reduce $f_{ij}$ on that step. If the tail stays fixed, the head can only rise. If the floor term grows it pays for any lost bonus. The remaining case is a rise from $2a$ to $2a+1$. An old bonus required $d_j\ge2a+1$, enough for the new bonus. For the newly saturated pair the same cases give a \emph{strict} increase. Its old bonus was zero and its head was one level higher. Each summand is at most $\lceil n/2\rceil$.
+
+\subsubsection*{Exhaustion}
+Even when the iteration counter reaches zero, a reachable sink would give one more strict increase past the ceiling. The sink is therefore unreachable on exit. The set reached from $s$ separates the terminals. Every arc leaving it is saturated, so the cut inequality is equality. Finally, each augmentation raises the value by at least one. This gives the second bound $F^*$ and completes the proof.\hfill$\square$
+
+The matrix implementation scans possible predecessors. A sparse representation and a full instruction count for those scans remain to be verified.
+\src{Flow.good\_pred, Flow.route\_spec, Flow.step, Flow.search\_spec, Flow.finish}

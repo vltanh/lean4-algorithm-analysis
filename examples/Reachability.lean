@@ -1,8 +1,8 @@
 module
-public import GraphRAM.Analysis.EdgeList
-public meta import GraphRAM.Analysis.EdgeList
-public import GraphRAM.Traversal.Routes
-public meta import GraphRAM.Traversal.Routes
+public import AlgorithmAnalysis.Graphs.Rules.EdgeList
+public meta import AlgorithmAnalysis.Graphs.Rules.EdgeList
+public import AlgorithmAnalysis.Graphs.Traversal.Routes
+public meta import AlgorithmAnalysis.Graphs.Traversal.Routes
 
 @[expose] public section
 /-! # Routes from an edge list
@@ -10,7 +10,7 @@ public meta import GraphRAM.Traversal.Routes
 Vertices are numbered from 0 through 3. A pair (u,v) records a
 directed arc from u to v. The arc (0,1) occurs twice.
 -/
-open GraphRAM GraphRAM.EdgeList
+open AlgorithmAnalysis AlgorithmAnalysis.EdgeList
 namespace Delivery
 
 def roads : Edges 4 := [(0,1), (0,1), (1,2)]

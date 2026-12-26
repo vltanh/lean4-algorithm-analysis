@@ -2,6 +2,14 @@ name: Palomar mechanical preflight
 on:
   workflow_dispatch:
     inputs:
+      package:
+        description: Folder containing the comparator and formalization metadata
+        type: choice
+        required: true
+        default: Palomar
+        options:
+          - Palomar
+          - Palomar/Applications
       relationship:
         description: Authorization to run the check
         required: true
@@ -24,4 +32,4 @@ jobs:
       mode: full
       execution_profile: palomar-standard-v1
       options: >-
-        {"comparator_config_path":"Palomar/comparator.json","formalization_metadata_path":"Palomar/formalization.yaml","authorization_relationship":"${{ inputs.relationship }}"}
+        {"comparator_config_path":"${{ inputs.package }}/comparator.json","formalization_metadata_path":"${{ inputs.package }}/formalization.yaml","authorization_relationship":"${{ inputs.relationship }}"}

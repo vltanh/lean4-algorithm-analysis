@@ -1,0 +1,113 @@
+\section{The least price on a chain}\label{sec:tariffs}
+
+Fix $b\in\N^I$ and let $\grid=\{x:0\le x\le b\}$.
+A marginal table $w$ assigns $w_i(r)\in\N$ to raising coordinate $i$
+from $r$ to $r+1$. Write
+\begin{equation}\label{eq:fee}
+ \fee_w(x)=\sum_i\sum_{0\le r<x_i} w_i(r),\qquad
+ Q_i(t,w)=\sum_{j\ne i}\sum_{t_j\le r<b_j} w_j(r).
+\end{equation}
+The price $\fee_w$ is monotone. If the rates on each axis are
+nonincreasing, then $\fee_w$ has diminishing returns. The quantity
+$Q_i(t,w)$ is the most a competitor can gain above $t$ in the other
+coordinates.
+
+\begin{lemma}[One missing unit]\label{lem:room}
+For $t\in\grid$ the price $\fee_w$ exposes $t$ relative to $\grid$ if
+and only if
+\begin{equation}\label{eq:unit}
+               w_i(t_i-1)>Q_i(t,w)\qquad(t_i>0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Among competitors with $y_i<t_i$, the greatest is $z^{(i)}$ given
+by $z^{(i)}_i=t_i-1$ and $z^{(i)}_j=b_j$ for $j\ne i$. The difference
+$\fee_w(t)-\fee_w(z^{(i)})$ is $w_i(t_i-1)-Q_i(t,w)$.
+The union of these sets of competitors consists of exactly the
+points failing to dominate $t$.
+\end{proof}
+
+For a weakly increasing list $C=(t^1,\ldots,t^h)$ in $\grid$, process
+its entries from last to first, starting with the zero table. For an
+entry $t$ replace $w$ simultaneously by
+\begin{equation}\label{eq:impose}
+  (T_t w)_i(r)=
+    \begin{cases}
+     \max\{w_i(r),1+Q_i(t,w)\},& r<t_i,\\
+     w_i(r),& r\ge t_i .
+    \end{cases}
+\end{equation}
+Thus $w^C=T_{t^1}\cdots T_{t^h}0$. Denote the associated price by
+$P_C=\fee_{w^C}$. All these rates vanish for $r\ge b_i$, so
+$P_C(y)=P_C(y\wedge b)$, where $\wedge$ is the coordinatewise minimum.
+
+\begin{theorem}[Least normalized price]\label{thm:least}
+The price $P_C$ is monotone, has diminishing returns, vanishes at zero
+and exposes every member of $C$ relative to all of $\N^I$.
+If $f:\N^I\to\N$ is monotone, has diminishing returns and exposes
+the same targets relative to $\grid$, then
+\begin{equation}\label{eq:min}
+                 f(0)+P_C(y)\le f(y)\qquad(y\in\N^I).
+\end{equation}
+In particular the least price subject to $f(0)=0$ is separable even
+when the competing prices are allowed arbitrary interactions.
+\end{theorem}
+
+\begin{proof}
+The operation $T_t$ preserves nonincreasing rates. For each $u\ge t$
+it leaves all $Q_i(u,w)$ unchanged, since it modifies rates only
+strictly below $t$. In \eqref{eq:unit} it can only increase the left
+side. Thus each step establishes exposure of $t$ and preserves
+exposure of every later target. Clipping to $b$ proves the assertion
+on all of $\N^I$.
+
+To prove leastness we need a stronger statement about differences.
+For every suffix $L$ of the list we claim
+\begin{equation}\label{eq:minorant}
+ f(y)-f(x)\ \ge\ P_L(y)-P_L(x)
+ \quad\text{if }x\le y\le b\text{ and }x\le u\text{ for all }u\in L .
+\end{equation}
+The empty suffix uses monotonicity. Assume \eqref{eq:minorant} for
+$L$, and put $w=w^L$. Prepend a target $t$ below every member of $L$.
+Fix $i$ with $t_i>0$ and set $a=t-e_i$. Apply the induction hypothesis
+from $a$ to $z^{(i)}$ of Lemma~\ref{lem:room}. They agree on coordinate
+$i$, so
+\[
+ f(z^{(i)})-f(a)\ge \fee_w(z^{(i)})-\fee_w(a)=Q_i(t,w).
+\]
+Since $z^{(i)}$ fails to dominate $t$, exposure and integrality imply
+\begin{equation}\label{eq:strict}
+                  f(t)-f(a)\ge 1+Q_i(t,w).
+\end{equation}
+For any $v\le t$ with $v_i<t_i$ we have $v\le a$. Diminishing
+returns transport \eqref{eq:strict} to the increment from $v$ to
+$v+e_i$. Meanwhile \eqref{eq:minorant} applied to this same step gives
+a lower bound of $w_i(v_i)$. Taking the maximum yields
+\[
+             f(v+e_i)-f(v)\ge (T_tw)_i(v_i).
+\]
+
+Now take $x\le y\le b$ with $x\le t$. Add the last inequalities along
+a path of unit increases from $x$ to $y\wedge t$. On the rest of the
+path from $y\wedge t$ to $y$, apply \eqref{eq:minorant} for $L$. The
+rates of $w$ and $T_tw$ agree on this part, because any coordinate
+that still needs to increase is already at its target. Adding the
+bounds proves \eqref{eq:minorant} for $(t,L)$.
+Set $x=0$ and $L=C$ to get \eqref{eq:min} on the box, then use
+$P_C(y)=P_C(y\wedge b)$ and monotonicity of $f$.
+\end{proof}
+
+\begin{remark}
+The restriction on $x$ in \eqref{eq:minorant} is essential to the
+argument. No lower bound on the competitor's individual rates is
+assumed. The comparison from $a$ to $z^{(i)}$ obtains a lower bound
+on a whole difference before using diminishing returns to control
+one unit. Integrality supplies the unit of slack in \eqref{eq:strict}.
+\end{remark}
+
+\src{\code{Tariffs} gives \code{fee\_exposes\_iff} and
+\code{rates\_least}. The strengthened induction is
+\code{rates\_minorant} in \code{Minimum}. The proof of
+\code{CostChallenge.least} combines \code{fee\_minimum} with
+\code{rates\_clip} from \code{Compile}.}

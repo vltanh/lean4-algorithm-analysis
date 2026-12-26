@@ -1,0 +1,63 @@
+\section{Matching, odd sets and assignment}\label{sec:matching}
+
+A matching is represented by oriented edge pairs, with at most one incidence at each vertex. A loop would contribute two and is excluded automatically. The intended input to the general matching implementation is a symmetric adjacency predicate. The verifier itself needs only the permitted orientations.
+
+\begin{theorem}[Vertex and odd-set certificate]\label{thm:matching}
+Let $U$ be a vertex set and $\mathcal B$ a list of vertex sets. Every permitted nonloop edge must touch $U$ or have both ends in some $B\in\mathcal B$. Then every matching $M$ satisfies
+\[
+               |M|\le |U|+\sum_{B\in\mathcal B}\lfloor |B|/2\rfloor .
+\]
+A valid matching attaining the bound is maximum. Overlaps, repetitions and even sets in $\mathcal B$ are permitted.
+\end{theorem}
+\begin{proof}
+Charge an edge for every incidence with $U$ and every set containing both its ends. It is charged at least once. Summing incidences over $U$ gives at most $|U|$. The edges internal to $B$ use two incidences each within $B$, out of at most $|B|$. Add the resulting integer inequalities over the list, keeping multiplicities.
+\end{proof}
+
+\subsubsection*{Why vertex covers alone are insufficient}
+For a triangle, a single edge is a maximum matching. A vertex cover needs two vertices. Taking $U=\varnothing$ and the entire triangle as one block gives the sharp upper bound $\lfloor 3/2\rfloor=1$. This example is also a regression test for rejection of an empty purported matching with an empty cover.
+
+\subsubsection*{Alternating layers and blossom contraction}
+For a supplied bipartition mask, Hopcroft--Karp uses alternating BFS layers, then searches for disjoint shortest augmenting paths~\cite{hk}. The final reachability labels propose the cover consisting of unreached left vertices and reached right vertices. Its block list is empty. Edmonds' search maintains a base for each contracted blossom and rewrites predecessors on both arms of an odd cycle~\cite{blossom}. A final search from exposed vertices marks even vertices. Their outside neighbors propose $U$. Nonsingleton components after removing $U$ supply the blocks. The same certificate checker handles both outputs.
+
+\subsubsection*{Minimum-cost perfect assignment}
+The Hungarian implementation uses signed integer costs~\cite{kuhn}. Check that $p$ is a permutation and $u_i+v_j\le c_{ij}$ with equality at $j=p(i)$. Summing the inequalities along any competing permutation gives the common lower bound $\sum_i u_i+\sum_j v_j$. Equality proves optimality. This argument is independent of all tie choices in selecting the next column.
+\src{Matching.odd, Matching.duality, Matching.verified, Assignment.verified}
+\subsection{Bipartite matchings from a flow}
+For $n$ left and $m$ right vertices give the arcs from the source
+and into the sink capacity one. Each permitted left-to-right arc
+has capacity $n+1$. Run the shortest augmentation algorithm of
+Section~\ref{sec:flow}. Write $X$ for the left vertices on the
+source side of its cut, and $N(X)$ for their right neighbors.
+
+\begin{theorem}\label{thm:marriage}
+The positive middle arcs form a maximum matching. The left vertices
+outside $X$ and the right vertices in $N(X)$ form a minimum cover.
+The matching cardinality $q$ equals both the cover size and the
+number of successful augmentations. In particular
+\[
+        n-q=|X|-|N(X)|=\max_Y\bigl(|Y|-|N(Y)|\bigr).
+\]
+The algorithm yields an injective assignment of all left vertices
+to permitted right neighbors if $q=n$, and a deficient left set
+otherwise.
+\end{theorem}
+\begin{proof}
+Integrality, conservation and the unit terminal capacities make the
+middle arcs a matching of the flow value. Each augmentation has an
+integral positive bottleneck and begins on a unit source arc, so
+it adds exactly one. The source singleton bounds the optimum by $n$.
+Hence a minimum cut cannot cross a permitted middle arc. Its right
+vertices include $N(X)$. Any extra right vertex could be removed
+from the source side to lower the capacity by one. Thus its value
+is $n-|X|+|N(X)|$. Each permitted pair is covered and every cover
+has size at least that of every matching. This proves optimality of
+both witnesses. For any $Y$ at most $|N(Y)|$ members can be matched
+inside $Y$ and at most $n-|Y|$ outside. Equality for $X$ proves
+the deficiency formula. With $q=n$ choose the unique positive
+middle arc at each left vertex.
+\end{proof}
+This gives the matching and cover equality and the marriage
+criterion~\cite{hall}. Counting augmentations excludes the cost of
+locating and applying an augmentation.
+\src{Bipartite.solve\_spec, solve\_exact, hall\_deficiency, hall\_witness,
+hall\_iff, assignment\_spec, marriage}

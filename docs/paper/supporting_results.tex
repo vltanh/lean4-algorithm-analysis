@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,array,amssymb,booktabs,microtype,tikz,enumitem}
+\usepackage[textwidth=156mm,textheight=242mm,centering,headheight=14pt,headsep=6mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={The-Anh Vu-Le},
+  pdftitle={Verifying algorithms with explicit cost models. Graphs, sequences and data structures}}
+\definecolor{navy}{HTML}{132F46}
+\definecolor{teal}{HTML}{006A68}
+\definecolor{brick}{HTML}{B64724}
+\definecolor{pale}{HTML}{E8F4F2}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\numberwithin{equation}{section}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\newcommand{\wpb}{\operatorname{wp}}
+\newcommand{\Runs}{\operatorname{Runs}}
+\newcommand{\logf}[1]{\lfloor\log_2 #1\rfloor}
+\newcommand{\src}[1]{\par\smallskip{\raggedright\noindent\footnotesize
+  \textit{Lean.} \texttt{#1}\par}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\gith}[3]{\href{https://github.com/#1/tree/#2}{\texttt{#3}}}
+\renewcommand{\thepart}{\Roman{part}}
+\setcounter{tocdepth}{1}
+\setlist{itemsep=2pt,parsep=0pt,topsep=3pt,leftmargin=1.6em}
+\setlength{\emergencystretch}{1.6em}
+\allowdisplaybreaks[1]
+\raggedbottom
+
+\title[Verifying algorithms with explicit cost models]{Verifying algorithms with explicit cost models\\
+  Graphs, sequences and data structures}
+\author{The-Anh Vu-Le}
+\subjclass[2020]{Primary 68Q25, 68Q60. Secondary 05C85, 68W05, 68P05}
+\keywords{Algorithms, cost models, amortized analysis, graph algorithms,
+  greedy algorithms, dynamic programming, verification, Lean~4}
+
+\begin{document}
+\begin{abstract}
+This companion to \emph{Joint costs of algorithms} studies how to
+combine a functional specification with the cost of producing an answer.
+A shared real RAM program supports spanning forests, shortest paths
+and minimum cuts. The proofs account for the representation of the
+input, the operations of a hollow heap and the effect of ties.
+A separate matrix program takes exactly $11n^3+10n^2+9n+4$ steps
+and classifies each pair of vertices by its signed walk costs.
+For list and table algorithms, explicit event counts give bounds for
+searches, sorting, coding and optimization. The examples distinguish
+direct proofs, certificates for individual outputs and total procedures
+that can recover from an unsuccessful check. Each result identifies
+the cost unit and the corresponding Lean declarations.
+\end{abstract}
+\maketitle
+\tableofcontents
+
+
+\part{Methods and cost models}
+\input{applications/introduction}
+\input{applications/calculus}
+\input{applications/ram}
+\input{applications/heap}
+\input{applications/engine}
+\input{applications/units}
+
+\part{Traversal and graph structure}
+\input{applications/exploration}
+\input{applications/routes}
+\input{applications/separation}
+\input{applications/functions}
+\input{applications/peel}
+
+\part{Path optimization}
+\input{applications/paths}
+\input{applications/matrix}
+\input{applications/passes}
+\input{applications/targets}
+\input{applications/objectives}
+
+\part{Spanning forests and global cuts}
+\input{applications/prim}
+\input{applications/forest}
+\input{applications/cut}
+\input{applications/sparse}
+\input{applications/repair}
+
+\part{Flows, matchings and combinatorial search}
+\input{applications/augmentation}
+\input{applications/flow}
+\input{applications/matching}
+\input{applications/trails}
+\input{applications/total}
+
+\part{Sequences, structures and optimization}
+\input{applications/sorting}
+\input{applications/patterns}
+\input{applications/structures}
+\input{applications/coding}
+\input{applications/tables}
+
+\part{Related work and verification}
+\input{applications/literature}
+\input{applications/checks}
+\input{applications/references}
+\end{document}

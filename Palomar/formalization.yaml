@@ -1,13 +1,14 @@
 version: "v0.4"
 
 project:
-  name: Graph-RAM in Lean 4. Verified costs and graph certificates
+  name: Joint costs of algorithms. Scalar tests and local certificates
   description: >-
-    A library for proving what graph algorithms compute and how much work
-    they perform. A shared priority scan supports real RAM algorithms from
-    flat arrays. Signed matrix closure, work lists and shortest augmentations
-    have distinct cost models. Sparse cut repair has sharp worst-case
-    bounds for simple graphs and graphs with parallel edges.
+    An order on sets of event counts compares each possible execution
+    with a single covering budget. For prescribed chains the library
+    constructs the least normalized price with diminishing returns.
+    It characterizes test budgets, integer ranges and the equality
+    case for prices exposing a point at every rank. Ranked certificates
+    and a finite-horizon procedure determine attainable maximal costs.
   authors:
     - The-Anh Vu-Le
   responsible_maintainers:
@@ -16,62 +17,86 @@ project:
   license: Apache-2.0
 
 classification:
-  arxiv: [cs.DS, math.CO]
-  msc2020: ["05C85", "68R10", "05C40", "05C70", "05C38", "90C35"]
+  arxiv: [cs.DS, math.CO, cs.LO]
+  msc2020: ["68Q25", "06A07", "68Q60", "05C85"]
 
 sources:
-  - title: Graph-RAM in Lean 4. Verified costs and graph certificates
+  - title: Joint costs of algorithms. Scalar tests and local certificates
     type: manuscript
     authors: [The-Anh Vu-Le]
     location: docs/paper/main.pdf
     relationship: formalizes
     note: >-
-      The alignment identifies the statements compared independently.
-      The library contains further results indexed in docs/results.md.
-  - title: Computing edge-connectivity in multigraphs and capacitated graphs
+      The alignment uses labels in the LaTeX source.
+      The proof of price rigidity includes the volume estimate,
+      translation of boundary faces, injectivity and additivity.
+  - title: A decomposition theorem for partially ordered sets
     type: article
-    authors: [Hiroshi Nagamochi, Toshihide Ibaraki]
-    location: https://doi.org/10.1137/0405004
+    authors: [Robert P. Dilworth]
+    location: https://doi.org/10.2307/1969503
     relationship: background
-    note: Maximum-adjacency scans and cut algorithms.
-  - title: A linear-time algorithm for finding a sparse k-connected spanning subgraph of a k-connected graph
+    note: Chain partition and the lattice embedding interpretation of the unrestricted count.
+  - title: A proof of Dilworth's decomposition theorem for partially ordered sets
     type: article
-    authors: [Hiroshi Nagamochi, Toshihide Ibaraki]
-    location: https://doi.org/10.1007/BF01758778
+    authors: [Micha A. Perles]
+    location: https://doi.org/10.1007/BF02759805
     relationship: background
-    note: The repair question tests cuts of the retained subgraph.
-  - title: A simple min-cut algorithm
+    note: Splitting a finite order along a maximum antichain.
+  - title: On the set of divisors of a number
     type: article
-    authors: [Mechthild Stoer, Frank Wagner]
-    location: https://doi.org/10.1145/263867.263872
+    authors: [N. G. de Bruijn, C. van Ebbenhorst Tengbergen, D. Kruyswijk]
+    location: https://pure.tue.nl/ws/portalfiles/portal/4373475/597494.pdf
     relationship: adapts
-    note: Maximum-adjacency phases on real arc arrays with symmetric capacity sums.
+    note: Symmetric decomposition of products of finite chains by successive rectangles.
+  - title: A note on Dilworth's embedding theorem
+    type: article
+    authors: ["W. T. Trotter, Jr."]
+    location: https://doi.org/10.1090/S0002-9939-1975-0373988-0
+    relationship: background
+    note: Embeddings into products of chains of restricted size.
+  - title: Maximizing monotone submodular functions over the integer lattice
+    type: article
+    authors: [Tasuku Soma, Yuichi Yoshida]
+    location: https://doi.org/10.1007/s10107-018-1324-y
+    relationship: background
+    note: Diminishing returns on the nonnegative integer lattice.
+  - title: On the structure of additive systems of integers
+    type: article
+    authors: [M. N. Huxley, M. C. Lettington, K. M. Schmidt]
+    location: https://doi.org/10.1007/s10998-018-00275-w
+    relationship: background
+    note: The arithmetic progressions obtained from an optimal saturated price form a finite sum system.
+  - title: Scalar outcomes suffice for finitary probabilistic testing
+    type: article
+    authors: [Yuxin Deng, Rob van Glabbeek, Carroll Morgan, Chenyi Zhang]
+    location: https://doi.org/10.1007/978-3-540-71316-6_25
+    relationship: background
+    note: Linear tests with a compact convex competing set in a real unit cube.
+  - title: Weighted rewriting
+    type: article
+    authors: [Martin Avanzini, Akihisa Yamada]
+    location: https://doi.org/10.1007/978-3-032-04167-8_11
+    relationship: background
+    note: Ranking functions for boundedness in weighted reductions.
 
 related_formalizations:
-  - id: https://github.com/formal-network-science/lean4-nagamochi1992
-    relationship: adapts
-    note: >-
-      Machine, programs, hollow heap and logarithmic estimate from
-      8b0d817a1ef2a510cde1fa489c44a80cf36e13da. See NOTICE.
-  - id: https://github.com/CubeJerry/directed-sssp
+  - id: https://isa-afp.org/entries/Dilworth.html
     relationship: independent
-    note: Single-source Dijkstra with a hollow heap on a real RAM.
-  - id: https://github.com/cslib-community/cslib-frontier
+    note: A chain decomposition in Isabelle.
+  - id: https://isa-afp.org/entries/NREST.html
     relationship: independent
-    note: Graph problems with word RAM bounds. See docs/prior-work.md.
-  - id: https://github.com/igholami/mincut-lean
+    note: A nondeterministic result monad with time.
+  - id: https://leanprover-community.github.io/mathlib4_docs/Mathlib/Order/Birkhoff.html
     relationship: independent
-    note: Includes threshold connectivity and a costed Matula approximation.
+    note: Representation of finite distributive lattices by lower sets.
 
 status:
   scope: >-
-    The compared results give fixed programs for multisource reduced-cost
-    search and symmetric global cut, sharp augmentation bounds for ordered
-    cut certificates, traversal and closure work, component keys, blocked
-    vertices in Kahn's algorithm, signed matrix time and semantics, agreement
-    with Bellman-Ford, feasibility of Johnson's potential, threshold dominance
-    for Kruskal, an augmentation bound, matching inequalities and a generic
-    amortized simulation. The challenge defines the specifications independently.
+    The primary statements concern comparison, price construction,
+    budget feasibility, rigidity, contextual use of costs, exact
+    transition-system certificates and unbounded counters. The
+    implementation supplies additional lemmas and executable tests.
+    The companion on applications has its own comparison interface.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -82,115 +107,119 @@ automation:
       models: ["GPT-6"]
       framework: Codex
       tool_setup: >-
-        Lean and Mathlib 4.37.1, comparator with Lean and NanoDa, axiom
-        dependency checks, Python interpretation and C++ finite checks.
+        Lean and Mathlib 4.37.1, Lake, axiom dependency checks,
+        Lean comparator with NanoDa, direct enumerations and LaTeX.
       cost:
-        wall_time: not tracked across the original development
+        wall_time: not tracked
         spend_usd: not tracked
         hardware: local machine
       prompting_notes: >-
-        Develop reusable analysis rules and graph algorithms, compare the
-        literature and distinguish program proofs from output verification.
+        Prove reusable rules for correctness and complexity with
+        explicit units and a mathematical account of joint costs.
   spend_usd: not tracked
-  notes: >-
-    The automation record describes preparation of the artifact.
-    Model details for the original development are unavailable.
 
 fidelity:
   divergences: >-
-    Real RAM steps, matrix steps, queue events, relaxations and augmentations
-    are distinct units. The scan-order encodings for repair are standalone.
-    The tie-breaking construction in the discussion is a paper argument.
-    The original Nagamochi and Ibaraki graph theorems belong to the upstream
-    project. A checked solver can invoke a reference search. Its guarantee
-    does not imply that a proposed generator always passes or runs efficiently.
+    The magnitude target takes the initial vector to be zero.
+    The more general interval statement is in AlgorithmAnalysis.Profile.Digits.
+    The square example, compilation counts and ancillary lemmas
+    are library theorems outside the selected comparison targets.
+    Horizons include successful runs with strictly fewer transitions
+    than the index. Witness ranks concern attainment, not termination.
+    Event bounds account for the named operations only.
 
 review:
   status: agent-reviewed
   reviewers:
-    - Automated review of the manuscript, statements and related literature
-  notes: No independent human review is claimed.
+    - Independent automated comparison of mathematical proofs, statements and arithmetic
+    - Independent automated comparison of prior work and implementation claims
+  notes: No human review is claimed.
 
 alignment:
-  namespace: GraphRAMChallenge
+  namespace: CostChallenge
   statements:
-    - source: "thm:dijkstra"
-      lean: GraphRAMChallenge.multisource
+    - source: "thm:exposure"
+      lean: CostChallenge.exposure
       module: Palomar.Solution
       status: proved
-      note: Signed walk interpretation and instruction budget for a fixed program.
-    - source: "thm:sw"
-      lean: GraphRAMChallenge.globalCut
+      note: Adequacy for all finite subfamilies is equivalent to exposure of every point.
+    - source: "thm:width"
+      lean: CostChallenge.width
       module: Palomar.Solution
       status: proved
-      note: Symmetric row sums, phase sum and an optimal side in original vertex names.
-    - source: "thm:repair"
-      lean: GraphRAMChallenge.simpleRepair
+      note: An unrestricted family of monotone prices exists at exactly the widths allowed by chain partition.
+    - source: "thm:fixed"
+      lean: CostChallenge.fixed
       module: Palomar.Solution
       status: proved
-      note: Next-layer upper bound and a forcing ordered simple graph.
-    - source: "thm:repair"
-      lean: GraphRAMChallenge.parallelRepair
+      note: For a fixed left side the minimum is its number of distinct maximal elements.
+    - source: "thm:contexts"
+      lean: CostChallenge.contexts
       module: Palomar.Solution
       status: proved
-      note: Next-layer upper bound and a forcing instance with parallel edge IDs.
-    - source: "thm:bucket"
-      lean: GraphRAMChallenge.traversal
+      note: Result-sensitive coverage is characterized by capped observations after arbitrary finite continuations.
+    - source: "thm:linear"
+      lean: CostChallenge.linear
       module: Palomar.Solution
       status: proved
-      note: Exact distances, removals, adjacency visits and pending work.
-    - source: "thm:number"
-      lean: GraphRAMChallenge.components
+      note: Exact classification by the long, unit and zero axes of the box.
+    - source: "thm:capped"
+      lean: CostChallenge.capped
       module: Palomar.Solution
       status: proved
-      note: Mutual reachability and monotonicity along paths.
-    - source: "thm:closurecost"
-      lean: GraphRAMChallenge.closureCost
+      note: Minimum family size for single caps, including the zero box.
+    - source: "thm:least"
+      lean: CostChallenge.least
       module: Palomar.Solution
       status: proved
-      note: All-source stack bound and exact equality criterion.
-    - source: "thm:blocked"
-      lean: GraphRAMChallenge.blocked
+      note: Pointwise minimum against all competing diminishing prices, with the additive offset retained.
+    - source: "thm:magnitude"
+      lean: CostChallenge.magnitude
       module: Palomar.Solution
       status: proved
-      note: Characterization of the residual set on arbitrary directed inputs.
-    - source: "thm:matrix"
-      lean: GraphRAMChallenge.matrixTime
+      note: Range bound at the origin, Boolean product formula and equality in the binary bound.
+    - source: "thm:prices"
+      lean: CostChallenge.prices
       module: Palomar.Solution
       status: proved
-      note: Exact instruction count and all integer walk thresholds.
-    - source: "thm:signed"
-      lean: GraphRAMChallenge.signedPaths
+      note: The middle rank gives the exact number of monotone diminishing prices.
+    - source: "thm:limited"
+      lean: CostChallenge.limited
       module: Palomar.Solution
       status: proved
-      note: Agreement of in-place passes with the matrix program and local unboundedness.
-    - source: "thm:johnson"
-      lean: GraphRAMChallenge.johnsonPotential
+      note: Feasibility at simultaneous test and price limits by a partition into affordable chains.
+    - source: "thm:extremes"
+      lean: CostChallenge.extremes
       module: Palomar.Solution
       status: proved
-      note: Feasibility of the computed integer potential.
-    - source: "thm:kruskal"
-      lean: GraphRAMChallenge.kruskal
+      note: The smallest possible ceiling and a sufficient ceiling at minimum cardinality.
+    - source: "thm:tradeoff"
+      lean: CostChallenge.tradeoff
       module: Palomar.Solution
       status: proved
-      note: Heavy-edge counts and all monotone changes of the weights.
-    - source: "thm:ek"
-      lean: GraphRAMChallenge.shortestAugmentations
+      note: Necessary inequalities at arbitrary and minimum test counts in a Boolean box.
+    - source: "thm:saturation"
+      lean: CostChallenge.saturation
       module: Palomar.Solution
       status: proved
-      note: Optimum and bound on the number of shortest augmentations.
-    - source: "thm:matching"
-      lean: GraphRAMChallenge.matchingBound
+      note: Volume lower bound for exposure at every rank and a construction in each axis order.
+    - source: "thm:rigidity"
+      lean: CostChallenge.rigidity
       module: Palomar.Solution
       status: proved
-      note: Weak duality with overlapping sets.
-    - source: "thm:pair"
-      lean: GraphRAMChallenge.greedyPair
+      note: At minimum span injectivity and mixed-radix representation follow without assuming separability.
+    - source: "thm:ranked"
+      lean: CostChallenge.ranked
       module: Palomar.Solution
       status: proved
-      note: Simultaneous approximation of matching and vertex cover.
-    - source: "thm:amortized"
-      lean: GraphRAMChallenge.amortized
+      note: Exactness characterized by a certificate with shortest realizing lengths.
+    - source: "thm:shortRanks"
+      lean: CostChallenge.shortRanks
       module: Palomar.Solution
       status: proved
-      note: Fold simulation with a state invariant and residual potential.
+      note: The rank of each entry can be bounded strictly by the cardinality of a finite state space.
+    - source: "thm:horizons"
+      lean: CostChallenge.horizons
+      module: Palomar.Solution
+      status: proved
+      note: Reachable rows at consecutive horizons detect unboundedness for arbitrary selected counters.

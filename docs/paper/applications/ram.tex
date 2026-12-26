@@ -1,0 +1,31 @@
+\section{Programs with a remaining budget}\label{sec:ram}
+A memory consists of four total maps. Each name denotes a natural register, a real register, an array of naturals, or an array of reals in its respective namespace. Array indices are naturals. A natural expression uses zero, lookup, indirect indexing, successor and truncated predecessor. A real expression uses zero, one, lookup, indexing and addition. Guards compare naturals for order or equality, or reals for strict order. Programs have assignments, sequencing, conditionals, loops and a skip command. No heap or graph operation is primitive.
+
+The inductive judgment $\Runs(P,s,t,s')$ states that $P$ terminates after exactly $t$ steps. Each assignment, skip and guard costs one, including the last false guard. Sequencing adds costs. Induction on a run and inversion of a second run give uniqueness of both cost and final memory. A verified specification has the form
+\[
+ \exists P,C\ \ \forall I,s,\quad
+ \mathsf{Input}(I,s)\ \Longrightarrow\
+ \exists t,s',\ \Runs(P,s,t,s')\land t\le C F(I)\land\mathsf{Output}(I,s').
+\]
+Unspecified cells may initially contain arbitrary values. This matters for a bucket array, for instance. An algorithm that silently relies on zero-filled buckets has a stronger precondition.
+
+\subsection{One rule for termination and amortization}
+For a postcondition $Q$ on the memory and unused steps, define
+\[
+ \wpb(P,Q,s,b) \ \equiv\
+ \exists t,s',\ \Runs(P,s,t,s')\land t\le b\land Q(s',b-t).
+\]
+The residual budget is exact. Consequently, sequencing is substitution of postconditions,
+$\wpb(P;R,Q)=\wpb(P,\wpb(R,Q))$, with the final two arguments curried. No monotonicity of $Q$ in its budget is required. For a loop with guard $g$ and body $P$, it suffices to establish $I(s,b)$ initially and
+\[
+\begin{aligned}
+ I(u,c)\Longrightarrow {}&1\le c\\[-1pt]
+ &{}\land (g(u)\Rightarrow\wpb(P,I,u,c-1))\\
+ &{}\land (\neg g(u)\Rightarrow Q(u,c-1)).
+\end{aligned}
+\]
+Strong induction on $c$ proves the rule, because the guard itself consumes a step. A useful invariant is $c\ge \Phi(u)+W(u)$ for stored potential $\Phi$ and future work $W$. The potential is a mathematical component of the predicate. It is never a runtime register.
+
+\subsection{Calling a verified subroutine}
+The derived judgment $\mathsf{Within}(P,s,T,R)$ hides unused steps. Its call rule supplies the result $R(s')$, a bound $b\le b'+T$ on the remaining budget $b'$, and a frame. The frame comes from four lists of syntactic write targets. A write to one array cell forfeits the frame for the whole array, so local update lemmas recover the other entries. This simple discipline suffices for the clients below. It requires separate names for scratch arrays whose contents must survive a call.
+\src{Runs.frame, wp\_seq, wp\_loop, Within.wp, wp\_call}

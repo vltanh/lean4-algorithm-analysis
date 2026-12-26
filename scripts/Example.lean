@@ -1,11 +1,11 @@
 module
-public import GraphRAM.Analysis
-public meta import GraphRAM.Analysis
+public import AlgorithmAnalysis.Graphs.Rules
+public meta import AlgorithmAnalysis.Graphs.Rules
 
 @[expose] public section
 
 /-! A client batches reachability queries on an arbitrary indexed relation. -/
-open GraphRAM GraphRAM.Analysis GraphRAM.Bucket
+open AlgorithmAnalysis AlgorithmAnalysis.Bounds AlgorithmAnalysis.Bucket
 
 namespace Example
 variable {V : Type} {n : ℕ} {r : V → V → Prop} {e : V ≃ Fin n} {a : Row n}

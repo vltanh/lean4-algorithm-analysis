@@ -1,9 +1,9 @@
 module
-public import GraphRAM.Sequences.Frequency
-public meta import GraphRAM.Sequences.Frequency
+public import AlgorithmAnalysis.Sequences.Frequency
+public meta import AlgorithmAnalysis.Sequences.Frequency
 
 @[expose] public section
-open GraphRAM.Frequency
+open AlgorithmAnalysis.Frequency
 
 def check (xs qs : List Nat) : IO Unit := do
   let expected := qs.map fun k => (xs.filter (· == k)).length

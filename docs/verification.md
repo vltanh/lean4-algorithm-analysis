@@ -1,58 +1,70 @@
 # Verification
 
-## Build and run the client
+[Library guide](analysis.md) · [Worked examples](../examples/) · [Articles and build instructions](paper/README.md) · [Proof index](theorems.md)
 
-Use Elan, Git and the [pinned Lean toolchain](../lean-toolchain). The manifest pins Mathlib and its dependencies. The full checks use Python 3.10 or later with PyYAML, Bash, a C++20 compiler and a Linux environment supporting the Lean comparator sandbox. The library and client alone require only the Lean project dependencies.
+## Build and run a client
+
+Use Elan, Git and the [pinned Lean toolchain](../lean-toolchain). The [manifest](../lake-manifest.json) pins Mathlib and its dependencies. For the library and examples, run
 
 ```bash
 lake exe cache get
-lake build GraphRAM
-lake env lean scripts/Example.lean
+lake build AlgorithmAnalysis
+lake env lean examples/Start.lean
+lake env lean examples/Preprocessing.lean
+lake env lean examples/Reachability.lean
 ```
 
-The [example](../scripts/Example.lean) imports the [analysis module](../GraphRAM/Analysis.lean). It proves a specification for a batch of reachability queries and evaluates sample schedules with duplicate entries. See [Library use](analysis.md) for a Lake dependency.
+The files in [examples](../examples/) import the public modules directly. The independent [counting client](../scripts/Client.lean) and [graph client](../scripts/Example.lean) show how to use a proved contract inside another proof. The [dependency instructions](analysis.md#import-from-lake) apply to a separate project.
 
 ## Check the artifact
+
+The full checks require Python 3.10 or later with PyYAML, Bash, a C++20 compiler and a Linux environment supporting the Lean comparator sandbox.
 
 ```bash
 bash scripts/test.sh
 lake env lake comparator --config=Palomar/comparator.json
+lake env lake comparator --config=Palomar/Applications/comparator.json
 ```
 
-[`test.sh`](../scripts/test.sh) builds both Lake targets, runs the checks below and prints a directory for its outputs. To choose the C++ compiler set `CXX`. Build warnings about intentional `sorry` proofs belong to [`Palomar.Challenge`](../Palomar/Challenge.lean).
+[`test.sh`](../scripts/test.sh) calls `lake build` and prints the location of its outputs. Set `CXX` to choose a compiler and `ALGORITHM_ANALYSIS_TEST_JOBS` to control concurrency for the differential tests. Build warnings about placeholder proofs belong to the independent Challenge files.
 
 | Check | Evidence | Limit |
 | --- | --- | --- |
-| [Axiom audit](../scripts/Audit.lean) | For each declaration in the imported library and solution modules, Lean collects transitive axiom dependencies and rejects names outside `propext`, `Classical.choice` and `Quot.sound`. The [printed report](../scripts/axioms.txt) highlights selected results. | The audit excludes the challenge statements. |
-| [Source alignment](../scripts/check_sync.py) | Checks the imports of the audit and [index extractor](../scripts/Index.lean), the [theorem index](theorems.md), target names, metadata, manuscript labels and local links. Executes the Lean examples in the README and guide. | The comparator checks the exported statements themselves. |
-| [RAM replay](../scripts/replay.py) | [Lean exports](../scripts/Export.lean) the program trees. A Python interpreter tests instruction counts and output properties against independent calculations with integer and rational data, including arbitrary initial scratch values. See [replay.json](../scripts/replay.json). | The general real RAM guarantees come from proofs. |
-| [Sparse repair](../scripts/orders.cpp) | Enumerates ordered simple graphs through seven vertices. Tests cuts at each prefix, minimizes over repairs and checks the extremal formulas. See [orders.csv](../scripts/orders.csv). | This finite search supplements the general ordered simple and parallel graph proofs. |
-| [Algorithm suite](../scripts/Suite.lean) | Checks candidate acceptance separately from total wrappers. Compares signed rows, operation prices, rejected certificates, induced subsets, critical vertices, greedy outputs, constraints and flow witnesses. | The finite inputs exercise branches and cannot prove universal acceptance of a checker. |
+| [Axiom audit](../scripts/Audit.lean) | Lean collects transitive axiom dependencies for each declaration of the library and solutions and rejects names outside `propext`, `Classical.choice` and `Quot.sound`. The [report](../scripts/axioms.txt) highlights selected results. | The independent statements are excluded. |
+| [Source alignment](../scripts/check_sync.py) | Checks library imports, declaration kind and location, [catalog](algorithms.md), [index](theorems.md), target names, manuscript labels, metadata and local links. Checks the Lean snippets in the README and guide in isolation. | The comparator checks the exported statements themselves. |
+| [Examples](../examples/) | Lean checks the printed cases using guards and checks the proofs on arbitrary inputs. | The proof determines the exact input hypotheses and charged operations. |
+| [Algorithm suite](../scripts/Suite.lean) | Compares candidate acceptance and total wrappers, including invalid certificates, signed distances, cut witnesses and price calculations. | Finite inputs exercise branches. A checked candidate may still need its fallback on another input. |
+| [Differential tests](../scripts/tests/) | Cross-check outputs and costs using exhaustive small instances, independent specifications, exceptional inputs and extremal families. | These tests help detect a mismatch between the intended semantics and the formal statement. |
+| [RAM replay](../scripts/replay.py) | [Lean exports](../scripts/Export.lean) the program trees. Python replays them with integer and rational data and arbitrary initial scratch values. See [replay.json](../scripts/replay.json). | The proofs establish the general real RAM guarantees. |
+| [Sparse repair](../scripts/orders.cpp) | Enumerates ordered simple graphs through seven vertices. Tests cuts at each prefix, minimizes over repairs and checks the extremal formulas. See [orders.csv](../scripts/orders.csv). | This enumeration supplements the ordered simple and parallel graph proofs. |
 
-Regenerate source links with `python3 scripts/check_sync.py --write-index` after changing declaration locations. The test compares this output to Lean's public declaration ranges.
+## Maintain the catalog
+
+Edit [`scripts/algorithms.yaml`](../scripts/algorithms.yaml) to place an algorithm under an area and a problem. Give the definition in `code`, the supporting theorem names in `proof` and the hypotheses and cost unit in `scope`. Use `checked` for a checking wrapper or `upstream` for an external graph proof. The [renderer](../scripts/catalog.py) takes source locations from the [Lean index extractor](../scripts/Index.lean). Run
+
+```bash
+lake build
+python3 scripts/check_sync.py --write-index
+python3 scripts/check_sync.py
+```
+
+The output includes the nested list in [README](../README.md#algorithms-by-problem), the detailed catalog, the theorem index and the imports in the audit and extractor. Keep examples in the README and library guide self-contained so that a reader can run a single snippet.
 
 ## Comparator and preflight
 
-[`Palomar/comparator.json`](../Palomar/comparator.json) selects the independent specifications and [`Palomar/Solution.lean`](../Palomar/Solution.lean) derives them from `GraphRAM`. The challenge imports Mathlib and contains the necessary definitions. The solution has no dependency on the challenge. The local comparator uses Lean and NanoDa. [`formalization.yaml`](../Palomar/formalization.yaml) maps each target to a manuscript label.
+Each package states the selected mathematical claims using Mathlib and definitions in its Challenge file. The corresponding Solution imports the library independently. The comparator checks the named statements with Lean and NanoDa. Each alignment pairs the Lean declaration with a label in the article.
 
-The RAM statements quantify over a fixed program before the input graph and memory. The library identifies the implementing programs, proves the Dijkstra parent property and gives the full invariant rules. The comparator covers the specified conclusions. Consult the [problem guide](results.md) for library results outside that selection.
+| Scope | Specification and proof | Configuration | Alignment |
+| --- | --- | --- | --- |
+| [Joint costs](paper/main.pdf) | [Challenge](../Palomar/Challenge.lean) and [Solution](../Palomar/Solution.lean) | [Comparator](../Palomar/comparator.json) | [Metadata](../Palomar/formalization.yaml) |
+| [Applications](paper/supporting_results.pdf) | [Challenge](../Palomar/Applications/Challenge.lean) and [Solution](../Palomar/Applications/Solution.lean) | [Comparator](../Palomar/Applications/comparator.json) | [Metadata](../Palomar/Applications/formalization.yaml) |
 
-The independent challenge includes the RAM instruction semantics, signed matrix interpreter and graph specifications. Its length exceeds the preferred review size in the pinned policy and remains within the hard limits.
+The machine statements quantify over a fixed program before the graph and memory. The [results guide](results.md) gives the program names, stronger library results and the scope of conditional checkers. The application Challenge includes the instruction semantics, matrix interpreter and graph definitions. Its length exceeds the preferred review size in the [pinned policy](https://github.com/PalomarRegistry/PalomarPolicy/blob/248e2df9927bb3af9d2c7f6fa92f31b62dbd559f/CONTRIBUTING.md) and remains within the hard limits.
 
-The [manual mechanical preflight](../.github/workflows/palomar-preflight.yml) references a pinned PalomarSubmission workflow. It requires a published commit. Local checks do not establish the result of that remote job.
+The [manual preflight](../.github/workflows/palomar-preflight.yml) invokes a pinned PalomarSubmission workflow for the selected package. It requires a commit on GitHub. A local comparator run does not invoke that workflow.
 
-## Manuscript and sources
+## Upstream programs
 
-Use pdfLaTeX with Latin Modern, TikZ, microtype, titlesec, enumitem, fancyhdr, caption and the standard mathematics packages.
+The [companion](paper/supporting_results.pdf) distinguishes the graph-level Nagamochi and Ibaraki results in the [pinned Lean project](https://github.com/formal-network-science/lean4-nagamochi1992/tree/8b0d817a1ef2a510cde1fa489c44a80cf36e13da) from the local machine, heap and executable programs. [`check-upstream.sh`](../scripts/check-upstream.sh) accepts a clean checkout at that revision or a fresh destination. It checks the linked theorem locations, compares program text from the opening namespace, builds the upstream proofs and runs their audit and dependency checks. See [NOTICE](../NOTICE).
 
-```bash
-mkdir -p .lake/paper
-cd docs/paper
-for pass in 1 2 3; do
-  pdflatex -interaction=nonstopmode -halt-on-error -output-directory=../../.lake/paper main.tex
-done
-```
-
-The [paper](paper/main.pdf) describes the graph-level Nagamochi and Ibaraki theorems from the [pinned upstream project](https://github.com/formal-network-science/lean4-nagamochi1992/tree/8b0d817a1ef2a510cde1fa489c44a80cf36e13da). This library includes the machine, heap and executable cut programs. The local proof of syntax-based charges on those programs is separate from the upstream correctness and time proofs. [`check-upstream.sh`](../scripts/check-upstream.sh) performs an optional networked build in a fresh directory and compares the program source beginning at its namespace. See [NOTICE](../NOTICE).
-
-The standalone ordered repair models use vertices numbered in scan order. Their relationship to the upstream input type and the argument concerning every tie rule are mathematical discussions in the paper.
+The [repair theorems](results.md#repairing-a-sparse-cut-certificate) use vertices numbered in scan order. The [tie argument](../AlgorithmAnalysis/Graphs/Prim/Ties.lean) holds for every order satisfying the stated maximum-adjacency condition. Applying it to a concrete machine run requires identifying that run's vertices, order and retained ranks.

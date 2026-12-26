@@ -1,0 +1,52 @@
+\section{Prim and simultaneous threshold connectivity}\label{sec:prim}
+One forest can answer all threshold connectivity questions for an undirected input. Consider the maximum version of Prim's algorithm~\cite{prim}. A minimum version can use order-reversed input weights.
+
+\subsection{A program that accepts ties and disconnected inputs}
+The representation uses linked adjacency lists. Each of their $M$ entries gives a destination and a real weight. Every entry has a reverse entry of the same weight, and each destination is in range. Symmetry is required for existence, without matching the multiplicities of identical entries. Ordinary undirected storage has $M=2m$. A real register contains a supplied lower bound $L$ strictly below every weight. Positive weights admit $L=0$. This permits signed inputs as long as the supplied bound is valid. No arithmetic on weights is needed.
+
+Initialize the heap with capacity $B=n+M$. Insert all vertices with key $L$, mark them unscanned, and execute the following loop $n$ times. The display abbreviates actual register and array operations.
+\begin{center}
+\begin{minipage}{.9\linewidth}
+\small
+\begin{tabbing}
+\quad\=\quad\=\quad\=\quad\=\kill
+$x\gets\mathsf{extractMax}()$ \quad and mark $x$ scanned\\
+\textbf{for} each entry $(y,w)$ of the list of $x$ \textbf{do}\\
+\> \textbf{if} $y$ is unscanned and $r[y]<w$ \textbf{then}\\
+\>\> $r[y]\gets w$,\quad $\mathsf{par}[y]\gets x$\\
+\>\> $\mathsf{increase}(y,r[y])$
+\end{tabbing}
+\end{minipage}
+\end{center}
+A vertex extracted at $L$ starts a new component. Its parent cell is ignored. Equal weights require no update. Each vertex with a label above $L$ contributes a parent edge identified by its endpoints and weight. Indistinguishable parallel copies are interchangeable in this output. The older cut programs in Section~\ref{sec:ni} retain edge identifiers.
+
+\begin{theorem}[One run, all thresholds]\label{thm:prim}
+For any represented input and any initial contents of the other cells, \code{Prim.prim} halts within
+\[
+ T(n,M)=293M+250n+92n\ell(n)+24
+\]
+steps. Its parent edges form a forest $F$. For every real $a$, the components of $F$ restricted to edges of weight at least $a$ coincide with those of the input at $a$. For every competing forest on the input vertices there is a bijection of the two $n$-entry weight arrays, padded by $L$ at roots, that matches each competing entry to an output entry of at least its weight.
+\end{theorem}
+
+In particular $F$ is a maximum spanning forest. For a spanning competitor the root counts agree, so padding cancels. The same forest maximizes the sum after applying any nondecreasing real function to weights. For every pair of distinct connected vertices, the minimum weight on their forest path equals the largest possible path bottleneck. The path guarantee is simultaneous. It does not include an index for answering queries in constant time.
+The generic instance uses \code{Rule.weight} and a seed array constantly $L$. The offer lemma produces the same forest certificate with budget $T_G(n,M)$. The specialized program uses a scalar seed and omits the previous-extraction assignment, saving exactly $n$ in the bound. Both proofs use the same mathematical invariant.
+\src{Engine.generic\_prim, Prim.prim\_optimal}
+
+\subsection{Proof of the forest certificate}
+Let $X$ be the unscanned vertices. For every $y\in X$, $r[y]$ is the largest weight from the scanned set into $y$, or $L$ when there is none. A nontrivial label has a witnessing parent. A relaxation only increases a key and changes its parent to the current vertex. A settled vertex never changes again. These facts follow by induction through each linked list, and then over extractions. The extraction order strictly decreases when following a parent towards its root, which rules out cycles.
+
+\subsubsection*{The common frontier invariant}
+Fix a threshold $a>L$ and a coloring of the vertices. Assume all chosen parent edges of settled vertices with weight at least $a$ are monochromatic. Maintain two assertions.
+\begin{enumerate}
+\item Every input edge of weight at least $a$ with both endpoints settled is monochromatic.
+\item Among edges of weight at least $a$ going from settled to unsettled vertices, every settled endpoint has the same color.
+\end{enumerate}
+Initially both are vacuous. Suppose the old frontier is nonempty at this threshold. The extracted $x$ must have $r[x]\ge a$ because some unscanned key is that large. Its old parent has the common frontier color, and the assumption on the newly selected edge transfers that color to $x$. Thus every newly internal edge is monochromatic, and the new frontier sources have the common color. If the frontier was empty, the only possible new source is $x$. Symmetry accounts for the reverse orientation of each newly internal edge. The argument works inside an implication quantified over all colorings, so it never predicts the output partition during the run.
+
+When $X$ is empty, color by reachability from $u$ in the output at threshold $a$. Every retained edge respects that coloring, hence so does every eligible input edge. This gives one containment of components. The reverse follows from the parent witnesses. For $a\le L$ use the argument at the weight of each input edge. In Lean, undirected reachability is the equivalence closure of a binary relation.
+
+\subsubsection*{From reachability to a simultaneous matching}
+Orient any competing forest toward its roots. At $a>L$, the number of retained edges is $n$ minus the number of roots after removing edges below $a$. The program's threshold components are unions of the competitor's components. Map each output root to the competitor root reached by following its surviving parent pointers. Two distinct output roots cannot have the same image. Lean proves stabilization of the parent iteration from the strict order witness using the sum of its vertex ranks as a finite bound. Hence the output has at least as many surviving edges as the competitor.
+
+After padding, counts agree below or at $L$. Match a largest remaining competing entry to a largest remaining output entry. The count inequality shows this is feasible. Removing both preserves the inequality at every threshold, since above the competing maximum its count is already zero. Induction gives a single bijection. Applying a monotone function and summing along that bijection proves the objective claim.
+\src{Prim.Ready.step, Prim.Certificate.paths, Prim.roots, Prim.matching}

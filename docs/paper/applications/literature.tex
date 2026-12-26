@@ -1,0 +1,60 @@
+\section{Prior work and scope}\label{sec:literature}
+\subsubsection*{Time in program logics}
+Zhan and Haslbeck~\cite{zhan} combine separation logic with time credits for imperative Isabelle programs. Haslbeck and Lammich~\cite{refine} refine time and functional specifications together. Gu\'eneau et al.~\cite{cfml} use credits for incremental cycle detection. Nipkow and Brinkop~\cite{nipkow} mechanize potential arguments for functional structures. Here a remaining budget bounds a deterministic machine run. At the functional level, a separate parameter specifies which events incur charges.
+
+\subsubsection*{Shared scans and spanning forests}
+Sedgewick's priority-first search~\cite{sedgewick} bounds queue operations independently of the priority rule. Guttmann~\cite{guttmann} verifies Prim for different objectives. IsaGraphLib~\cite{isa} includes an efficient Kruskal implementation. Treuheit~\cite{treuheit} verifies insertion, meld and minimum extraction for Fibonacci heaps in Pancake with HOL4. CSLib Frontier~\cite{cslib} proves threshold connectivity and a linear word-RAM result for word-sized natural weights. Here a client supplies an invariant of a real-key scan. The heap proof then charges the execution of a particular program on represented lists.
+
+\subsubsection*{Shortest paths}
+CSLib Frontier's Fibonacci-heap Dijkstra uses compressed sparse rows and bounded integers. Chen~\cite{chen} proves a single-source real RAM bound with a multi-root hollow heap, charging the logarithmic term to reachable vertices. The program here inserts every vertex. Its guarantees include arbitrary source masks and tight parents. For signed inputs CLRS-Lean~\cite{clrslean} verifies synchronous Bellman--Ford under global cycle safety. Wimmer and Lammich~\cite{afp} verify Floyd--Warshall and negative-cycle detection. Our in-place pass proof identifies precisely the affected destinations and agrees with signed closure at every pair.
+
+\subsubsection*{Algorithm proofs and witnesses}
+Chen et al.~\cite{scc} verify Tarjan's SCC algorithm. Lammich~\cite{gabow} refines Gabow's algorithm to an executable implementation.
+Section~\ref{sec:routes} gives a direct proof for Kosaraju's algorithm
+and counts all requests, including visits that find the vertex marked.
+The separate checker in Section~\ref{sec:connect} compares any proposed
+labels with mutual reachability. Rizkallah~\cite{afp} formalizes signed shortest-path witnesses and an odd-set cover using disjoint label classes. Theorem~\ref{thm:matching} allows intersecting sets. Lammich and Sefidgar~\cite{afp} verify Edmonds--Karp and its refinement. The bound here counts successful augmentations using the initial residual distances.
+
+\subsubsection*{Exact cuts and sparse certificates}
+Nagamochi and Ibaraki~\cite{ni,sparse} give the algorithms in Section~\ref{sec:ni} and sparse certificates. Bencz\'ur and Karger~\cite{bk} test small cuts in the input graph. Equation~\eqref{eq:repair} tests small cuts in the retained graph. The extra layer follows from the frontier argument~\cite{up}. Theorem~\ref{thm:repair} minimizes over all repairs of a fixed prefix and maximizes that minimum over admissible inputs and orders.
+
+For global cuts CSLib Frontier's Stoer--Wagner bound is cubic on a natural-weight matrix. Section~\ref{sec:sw} uses real arc lists and gives $O(n^2\log n)$ steps on sparse inputs. The Lean project \code{mincut-lean}~\cite{gholami} includes a costed Matula approximation. These bounds use different primitive operations. The real RAM uses exact arithmetic. Floating-point error analysis and verified code generation lie outside its semantics.
+\subsection{Data structures and sequence algorithms}
+Nipkow et al.~\cite{fdsa} give a systematic treatment of functional
+correctness and cost recurrences for textbook algorithms. The queue
+and counter proofs above use one simulation rule with an exact
+potential balance. The resulting equalities identify the worst
+request sequences. For disjoint sets, Chargu\'eraud and
+Pottier~\cite{unionfind} use separation logic and time credits for
+a union-find implementation with path compression. Here a sequence
+of unions uses the size-doubling invariant. The compression theorem
+concerns reads on one path and the state immediately afterwards.
+
+Gammie~\cite{gammie} formalizes the cycle-finding procedures of
+Floyd and Brent in Isabelle. Section~\ref{sec:successor} uses a
+specific convention for the initial chase and charges evaluations of
+the function. CSLib Frontier~\cite{cslibcode} formalizes the query
+bound for bisection. Theorem~\ref{thm:threshold} gives the matching
+decision-tree obstruction for our first-true problem. For increasing
+subsequences, Filli\^atre~\cite{filliatre} verifies a backtracking
+algorithm. Theorem~\ref{thm:lis} analyzes minimum tails and conditions
+the comparison count on the optimum length. Hellauer and
+Lammich~\cite{hellauer} refine string search to Imperative/HOL.
+Paulson~\cite{paulson} verifies the failure-table approach.
+Theorem~\ref{thm:kmp} concerns all occurrences and the maximum joint
+comparison cost for the specific border rule given there.
+
+Blanchette~\cite{blanchette} verifies the exchange proof of Huffman
+optimality in Isabelle. CLRS-Lean's
+\href{https://tanktechnology.github.io/CLRS-Lean/CLRSLean/FourthEdition/Chapter_15/Section_15_3_Huffman_Codes/Complexity/}{comparison analysis}
+bounds insertion into a sorted list. CSLib Frontier~\cite{cslibcode}
+verifies the two-queue algorithm and supplies word-RAM bounds for
+sorted and arbitrary inputs. Section~\ref{sec:coding} uses an exact
+comparison count for repeated selection and a sharp maximum for
+queue fronts. These bounds leave pointer operations unpriced.
+
+Wimmer, Hu and Nipkow~\cite{dp} automate the passage from a functional
+recurrence to a memoized computation. The table rules used here ask
+for the dependency order explicitly. The result and the charge follow
+from local cell obligations, so the same recurrence shape can return
+a witness, a number or a pair of the two.

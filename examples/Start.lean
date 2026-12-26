@@ -1,10 +1,10 @@
 module
-public import GraphRAM.Sequences.Ordering
-public meta import GraphRAM.Sequences.Ordering
+public import AlgorithmAnalysis.Sequences.Ordering
+public meta import AlgorithmAnalysis.Sequences.Ordering
 
 @[expose] public section
 /-! # Run a sort and reuse its correctness and comparison bound -/
-open GraphRAM.Ordering
+open AlgorithmAnalysis.Ordering
 
 #eval insertion [1, 2, 3, 4]
 #eval insertion [4, 3, 2, 1]

@@ -1,0 +1,109 @@
+\subsection{Computing the tradeoff}\label{sec:optimization}
+
+The partition criterion gives an exact search even though its
+original question quantifies over functions. Visit the $V=|\grid|$
+points in nonincreasing rank order, breaking ties arbitrarily.
+Keep $k$ lists of assigned points, initially empty. Try to prepend
+the next point $x$ to each list. Skip an empty list if there is an
+earlier empty list. Reject a nonempty list if $x$ is not below its
+first member. For a remaining trial reject the extended list $C$ if $P_C(b)>r$. Recurse upon acceptance and stop at the
+first successful leaf.
+
+A trial need not rebuild the price. A nonempty list with first
+point $t$ retains the vector of charges above $t$. Use
+\eqref{eq:block} with $p=x$ to obtain the vector above $x$.
+For the empty list use zero. This vector is the cache for the
+extended list. One further application of \eqref{eq:block} from
+$x$ to $0$ gives the total price at $b$ by summing its coordinates.
+
+Let $S(i,j)$ be the Stirling number of the second kind, counting
+partitions of $i$ elements into $j$ nonempty parts. Set
+\[
+ B_k(0)=1,\quad B_k(n+1)=k(1+B_k(n)),\qquad
+ L_k(n)=\sum_{j=0}^{k}S(n,j).
+\]
+
+\begin{theorem}[Finite search]\label{thm:search}
+The search returns a partition as in Theorem~\ref{thm:limited} if
+$\mathcal F_b(k,r)$ holds and reports failure otherwise. Counting
+one test per label tried, including skipped labels, and one at a
+leaf, the number of tests is at most
+\[
+       A_k(V)=\min\left\{B_k(V),\ 1+k\sum_{i=0}^{V-1} L_k(i)\right\}.
+\]
+For $k=1$ this is $V+1$, and for $k\ge2$ one has
+$k^V\le B_k(V)\le 3k^V-2$.
+\end{theorem}
+\begin{proof}
+Along a successful path each point is processed once. Earlier points
+have rank at least that of the next point. Every accepted extension
+preserves the chain order and the price bound. The cache invariant
+follows from \eqref{eq:block} by induction on the list. At a leaf
+the lists therefore give a certificate for Theorem~\ref{thm:limited}.
+
+Conversely, maintain a family witnessing feasibility, with each
+price exposing every point already placed on its list. By
+Theorem~\ref{thm:exposure}, some price exposes $x$. If its list is
+empty, exchange that price with the one at the first empty list.
+This does not disturb any previous assignment. Otherwise $x$ is
+comparable with every point of the list. Its rank is no higher,
+so it is below every member. The extended list is affordable by
+Theorem~\ref{thm:least}, using that price as competitor. Thus at
+least one trial admits a continuation with the same invariant.
+
+With $n+1$ points left, each trial incurs one test and at most
+$B_k(n)$ more. Early rejection or success can only reduce this
+upper bound. The estimates for $B_k$ follow by induction, using
+$k(3k^n-1)+2\le3k^{n+1}$ for $k\ge2$.
+
+For the other bound, label the parts of a partition in order of
+first use. With $j$ occupied labels there are at most $j$ children
+preserving $j$ and, for $j<k$, one increasing it. Thus with $n$
+points left the number of label trials is bounded by
+\[
+ U_j(0)=0,\qquad
+ U_j(n+1)=k+jU_j(n)+\ind_{\{j<k\}}U_{j+1}(n).
+\]
+Multiply by $S(i,j)$ and sum over $0\le j\le k$. The recurrence
+$S(i+1,j)=jS(i,j)+S(i,j-1)$, with $S(i,-1)=0$, gives
+\[
+ \sum_{j=0}^k S(i,j) U_j(n+1)
+  = kL_k(i)+\sum_{j=0}^k S(i+1,j) U_j(n).
+\]
+Iterating from $i=0$ yields $U_0(V)=k\sum_{i<V}L_k(i)$. The first
+leaf stops the search, so at most one terminal test is charged.
+\end{proof}
+
+\begin{corollary}[Optimization]\label{cor:optimize}
+For fixed $k$, the minimum feasible ceiling, if one exists, can be
+found in at most $D$ decisions, each costing at most $A_k(V)$ tests.
+For fixed $r$, the minimum feasible family size, if one exists,
+can be found in at most $\lceil\log_2(|T|+1)\rceil$ decisions,
+each costing at most $A_{|T|-1}(V)$ tests. Both procedures recognize
+infeasible inputs.
+\end{corollary}
+\begin{proof}
+Increasing either budget preserves feasibility, by adding empty
+parts or relaxing a bound. By Corollary~\ref{thm:extremes} a family
+exists for some ceiling exactly when $k\ge W$. In that case
+$2^D-1$ is a feasible endpoint. A ceiling permits some family
+exactly when $r\ge D$. In that case $|T|$ is a feasible endpoint by
+Theorem~\ref{thm:capped}, since every cap costs at most $D$ on
+$\grid$. For either endpoint $u$, bisect the interval of candidate
+minima $[0,u]$. Each decision leaves at most half the candidates,
+rounded up. Only indices below $u$ are queried, and at most
+$\lceil\log_2(u+1)\rceil$ decisions suffice. Apply
+Theorem~\ref{thm:search} and monotonicity of $A_k(V)$ in $k$.
+\end{proof}
+
+The outer search returns the optimum or reports infeasibility.
+The partition at an optimum can be obtained by running the inner
+search at that pair. A decision with $k<W$ or $r<D$ uses no inner
+tests. The counts exclude enumerating and ordering the box, computing
+$W$ and $|T|$, the initial endpoint check and arithmetic within a trial. An exponential search
+in the volume can be expensive even when each cap is small.
+
+\src{In \code{Profile.Partition}, \code{finite\_search},
+\code{ceiling\_spec} and \code{count\_spec} concern the executable
+procedures. The general arguments are \code{Assign.Rule.run\_spec},
+\code{Assign.budget\_bound} and \code{Boundary.minimum}.}

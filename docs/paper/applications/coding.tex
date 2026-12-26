@@ -1,0 +1,76 @@
+\section{Binary prefix coding}\label{sec:coding}
+
+Give every occurrence of a label $a$ a natural weight $w(a)$.
+Occurrences may share a label or a weight. A code assigns a binary
+word to each occurrence, with neither word in any pair a prefix of
+the other. A singleton may have the empty word. The objective is the
+weighted sum of word lengths. The comparison count for constructing
+the code is a separate quantity.
+
+\begin{theorem}\label{thm:code}
+For a nonempty input with $n$ occurrences, repeated merging of the
+two lightest trees produces a code of minimum objective among all
+prefix codes on the given multiset. Its single-word decoder accepts
+exactly the root-to-leaf words and returns their labels. Selecting
+the minima by successive linear scans costs exactly $(n-1)^2$
+weight comparisons.
+\end{theorem}
+\begin{proof}
+At a branching node split the words according to their first bit
+and strip it. At a unary node suppress that bit, which cannot raise
+the cost, since weights are nonnegative. A code containing the empty
+word is a singleton. Induction on maximum word length therefore
+realizes any code by a full binary tree of no greater cost. Conversely
+the leaf paths of such a tree are prefix free. Induction on the tree
+proves the decoder statement and identifies the objective with the
+weighted external path length.
+
+In a full tree with more than one leaf a deepest leaf has a sibling
+leaf. Exchange two minimum weights into this pair. Each exchange
+moves the smaller weight weakly deeper, so the cost does not increase.
+Contract the pair to a leaf of their combined weight, decreasing the
+cost by exactly that weight. Applying the induction hypothesis to
+the contracted problem and expanding the merged leaf proves
+optimality~\cite{huffman}. With $j$ trees left the scans use
+$j-1$ and $j-2$ comparisons. Summing over $2\le j\le n$ gives
+the square.
+\end{proof}
+\src{Huffman.paths\_spec, decode\_iff, paths\_prefixFree, realize\_code,
+contract, huffman\_spec, huffman\_prefix\_optimal}
+
+\begin{prop}\label{prop:twoqueue}
+With leaves sorted by weight, the queue implementation constructs
+an optimal code using at most $(2n-5)_+$ comparisons, sharp at
+every $n$. On the empty input the queue implementation reports
+absence of a tree. For unsorted labels in a linear order, sorting
+by the pair of weight and label and running the queues together
+cost at most
+\[
+             nL(n)+1-2^{L(n)}+(2n-5)_+
+\]
+comparisons of ordered keys or weights.
+\end{prop}
+\begin{proof}
+Use a queue of original leaves and a queue of merged trees, extracting
+the lesser front twice and appending the sum to the second
+queue~\cite{leeuwen}. Ties favor the original leaves. Both queues
+are ordered, and each weight in the second is at most twice any
+pending weight. Indeed, if $a\le b$ are removed, the previous merged
+weights are at most $2a\le a+b$ and all survivors are at least $b$.
+The invariant follows and each choice is a global minimum. The
+contraction argument thus still applies.
+
+No comparison is needed for a withdrawal with only one nonempty
+queue. The initial merge is free. If there is a separate final merge,
+it uses at most one comparison. Each intervening merge uses at most
+two. The initial segments of $1,1,2,4,8,\ldots$ attain the bound.
+After the initial merge the first withdrawal at each stage ties
+the current sum, and the second takes that sum, comparing it with
+the next leaf whenever there is one. Adding the bound of
+Proposition~\ref{prop:comparison} proves the final estimate.
+\end{proof}
+Either implementation gives the same optimal objective. This does
+not prescribe a unique tree in the presence of ties. Neither count
+includes computing masses, copying queues or emitting words.
+\src{Huffman.TwoQueue.sorted\_best, sorted\_bound, sorted\_sharp,
+encode\_bound, agrees}

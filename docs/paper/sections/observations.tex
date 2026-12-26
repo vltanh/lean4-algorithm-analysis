@@ -1,0 +1,117 @@
+\section{Outcomes and observations}\label{sec:observations}
+
+Write $\N=\{0,1,\ldots\}$. In a partially ordered set $P$ put
+\[
+ \down A=\{x:\exists y\in A,\ x\le y\},\qquad
+ A\cov B\ \Longleftrightarrow\ A\subseteq\down B .
+\]
+Thus $A\cov B$ is equivalent to $\down A\subseteq\down B$.
+For finite $A$ write $\front A$ for its maximal elements. A price is
+a function $f:P\to\N$. Its score on a finite set is
+\[
+        \score_f(A)=\max\bigl(\{0\}\cup\{1+f(x):x\in A\}\bigr).
+\]
+The shift distinguishes a zero price from absence of an outcome.
+For monotone $f$, coverage implies the score inequality in the same
+direction.
+
+\begin{lemma}\label{lem:prune}
+The set $\front A$ is the least set, under inclusion, with lower closure
+$\down A$. In particular it is the unique antichain with this lower
+closure. It preserves every monotone score. Suppose $K(x)$ is a
+finite set in another partially ordered set and $x\le y$ implies
+$K(x)\cov K(y)$. Then
+\[
+ \front\bigcup_{x\in A}K(x)
+     =\front\bigcup_{x\in\front A}\front K(x).
+\]
+\end{lemma}
+
+\begin{proof}
+Every element of $A$ lies below a maximal one by finiteness. If
+$\down A=\down B$ and $x\in\front A$, choose $y\in B$ and $z\in A$
+with $x\le y\le z$. Maximality forces $x=y=z$. This proves minimality,
+and any further element of $B$ is below an element of $\front A$.
+The equality of scores follows by comparison in both directions.
+For the displayed identity, replace $x$ by a maximal element above it
+and a member of $K(x)$ by a maximal member of the corresponding set
+above it. This proves coverage from left to right before the outer
+maximizations. The opposite inclusion before maximization is immediate.
+\end{proof}
+
+\subsection{The cost depends on the result}
+Let $I$ index the events and $V$ the possible answers. Order
+$V\times\N^I$ by
+\[
+             (a,x)\le (a',x')\quad\Longleftrightarrow\quad
+                a=a'\ \text{ and }\ x\le x'
+\]
+with the product order on the counters. A finite antichain $A$ is an
+\emph{exact summary} of a relation $R\subseteq V\times\N^I$ when
+$A\subseteq R\subseteq\down A$. The relation need not be finite.
+Every downward closed assertion holds on $R$ if and only if it holds
+on the summary.
+For example, the simultaneous requirements $P(a)$ and $x\le b(a)$
+hold throughout $R$ if and only if they hold on $A$.
+
+Suppose $A$ summarizes $R$ and, for each $a$, $K(a)$ summarizes the
+possible results and costs of a continuation at $a$. Their sequential
+composition has summary
+\begin{equation}\label{eq:compose}
+       A\mathbin{\star} K =
+       \front\{(c,x+y):(a,x)\in A,\ (c,y)\in K(a)\}.
+\end{equation}
+Indeed each point retained on the right is attainable, and a pair of
+actual runs has upper witnesses with the same intermediate and final
+answers. Addition preserves their inequalities. By uniqueness,
+associativity of addition gives associativity of composition, and a
+singleton returning its argument at zero cost is an identity.
+Choice of alternatives is union followed by maximization.
+
+The return value carries essential information. Consider alternatives
+returning $a$ at cost $10$ and $a'$ at cost $0$. A continuation costs
+$0$ at $a$ and $10$ at $a'$. The maximum total is $10$, whereas
+independently maximizing the costs of the stages gives $20$.
+
+\subsection{A separating family of contexts}
+For finite $I$ and $t\in\N^I$ set
+\[
+ \rank x=\sum_i x_i,\qquad
+ \clp_t(x)=\sum_i\min(t_i,x_i).
+\]
+The maximum value $\rank t$ of this cap is reached precisely when
+$t\le x$. Allow a continuation $K$ to choose any finite set of
+additional vectors at each answer. Define
+\[
+ \mathcal O(A,K,t)
+  =\max\bigl(\{0\}\cup
+       \{1+\clp_t(x+y):(a,x)\in A,\ y\in K(a)\}\bigr).
+\]
+
+\begin{theorem}[Comparison in all contexts]\label{thm:contexts}
+For finite outcome sets $A,B$ with the same answer type,
+\[
+       A\cov B\quad\Longleftrightarrow\quad
+       \mathcal O(A,K,t)\le\mathcal O(B,K,t)
+               \quad\text{for every } K,t .
+\]
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:prune} one may compute the scores before or after
+discarding dominated outcomes.
+An upper witness in $B$ for $(a,x)$ permits the same continuation
+cost $y$. Apply monotonicity of addition and of the cap. Conversely,
+fix $(a,x)\in A$. Take $K(a)=\{0\}$, with $K$ empty at every other
+answer, and set $t=x$. The score on $A$ is $1+\rank x$. To reach it
+on $B$ requires an outcome $(a,z)$ with $\clp_x(z)=\rank x$.
+Every summand must reach its cap, hence $x\le z$.
+\end{proof}
+
+In particular equality of these observations identifies exact
+summaries. The order of operations in \eqref{eq:compose} matters.
+Capping a sum and adding separate capped costs can give different
+answers even for a single counter and cap one.
+
+\src{The files \code{Basic}, \code{Outcomes} and \code{Probes} in
+\code{AlgorithmAnalysis/Profile} contain the order laws, \code{Summary.sequence},
+\code{sequence\_assoc} and \code{contextual\_raw}.}

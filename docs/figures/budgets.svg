@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 972 296" role="img" aria-labelledby="title desc">
+  <title id="title">Price ceilings and minimum test counts on a square</title>
+  <desc id="desc">The grid has one point for each pair of counts from zero through two. With maximum price four, five tests are needed. With maximum price five, four tests suffice. With maximum price six, three tests suffice. Identical symbols in a panel indicate points exposed by one test.</desc>
+  <defs>
+    <g id="grid">
+      <path d="M0 0H148V148H0ZM74 0V148M0 74H148" stroke="#c6d3dd" stroke-width="1.7" fill="none"/>
+      <g font-size="16" fill="#344f62">
+        <text x="-28" y="6">2</text>
+        <text x="-28" y="80">1</text>
+        <text x="-28" y="154">0</text>
+        <text y="182">0</text>
+        <text x="74" y="182">1</text>
+        <text x="148" y="182">2</text>
+        <text x="-28" y="-22" font-style="italic">y</text>
+        <text x="180" y="182" font-style="italic">x</text>
+      </g>
+    </g>
+    <circle id="a" r="10" fill="#11669a"/>
+    <rect id="b" x="-9" y="-9" width="18" height="18" rx="1" fill="#00745f"/>
+    <path id="c" d="M0 -13L13 0L0 13L-13 0Z" fill="#c8551b"/>
+    <path id="d" d="M0 -14L12 9H-12Z" fill="#72528d"/>
+    <path id="e" d="M-11 0H11M0 -11V11" stroke-width="6" stroke="#851a42"/>
+    <g id="horizontal">
+      <path d="M0 148H148" fill="none" stroke="#11669a" stroke-width="5"/>
+      <use href="#a" y="148"/><use href="#a" x="74" y="148"/><use href="#a" x="148" y="148"/>
+    </g>
+    <g id="vertical">
+      <path d="M0 74V0" fill="none" stroke="#00745f" stroke-width="5"/>
+      <use href="#b"/><use href="#b" y="74"/>
+    </g>
+    <g id="pair">
+      <path d="M148 148V74" fill="none" stroke="#11669a" stroke-width="5"/>
+      <path d="M0 0H74" fill="none" stroke="#00745f" stroke-width="5"/>
+      <use href="#horizontal"/><use href="#vertical"/>
+      <use href="#a" x="148" y="74"/><use href="#b" x="74"/>
+    </g>
+  </defs>
+  <rect width="972" height="296" rx="10" fill="#f8fafc"/>
+  <path d="M324 25V271M648 25V271" stroke="#d2dce4"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" fill="#102f46">
+    <g font-size="19" font-weight="bold">
+      <text x="162" y="35">Ceiling 4</text>
+      <text x="486" y="35">Ceiling 5</text>
+      <text x="810" y="35">Ceiling 6</text>
+    </g>
+    <g transform="translate(88 83)">
+      <use href="#grid"/><use href="#horizontal"/><use href="#vertical"/>
+      <path d="M74 74V0" fill="none" stroke="#c8551b" stroke-width="5"/>
+      <use href="#c" x="74" y="74"/><use href="#c" x="74"/>
+      <use href="#d" x="148" y="74"/><use href="#e" x="148"/>
+    </g>
+    <g transform="translate(412 83)">
+      <use href="#grid"/><use href="#pair"/>
+      <use href="#c" x="74" y="74"/><use href="#d" x="148"/>
+    </g>
+    <g transform="translate(736 83)">
+      <use href="#grid"/><use href="#pair"/>
+      <path d="M74 74L148 0" fill="none" stroke="#c8551b" stroke-width="5"/>
+      <use href="#c" x="74" y="74"/><use href="#c" x="148"/>
+    </g>
+    <g font-size="16" fill="#314d60">
+      <text x="162" y="59">5 tests</text>
+      <text x="486" y="59">4 tests</text>
+      <text x="810" y="59">3 tests</text>
+    </g>
+  </g>
+</svg>

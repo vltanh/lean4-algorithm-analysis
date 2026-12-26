@@ -1,0 +1,73 @@
+\section{Kruskal and the distribution of selected weights}\label{sec:kruskal}
+
+Here an undirected input consists of $m$ edge indices with endpoints in $\{0,\ldots,n-1\}$ and signed integer weights. A list of indices may contain repetitions. The component map starts as the identity. On meeting an edge between different components, keep its index and replace every occurrence of one label by the other. The implementation uses eager relabeling. This simplifies the proof and can take linear work per successful merge.
+
+For a list $L$, write $b(L)$ for its number of components including isolated vertices, and $H_z(L)$ for the number of entries heavier than $z$. Call $L$ spanning if each input edge has both endpoints in the same component of $L$. A spanning forest additionally satisfies $|L|+b(L)=n$.
+
+\begin{theorem}[Threshold comparison]\label{thm:kruskal}
+Kruskal's output $K$ is a spanning forest. For every spanning list $Q$, including lists with cycles, and every integer $z$,
+\[
+                   H_z(K)\le H_z(Q).
+\]
+For every competing spanning forest $T$ and nondecreasing function $f:\mathbb Z\to\mathbb Z$,
+\[
+           \sum_{e\in K} f(w_e)\le\sum_{e\in T} f(w_e).
+\]
+\end{theorem}
+\begin{proof}
+The image of the label map loses exactly one element on each accepted edge. The final map identifies the endpoints of every processed edge. It is finer than any labeling that respects the initial classes and identifies endpoints of the accepted edges. These three invariants follow by induction on the scan. Applied to the sorted input~\cite{kruskal}, they give spanning and the asserted length identity.
+
+After the edges of weight at most $z$, let $b_z$ labels remain. The rest of the sorted scan accepts exactly $b_z-b(K)$ edges. Start instead at the same intermediate labeling and scan only the entries of $Q$ heavier than $z$. Every lighter entry of $Q$ is already identified. The final labeling thus identifies all of $Q$ and, by spanning, all input edges. Its number of labels is at most $b(K)$. Since each considered entry removes at most one label, there were at least $b_z-b(K)$ such entries.
+
+Spanning forests have equal lengths. Sort both weight lists. If the first Kruskal weight exceeded the first competing weight, that competing weight would violate the threshold inequality. Remove both heads. At thresholds below the competing head, every remaining competing weight is heavier. At larger thresholds neither head contributes. Induction gives the sum inequality.
+\end{proof}
+
+Bor\r uvka's implementation nominates a cheapest outgoing edge per block each round. The total interface checks spanning, the length identity and the cost against Kruskal. It returns Kruskal's answer on failure. This comparison includes the work of a reference solve.
+\src{Forest.scan\_spec, Forest.minimum, Forest.optimal, Forest.solve}
+\subsection{Disjoint sets and measured Kruskal}
+
+A disjoint-set table stores a parent and a positive size. A root's
+size is the cardinality of its component. On linking two distinct
+roots attach the smaller to the larger, retaining the old size at
+the child. The quantity doubled at a nonroot never exceeds the
+parent size. Indeed the new parent has at least twice the child
+size, and raising the size of a root preserves the other inequalities.
+
+A lookup in a component of size $q$ therefore costs at most
+$1+\lfloor\log_2 q\rfloor$ parent reads, including the last read
+at the root. Each link merges exactly the two represented classes.
+Induction on a stream of $m$ pairs shows that equal representatives
+are equivalent to undirected connectivity, with at most
+$2m(1+\ell(n))$ parent reads. Compressing a path incurs the same
+read count as finding its root. Its shortcuts preserve the doubling
+invariant. Immediately afterwards a lookup at any vertex of that
+path uses at most two reads. No amortized bound for a sequence of
+compressed finds is needed here.
+\src{Disjoint.Valid.component\_bound, Valid.unite\_spec,
+stream\_spec, compress\_reads, Valid.compress\_spec,
+Valid.find\_after\_compress}
+
+\begin{prop}\label{prop:sortedforest}
+Order $m$ edge identities by the pair of weight and index. Merge
+sort followed by the union-by-size scan returns the very list
+selected by the reference Kruskal scan, including ties. For
+$d=\lceil\log_2 m\rceil$ the vector of key comparisons and parent
+reads is bounded by
+\[
+            \left(md+1-2^d,\quad 2m(1+\ell(n))\right).
+\]
+Use $d=0$ at $m=0$. The same inequality holds after applying any
+monotone scalar price to both vectors.
+\end{prop}
+\begin{proof}
+The reference order has increasing indices within each equal weight
+class. Its ordered permutation of the pair keys is unique. The
+disjoint-set invariant makes each equality test equivalent to that
+of the label scan on the same prefix, independently of the choice
+of representative. This proves equality of the selected lists and
+transfers the threshold result. Add the merge-sort estimate of
+Section~\ref{sec:sorting} and the stream estimate in their respective
+coordinates.
+\end{proof}
+\src{Disjoint.select\_eq, SortedForest.sort\_spec,
+SortedForest.kruskal\_spec, kruskal\_charge, kruskal\_price}

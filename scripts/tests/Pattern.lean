@@ -1,10 +1,10 @@
 module
-public import GraphRAM.Sequences.Pattern
-public meta import GraphRAM.Sequences.Pattern
+public import AlgorithmAnalysis.Sequences.Pattern
+public meta import AlgorithmAnalysis.Sequences.Pattern
 
 @[expose] public section
 
-open GraphRAM
+open AlgorithmAnalysis
 
 def ensure (ok : Bool) (why : String) : IO Unit := do
   unless ok do throw (IO.userError why)

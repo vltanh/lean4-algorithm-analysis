@@ -1,6 +1,6 @@
 module
-public import GraphRAM.Analysis.Complexity
-public meta import GraphRAM.Analysis.Complexity
+public import AlgorithmAnalysis.Core.Complexity
+public meta import AlgorithmAnalysis.Core.Complexity
 
 @[expose] public section
 /-! # Find an item and count equality tests
@@ -8,7 +8,7 @@ public meta import GraphRAM.Analysis.Complexity
 One comparison is charged at each nonempty step. Returning early costs
 no further comparisons, even when more elements remain in the list.
 -/
-open GraphRAM GraphRAM.Analysis
+open AlgorithmAnalysis AlgorithmAnalysis.Bounds
 namespace EarlyExit
 
 inductive Comparison | equality
