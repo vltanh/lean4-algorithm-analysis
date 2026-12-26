@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Profile.Digits
-public meta import AlgorithmAnalysis.Profile.Digits
+public import AlgorithmAnalysis.Profile.Prices.Digits
+public meta import AlgorithmAnalysis.Profile.Prices.Digits
 
 @[expose] public section
 open AlgorithmAnalysis.Profile

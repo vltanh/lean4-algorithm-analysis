@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Profile.Blocks
-public meta import AlgorithmAnalysis.Profile.Blocks
+public import AlgorithmAnalysis.Profile.Prices.Blocks
+public meta import AlgorithmAnalysis.Profile.Prices.Blocks
 
 @[expose] public section
 open AlgorithmAnalysis AlgorithmAnalysis.Profile AlgorithmAnalysis.Profile.Blocks

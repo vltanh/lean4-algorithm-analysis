@@ -22,7 +22,7 @@ def testRoutes (n mask : ℕ) : IO Unit := do
     (l.zip l.tail).all fun (x,y) => edge x y
   let m := (vs.map fun x => (a x).length).sum
   let b := Postorder.transpose a
-  let queueCap := 2 * (1 + (vs.map fun x => (b x).length).sum)
+  let queueCap := 1 + 2 * (vs.map fun x => (b x).length).sum
   for t in vs do
     let d := Search.distance b t
     for s in vs do
@@ -31,6 +31,9 @@ def testRoutes (n mask : ℕ) : IO Unit := do
       let len := all.foldl (fun bound l => min bound l.length) (n+1)
       let best := all.filter fun l => l.length == len
       let through := Routes.through a s t
+      let q := Routes.measuredThrough a s t
+      ensure (q.value == through && q.cost ≤ 1 + 2*m + queueCap)
+        s!"membership charge {ctx}"
       ensure (vs.all fun x => through.contains x == best.any (·.contains x))
         s!"shortest route vertices {ctx}"
       let z := Routes.shortest a s t

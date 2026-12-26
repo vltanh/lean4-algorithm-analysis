@@ -1,13 +1,13 @@
 module
-public import AlgorithmAnalysis.Graphs.Forests.SortedForest
-public meta import AlgorithmAnalysis.Graphs.Forests.SortedForest
+public import AlgorithmAnalysis.Graphs.Forests.SortedKruskal
+public meta import AlgorithmAnalysis.Graphs.Forests.SortedKruskal
 
 @[expose] public section
 open AlgorithmAnalysis AlgorithmAnalysis.SortedForest
 
 abbrev Edge (n : ℕ) := Fin n × Fin n × ℤ
 
-def fromEdges {n : ℕ} (l : List (Edge n)) : Forest.Graph n l.length :=
+def fromEdges {n : ℕ} (l : List (Edge n)) : EdgeArray n l.length :=
   ⟨fun i => (l.get i).1, fun i => (l.get i).2.1, fun i => (l.get i).2.2⟩
 
 def exampleEdges : List (Edge 5) :=

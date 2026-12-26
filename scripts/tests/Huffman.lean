@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.Huffman
-public meta import AlgorithmAnalysis.Structures.Huffman
+public import AlgorithmAnalysis.Sequences.Coding.Huffman
+public meta import AlgorithmAnalysis.Sequences.Coding.Huffman
 
 @[expose] public section
 open AlgorithmAnalysis.Huffman
@@ -32,6 +32,11 @@ def checkCode (w : ℕ → ℕ) (x : ℕ) (xs : List ℕ) (opt : ℕ) : IO Unit 
       (code.map Prod.snd).eraseDups.length == code.length do
     throw (IO.userError s!"Huffman for {(x::xs).map w}, expected {opt}, got {cost w z.value}")
   for (a,bits) in code do
+    let charged := measuredDecode z.value bits
+    let tooLong := measuredDecode z.value (bits ++ [false,true])
+    unless charged.value == some a && charged.cost == bits.length &&
+        tooLong.value.isNone && tooLong.cost == bits.length do
+      throw (IO.userError s!"Branch decisions for {bits}")
     for (_,other) in code do
       if bits.length < other.length && bits.isPrefixOf other then
         throw (IO.userError s!"Prefix collision {bits} {other}")

@@ -1,7 +1,7 @@
 module
-public import AlgorithmAnalysis.Dynamic.Packing
+public import AlgorithmAnalysis.DynamicProgramming.Packing
 public import Mathlib.Data.List.Sublists
-public meta import AlgorithmAnalysis.Dynamic.Packing
+public meta import AlgorithmAnalysis.DynamicProgramming.Packing
 public meta import Mathlib.Data.List.Sublists
 
 @[expose] public section

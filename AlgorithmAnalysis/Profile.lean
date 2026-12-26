@@ -1,8 +1,11 @@
 module
-public import AlgorithmAnalysis.Profile.Optimize
+public import AlgorithmAnalysis.Profile.Basic
+public import AlgorithmAnalysis.Profile.Optimization
 public import AlgorithmAnalysis.Profile.Outcomes
-public import AlgorithmAnalysis.Profile.Queries
-public import AlgorithmAnalysis.Profile.Positional
+public import AlgorithmAnalysis.Profile.Prices
+public import AlgorithmAnalysis.Profile.Systems
+public import AlgorithmAnalysis.Profile.Tests
+public import AlgorithmAnalysis.Profile.Work
 
 /-!
 # Joint cost bounds and certificates

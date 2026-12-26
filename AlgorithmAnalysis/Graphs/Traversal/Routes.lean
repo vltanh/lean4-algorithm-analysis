@@ -1,8 +1,9 @@
 module
+public import Mathlib.Algebra.Order.Monoid.WithTop
 public import AlgorithmAnalysis.Graphs.Traversal.Metrics
 public import AlgorithmAnalysis.Graphs.Traversal.Postorder
 public import AlgorithmAnalysis.Core.Joint
-public import AlgorithmAnalysis.Graphs.Rules.Traversal
+public import AlgorithmAnalysis.Graphs.Traversal.Cost
 public import Mathlib.Tactic.DeriveFintype
 
 /-!
@@ -191,7 +192,7 @@ theorem labels_spec (a : Row n) (s t : Fin n) (d : Fin n → WithTop ℕ)
 
 theorem shortest_spec (a : Row n) (s t : Fin n) :
     let z := shortest a s t
-    z.cost .queue ≤ 2 * (1 + Bucket.arcs ⟨fun _ => [],transpose a⟩) ∧
+    z.cost .queue ≤ 1 + 2 * Bucket.arcs ⟨fun _ => [],transpose a⟩ ∧
     z.cost .inspect ≤ (∑ x, (a x).length) ∧
     (∀ l, z.value = some l → Shortest a s t l) ∧ (z.value = none ↔ ¬ Path a s t) := by
   let g : Net n := ⟨fun _ => [], transpose a⟩
@@ -476,5 +477,20 @@ theorem shortest_inspections (a : Row n) (s t : Fin n) :
     rw [← label]
   rw [start, out]
   exact (follow_inspections out).2
+
+/-- The queue cost of both distance tables excludes transposition and filtering. -/
+def measuredThrough (a : Row n) (s t : Fin n) :=
+  (distanceRow a s).bind fun f => (distanceRow (transpose a) t).map fun g =>
+    if f t = ⊤ then [] else (List.finRange n).filter fun x => f x + g x == f t
+
+theorem measuredThrough_spec (a : Row n) (s t : Fin n) :
+    (measuredThrough a s t).Ensures
+      (2 + 2 * (arcs ⟨fun _ => [],a⟩ + arcs ⟨fun _ => [],transpose a⟩))
+      (· = through a s t) := by
+  refine ⟨?_, rfl⟩
+  have left := (distanceRow_spec a s).1
+  have right := (distanceRow_spec (transpose a) t).1
+  simp only [measuredThrough, Measured.bind, Measured.map]
+  omega
 
 end AlgorithmAnalysis.Routes

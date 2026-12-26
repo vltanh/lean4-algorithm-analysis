@@ -1,15 +1,14 @@
 module
-public import AlgorithmAnalysis.Nagamochi1992.Defs
+public import AlgorithmAnalysis.Core.Tabulate
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic.Choose
 
 @[expose] public section
 /-! Signed all-pairs closure. An improving loop is starred at the pivot.
 Both infinities are semantic values, never integer sentinels. -/
 namespace AlgorithmAnalysis
-@[macro_inline] def cache {n : ℕ} {α : Type} (f : Fin n → α) : Fin n → α :=
-  let a := Vector.ofFn f
-  fun i => a[i]'i.isLt
-@[simp] theorem cache_at {n : ℕ} {α : Type} (f : Fin n → α) (i : Fin n) : cache f i = f i := by
-  simp [cache]
 namespace Closure
 inductive Cost
   | inf | val (z : ℤ) | neg
@@ -200,5 +199,20 @@ theorem verified (g : Input n) (x y : Fin n) (z : ℤ) :
   | arc e => apply c; simp only [init,cache_at,better_iff,e]; exact .inr le_rfl
   | @join i p j l r _ _ il ir =>
     exact b p (.inl (List.mem_finRange p)) i j _ _ il ir
+inductive Update | pivotCell
+
+/-- The functional closure counts one cell update per source, target and pivot.
+Initialization and lookup of the completed table are outside this unit. -/
+def measuredFloyd (g : Input n) :=
+  Measured.fold (fun d p => Measured.matrix Update (fun x y =>
+    better (d x y) (via (d x p) (d p p) (d p y)))) (init g) (List.finRange n)
+
+theorem measuredFloyd_exact (g : Input n) :
+    measuredFloyd g = ⟨floyd g, n^3⟩ := by
+  unfold measuredFloyd
+  rw [Measured.fold_exact _ step (fun _ => n*n) (fun d p => Measured.matrix_exact Update _)]
+  rw [table_eq, List.map_const', List.sum_replicate_nat, List.length_finRange]
+  simp [pow_succ, Nat.mul_assoc]
+
 end Closure
 end AlgorithmAnalysis

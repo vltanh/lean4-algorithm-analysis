@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Paths.Paths
+public import AlgorithmAnalysis.Graphs.Paths.Certificates
 
 /-!
 # Signed single-source distances by relaxation

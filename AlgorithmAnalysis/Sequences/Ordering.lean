@@ -1,8 +1,7 @@
 module
 public import AlgorithmAnalysis.Core.Divide
 public import Mathlib.Data.Nat.Log
-public import Mathlib.Data.List.Perm.Basic
-public import Mathlib.Data.List.Pairwise
+public import AlgorithmAnalysis.Core.Comparison
 
 /-!
 # Sorting with comparison counts
@@ -16,10 +15,6 @@ left input of a merge and the right side of a pivot partition.
 namespace AlgorithmAnalysis.Ordering
 open Divide
 variable {α : Type} [LinearOrder α]
-
-inductive Compare | key
-
-def Ordered (xs ys : List α) := ys.Perm xs ∧ ys.Pairwise (· ≤ ·)
 
 def pairs (n : ℕ) := n * (n - 1) / 2
 
@@ -97,16 +92,6 @@ theorem pairs_add (p q : ℕ) : pairs (p + q) = pairs p + pairs q + p * q := by
   | succ q ih =>
     rw [← Nat.add_assoc, pairs_succ, pairs_succ, ih, Nat.mul_succ]
     omega
-
-theorem Ordered.unique {l a b : List α} (ha : Ordered l a) (hb : Ordered l b) : a = b :=
-  List.Perm.eq_of_pairwise (fun _ _ _ _ => le_antisymm) ha.2 hb.2 (ha.1.trans hb.1.symm)
-
-theorem Ordered.cons {l t : List α} {x : α} (h : Ordered l t) (first : ∀ y ∈ l, x ≤ y) :
-    Ordered (x :: l) (x :: t) :=
-  ⟨h.1.cons _, List.pairwise_cons.mpr ⟨fun _ hy => first _ (h.1.subset hy), h.2⟩⟩
-
-theorem Ordered.perm {l r t : List α} (h : Ordered l t) (p : l.Perm r) : Ordered r t :=
-  ⟨h.1.trans p, h.2⟩
 
 theorem insert_spec (x : α) (l : List α) (sorted : l.Pairwise (· ≤ ·)) :
     (insert x l).Ensures l.length (Ordered (x :: l)) := by

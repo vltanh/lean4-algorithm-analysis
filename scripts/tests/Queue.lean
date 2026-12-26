@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.Queue
-public meta import AlgorithmAnalysis.Structures.Queue
+public import AlgorithmAnalysis.DataStructures.Queue
+public meta import AlgorithmAnalysis.DataStructures.Queue
 
 @[expose] public section
 open AlgorithmAnalysis

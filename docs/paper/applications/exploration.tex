@@ -9,12 +9,12 @@ For any two lists per vertex, a vertex receives a label exactly when reachable f
 \[
   p=|S|+e,\qquad j\le v\le e\le M,\qquad q\le p .
 \]
-In particular $2(|S|+M)$ iterations suffice. Initialization of the label vector and the degree pass are separate.
+In particular $p+j\le |S|+2e\le |S|+2M$. Initialization of the label vector and the degree pass are separate.
 \end{theorem}
 \begin{proof}
 Both buckets carry witnessing walks, of costs $k$ and $k+1$ respectively. Settled labels are witnessed and at most $k$. Each source retains an offer of cost zero, and each arc from a settled vertex retains an offer of at most the settled cost plus the arc length. An offer may be settled or pending in either bucket. Discarding a stale entry preserves its offer because its settled label is at most the current level. At termination every offer is settled. Induction over any competing walk proves optimality.
 
-Write $R$ for the total outdegree of unlabeled vertices. The quantity $|A|+|B|+R$ drops by one on a pop, and stays fixed on a reversal. Thus $p=|S|+M-R_{\rm final}$. Each future entry transfers to the current bucket once. More precisely the proof tracks the remaining one-arcs as a second sum. Each level change transfers at least one entry. The decreasing budget $|A|+2|B|+2R$ proves the claimed iteration limit.
+Write $R$ for the total outdegree of unlabeled vertices. The quantity $|A|+|B|+R$ drops by one on a pop, and stays fixed on a reversal. Thus $p=|S|+M-R_{\rm final}$. Each future entry transfers to the current bucket once. More precisely the proof tracks the remaining one-arcs as a second sum. Each level change transfers at least one entry. The decreasing budget $|A|+2|B|+2R$ ensures termination. Adding $j\le v\le e$ to the removal count gives the bound in terms of reached entries.
 \end{proof}
 
 \begin{theorem}[Closure cost]\label{thm:closurecost}
@@ -24,4 +24,5 @@ Stack search from each vertex uses $n+\sum_s e_s\le n(1+M)$ pops, where $e_s$ co
 Sum the ledgers. Equality requires every source to reach each vertex of positive outdegree. If any such vertex exists, a sink cannot reach it. Hence all vertices have positive outdegree and the condition is strong connectivity. The converse follows by substitution.
 \end{proof}
 These counts exclude construction of component keys and any allocation costs.
-\src{Bucket.verified, Bucket.work, Search.closure\_work, Search.closure\_work\_eq\_iff}
+\src{Bucket.verified, Bucket.accounted, Bounds.traverse\_reached,\\
+Search.closure\_work, Search.closure\_work\_eq\_iff}

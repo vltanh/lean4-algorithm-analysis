@@ -1,6 +1,8 @@
 module
 public import AlgorithmAnalysis.Core
 public meta import AlgorithmAnalysis.Core
+public import AlgorithmAnalysis.Profile
+public meta import AlgorithmAnalysis.Profile
 
 @[expose] public section
 /-! # Check a run against a choice of resource budgets

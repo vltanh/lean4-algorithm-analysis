@@ -27,7 +27,12 @@ For the converse, call a pivot $q$ closed when bounds $a,b$ on the two legs thro
 
 Closure at $q$ persists. If only one leg uses $p$, combine its piece adjacent to $q$ with the other leg by the old closure at $q$. If both use $p$, the middle route is $p,q,p$. Old closure bounds the diagonal at $p$ by its cost. A nonnegative middle can be discarded. A negative middle activates the star. At the end all pivots are closed. Induction on concatenation of walks gives the reverse implication.
 \end{proof}
-\src{Closure.repeat\_loop, Closure.closed\_old, Closure.verified}
+For each pivot the functional update materializes an $n$ by $n$
+table. Induction over the pivot list yields exactly $n^3$ cell
+updates, excluding the initial matrix. Each entry agrees with the
+corresponding entry of the vector implementation.
+\src{Closure.repeat\_loop, Closure.closed\_old, Closure.verified,\\
+Closure.measuredFloyd\_exact}
 
 \subsection{Exact time for a matrix machine}\label{sec:matrix}
 
@@ -81,6 +86,10 @@ Let $r$ contain only finite integers and unreachable entries. Require $r(s)=0$. 
 A tight path from the source telescopes to a walk of cost exactly $r(x)$. Conversely, induction on a walk proves that an upper bound $d$ on the label at its start yields an upper bound $d+w$ at its end, where $w$ is the cost of the walk. At a concatenation, apply the second induction hypothesis to the bound produced by the first. Starting with the zero label proves the required inequality even for walks revisiting a vertex.
 \end{proof}
 
+Each tight arc is an input arc. Searching from the source in the
+tight graph therefore takes at most $1+M$ stack pops. This charge
+excludes forming the rows and checking the arc inequalities.
+
 \subsubsection*{Why both tests matter}
 For a sole arc $s\to x$ of length seven, assigning zero to both vertices satisfies the edge inequality. The tight-path requirement detects the shortfall. For arcs $s\to x$, $s\to y$, $y\to x$ of costs $7,1,1$, the labels $0,7,1$ are witnessed by the two direct arcs. The inequality at $y\to x$ detects the overestimate.
 
@@ -88,4 +97,5 @@ For a sole arc $s\to x$ of length seven, assigning zero to both vertices satisfi
 The checker rejects a row containing $-\infty$. If a row fails, \code{Closure.certify} selects the corresponding row of signed matrix closure. The all-pairs interface selects the whole matrix upon any failure. If Johnson cannot obtain a feasible potential, its candidate uses closure directly. Thus the wrapper remains correct even if an ordered-set search fails to produce a valid row. This argument supplies no running time bound for the wrapper.
 
 The nonnegative real RAM procedure in Section~\ref{sec:paths} and the in-place integer Bellman--Ford procedure in Section~\ref{sec:passes} have direct correctness proofs. Neither depends on this checker. For the DAG pass, a proof that the supplied order is topological suffices.
-\src{Closure.sound, Closure.certify, Closure.apsp, Closure.signedRow, Total.dag}
+\src{Closure.sound, Closure.certify, Closure.apsp, Closure.signedRow, Total.dag,\\
+Bounds.checkRow\_spec}

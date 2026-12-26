@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Engine.Relax
-public import AlgorithmAnalysis.Graphs.Prim.Charges
+public import AlgorithmAnalysis.Graphs.PriorityScan.Program
+public import AlgorithmAnalysis.RAM.Charges
 
 /-!
 # Verifying a client of the heap scan
@@ -13,7 +13,7 @@ accounting, and the order in which the outgoing arcs are processed.
 @[expose] public section
 
 namespace AlgorithmAnalysis.Bounds
-open Nagamochi1992 Engine Finset
+open AlgorithmAnalysis.RAM Engine Finset
 
 abbrev Assertion := Finset ℕ → Keys → Parents → Prop
 

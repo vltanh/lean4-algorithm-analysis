@@ -1,12 +1,13 @@
 module
-public import AlgorithmAnalysis.Graphs.Forests.Forest
+public import Mathlib.Data.Nat.Log
+public import AlgorithmAnalysis.Graphs.Forests.Kruskal
 
 @[expose] public section
 namespace AlgorithmAnalysis.Forest
 open Finset
-variable {n m : ℕ} {G : Graph n m}
+variable {n m : ℕ} {G : EdgeArray n m}
 
-theorem sorted_sum (G : Graph n m) (f : ℤ → ℤ) (mono : Monotone f)
+theorem sorted_sum (G : EdgeArray n m) (f : ℤ → ℤ) (mono : Monotone f)
     (l r : List (Fin m)) (a : l.Pairwise (fun i j => G.w i ≤ G.w j))
     (b : r.Pairwise (fun i j => G.w i ≤ G.w j)) (e : l.length = r.length)
     (h : ∀ z, heavy G z l ≤ heavy G z r) :
@@ -42,8 +43,8 @@ theorem sorted_sum (G : Graph n m) (f : ℤ → ℤ) (mono : Monotone f)
       · have p := not_lt.mpr (xy.trans (not_lt.mp k))
         simpa [heavy,List.filter_cons,k,p] using h z
 
-def total (G : Graph n m) (f : ℤ → ℤ) (l : List (Fin m)) := (l.map (f ∘ G.w)).sum
-theorem optimal (G : Graph n m) {r : List (Fin m)} (h : Spanning G r)
+def total (G : EdgeArray n m) (f : ℤ → ℤ) (l : List (Fin m)) := (l.map (f ∘ G.w)).sum
+theorem optimal (G : EdgeArray n m) {r : List (Fin m)} (h : Spanning G r)
     (f : ℤ → ℤ) (mono : Monotone f) : total G f (kruskal G) ≤ total G f r := by
   obtain ⟨⟨s,t⟩,u⟩ := minimum G
   have k {a b} (w : Spans G b) : rank (scan G b id).1 ≤ rank (scan G a id).1 :=
@@ -67,7 +68,7 @@ theorem optimal (G : Graph n m) {r : List (Fin m)} (h : Spanning G r)
 
 /-- All components nominate their lightest outgoing edge simultaneously.
 Merges within a round suppress edges that have already become redundant. -/
-def boruvka (G : Graph n m) : List (Fin m) := Id.run do
+def boruvka (G : EdgeArray n m) : List (Fin m) := Id.run do
   let mut f : Lab n := id
   let mut out := []
   for _ in [:Nat.log 2 n + 1] do
@@ -86,10 +87,10 @@ def boruvka (G : Graph n m) : List (Fin m) := Id.run do
     f := r.1
   return out
 
-instance (G : Graph n m) (r : List (Fin m)) : Decidable (Spanning G r) := by
+instance (G : EdgeArray n m) (r : List (Fin m)) : Decidable (Spanning G r) := by
   unfold Spanning Spans Covers; infer_instance
 
-def solve (G : Graph n m) :
+def solve (G : EdgeArray n m) :
     {r : List (Fin m) // Spanning G r ∧ ∀ q, Spanning G q → total G id r ≤ total G id q} :=
   let b := boruvka G
   if h : Spanning G b ∧ total G id b = total G id (kruskal G) then

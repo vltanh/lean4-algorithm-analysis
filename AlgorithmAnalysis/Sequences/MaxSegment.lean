@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Structures.RangeIndex
+public import AlgorithmAnalysis.DataStructures.RangeIndex
 public import Mathlib.Data.List.Infix
 
 /-!

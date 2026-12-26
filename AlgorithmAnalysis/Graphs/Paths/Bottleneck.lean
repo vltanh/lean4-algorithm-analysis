@@ -1,6 +1,7 @@
 module
 public import AlgorithmAnalysis.Graphs.Traversal.Rank
-public import AlgorithmAnalysis.Graphs.Paths.DAG
+public import AlgorithmAnalysis.Graphs.Paths.Relaxation
+public import AlgorithmAnalysis.Core.Predicates
 
 /-!
 # Widest and minimax paths
@@ -122,5 +123,55 @@ theorem separating_cut (h : widest g s t = bound b) :
     by_contra! lt
     exact hy ((reach_iff _ _ _).mpr (.step ((reach_iff _ _ _).mp hx)
       (above_iff.mpr ⟨w, e, lt⟩)))
+
+theorem weights_length (g : Input n) : (weights g).length = Bounds.arcCount g := by
+  simp [weights, List.length_flatMap, List.length_filterMap_eq_countP,
+    List.countP_eq_length_filter, Bounds.arcCount, arcs]
+
+theorem above_count (g : Input n) (b : ℤ) :
+    Bucket.arcs ⟨above g b, fun _ => []⟩ ≤ Bounds.arcCount g := by
+  apply Bounds.filtered_arcs
+  intro x
+  have eq : above g b x = (arcs g x).filter (fun y => (g x y).any (b ≤ ·)) := by
+    rw [arcs, List.filter_filter]
+    apply List.filter_congr
+    intro y _
+    cases (g x y) <;> simp
+  rw [eq]
+  exact List.length_filter_le _ _
+
+/-- Count stack removals in the threshold searches, including repeated weights. -/
+def measuredWidest (g : Input n) (s t : Fin n) : Measured Bounds.QueueEvent Answer :=
+  if s = t then .pure emptyWalk else
+    (Measured.filter (fun z => Bounds.reaches (above g z) s t) (weights g)).map fun xs =>
+      if h : xs.toFinset.Nonempty then bound (xs.toFinset.max' h) else unreachable
+
+theorem measuredWidest_spec (g : Input n) (s t : Fin n) :
+    let m := Bounds.arcCount g
+    (measuredWidest g s t).Ensures (m * (1+m)) (· = widest g s t) := by
+  intro m
+  by_cases eq : s = t
+  · simp [measuredWidest, widest, eq, Measured.Ensures, Measured.pure]
+  have test (z : ℤ) :
+      (Bounds.reaches (above g z) s t).Ensures (1 + m) (· = reach (above g z) s t) :=
+    ⟨(Bounds.reaches_spec _ _ _).1.trans (Nat.add_le_add_left (above_count g z) _), rfl⟩
+  have f := Measured.filter_spec _ _ _ test (weights g)
+  rw [List.map_const', List.sum_replicate_nat, weights_length] at f
+  simp only [measuredWidest, widest, ite_eq_right eq]
+  exact f.map _ fun _ h => h ▸ rfl
+
+def measuredMinimax (g : Input n) (s t : Fin n) :=
+  (measuredWidest (negateWeights g) s t).map fun a => match a with
+    | bound z => bound (-z)
+    | r => r
+
+theorem measuredMinimax_spec (g : Input n) (s t : Fin n) :
+    let m := Bounds.arcCount g
+    (measuredMinimax g s t).Ensures (m * (1+m)) (· = minimax g s t) := by
+  have h := measuredWidest_spec (negateWeights g) s t
+  have eq : Bounds.arcCount (negateWeights g) = Bounds.arcCount g := by
+    rw [Bounds.arcCount, negate_arcs, Bounds.arcCount]
+  simp only [eq] at h
+  exact h.map _ fun _ e => e ▸ rfl
 
 end AlgorithmAnalysis.Bottleneck

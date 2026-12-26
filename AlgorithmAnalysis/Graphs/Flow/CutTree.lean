@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Flow.Flow
+public import AlgorithmAnalysis.Graphs.Flow.Residual
 public import AlgorithmAnalysis.Graphs.Traversal.Connectivity
 
 @[expose] public section
@@ -44,8 +44,8 @@ structure Bond (c : Mat n) where
   w : ℤ
   lower : ∀ a, Sep x y a → w ≤ cut c a
 
-/-- Verify the capacity/conservation inequalities once for all thresholds.
-The checked representation no longer needs a flow matrix per link. -/
+/-- Verify capacity and conservation once for all thresholds.
+Each bond records its terminals, weight and proof of a cut lower bound. -/
 def compress (c : Mat n) (a : Tree n) : List (Bond c) :=
   a.links.flatMap fun e =>
     let back := fun i j => -e.f i j

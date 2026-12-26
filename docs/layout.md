@@ -1,42 +1,44 @@
 # Directory guide
 
-[Examples](../examples/) · [Import and use](analysis.md) · [Algorithms by problem](algorithms.md) · [Results](results.md) · [Theorem index](theorems.md)
+[Examples](../examples/) · [Import and use](analysis.md) · [Algorithms by problem](algorithms.md) · [Complexity tables](complexity.md) · [Results](results.md) · [Theorem index](theorems.md)
 
 ## Choose an import
 
-* [`AlgorithmAnalysis.Core`](../AlgorithmAnalysis/Core.lean) exports rules for proving results and costs independently of any algorithm or input representation.
-  * [`Cost`](../AlgorithmAnalysis/Core/Cost.lean), [`Choice`](../AlgorithmAnalysis/Core/Choice.lean) and [`Joint`](../AlgorithmAnalysis/Core/Joint.lean) compose costs, choose between proved budgets and retain separate counters.
-  * [`Divide`](../AlgorithmAnalysis/Core/Divide.lean), [`Tabulate`](../AlgorithmAnalysis/Core/Tabulate.lean), [`Ledger`](../AlgorithmAnalysis/Core/Ledger.lean) and [`Complexity`](../AlgorithmAnalysis/Core/Complexity.lean) support recurrences, potentials and asymptotics.
-  * [`History`](../AlgorithmAnalysis/Core/History.lean) gives a step access to all earlier entries in a table. [`Minimize`](../AlgorithmAnalysis/Core/Minimize.lean) chooses a minimum among feasible candidates and counts trials.
-  * [`AlgorithmAnalysis.Profile`](../AlgorithmAnalysis/Profile.lean) covers alternative outcomes, scalar tests, least prices and finite systems. [`Optimize`](../AlgorithmAnalysis/Profile/Optimize.lean) exports the optimizer for test budgets and price ceilings.
-  * [`Permute`](../AlgorithmAnalysis/Core/Permute.lean) and [`Constraints`](../AlgorithmAnalysis/Core/Constraints.lean) support exhaustive search with verified pruning.
-* [`AlgorithmAnalysis.Graphs.Rules`](../AlgorithmAnalysis/Graphs/Rules.lean) combines the core with graph rules, including [edge-list queries](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean), [label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean) and [RAM scans](../AlgorithmAnalysis/Graphs/Rules/Heap.lean).
-* To browse a subject, use [`AlgorithmAnalysis.Graphs`](../AlgorithmAnalysis/Graphs.lean), [`AlgorithmAnalysis.Sequences`](../AlgorithmAnalysis/Sequences.lean), [`AlgorithmAnalysis.Structures`](../AlgorithmAnalysis/Structures.lean) or [`AlgorithmAnalysis.Dynamic`](../AlgorithmAnalysis/Dynamic.lean).
-* [`AlgorithmAnalysis`](../AlgorithmAnalysis.lean) exports the whole library. To import a specific algorithm, use its file path from the [catalog](algorithms.md), replace slashes with dots and omit `.lean`. For example, `import AlgorithmAnalysis.Sequences.Ordering` gives the comparison sorts.
+[`AlgorithmAnalysis`](../AlgorithmAnalysis.lean) exports the whole library. A directory and its matching Lean file share a name. For example, [`Graphs.Paths`](../AlgorithmAnalysis/Graphs/Paths.lean) exports the modules under [`Graphs/Paths/`](../AlgorithmAnalysis/Graphs/Paths/). To import a specific algorithm, take its file path from the [catalog](algorithms.md), replace slashes with dots and omit `.lean`.
+
+### Reusable proof rules
+
+* [`AlgorithmAnalysis.Core`](../AlgorithmAnalysis/Core.lean) works with arbitrary input and result types.
+  * [Cost](../AlgorithmAnalysis/Core/Cost.lean), [Choice](../AlgorithmAnalysis/Core/Choice.lean) and [Joint](../AlgorithmAnalysis/Core/Joint.lean) compose counts, choose between budgets and retain separate counters.
+  * [Divide](../AlgorithmAnalysis/Core/Divide.lean), [Tabulate](../AlgorithmAnalysis/Core/Tabulate.lean), [Ledger](../AlgorithmAnalysis/Core/Ledger.lean) and [Complexity](../AlgorithmAnalysis/Core/Complexity.lean) handle recurrences, potentials and asymptotics.
+  * [Predicates](../AlgorithmAnalysis/Core/Predicates.lean), [Finite](../AlgorithmAnalysis/Core/Finite.lean) and [Eliminate](../AlgorithmAnalysis/Core/Eliminate.lean) account for list and set tests or repeated passes with decreasing input size.
+  * [History](../AlgorithmAnalysis/Core/History.lean) and [Minimize](../AlgorithmAnalysis/Core/Minimize.lean) let a table entry use earlier entries and choose the best feasible candidate.
+  * [Permute](../AlgorithmAnalysis/Core/Permute.lean) and [Constraints](../AlgorithmAnalysis/Core/Constraints.lean) support exhaustive search with verified pruning.
+* [`AlgorithmAnalysis.Profile`](../AlgorithmAnalysis/Profile.lean) uses Core to analyze multiple outcomes. Read [Tests](../AlgorithmAnalysis/Profile/Tests/) for scalar comparisons, [Prices](../AlgorithmAnalysis/Profile/Prices/) for their size, [Optimization](../AlgorithmAnalysis/Profile/Optimization/) for tradeoffs and [Systems](../AlgorithmAnalysis/Profile/Systems/) for finite transition systems. [Work](../AlgorithmAnalysis/Profile/Work.lean) counts the operations needed to compute a summary.
+* [`AlgorithmAnalysis.RAM`](../AlgorithmAnalysis/RAM.lean) provides a separate [machine model](../AlgorithmAnalysis/RAM/) with registers, arrays, loops, expression prices and a [hollow heap](../AlgorithmAnalysis/RAM/HollowHeap/).
+* [`AlgorithmAnalysis.Graphs.Rules`](../AlgorithmAnalysis/Graphs/Rules.lean) combines Core with graph interfaces for [edge lists](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean), [label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean) and [priority scans](../AlgorithmAnalysis/Graphs/Rules/Heap.lean).
 
 ## Find the implementation
 
-| Problem area | Source and contents |
+| Subject import under `AlgorithmAnalysis` | Where to look |
 | --- | --- |
-| Graph structure | [Traversal](../AlgorithmAnalysis/Graphs/Traversal/) covers stack and queue search, directed and undirected components, shortest routes, orders, metrics, peeling, functional graphs and rooted trees. |
-| Weighted paths | [Paths](../AlgorithmAnalysis/Graphs/Paths/) covers signed walks, matrix closure, ordered scans, target search, potentials and bottleneck thresholds. |
-| Spanning forests | [Forests](../AlgorithmAnalysis/Graphs/Forests/) covers disjoint sets, Kruskal variants, threshold comparisons and Borůvka checks. |
-| Flow and cut certificates | [Flow](../AlgorithmAnalysis/Graphs/Flow/) covers residual levels, shortest augmentation, candidate generators and pair cuts. |
-| Matchings and covers | [Matching](../AlgorithmAnalysis/Graphs/Matching/) covers alternating paths, greedy packing, vertex covers, odd sets and assignment duality. |
-| Logical constraints and tours | [Applications](../AlgorithmAnalysis/Graphs/Applications/) covers coloring, implication models, embeddings, trails, Hamiltonian search and total wrappers. [Square](../AlgorithmAnalysis/Profile/Square.lean) applies the price theory to a finite box. |
-| Sequences and strings | [Sequences](../AlgorithmAnalysis/Sequences/) covers boundary search, repeated queries, sorting, selection, subsequences, maximum subarrays and pattern matching. |
-| Data structures | [Structures](../AlgorithmAnalysis/Structures/) covers queues, counters, trees, interval queries with updates, heaps and coding. [Disjoint](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean) treats union and find. |
-| Dynamic programming and scheduling | [Dynamic](../AlgorithmAnalysis/Dynamic/) covers binomial coefficients, suffix tables, alignments, exact change, rod cutting, matrix chains, packing, partitions and interval selection. |
-| Real RAM | [Engine](../AlgorithmAnalysis/Graphs/Engine/) covers priority scans, Dijkstra, seed propagation and Stoer–Wagner. [Prim](../AlgorithmAnalysis/Graphs/Prim/) covers maximum forests, operation charges and cut certificate repair. [Nagamochi1992](../AlgorithmAnalysis/Nagamochi1992/) supplies the adapted machine, heap, linked lists and cut programs. See [NOTICE](../NOTICE). |
+| [`Graphs`](../AlgorithmAnalysis/Graphs.lean) | The [graph directory guide](../AlgorithmAnalysis/Graphs/) groups traversal, paths, forests, cuts, flow, matching, constraints and tours. [Checked](../AlgorithmAnalysis/Graphs/Checked.lean) handles unsuccessful certificates. |
+| [`DataStructures`](../AlgorithmAnalysis/DataStructures.lean) | [Queues and counters](../AlgorithmAnalysis/DataStructures/Queue.lean), [search trees](../AlgorithmAnalysis/DataStructures/SearchTree.lean), [interval products](../AlgorithmAnalysis/DataStructures/RangeIndex.lean) and [leftist heaps](../AlgorithmAnalysis/DataStructures/Leftist.lean). |
+| [`Sequences`](../AlgorithmAnalysis/Sequences.lean) | [Search, sorting, selection, strings and subarrays](../AlgorithmAnalysis/Sequences/). [Heapsort](../AlgorithmAnalysis/Sequences/HeapSort.lean) uses the leftist heap. [Coding](../AlgorithmAnalysis/Sequences/Coding/) compares Huffman implementations. |
+| [`DynamicProgramming`](../AlgorithmAnalysis/DynamicProgramming.lean) | [Recurrences](../AlgorithmAnalysis/DynamicProgramming/) for alignments, binomial coefficients, exact change, cutting, matrix chains, packing and scheduling. |
+
+### How machine proofs depend on one another
+
+The [priority scan](../AlgorithmAnalysis/Graphs/PriorityScan/) uses the RAM semantics and heap. [Prim](../AlgorithmAnalysis/Graphs/Forests/Prim/), [Dijkstra](../AlgorithmAnalysis/Graphs/Paths/Dijkstra/) and [Stoer–Wagner](../AlgorithmAnalysis/Graphs/Cuts/StoerWagner/) share the scan infrastructure. The [Nagamochi–Ibaraki cut programs](../AlgorithmAnalysis/Graphs/Cuts/NagamochiIbaraki.lean) import the heap instructions. The [source comparison](verification.md#upstream-programs) checks the program text against a separately built paper development.
 
 ## Choosing a representation
 
 * For a single measured output, use `Measured unit α`. For simultaneous counts use `Joint Event α`. For alternative outcomes and dependent continuations see [`Profile`](../AlgorithmAnalysis/Profile/Outcomes.lean).
 * [`EdgeList.Edges n`](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean) accepts ordered pairs of vertices in `Fin n`. `Bucket.Row n` is a function `Fin n → List (Fin n)`. `Bucket.Net n` supplies separate zero and unit rows. The [client guide](analysis.md#vertices-with-a-different-type) explains how to work with other vertex types.
 * `Closure.Input n` is an optional integer matrix. `Flow.Mat n` is an integer matrix. The flow theorem requires nonnegative capacities and distinct terminals.
-* `Forest.Graph n m` stores endpoints and signed weights by edge ID. Trails use their direction. Deletion and forest searches use both endpoints.
+* `EdgeArray n m` stores endpoints and signed weights by edge ID. Trails use their direction. Deletion and forest searches use both endpoints.
 * `Matching.Graph n` is Boolean adjacency. The coloring and cover specifications describe their treatment of loops and reverse orientations.
-* `Engine.Network` exposes adjacency lists of arc IDs, real seeds, weights and destinations. `SW.Graph` describes flat arrays for Dijkstra and Stoer–Wagner. `Prim.Network` carries the hypotheses for maximum spanning forests.
+* `Engine.Network` exposes adjacency lists of arc IDs, real seeds, weights and destinations. `FlatArcs.Graph` describes flat arrays for Dijkstra and Stoer–Wagner. `Prim.Network` carries the hypotheses for maximum spanning forests.
 
 ## Read and check the proofs
 

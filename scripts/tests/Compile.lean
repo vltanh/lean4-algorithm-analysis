@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Profile.Compile
-public meta import AlgorithmAnalysis.Profile.Compile
+public import AlgorithmAnalysis.Profile.Prices.Compile
+public meta import AlgorithmAnalysis.Profile.Prices.Compile
 
 @[expose] public section
 

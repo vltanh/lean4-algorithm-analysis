@@ -31,11 +31,20 @@ def theorem_index():
     )
     groups = defaultdict(list)
     locations = {}
+    imports, exports = defaultdict(set), defaultdict(set)
     for row in rows.splitlines():
         module, line, name, kind = row.split("\t")
+        if kind == "import":
+            imports[module].add(name)
+            if line == "true":
+                exports[module].add(name)
+            continue
+        if module == "AlgorithmAnalysis" or module.startswith("AlgorithmAnalysis."):
+            require(name.startswith("AlgorithmAnalysis."), f"Unscoped declaration {name} in {module}")
         locations[name] = (module, int(line), kind)
         if kind == "theorem":
             groups[module].append((int(line), name))
+    check_layers(imports, exports)
     output = [
         "# Theorems by module", "",
         "Use the [analysis guide](analysis.md) for reusable rules and the "
@@ -103,34 +112,58 @@ def library_modules():
                           for p in (ROOT / "AlgorithmAnalysis").rglob("*.lean"))}
 
 
-def check_modules(update):
+def check_layers(imports, exports):
+    """Check dependencies reported by Lean, including non-exported imports."""
     library = library_modules()
-    imports = {}
-    for name in library:
-        source = text(name.replace(".", "/") + ".lean")
-        imports[name] = set(re.findall(
-            r"^(?:public )?import (?:all )?(AlgorithmAnalysis(?:\.\w+)*)$", source, re.M
-        ))
 
-    def closure(entry):
+    def closure(entry, edges):
         seen = set()
         pending = [entry]
         while pending:
             name = pending.pop()
             if name not in seen:
                 seen.add(name)
-                pending.extend(imports[name])
+                pending.extend(edges.get(name, ()))
         return seen
 
-    missing = library - closure("AlgorithmAnalysis")
-    require(not missing, f"Not exported by AlgorithmAnalysis.lean: {sorted(missing)}")
-    def general_module(name):
-        area = ".".join(name.split(".")[:2])
-        return (area in {"AlgorithmAnalysis.Core", "AlgorithmAnalysis.Profile"}
-                and name != "AlgorithmAnalysis.Profile.Square")
+    subjects = {name.rsplit(".", 1)[0] for name in library if "." in name}
+    for subject in sorted(subjects):
+        require(subject in library, f"No public entry point for {subject}")
+        files = {name for name in library if name.startswith(subject + ".")}
+        missing = files - closure(subject, exports)
+        require(not missing, f"Not exported by {subject}: {sorted(missing)}")
 
-    extra = [name for name in closure("AlgorithmAnalysis.Core") if not general_module(name)]
-    require(not extra, f"Application imported by the independent core: {sorted(extra)}")
+    for name in library:
+        extra = imports.get(name, set()) - library
+        require(not extra, f"Non-library project import in {name}: {sorted(extra)}")
+
+    # Subject boundaries apply to transitive imports, including implementation details.
+    dependencies = {
+        "Core": (),
+        "RAM": (),
+        "Profile": ("Core",),
+        "DataStructures": ("Core",),
+        "Sequences": ("Core", "DataStructures"),
+        "DynamicProgramming": ("Core", "DataStructures", "Sequences"),
+        "Graphs.PriorityScan": ("RAM",),
+        "Graphs.Rules": ("Core", "RAM", "Graphs.PriorityScan", "Graphs.Traversal"),
+        "Graphs.Traversal": ("Core", "Graphs.EdgeArray"),
+        "Graphs.Forests.Prim": ("RAM", "Graphs.PriorityScan"),
+        "Graphs.Paths.Dijkstra": ("RAM", "Graphs.PriorityScan"),
+        "Graphs.Cuts.StoerWagner": ("RAM", "Graphs.PriorityScan"),
+        "Graphs.Cuts.NagamochiIbaraki": ("RAM",),
+    }
+    for subject, deps in dependencies.items():
+        entry = "AlgorithmAnalysis." + subject
+        require(entry in library, f"Missing subject {entry}")
+        allowed = tuple("AlgorithmAnalysis." + s for s in (subject, *deps))
+        extra = {m for m in closure(entry, imports)
+                 if not any(m == p or m.startswith(p + ".") for p in allowed)}
+        require(not extra, f"Unexpected dependencies of {entry}: {sorted(extra)}")
+
+
+def check_modules(update):
+    library = library_modules()
     modules = library | {folder.replace("/", ".") + ".Solution" for folder in PACKAGES}
     for script in ("scripts/Audit.lean", "scripts/Index.lean"):
         if update:

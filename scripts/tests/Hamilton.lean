@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Applications.Hamilton
-public meta import AlgorithmAnalysis.Graphs.Applications.Hamilton
+public import AlgorithmAnalysis.Graphs.Tours.Hamilton
+public meta import AlgorithmAnalysis.Graphs.Tours.Hamilton
 public import Mathlib.Data.List.Defs
 public meta import Mathlib.Data.List.Defs
 

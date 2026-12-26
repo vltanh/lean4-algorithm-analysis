@@ -36,6 +36,24 @@ of arithmetic are separate matters. In particular, minimizing the
 number of scalar observations need not minimize the work of deciding
 coverage when the vectors are already available.
 
+The cost of computing a summary can itself be measured.
+For a finite set of $r$ candidates, test for each ordered pair
+$(x,y)$ whether $x\le y$ implies $y\le x$. Retain $x$ precisely
+when all its tests succeed. This exhaustive procedure computes the
+maximal elements with exactly $r^2$ tests, including the diagonal.
+In \eqref{eq:compose}, $r$ counts distinct compatible outcomes in the
+union before pruning. Forming the union is separate. This quadratic
+count concerns the procedure computing the frontier, independently
+of the magnitudes of the costs stored in it.
+
+For chain coding, compute the initial rank once. When the recursion
+sets a coordinate to zero, subtract its current value from the running
+rank. This gives the rank of the residual point, even for repeated
+coordinates. An axis list of length $a$ uses $a$ such subtractions.
+Similarly the direct construction of a price on a list of $h$ targets
+applies \eqref{eq:impose} exactly $h$ times. The block counts above
+describe the work of evaluating prices in a concrete representation.
+
 \input{sections/optimization}
 
 \subsection{Specifications and cost units}
@@ -94,5 +112,7 @@ box and the bit length of the budgets.
 
 \src{\code{Blocks.eval\_spec}, \code{Blocks.test\_spec} and
 \code{Blocks.all\_entries} verify the block representation.
+\code{Profile.Work} gives the event counts for pruning, composition,
+chain coding and the price recurrence.
 \code{Joint}, \code{Ledger} and \code{Complexity} give composition,
 potential accounting and the theorem \code{Bounds.all\_prices}.}

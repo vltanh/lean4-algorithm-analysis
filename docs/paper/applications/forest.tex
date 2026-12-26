@@ -1,6 +1,6 @@
 \section{Kruskal and the distribution of selected weights}\label{sec:kruskal}
 
-Here an undirected input consists of $m$ edge indices with endpoints in $\{0,\ldots,n-1\}$ and signed integer weights. A list of indices may contain repetitions. The component map starts as the identity. On meeting an edge between different components, keep its index and replace every occurrence of one label by the other. The implementation uses eager relabeling. This simplifies the proof and can take linear work per successful merge.
+Here an undirected input consists of $m$ edge indices with endpoints in $\{0,\ldots,n-1\}$ and signed integer weights. A list of indices may contain repetitions. The component map starts as the identity. On meeting an edge between different components, keep its index and replace every occurrence of one label by the other. In the eager implementation every edge requires a decision comparing its endpoint labels. Each acceptance writes a table of $n$ labels, including entries that do not change. The scan therefore makes exactly $m$ edge decisions and writes $n|K|$ entries for output $K$. Sorting is separate.
 
 For a list $L$, write $b(L)$ for its number of components including isolated vertices, and $H_z(L)$ for the number of entries heavier than $z$. Call $L$ spanning if each input edge has both endpoints in the same component of $L$. A spanning forest additionally satisfies $|L|+b(L)=n$.
 
@@ -23,7 +23,8 @@ Spanning forests have equal lengths. Sort both weight lists. If the first Kruska
 \end{proof}
 
 Bor\r uvka's implementation nominates a cheapest outgoing edge per block each round. The total interface checks spanning, the length identity and the cost against Kruskal. It returns Kruskal's answer on failure. This comparison includes the work of a reference solve.
-\src{Forest.scan\_spec, Forest.minimum, Forest.optimal, Forest.solve}
+\src{Forest.scan\_spec, Forest.minimum, Forest.optimal, Forest.measuredKruskal\_exact,\\
+Forest.solve}
 \subsection{Disjoint sets and measured Kruskal}
 
 A disjoint-set table stores a parent and a positive size. A root's

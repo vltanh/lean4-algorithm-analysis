@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Matching.Matching
+public import AlgorithmAnalysis.Graphs.Matching.Certificates
 
 @[expose] public section
 namespace AlgorithmAnalysis.Matching

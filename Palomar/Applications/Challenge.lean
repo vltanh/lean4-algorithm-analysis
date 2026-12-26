@@ -20,7 +20,7 @@ edge ranks at each vertex start at zero.
 
 @[expose] public section
 
-namespace Nagamochi1992
+namespace AlgorithmAnalysis.RAM
 @[ext]
 structure Memory where
   nat : String → ℕ
@@ -108,9 +108,9 @@ inductive Runs : Program → Memory → ℕ → Memory → Prop
   | loopTrue {b P s s' s'' t t'} (test : b.Holds s) (body : Runs P s t s')
       (rest : Runs (.loop b P) s' t' s'') : Runs (.loop b P) s (t + t' + 1) s''
   | loopFalse {b P s} (test : ¬ b.Holds s) : Runs (.loop b P) s 1 s
-end Nagamochi1992
-namespace SW
-open Finset Nagamochi1992
+end AlgorithmAnalysis.RAM
+namespace AlgorithmAnalysis.FlatArcs
+open Finset AlgorithmAnalysis.RAM
 open scoped Classical
 noncomputable section
 abbrev Side := ℕ → Prop
@@ -136,23 +136,26 @@ structure Input (G : Graph) (s : Memory) : Prop where
   src : ∀ i < G.m, s.natArray "U" i = G.src i
   dst : ∀ i < G.m, s.natArray "V" i = G.dst i
   wt : ∀ i < G.m, s.realArray "wt" i = G.wt i
-def marked (s : Memory) : Side := fun i => s.natArray "side" i = 1
 end
-end SW
-namespace Engine
+end AlgorithmAnalysis.FlatArcs
+namespace AlgorithmAnalysis.SW
+open AlgorithmAnalysis.RAM AlgorithmAnalysis.FlatArcs
+def marked (s : Memory) : Side := fun i => s.natArray "side" i = 1
+end AlgorithmAnalysis.SW
+namespace AlgorithmAnalysis.Engine
 abbrev Keys := ℕ → ℝ
-end Engine
-namespace Dijkstra
-open Engine SW Nagamochi1992
+end AlgorithmAnalysis.Engine
+namespace AlgorithmAnalysis.Dijkstra
+open Engine AlgorithmAnalysis.FlatArcs AlgorithmAnalysis.RAM
 def sources (s : Memory) : Side := fun i => s.natArray "start" i = 1
 inductive SignedWalk (F : Graph) (c : Keys) : ℕ → ℕ → ℝ → Prop
   | nil {u : ℕ} (hu : u < F.n) : SignedWalk F c u u 0
   | snoc {u i : ℕ} {L : ℝ} (hi : i < F.m) (p : SignedWalk F c u (F.src i) L) :
     SignedWalk F c u (F.dst i) (L+c i)
-end Dijkstra
+end AlgorithmAnalysis.Dijkstra
 
 namespace ApplicationChallenge
-open Nagamochi1992 SW Dijkstra
+open AlgorithmAnalysis.RAM AlgorithmAnalysis.FlatArcs AlgorithmAnalysis.Dijkstra
 
 /-- Shortest walks with any source mask and any compatible signed reweighting. -/
 theorem multisource :
@@ -169,7 +172,7 @@ theorem multisource :
 end ApplicationChallenge
 
 namespace ApplicationChallenge
-open Nagamochi1992 SW Finset
+open AlgorithmAnalysis.RAM AlgorithmAnalysis.FlatArcs AlgorithmAnalysis.SW Finset
 
 /-- A minimum cut in the original vertex names under pairwise capacity symmetry. -/
 theorem globalCut :
@@ -185,7 +188,7 @@ theorem globalCut :
 end ApplicationChallenge
 
 /-! ## Maximum-adjacency orders and repair of sparse cuts -/
-namespace Repair
+namespace AlgorithmAnalysis.Repair
 open Finset
 abbrev Rows := ℕ → Finset ℕ
 abbrev Edge := Sigma (fun _ : ℕ => ℕ)
@@ -212,8 +215,8 @@ structure Fixes (n k : ℕ) (B A : Rows) : Prop where
   exactCut : ∀ f, (cross n A f).card ≤ k → cross n A f = cross n B f
 def extra (n k : ℕ) (B A : Rows) := (edges n A \ edges n (keep B k)).card
 def cost (n k a : ℕ) := if a ≤ k then n-k-2 else n-k-1
-end Repair
-namespace Multi
+end AlgorithmAnalysis.Repair
+namespace AlgorithmAnalysis.Multi
 open Finset Repair
 abbrev IDs := Finset Repair.Edge
 structure Scan (n : ℕ) where
@@ -235,10 +238,10 @@ structure Good (k : ℕ) (A : IDs) : Prop where
   hi : A ⊆ graph G
   liftCut : ∀ f, (cut G A f).card ≤ k → cut G A f = cut G (graph G) f
 def cost (n k a : ℕ) := if a ≤ k then n-2 else n-1
-end Multi
+end AlgorithmAnalysis.Multi
 
 namespace ApplicationChallenge
-open Repair
+open AlgorithmAnalysis.Repair
 
 /-- The next layer suffices. Some simple graph forces its full cost. -/
 theorem simpleRepair {n k a : ℕ} (hn : 2 ≤ n) (ha : a ≤ k+1) (an : a < n) :
@@ -251,7 +254,7 @@ theorem simpleRepair {n k a : ℕ} (hn : 2 ≤ n) (ha : a ≤ k+1) (an : a < n) 
 end ApplicationChallenge
 
 namespace ApplicationChallenge
-open Multi
+open AlgorithmAnalysis.Multi
 
 /-- Parallel copies have distinct IDs. The worst minimum cost is sharp for every cap. -/
 theorem parallelRepair {n k a : ℕ} (hn : 2 ≤ n) (ha : a ≤ k+1) :
@@ -549,16 +552,18 @@ theorem johnsonPotential {n : ℕ} (g : Input n) :
 end ApplicationChallenge
 
 /-! ## Spanning forests -/
-namespace AlgorithmAnalysis.Forest
-open Finset
-variable {n m : ℕ}
-structure Graph (n m : ℕ) where
+namespace AlgorithmAnalysis
+structure EdgeArray (n m : ℕ) where
   x : Fin m → Fin n
   y : Fin m → Fin n
   w : Fin m → ℤ
+end AlgorithmAnalysis
+namespace AlgorithmAnalysis.Forest
+open Finset
+variable {n m : ℕ}
 abbrev Lab (n : ℕ) := Fin n → Fin n
 def rank (f : Lab n) := (univ.image f).card
-variable (G : Graph n m)
+variable (G : AlgorithmAnalysis.EdgeArray n m)
 @[macro_inline] def merge (f : Lab n) (e : Fin m) : Lab n :=
   cache fun i => if f i = f (G.y e) then f (G.x e) else f i
 def scan : List (Fin m) → Lab n → Lab n × List (Fin m)
@@ -569,22 +574,22 @@ def scan : List (Fin m) → Lab n → Lab n × List (Fin m)
 
 def Covers (l : List (Fin m)) (f : Lab n) := ∀ e ∈ l, f (G.x e) = f (G.y e)
 variable {G}
-def heavy (G : Graph n m) (z : ℤ) (l : List (Fin m)) :=
+def heavy (G : AlgorithmAnalysis.EdgeArray n m) (z : ℤ) (l : List (Fin m)) :=
   (l.filter fun e => z < G.w e).length
-def ordered (G : Graph n m) :=
+def ordered (G : AlgorithmAnalysis.EdgeArray n m) :=
   (List.finRange m).mergeSort (fun i j => decide (G.w i ≤ G.w j))
-def kruskal (G : Graph n m) := (scan G (ordered G) id).2
-def Spans (G : Graph n m) (l : List (Fin m)) := Covers G (List.finRange m) (scan G l id).1
-def Spanning (G : Graph n m) (l : List (Fin m)) :=
+def kruskal (G : AlgorithmAnalysis.EdgeArray n m) := (scan G (ordered G) id).2
+def Spans (G : AlgorithmAnalysis.EdgeArray n m) (l : List (Fin m)) := Covers G (List.finRange m) (scan G l id).1
+def Spanning (G : AlgorithmAnalysis.EdgeArray n m) (l : List (Fin m)) :=
   Spans G l ∧ l.length + rank (scan G l id).1 = n
-def total (G : Graph n m) (f : ℤ → ℤ) (l : List (Fin m)) := (l.map (f ∘ G.w)).sum
+def total (G : AlgorithmAnalysis.EdgeArray n m) (f : ℤ → ℤ) (l : List (Fin m)) := (l.map (f ∘ G.w)).sum
 end AlgorithmAnalysis.Forest
 
 namespace ApplicationChallenge
 open AlgorithmAnalysis.Forest
 
 /-- Threshold dominance against spanning lists and simultaneous monotone optimality. -/
-theorem kruskal {n m : ℕ} (G : Graph n m) :
+theorem kruskal {n m : ℕ} (G : AlgorithmAnalysis.EdgeArray n m) :
     Spanning G (kruskal G) ∧
     (∀ q, Spans G q → ∀ z, heavy G z (kruskal G) ≤ heavy G z q) ∧
     ∀ q, Spanning G q → ∀ f : ℤ → ℤ, Monotone f → total G f (kruskal G) ≤ total G f q := by

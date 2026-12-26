@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Profile.Queries
-public meta import AlgorithmAnalysis.Profile.Queries
+public import AlgorithmAnalysis.Profile.Systems.Queries
+public meta import AlgorithmAnalysis.Profile.Systems.Queries
 
 /-! Differential tests against explicit bounded runs and enumerated cycles. -/
 

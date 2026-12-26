@@ -1,8 +1,8 @@
 module
-public import AlgorithmAnalysis.Profile.Square
-public meta import AlgorithmAnalysis.Profile.Square
-public import AlgorithmAnalysis.Profile.Optimize
-public meta import AlgorithmAnalysis.Profile.Optimize
+public import AlgorithmAnalysis.Profile.Optimization.Square
+public meta import AlgorithmAnalysis.Profile.Optimization.Square
+public import AlgorithmAnalysis.Profile.Optimization.Optimize
+public meta import AlgorithmAnalysis.Profile.Optimization.Optimize
 
 @[expose] public section
 open AlgorithmAnalysis.Profile AlgorithmAnalysis.Profile.Square

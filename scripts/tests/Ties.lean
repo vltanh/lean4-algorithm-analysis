@@ -1,11 +1,11 @@
 module
-public import AlgorithmAnalysis.Graphs.Prim.Ties
-public meta import AlgorithmAnalysis.Graphs.Prim.Ties
+public import AlgorithmAnalysis.Graphs.Cuts.Certificates.Ties
+public meta import AlgorithmAnalysis.Graphs.Cuts.Certificates.Ties
 public import Mathlib.Data.List.Permutation
 public meta import Mathlib.Data.List.Permutation
 
 @[expose] public section
-open Finset Repair Repair.Split
+open Finset AlgorithmAnalysis.Repair AlgorithmAnalysis.Repair.Split
 
 def tag (xs : List Nat) (i : Nat) := xs.getD i 4
 def graph? (s r k : Nat) (xs : List Nat) : Option (Shape (s+r+1) s r k) :=

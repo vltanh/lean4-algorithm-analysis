@@ -1,6 +1,6 @@
 module
 public import AlgorithmAnalysis.Core.Joint
-public import AlgorithmAnalysis.Graphs.Rules.Relaxation
+public import AlgorithmAnalysis.Graphs.Paths.Relaxation
 public import AlgorithmAnalysis.Core.Tabulate
 public import AlgorithmAnalysis.Graphs.Paths.Heuristic
 public import Mathlib.Tactic.DeriveFintype

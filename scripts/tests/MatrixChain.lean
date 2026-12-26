@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Dynamic.MatrixChain
-public meta import AlgorithmAnalysis.Dynamic.MatrixChain
+public import AlgorithmAnalysis.DynamicProgramming.MatrixChain
+public meta import AlgorithmAnalysis.DynamicProgramming.MatrixChain
 
 @[expose] public section
 open AlgorithmAnalysis.MatrixChain

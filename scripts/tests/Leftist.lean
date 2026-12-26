@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.Leftist
-public meta import AlgorithmAnalysis.Structures.Leftist
+public import AlgorithmAnalysis.Sequences.HeapSort
+public meta import AlgorithmAnalysis.Sequences.HeapSort
 
 @[expose] public section
 open AlgorithmAnalysis.Leftist.Heap

@@ -4,7 +4,7 @@ public import Mathlib.Tactic.Ring
 
 @[expose] public section
 /-! A typed two-page matrix RAM. This is a distinct cost model from
-Nagamochi1992.Program. Addresses use two indices and words are tagged integers.
+AlgorithmAnalysis.RAM.Program. Addresses use two indices and words are tagged integers.
 The instruction set has no path, comparison of whole rows or graph operation. -/
 namespace AlgorithmAnalysis.MatrixRAM
 open Closure Closure.Cost

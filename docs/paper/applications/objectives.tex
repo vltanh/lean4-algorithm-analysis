@@ -4,6 +4,10 @@ Any topological permutation supports a single relaxation pass. Every arc points 
 
 \subsubsection*{Widest and minimax paths}
 For integer threshold $b$, run a stack search on arcs of weight at least $b$. For distinct endpoints any successful walk has a least edge weight, so testing the finite set of input weights suffices. The greatest successful threshold is the widest-path value $z$. From the source, keep only arcs of weight strictly greater than $z$ and take the reachable side. Every arc leaving it has weight at most $z$, and the destination is outside. Thus the side certifies the upper bound. Negation gives the dual problem of minimizing the maximum edge weight. The empty walk satisfies every threshold, while an unreachable destination satisfies none. Separate tags represent these outcomes.
+The input supplies $M$ threshold candidates, with one occurrence
+per present arc. A search uses at most $1+M$ stack pops, so either
+objective needs at most $M(1+M)$ pops. This excludes generating
+the candidates and constructing the threshold graphs.
 
 \begin{theorem}[Greedy matching and endpoint cover]\label{thm:pair}
 Visit the ordered pairs of a Boolean adjacency matrix in reverse enumeration order. Accept a nonloop edge if both endpoints are free. For the resulting matching $F$ and occupied set $U$, the set $U$ covers every nonloop edge and
@@ -19,7 +23,13 @@ Accepted edges have disjoint endpoints. Every skipped nonloop edge already has a
 \subsubsection*{A color class that dominates}
 For coloring, discard loops and count a neighbor if either orientation occurs. Process the vertex list from right to left. At $v$, the colors on processed neighbors form a set $S$. The least unused natural number is at most $|S|\le\deg(v)$. Every edge has differently colored ends because its later assignment avoids the earlier color. Every vertex assigned a positive color had a neighbor colored zero. Hence the zero class is independent and dominates its complement, which proves maximality. The independent set need not have maximum cardinality.
 
-The guarantees here concern mathematical outcomes. In particular the matching routine enumerates ordered pairs, the core routine rescans a set and the bottleneck routine can search repeatedly. Efficient sparse implementations need their own work proofs.
-\src{Bounds.dag\_spec, Closure.dagLongest\_spec, Bottleneck.widest\_iff,\\
-Bottleneck.minimax\_iff, Bottleneck.separating\_cut, Matching.greedy\_spec,\\
-Coloring.firstFit\_spec, Coloring.independent\_spec}
+The matching and its cover require a single pass with exactly $n^2$
+acceptance decisions, including the diagonal. First-fit tests each
+possible neighbor of each vertex, for $n^2$ neighbor tests. Reading
+off the zero class requires no additional neighbor tests. These
+counts omit set operations and the search for a free color.
+\src{Bounds.dag\_spec, Bounds.longestPass\_exact, Closure.dagLongest\_spec,\\
+Bottleneck.widest\_iff, minimax\_iff, separating\_cut, measuredWidest\_spec,\\
+measuredMinimax\_spec, Matching.greedy\_spec, Matching.measuredGreedy\_exact,\\
+Coloring.firstFit\_spec, independent\_spec, measuredFirstFit\_exact,\\
+measuredIndependent\_exact}

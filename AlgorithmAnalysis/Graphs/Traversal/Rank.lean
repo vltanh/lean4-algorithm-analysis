@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Applications.Applications
+public import AlgorithmAnalysis.Graphs.Traversal.Connectivity
 public import AlgorithmAnalysis.Graphs.Traversal.Accounting
 
 @[expose] public section
@@ -120,65 +120,4 @@ theorem sorted_iff (a : Row n) : Topo a (sorted a) ↔ ¬ cycle a := by
     rw [List.getElem_idxOf,List.getElem_idxOf,decide_eq_true_eq] at t
     exact lt.not_ge t
 
-def paired (a : Row n) (inv : Fin n → Fin n) :=
-  (∀ i, inv (inv i) = i) ∧ (∀ i, ∀ j ∈ a i, inv i ∈ a (inv j))
-instance (a : Row n) (inv : Fin n → Fin n) : Decidable (paired a inv) := by
-  unfold paired; infer_instance
-
-@[macro_inline] def valuation (a : Row n) (inv : Fin n → Fin n) :=
-  let k := number a
-  cache fun i => decide (k (inv i) < k i)
-
-theorem valuation_model {inv} (dual : paired a inv) (ok : ∀ i, ¬ strong a i (inv i)) :
-    Model a inv (valuation a inv) := by
-  constructor
-  · intro i
-    have ne : number a i ≠ number a (inv i) :=
-      fun e => ok _ ((strong_iff _ _ _).mpr (number_iff.mp e))
-    apply Bool.eq_iff_iff.mpr
-    simp [valuation,cache_at,dual.1]
-    omega
-  · intro i j e
-    have t := number_mono (a := a) (x := i) (.step .root e)
-    have u := number_mono (a := a) (x := inv j) (.step .root (dual.2 i j e))
-    simp only [valuation,cache_at,decide_eq_true_eq]
-    omega
-
-
-theorem model_iff {inv} (dual : paired a inv) :
-    (∃ p, Model a inv p) ↔ ∀ i, ¬ strong a i (inv i) :=
-  ⟨fun m _ e => conflict e m,fun ok => ⟨_,valuation_model dual ok⟩⟩
-
-def lo (x : Fin n) : Fin (n+n) := ⟨x.val,by omega⟩
-def hi (x : Fin n) : Fin (n+n) := ⟨n+x.val,by omega⟩
-
-theorem flip_edge (e : y ∈ a x ∨ x ∈ a y) :
-    number (liftParity a) (lo x) = number (liftParity a) (hi y) := by
-  apply number_iff.mpr
-  constructor
-  · apply Path.step Path.root
-    simp only [liftParity,cache_at,lo,dite_eq_left x.isLt]
-    exact List.mem_map.mpr ⟨y,by simpa using e,rfl⟩
-  · apply Path.step Path.root
-    simp only [liftParity,cache_at,hi,dite_eq_right (Nat.not_lt.mpr (Nat.le_add_right n y.val))]
-    exact List.mem_map.mpr ⟨x,by simpa using e.symm,rfl⟩
-
-@[macro_inline] def paint (a : Row n) :=
-  let k := number (liftParity a)
-  cache fun i => decide (k (lo i) < k (hi i))
-
-theorem paint_proper (ok : ∀ i, ¬ doubled a i) : Proper a (paint a) := by
-  intro i j e
-  have ne : number (liftParity a) (lo i) ≠ number (liftParity a) (hi i) :=
-    fun u => ok i (reach_iff _ _ _ |>.mpr (number_iff.mp u).1)
-  have l := flip_edge (a := a) (x := i) (y := j) (Or.inl e)
-  have r := flip_edge (a := a) (x := j) (y := i) (Or.inr e)
-  simp only [paint,cache_at]
-  intro he
-  have iff := Bool.eq_iff_iff.mp he
-  simp only [decide_eq_true_eq] at iff
-  omega
-
-theorem proper_iff : (∃ p, Proper a p) ↔ ∀ i, ¬ doubled a i :=
-  ⟨fun m _ e => odd e m,fun ok => ⟨_,paint_proper ok⟩⟩
 end AlgorithmAnalysis.Search

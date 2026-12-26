@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Flow.Flow
+public import AlgorithmAnalysis.Graphs.Flow.Residual
 
 @[expose] public section
 /-! Finite BFS levels. The unreachable value is n, including for the
@@ -46,6 +46,7 @@ theorem lt_n {k} (h : (levels c f s)[x] = some k) : k < n := by
       rcases (show i < k+1 ∨ i = k+1 by have := mem_range.mp hi; omega) with l|l
       · exact ih b (mem_range.mpr l)
       · exact mem_image.mpr ⟨x,mem_univ _,(dist_eq h).trans l.symm⟩
+  change k + 1 ≤ n
   simpa using (card_le_card r).trans card_image_le
 
 theorem level_le (c f : Mat n) (s x : Fin n) : dist c f s x ≤ n := by

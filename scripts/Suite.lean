@@ -43,7 +43,7 @@ def testSimple (n mask : ℕ) : IO Unit := do
   let c := Search.components a
   ensure (vs.all fun x => vs.all fun y => (c x == c y) == r x y) s!"CC {at_}"
   let es := vs.flatMap fun x => ((a x).filter (x < ·)).map fun y => (x,y)
-  let w : Forest.Graph n es.length := ⟨fun i => (es.get i).1,fun i => (es.get i).2,
+  let w : EdgeArray n es.length := ⟨fun i => (es.get i).1,fun i => (es.get i).2,
     fun i => (rnd mask i.val n % 7 : ℕ) - (3:ℤ)⟩
   let f := Forest.boruvka w
   ensure (decide (Forest.Spanning w f) && Forest.total w id f == Forest.total w id (Forest.kruskal w))
@@ -201,9 +201,9 @@ def applications : IO Unit := do
   let a : Bucket.Row 2 := fun _ => [0,1,1]
   let d := (Bucket.bfs a [0,0]).1
   ensure (d[0] == some 0 && d[1] == some 1) "stale and duplicate entries"
-  let g : Forest.Graph 3 6 := ⟨[0,1,0,1,2,2].get,[1,0,1,2,2,0].get,fun _ => 0⟩
+  let g : EdgeArray 3 6 := ⟨[0,1,0,1,2,2].get,[1,0,1,2,2,0].get,fun _ => 0⟩
   ensure (Search.trail g 0).isSome "Euler"
-  let a : Forest.Graph 4 5 := ⟨[0,1,2,2,3].get,[1,2,0,3,2].get,fun _ => 1⟩
+  let a : EdgeArray 4 5 := ⟨[0,1,2,2,3].get,[1,2,0,3,2].get,fun _ => 1⟩
   ensure (decide (Lowlink.agree (Lowlink.lowlink a) (Lowlink.reference a))) "parallel"
   let neg : Fin 4 → Fin 4 := [1,0,3,2].get
   let vs := List.finRange 4

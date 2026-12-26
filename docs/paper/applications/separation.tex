@@ -8,6 +8,9 @@ Theorem~\ref{thm:bucket} yields a decision procedure for the inductively defined
    b(x)=b(y)\quad\Longleftrightarrow\quad R(x,y)\land R(y,x).
 \]
 On disagreement the total interface returns the mutual-reachability relation directly. This gives a verified equivalence relation regardless of the numbering of components. For undirected inputs both directions of each edge are inserted. A directed cycle is recognized by an arc $x\to y$ with $R(y,x)$. A proposed topological order must be a permutation and put the tail of every arc strictly before its head. Strict increase along paths rules out cycles, including loops.
+Testing each arc for a return path uses at most $M(1+M)$ stack pops,
+since each single-source test costs at most $1+M$ pops and a success
+can end the search early.
 
 \subsubsection*{Vertex and edge deletions}
 The low-link implementation has separate parent \emph{edge} and discovery fields. With two parallel edges between $x$ and $y$, only one is the parent edge. Ignoring both could lead to a false bridge. Write $R_{-e}$ and $R_{-v}$ for reachability after omitting one edge index or every edge incident to $v$. The verified answers are as follows.
@@ -18,11 +21,16 @@ The low-link implementation has separate parent \emph{edge} and discovery fields
 \end{itemize}
 The block specification uses this deletion criterion directly.
 The procedure \code{Lowlink.solve} compares a proposed answer
-with the deletion tests and falls back on their results. A separate equivalence to a maximal-subgraph definition is outside the proof. As with component labels, the reference checks can cost many traversals.
+with the deletion tests and falls back on their results. A separate equivalence to a maximal-subgraph definition is outside the proof. The deletion procedure can share one table of $n^2$ reachability
+answers on the input and one such table for each deleted vertex.
+For each deleted edge only its endpoint pair is needed. The total
+is exactly $m+n^2+n^3$ reachability queries. This counts neither the
+steps within a query nor the lookups for the output predicates.
 
 \subsubsection*{Applications}
 For bipartiteness an edge flips parity. A path from one copy of a vertex to its opposite copy contradicts a proper coloring. For 2-SAT~\cite{aspvall}, put both implications of each binary clause into the implication graph. A truth assignment must respect every implication and give complementary literals opposite truth values. Mutual reachability of complementary literals rules it out. Directed Euler trails use a permutation of input arc indices and an endpoint check at every step.
-\src{Search.reach\_iff, Search.scc\_verified, Lowlink.correct, Lowlink.solve, Search.odd, Search.conflict}
+\src{Search.reach\_iff, Search.scc\_verified, Search.measuredCycle\_spec,\\
+Lowlink.correct, Lowlink.solve, Lowlink.byDeletion\_exact, Search.odd, Search.conflict}
 
 \subsection{Component order, parity and satisfiability}\label{sec:rank}
 

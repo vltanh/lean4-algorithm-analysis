@@ -16,7 +16,7 @@ entries inspected during reconstruction is exactly
     \le M ,
 \]
 where the index starts at zero and refers to the first occurrence.
-The search on the transpose costs at most $2(1+D)$ queue events
+The search on the transpose costs at most $1+2D$ queue events
 for $D$ distinct directed pairs. Transpose construction is excluded.
 \end{prop}
 \begin{proof}
@@ -36,9 +36,13 @@ are finite and $d(s,v)+d(v,t)=d(s,t)$. Concatenating the witnessing
 walks cannot produce a repeated vertex, since removing the
 intervening nonempty circuit would improve the distance. In
 particular, distance $h<\infty$ admits a midpoint at distances
-$\lfloor h/2\rfloor$ and $\lceil h/2\rceil$.
+$\lfloor h/2\rfloor$ and $\lceil h/2\rceil$. For all membership
+queries with fixed endpoints, compute a forward row from $s$ and
+a reverse row from $t$. The searches together use at most
+$2+2(M+D)$ queue events, excluding transposition and the final
+tests of the distance equality.
 \src{Routes.shortest\_spec, shortest\_least, shortest\_inspections,
-through\_iff, through\_at, midpoint}
+through\_iff, through\_at, midpoint, measuredThrough\_spec}
 
 \subsection{Recording return times}
 A depth-first forest takes a permutation of the vertices as roots.

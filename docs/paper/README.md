@@ -2,7 +2,7 @@
 
 Use [Joint costs of algorithms. Scalar tests and local certificates](main.pdf) for the mathematics of comparing execution budgets. [Verifying algorithms with explicit cost models. Graphs, sequences and data structures](supporting_results.pdf) develops applications. Both are typeset with the AMS `amsart` class.
 
-For a first experiment, run the [budget example](../../examples/Budgets.lean). The [library guide](../analysis.md) explains how to choose a cost model. The [catalog](../algorithms.md) pairs each algorithm with source and proofs.
+For a first experiment, run the [budget example](../../examples/Budgets.lean). The [library guide](../analysis.md) explains how to choose a cost model. The [catalog](../algorithms.md) pairs each algorithm with its source and proofs. The [complexity tables](../complexity.md) list the formulas and cost units by problem.
 
 ## Joint costs of algorithms
 
@@ -11,11 +11,11 @@ Start with [the read and write example](sections/introduction.tex). It shows why
 | Question | Article source | Lean entry point |
 | --- | --- | --- |
 | Which outcomes may be discarded before a continuation? | [Observation and composition](sections/observations.tex) | [Outcomes](../../AlgorithmAnalysis/Profile/Outcomes.lean) |
-| Which scalar tests suffice? | [Exposure](sections/exposure.tex) and [classes of prices](sections/classes.tex) | [Probes](../../AlgorithmAnalysis/Profile/Probes.lean) and [linear prices](../../AlgorithmAnalysis/Profile/LinearPrices.lean) |
-| How large must the prices be? | [Least prices](sections/tariffs.tex), [integer ranges](sections/range.tex) and [rigidity](sections/saturation.tex) | [Minimum](../../AlgorithmAnalysis/Profile/Minimum.lean), [range](../../AlgorithmAnalysis/Profile/Range.lean) and [rigidity](../../AlgorithmAnalysis/Profile/Rigidity.lean) |
-| How do price and test limits interact? | [A square box](sections/square.tex) | [Example](../../AlgorithmAnalysis/Profile/Square.lean) and [optimizer](../../AlgorithmAnalysis/Profile/Optimize.lean) |
-| How can a finite table certify every successful run? | [Local certificates](sections/certificates.tex) and [finite horizons](sections/iteration.tex) | [Certificates](../../AlgorithmAnalysis/Profile/Certificates.lean) and [queries](../../AlgorithmAnalysis/Profile/Queries.lean) |
-| What work is charged? | [Implementation](sections/implementation.tex) | [Block representation](../../AlgorithmAnalysis/Profile/Blocks.lean) and [search](../../AlgorithmAnalysis/Profile/SearchBound.lean) |
+| Which scalar tests suffice? | [Exposure](sections/exposure.tex) and [classes of prices](sections/classes.tex) | [Probes](../../AlgorithmAnalysis/Profile/Tests/Probes.lean) and [linear prices](../../AlgorithmAnalysis/Profile/Tests/Linear.lean) |
+| How large must the prices be? | [Least prices](sections/tariffs.tex), [integer ranges](sections/range.tex) and [rigidity](sections/saturation.tex) | [Minimum](../../AlgorithmAnalysis/Profile/Prices/Minimum.lean), [range](../../AlgorithmAnalysis/Profile/Prices/Range.lean) and [rigidity](../../AlgorithmAnalysis/Profile/Prices/Rigidity.lean) |
+| How do price and test limits interact? | [A square box](sections/square.tex) | [Example](../../AlgorithmAnalysis/Profile/Optimization/Square.lean) and [optimizer](../../AlgorithmAnalysis/Profile/Optimization/Optimize.lean) |
+| How can a finite table certify every successful run? | [Local certificates](sections/certificates.tex) and [finite horizons](sections/iteration.tex) | [Certificates](../../AlgorithmAnalysis/Profile/Systems/Certificates.lean) and [queries](../../AlgorithmAnalysis/Profile/Systems/Queries.lean) |
+| What work is charged? | [Implementation](sections/implementation.tex) | [Block representation](../../AlgorithmAnalysis/Profile/Prices/Blocks.lean) and [search](../../AlgorithmAnalysis/Profile/Optimization/SearchBound.lean) |
 
 [Root source](main.tex) · [References](references.tex) · [Palomar alignment](../../Palomar/formalization.yaml) · [Independent statements](../../Palomar/Challenge.lean) · [Proofs](../../Palomar/Solution.lean)
 

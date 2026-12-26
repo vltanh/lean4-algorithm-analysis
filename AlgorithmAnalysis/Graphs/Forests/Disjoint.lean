@@ -1,5 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Forests.Forest
+public import Mathlib.Data.Nat.Log
+public import AlgorithmAnalysis.Graphs.Forests.Kruskal
 public import AlgorithmAnalysis.Core.Cost
 
 /-!
@@ -331,7 +332,7 @@ theorem stream_spec (es : List (V × V)) :
 section Kruskal
 variable {n m : ℕ}
 
-def select (G : Forest.Graph n m) :
+def select (G : EdgeArray n m) :
     List (Fin m) → Table (Fin n) → Measured Read (List (Fin m))
   | [], _ => Measured.pure []
   | e :: es, t =>
@@ -340,7 +341,7 @@ def select (G : Forest.Graph n m) :
 
 /-- Agreeing on the partition suffices. The eager scan and union by
 size may choose different representatives. -/
-theorem Valid.select_spec (G : Forest.Graph n m) (l : List (Fin m))
+theorem Valid.select_spec (G : EdgeArray n m) (l : List (Fin m))
     {t : Table (Fin n)} {f : Forest.Lab n} (H : Valid t f) (u : Forest.Lab n)
     (agree : ∀ i j, f i = f j ↔ u i = u j) :
     (select G l t).Ensures (2 * l.length * (1 + Nat.log 2 n))
@@ -376,14 +377,14 @@ theorem Valid.select_spec (G : Forest.Graph n m) (l : List (Fin m))
       intro r hr
       simp [yes, hr, same]
 
-theorem select_eq (G : Forest.Graph n m) (l : List (Fin m)) :
+theorem select_eq (G : EdgeArray n m) (l : List (Fin m)) :
     (select G l (empty _)).Ensures (2 * l.length * (1 + Nat.log 2 n)) (fun z =>
       z = (Forest.scan G l id).2) :=
   Valid.select_spec G l (valid_empty _) id (fun _ _ => Iff.rfl)
 
 /-- The representative lookups in Kruskal preserve the exact edge
 sequence, including the order of ties. Sorting incurs a separate cost. -/
-theorem kruskal_spec (G : Forest.Graph n m) :
+theorem kruskal_spec (G : EdgeArray n m) :
     (select G (Forest.ordered G) (empty _)).Ensures (2 * m * (1 + Nat.log 2 n))
       (fun z => z = Forest.kruskal G ∧ Forest.Spanning G z ∧
         ∀ q, Forest.Spans G q → ∀ w, Forest.heavy G w z ≤ Forest.heavy G w q) := by

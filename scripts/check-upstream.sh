@@ -20,9 +20,34 @@ fi
 while read -r path line; do
   sed -n "${line}p" "$path" | grep -q '^theorem '
 done < <(sed -n 's/.*upstream: \(.*\)#L\([0-9]*\)$/\1 \2/p' "$root/scripts/algorithms.yaml")
-# Compare the definitions from the opening namespace through the end of the file.
-sed -n '/^namespace Nagamochi1992/,$p' Nagamochi1992/Programs/Code.lean |
-  diff -u - <(sed -n '/^namespace Nagamochi1992/,$p' "$root/AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean")
+# Compare the program text in upstream order, including the standalone heap operations.
+python3 - "$root" <<'PY'
+from difflib import unified_diff
+from pathlib import Path
+import sys
+
+lib = Path(sys.argv[1]) / "AlgorithmAnalysis"
+source = Path("Nagamochi1992/Programs/Code.lean").read_text(encoding="utf-8")
+cut = (lib / "Graphs/Cuts/NagamochiIbaraki.lean").read_text(encoding="utf-8")
+heap = (lib / "RAM/HollowHeap/Program.lean").read_text(encoding="utf-8")
+
+
+def body(text, start, end):
+    i = text.index(start)
+    return text[i:text.index(end, i)]
+
+
+first = "/-! ### Lists of edges"
+pivot = "/-! ### CAPFOREST"
+expected = body(source, first, "end Nagamochi1992.Programs")
+actual = (body(cut, first, pivot)
+          + body(heap, "/-! ### A priority queue", "end AlgorithmAnalysis.RAM.HollowHeap")
+          + body(cut, pivot, "end AlgorithmAnalysis.NagamochiIbaraki"))
+if actual != expected:
+    sys.stderr.writelines(unified_diff(expected.splitlines(True), actual.splitlines(True),
+                                      fromfile="upstream", tofile="library"))
+    raise SystemExit("RAM program text differs from the pinned revision")
+PY
 if [[ ! -d .lake/packages/mathlib/.lake/build/lib/lean/Mathlib ]]; then lake exe cache get; fi
 lake build
 lake build NetworkScience NetSciGraphTheory

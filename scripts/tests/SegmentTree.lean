@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.SegmentTree
-public meta import AlgorithmAnalysis.Structures.SegmentTree
+public import AlgorithmAnalysis.DataStructures.SegmentTree
+public meta import AlgorithmAnalysis.DataStructures.SegmentTree
 
 @[expose] public section
 open AlgorithmAnalysis.SegmentTree

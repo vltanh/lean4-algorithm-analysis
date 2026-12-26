@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Profile.Single
-public meta import AlgorithmAnalysis.Profile.Single
+public import AlgorithmAnalysis.Profile.Tests.Single
+public meta import AlgorithmAnalysis.Profile.Tests.Single
 
 @[expose] public section
 

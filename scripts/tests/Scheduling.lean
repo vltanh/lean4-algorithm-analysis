@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Dynamic.Scheduling
-public meta import AlgorithmAnalysis.Dynamic.Scheduling
+public import AlgorithmAnalysis.DynamicProgramming.Scheduling
+public meta import AlgorithmAnalysis.DynamicProgramming.Scheduling
 public import Mathlib.Data.List.Defs
 public meta import Mathlib.Data.List.Defs
 

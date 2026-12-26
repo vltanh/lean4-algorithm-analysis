@@ -1,4 +1,6 @@
 module
+public import Mathlib.Algebra.Order.Monoid.Unbundled.WithTop
+public import AlgorithmAnalysis.Graphs.Traversal.Cost
 public import AlgorithmAnalysis.Graphs.Traversal.Coverage
 
 @[expose] public section
@@ -175,5 +177,37 @@ theorem diameter_le_twice_radius (symm : ∀ u v, v ∈ a u → u ∈ a v) :
   refine (distance_triangle a u c v).trans ?_
   rw [distance_symm symm u c]
   exact add_le_add (le_sup (mem_univ u)) (le_sup (mem_univ v))
+
+/-- Record only queue events. The row is materialized before any lookups. -/
+def distanceRow (a : Row n) (s : Fin n) :=
+  (Bounds.traverse ⟨fun _ => [], a⟩ [s]).map fun d => fun y : Fin n => (d[y] : WithTop ℕ)
+
+theorem distanceRow_spec (a : Row n) (s : Fin n) :
+    (distanceRow a s).Ensures (1 + 2 * arcs ⟨fun _ => [], a⟩) (· = distance a s) :=
+  ⟨(Bounds.traverse_spec ⟨fun _ => [], a⟩ [s]).1, rfl⟩
+
+/-- Retain only the eccentricity of each source. The table is shared by
+the radius, diameter and center computations. -/
+def eccentricities (a : Row n) :=
+  Measured.tabulate fun s => (distanceRow a s).map fun d => univ.sup d
+
+theorem eccentricities_spec (a : Row n) :
+    (eccentricities a).Ensures (n * (1 + 2 * arcs ⟨fun _ => [], a⟩))
+      (· = eccentricity a) := by
+  apply Measured.tabulate_uniform
+  intro i
+  exact ⟨(distanceRow_spec a i).1, by simp [eccentricity, Measured.map, (distanceRow_spec a i).2]⟩
+
+/-- Directed radius, diameter and all minimizing sources in a single batch. -/
+def metrics (a : Row n) :=
+  (eccentricities a).map fun e =>
+    let r := univ.inf e
+    (r, univ.sup e, univ.filter fun x => e x = r)
+
+theorem metrics_spec (a : Row n) :
+    (metrics a).Ensures (n * (1 + 2 * arcs ⟨fun _ => [], a⟩))
+      (· = (radius a, diameter a, center a)) := by
+  refine ⟨(eccentricities_spec a).1, ?_⟩
+  simp only [metrics, Measured.map, (eccentricities_spec a).2, radius, diameter, center]
 
 end AlgorithmAnalysis.Search

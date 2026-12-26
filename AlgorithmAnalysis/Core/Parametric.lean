@@ -1,4 +1,5 @@
 module
+public import Mathlib.Data.Fintype.Sum
 public import AlgorithmAnalysis.Core.Joint
 public import AlgorithmAnalysis.Core.Threshold
 public import Mathlib.Tactic.DeriveFintype

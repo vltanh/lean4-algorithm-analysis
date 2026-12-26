@@ -23,7 +23,7 @@ For the empty set all keys vanish, so the previous register may be arbitrary. Wr
 \]
 This proves the invariant for every coloring at once, independently of tie choices.
 In the example of Section~\ref{sec:engine}, the order $A,B,C,D$ ends with $C,D$. The three units of capacity incident to $D$ give a cut separating them. The invariant rules out a cheaper such cut. Only cuts keeping $C,D$ together need to be considered after the merge.
-\src{SW.Graph.symmetric\_iff, SW.Graph.dominates, SW.Graph.invariant}
+\src{FlatArcs.Graph.symmetric\_iff, FlatArcs.Graph.dominates, FlatArcs.Graph.invariant}
 
 \subsection{From a phase to a global optimum}
 Immediately before the last extraction, let $s$ be the previous vertex and $t$ the remaining one. The key of $t$ is exactly the singleton cut of $t$. For any coloring separating $s,t$, the invariant bounds that key by the full cut weight. Thus the phase produces a minimum $s,t$ cut. This holds even when the answer is zero.
@@ -51,4 +51,4 @@ Outer guard & $1$\\
 \end{tabular}
 \end{center}
 The identity partition uses $3n+3$ steps. Adding the table for $k=n,\ldots,2$ and the final guard proves Theorem~\ref{thm:sw}. Monotonicity gives its simpler bound. This proof counts stored arcs with multiplicity throughout.
-\src{SW.History.next, SW.load\_spec, SW.round\_spec, SW.verified}
+\src{SW.History.next, FlatArcs.load\_spec, SW.round\_spec, SW.verified}

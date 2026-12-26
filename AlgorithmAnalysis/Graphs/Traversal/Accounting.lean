@@ -2,9 +2,9 @@ module
 public import AlgorithmAnalysis.Graphs.Traversal.Bucket
 
 @[expose] public section
-/-! Exact, reachable-work-sensitive event counts for the executable loop.
-The accounting relation is indexed by real queue states, not a list of
-charges supplied by the caller. -/
+/-! The ledger follows the queue states of the executable loop. Its
+event counts depend on the adjacency entries of reached vertices,
+including loops and parallel arcs. -/
 namespace AlgorithmAnalysis.Bucket
 variable {n : ℕ}
 open Finset
@@ -93,11 +93,13 @@ theorem audit {r p e v j m} (L : Ledger G k d a b r p e v j m) :
 def visited (G : Net n) (d : Labels n) :=
   ∑ x, if d[x]'x.isLt = none then 0 else degree G x
 
-theorem work (G : Net n) (S : List (Fin n)) :
+/-- The same ledger accounts for consumed fuel, removals, reached arcs
+and transfers from the next bucket. -/
+theorem accounted (G : Net n) (S : List (Fin n)) :
     let d := (run G S).1
     ∃ p e v j m, Ledger G 0 (Vector.replicate n none) S [] d p e v j m ∧
       p = S.length + e ∧ e = visited G d ∧ e ≤ arcs G ∧
-      v ≤ e ∧ j ≤ v ∧ m ≤ p ∧ p+j ≤ 2*(S.length+arcs G) := by
+      v ≤ e ∧ j ≤ v ∧ m ≤ p ∧ (run G S).2 + p + j = 2*(S.length+arcs G) := by
   let z : Labels n := Vector.replicate n none
   have init : rest G z = arcs G := by
     rw [arcs,← List.sum_toFinset _ (List.nodup_finRange n)]
@@ -124,5 +126,15 @@ theorem work (G : Net n) (S : List (Fin n)) :
     v + ones G d = 0 + ones G z ∧ j ≤ v ∧ m ≤ p at w
   refine ⟨p,e,v,j,m,L,?_⟩
   change p = S.length + e ∧ e = visited G d ∧ _
-  omega
+  change (loop G (2*(S.length+arcs G)) 0 z S []).2 + p + j = _ at t
+  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, t⟩
+
+theorem work (G : Net n) (S : List (Fin n)) :
+    let d := (run G S).1
+    ∃ p e v j m, Ledger G 0 (Vector.replicate n none) S [] d p e v j m ∧
+      p = S.length + e ∧ e = visited G d ∧ e ≤ arcs G ∧
+      v ≤ e ∧ j ≤ v ∧ m ≤ p ∧ p+j ≤ 2*(S.length+arcs G) := by
+  obtain ⟨p,e,v,j,m,L,hp,he,le,hv,hj,hm,budget⟩ := accounted G S
+  exact ⟨p,e,v,j,m,L,hp,he,le,hv,hj,hm,by omega⟩
+
 end AlgorithmAnalysis.Bucket

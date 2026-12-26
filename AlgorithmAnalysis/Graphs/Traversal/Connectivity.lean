@@ -1,37 +1,14 @@
 module
-public import AlgorithmAnalysis.Graphs.Traversal.Bucket
-public import AlgorithmAnalysis.Graphs.Paths.Closure
+public import AlgorithmAnalysis.Graphs.Traversal.Cost
+public import AlgorithmAnalysis.Core.Predicates
+public import AlgorithmAnalysis.Core.Tabulate
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Max
 
 @[expose] public section
 namespace AlgorithmAnalysis.Search
 open Bucket
 variable {n : ℕ}
-inductive Path (a : Row n) (s : Fin n) : Fin n → Prop
-  | root : Path a s s
-  | step {x y} : Path a s x → y ∈ a x → Path a s y
-
-def reach (a : Row n) (s t : Fin n) := ((dfs a [s]).1[t]'t.isLt).isSome
-
-theorem reach_iff (a : Row n) (s t : Fin n) : reach a s t ↔ Path a s t := by
-  rw [reach,Option.isSome_iff_exists]
-  let G : Net n := ⟨a,fun _ => []⟩
-  have H := verified G [s]
-  constructor
-  · rintro ⟨i,e⟩
-    have u := H.1 t i e
-    clear e
-    induction u with
-    | root h => rw [List.mem_singleton.mp h]; exact .root
-    | zero _ e ih => exact .step ih e
-    | one _ e => simp [G] at e
-  · intro p
-    have w : Walk G [s] t 0 := by
-      induction p with
-      | root => exact .root (by simp)
-      | step _ e ih => exact .zero ih e
-    obtain ⟨i,_,e⟩ := H.2 _ _ w
-    exact ⟨_,e⟩
-
 def strong (a : Row n) :=
   let r := reach a
   fun s t => r s t && r t s
@@ -43,6 +20,25 @@ def cycle (a : Row n) : Bool :=
   (List.finRange n).any fun x => (a x).any fun y => r y x
 theorem cycle_iff (a : Row n) :
     cycle a ↔ ∃ x y, y ∈ a x ∧ Path a y x := by simp [cycle,reach_iff]
+
+/-- Stop at the first arc for which a stack search finds a return path. -/
+def measuredCycle (a : Row n) :=
+  Measured.any (fun x => Measured.any (fun y => Bounds.reaches a y x) (a x))
+    (List.finRange n)
+
+theorem measuredCycle_spec (a : Row n) :
+    let m := arcs ⟨a, fun _ => []⟩
+    (measuredCycle a).Ensures (m * (1 + m)) (· = cycle a) := by
+  intro m
+  have row (x : Fin n) :
+      (Measured.any (fun y => Bounds.reaches a y x) (a x)).Ensures ((a x).length * (1+m))
+        (· = (a x).any fun y => reach a y x) := by
+    simpa only [List.map_const', List.sum_replicate_nat] using Measured.any_spec
+      (fun y => Bounds.reaches a y x) (fun y => reach a y x) (fun _ => 1+m)
+      (fun y => Bounds.reaches_spec a y x) (a x)
+  have all := Measured.any_spec _ _ _ row (List.finRange n)
+  rw [List.sum_map_mul_right (List.finRange n) (fun x => (a x).length) (1+m)] at all
+  exact all
 
 def reverse (a : Row n) : Row n := Id.run do
   let mut b := Vector.replicate n ([] : List (Fin n))

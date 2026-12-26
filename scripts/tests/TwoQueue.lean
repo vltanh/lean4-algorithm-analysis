@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.TwoQueue
-public meta import AlgorithmAnalysis.Structures.TwoQueue
+public import AlgorithmAnalysis.Sequences.Coding.TwoQueue
+public meta import AlgorithmAnalysis.Sequences.Coding.TwoQueue
 
 @[expose] public section
 open AlgorithmAnalysis.Huffman AlgorithmAnalysis.Huffman.TwoQueue

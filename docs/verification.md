@@ -12,6 +12,7 @@ lake build AlgorithmAnalysis
 lake env lean examples/Start.lean
 lake env lean examples/Preprocessing.lean
 lake env lean examples/Reachability.lean
+lake env lean examples/ArrayCopy.lean
 ```
 
 The files in [examples](../examples/) import the public modules directly. The independent [counting client](../scripts/Client.lean) and [graph client](../scripts/Example.lean) show how to use a proved contract inside another proof. The [dependency instructions](analysis.md#import-from-lake) apply to a separate project.
@@ -31,7 +32,7 @@ lake env lake comparator --config=Palomar/Applications/comparator.json
 | Check | Evidence | Limit |
 | --- | --- | --- |
 | [Axiom audit](../scripts/Audit.lean) | Lean collects transitive axiom dependencies for each declaration of the library and solutions and rejects names outside `propext`, `Classical.choice` and `Quot.sound`. The [report](../scripts/axioms.txt) highlights selected results. | The independent statements are excluded. |
-| [Source alignment](../scripts/check_sync.py) | Checks library imports, declaration kind and location, [catalog](algorithms.md), [index](theorems.md), target names, manuscript labels, metadata and local links. Checks each Lean code block in the Markdown documentation in isolation. | The comparator checks the exported statements themselves. |
+| [Source alignment](../scripts/check_sync.py) | Checks subject exports and dependencies, declaration kinds and locations, [catalog](algorithms.md), [complexity tables](complexity.md), [index](theorems.md), target names, manuscript labels, metadata and local links. Checks each Lean code block in the Markdown documentation in isolation. | The comparator checks the exported statements themselves. |
 | [Examples](../examples/) | Lean checks the printed cases using guards and checks the proofs on arbitrary inputs. | The proof determines the exact input hypotheses and charged operations. |
 | [Algorithm suite](../scripts/Suite.lean) | Compares candidate acceptance and total wrappers, including invalid certificates, signed distances, cut witnesses and price calculations. | Finite inputs exercise branches. A checked candidate may still need its fallback on another input. |
 | [Differential tests](../scripts/tests/) | Cross-check outputs and costs using exhaustive small instances, independent specifications, exceptional inputs and extremal families. | These tests help detect a mismatch between the intended semantics and the formal statement. |
@@ -40,7 +41,11 @@ lake env lake comparator --config=Palomar/Applications/comparator.json
 
 ## Maintain the catalog
 
-Edit [`scripts/algorithms.yaml`](../scripts/algorithms.yaml) to place an algorithm under an area and a problem. Give the definition in `code`, the supporting theorem names in `proof` and the hypotheses and cost unit in `scope`. Use `checked` for a checking wrapper or `upstream` for an external graph proof. The [renderer](../scripts/catalog.py) takes source locations from the [Lean index extractor](../scripts/Index.lean). Run
+Edit [`scripts/algorithms.yaml`](../scripts/algorithms.yaml) to place an algorithm under an area and a problem. Give the definition in `code`, the supporting theorem names in `proof` and the hypotheses and cost unit in `scope`. Use `checked` for a checking wrapper or `upstream` for an external graph proof.
+
+For measured work, give `cost.kind`, `cost.bound`, `cost.unit` and the cost theorems in `cost.proof`. Write the expression in LaTeX without dollar signs. Specify the unit, any restricted inputs and omitted work. Use `cost.highlight` and `cost.order` to include a row in the README. The optional `cost.summary` shortens the unit explanation for that table. Use `cost: correctness` for a value proof alone and `cost: checked` for a checked candidate. For a program whose theorem is upstream, the `upstream` link supplies the evidence.
+
+The [renderer](../scripts/catalog.py) takes source locations from the [Lean index extractor](../scripts/Index.lean). Run
 
 ```bash
 lake build
@@ -48,7 +53,7 @@ python3 scripts/check_sync.py --write-index
 python3 scripts/check_sync.py
 ```
 
-The output includes the nested list in [README](../README.md#algorithms-by-problem), the detailed catalog, the theorem index and the imports in the audit and extractor. Keep examples in the README and library guide self-contained so that a reader can run a single snippet.
+The output includes the [overview](../README.md#complexity-results), [nested list](../README.md#algorithms-by-problem), detailed catalog, complexity tables, theorem index and imports in the audit and extractor. The checker resolves the definition and proof links from Lean and checks the generated text. The formulas and growth summaries are editorial descriptions of the linked results. Review them against the theorem statements when changing a cost model. Keep examples in the README and library guide self-contained so that a reader can run a single snippet.
 
 ## Comparator and preflight
 
@@ -65,6 +70,6 @@ The [manual preflight](../.github/workflows/palomar-preflight.yml) invokes a pin
 
 ## Upstream programs
 
-The [companion](paper/supporting_results.pdf) distinguishes the graph-level Nagamochi and Ibaraki results in the [pinned Lean project](https://github.com/formal-network-science/lean4-nagamochi1992/tree/8b0d817a1ef2a510cde1fa489c44a80cf36e13da) from the local machine, heap and executable programs. [`check-upstream.sh`](../scripts/check-upstream.sh) accepts a clean checkout at that revision or a fresh destination. It checks the linked theorem locations, compares program text from the opening namespace, builds the upstream proofs and runs their audit and dependency checks. See [NOTICE](../NOTICE).
+The [companion](paper/supporting_results.pdf) distinguishes the graph-level Nagamochi and Ibaraki results in the [pinned Lean project](https://github.com/formal-network-science/lean4-nagamochi1992/tree/8b0d817a1ef2a510cde1fa489c44a80cf36e13da) from the local machine, heap and executable programs. [`check-upstream.sh`](../scripts/check-upstream.sh) accepts a clean checkout at that revision or a fresh destination. It checks the linked theorem locations and compares the [heap instructions](../AlgorithmAnalysis/RAM/HollowHeap/Program.lean) and [cut programs](../AlgorithmAnalysis/Graphs/Cuts/NagamochiIbaraki.lean) in the order of the upstream source. It builds the separate proofs and runs their audit and dependency checks. The local RAM library builds independently. See [NOTICE](../NOTICE).
 
-The [repair theorems](results.md#repairing-a-sparse-cut-certificate) use vertices numbered in scan order. The [tie argument](../AlgorithmAnalysis/Graphs/Prim/Ties.lean) holds for every order satisfying the stated maximum-adjacency condition. Applying it to a concrete machine run requires identifying that run's vertices, order and retained ranks.
+The [repair theorems](results.md#repairing-a-sparse-cut-certificate) use vertices numbered in scan order. The [tie argument](../AlgorithmAnalysis/Graphs/Cuts/Certificates/Ties.lean) holds for every order satisfying the stated maximum-adjacency condition. Applying it to a concrete machine run requires identifying that run's vertices, order and retained ranks.

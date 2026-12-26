@@ -1,6 +1,7 @@
 module
+public import AlgorithmAnalysis.Profile.Tests.Capped
 public import AlgorithmAnalysis.Core.Joint
-public import AlgorithmAnalysis.Profile.Certificates
+public import AlgorithmAnalysis.Profile.Systems.Certificates
 
 /-!
 # Result-dependent continuation costs

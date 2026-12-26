@@ -1,5 +1,5 @@
 module
-public import AlgorithmAnalysis.Graphs.Matching.Matching
+public import AlgorithmAnalysis.Graphs.Matching.Certificates
 
 /-!
 # Maximal matching and vertex cover
@@ -114,5 +114,32 @@ theorem greedy_spec (g : Graph n) :
   have c : Cover g u := fun x y => covers x y (by simp [es, vs])
   exact ⟨v, eq, c, size, fun _ r => (c.bound r).trans_eq size,
     fun _ s => size.le.trans (Nat.mul_le_mul_left _ (s.bound v))⟩
+
+inductive Test | pair
+
+/-- Charge the decision to accept or skip each ordered pair, including loops. -/
+def measuredPack (g : Graph n) : List (Fin n × Fin n) → Measured Test (Edges n × SetV n)
+  | [] => .pure (∅, ∅)
+  | (x,y)::es => (measuredPack g es).bind fun (m,u) =>
+    Measured.tick Test (if x ≠ y ∧ g x y = true ∧ x ∉ u ∧ y ∉ u then
+      (insert (x,y) m, insert x (insert y u)) else (m,u))
+
+theorem measuredPack_exact (g : Graph n) (es : List (Fin n × Fin n)) :
+    measuredPack g es = ⟨pack g es, es.length⟩ := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    obtain ⟨x,y⟩ := e
+    rw [measuredPack, ih, pack]
+    cases pack g es
+    rfl
+
+def measuredGreedy (g : Graph n) :=
+  let vs := List.finRange n
+  measuredPack g (vs.flatMap fun x => vs.map (x, ·))
+
+theorem measuredGreedy_exact (g : Graph n) :
+    measuredGreedy g = ⟨greedy g, n^2⟩ := by
+  simp [measuredGreedy, measuredPack_exact, greedy, List.length_flatMap, List.map_const', pow_two]
 
 end AlgorithmAnalysis.Matching

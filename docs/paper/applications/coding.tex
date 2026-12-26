@@ -35,7 +35,11 @@ optimality~\cite{huffman}. With $j$ trees left the scans use
 $j-1$ and $j-2$ comparisons. Summing over $2\le j\le n$ gives
 the square.
 \end{proof}
-\src{Huffman.paths\_spec, decode\_iff, paths\_prefixFree, realize\_code,
+Decoding consumes a bit only at a branching node. On $b$ input
+bits it makes at most $b$ branch decisions, with equality on
+success. A leaf reached with a nonempty suffix rejects the input
+without inspecting that suffix.
+\src{Huffman.paths\_spec, decode\_iff, measuredDecode\_spec, paths\_prefixFree, realize\_code,
 contract, huffman\_spec, huffman\_prefix\_optimal}
 
 \begin{prop}\label{prop:twoqueue}

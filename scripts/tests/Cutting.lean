@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Dynamic.Cutting
-public meta import AlgorithmAnalysis.Dynamic.Cutting
+public import AlgorithmAnalysis.DynamicProgramming.Cutting
+public meta import AlgorithmAnalysis.DynamicProgramming.Cutting
 
 @[expose] public section
 open AlgorithmAnalysis.Cutting

@@ -40,6 +40,8 @@ def test (n mask : ℕ) : IO Unit := do
   for s in xs do
     let a := search (heuristic g s h) (fun _ => false)
     ensure (a.cost == total) s!"complete {n} {mask} {s}"
+    let checked := Bounds.checkRow g (dg s) s
+    ensure (checked.value && checked.cost ≤ 1+m) s!"tight arcs {n} {mask} {s}"
     for t in xs do
       let loc := s!"{n} {mask} {s} {t}"
       let length := (xs.filter fun i => (g t i).isSome).length
@@ -49,6 +51,11 @@ def test (n mask : ℕ) : IO Unit := do
       ensure (tagged (astar g s t (fun i => -p i)).value == dg s t) s!"potential {loc}"
       ensure (tagged (astar q s t (fun _ => 0)).value == dq s t) s!"Dijkstra {loc}"
       let b := search (bottleneck raw s) (fun x => x == t)
+      let wide := Bottleneck.measuredWidest raw s t
+      let narrow := Bottleneck.measuredMinimax raw s t
+      ensure (decide (wide.value = Bottleneck.widest raw s t) &&
+          decide (narrow.value = Bottleneck.minimax raw s t) &&
+          wide.cost ≤ m*(1+m) && narrow.cost ≤ m*(1+m)) s!"threshold work {loc}"
       let expected : WithTop (WithBot ℤ) := match Bottleneck.minimax raw s t with
         | .emptyWalk => ↑(⊥ : WithBot ℤ)
         | .unreachable => ⊤

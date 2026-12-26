@@ -2,9 +2,15 @@
 \subsubsection*{Build and proof boundary}
 Lean and Mathlib are pinned to version 4.37.1.
 To use the rules for arbitrary functions, import \code{AlgorithmAnalysis.Core}.
+For machine programs, \code{AlgorithmAnalysis.RAM} provides the
+semantics, the loop rules and the heap. The array copy proof in
+\code{examples/ArrayCopy.lean} uses the loop rule with a prefix
+invariant, then prices the execution using Theorem~\ref{thm:transfer}.
 For graph representations and priority scans use
 \code{AlgorithmAnalysis.Graphs.Rules}. The umbrella import
-\code{AlgorithmAnalysis} exposes the algorithms and their proofs. The graph-level theorems in Section~\ref{sec:ni} belong to the separate upstream project~\cite{up}. The local extraction contains its program texts, machine and heap. The source comparison uses the pinned upstream revision.
+\code{AlgorithmAnalysis} exposes the algorithms and their proofs. The graph-level theorems in Section~\ref{sec:ni} belong to the separate upstream project~\cite{up}. The cut programs in \code{Graphs.Cuts.NagamochiIbaraki} import the
+heap instructions. The source comparison checks these programs and
+the heap code against the pinned upstream revision.
 
 The source catalog in \code{docs/algorithms.md} links each procedure
 to its definition and proof. For a runnable example, execute

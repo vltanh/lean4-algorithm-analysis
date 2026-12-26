@@ -12,6 +12,17 @@ not evaluate its recurrence again.
 -/
 
 @[expose] public section
+namespace AlgorithmAnalysis
+
+/-- Materialize a finite function so repeated reads share the computed values. -/
+@[macro_inline] def cache {n : ℕ} {α : Type} (f : Fin n → α) : Fin n → α :=
+  let a := Vector.ofFn f
+  fun i => a[i]'i.isLt
+@[simp] theorem cache_at {n : ℕ} {α : Type} (f : Fin n → α) (i : Fin n) : cache f i = f i := by
+  simp [cache]
+
+end AlgorithmAnalysis
+
 namespace AlgorithmAnalysis.Measured
 open Finset
 variable {u α : Type} {n : ℕ}
@@ -33,6 +44,41 @@ theorem tabulate_spec (f : Fin n → Measured u α) (b : Fin n → ℕ) (P : Fin
     (tabulate f).Ensures (∑ i, b i) (fun v => ∀ i, P i (v i)) := by
   simp only [Ensures,tabulate_value,tabulate_cost]
   exact ⟨sum_le_sum fun i _ => (cell i).1,fun i => (cell i).2⟩
+
+/-- A table of equally priced cells shares the cached function on the right. -/
+theorem tabulate_exact (f : Fin n → Measured u α) (g : Fin n → α) (c : ℕ)
+    (entry : ∀ i, f i = ⟨g i, c⟩) :
+    tabulate f = ⟨cache g, n * c⟩ := by
+  have eq : f = fun i => ⟨g i, c⟩ := funext entry
+  subst f
+  rw [tabulate, Measured.mk.injEq]
+  constructor
+  · funext i
+    simp
+  · simp
+
+/-- Charge one call per entry of a materialized table. -/
+def materialize (unit : Type) (g : Fin n → α) :=
+  tabulate fun i => tick unit (g i)
+
+theorem materialize_exact (unit : Type) (g : Fin n → α) :
+    materialize unit g = ⟨cache g, n⟩ := by
+  simpa only [materialize, Nat.mul_one] using tabulate_exact (fun i => tick unit (g i)) g 1 (fun _ => rfl)
+
+/-- Evaluate the cells of a rectangular table once in row order. -/
+def matrix {m : ℕ} (unit : Type) (g : Fin n → Fin m → α) :=
+  tabulate fun i => materialize unit (g i)
+
+theorem matrix_exact {m : ℕ} (unit : Type) (g : Fin n → Fin m → α) :
+    matrix unit g = ⟨cache (fun i => cache (g i)), n * m⟩ :=
+  tabulate_exact _ (fun i => cache (g i)) m (fun i => materialize_exact unit (g i))
+
+/-- A uniform per-entry bound gives a budget for the whole table. -/
+theorem tabulate_uniform (f : Fin n → Measured u α) (g : Fin n → α) (c : ℕ)
+    (entry : ∀ i, (f i).Ensures c (· = g i)) :
+    (tabulate f).Ensures (n * c) (· = g) := by
+  obtain ⟨cost, values⟩ := tabulate_spec f (fun _ => c) (fun i a => a = g i) entry
+  exact ⟨by simpa using cost, funext values⟩
 
 /-- The step indexed by `k` reads layer `k` and constructs layer `k+1`. -/
 def layers (init : Fin n → α) (step : ℕ → (Fin n → α) → Fin n → Measured u α) :

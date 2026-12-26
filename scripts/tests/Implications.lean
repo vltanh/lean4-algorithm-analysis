@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Applications.Implications
-public meta import AlgorithmAnalysis.Graphs.Applications.Implications
+public import AlgorithmAnalysis.Graphs.Constraints.Implications
+public meta import AlgorithmAnalysis.Graphs.Constraints.Implications
 
 @[expose] public section
 

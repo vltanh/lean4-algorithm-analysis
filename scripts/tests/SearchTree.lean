@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Structures.SearchTree
-public meta import AlgorithmAnalysis.Structures.SearchTree
+public import AlgorithmAnalysis.DataStructures.SearchTree
+public meta import AlgorithmAnalysis.DataStructures.SearchTree
 
 @[expose] public section
 open AlgorithmAnalysis.SearchTree

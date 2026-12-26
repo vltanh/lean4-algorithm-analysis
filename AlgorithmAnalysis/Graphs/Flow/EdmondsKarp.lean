@@ -1,4 +1,5 @@
 module
+public import Mathlib.Data.Fintype.Prod
 public import AlgorithmAnalysis.Graphs.Flow.Route
 
 @[expose] public section

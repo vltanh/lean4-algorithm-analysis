@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Rules.Traversal
-public import AlgorithmAnalysis.Graphs.Traversal.Connectivity
+public import AlgorithmAnalysis.Graphs.Traversal.Cost
+public import AlgorithmAnalysis.Core.Tabulate
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
@@ -45,17 +45,12 @@ theorem Represents.path (h : Represents e a r) (x y : V) :
 
 /-- Boolean point query measured in stack removals. -/
 def query (e : V ≃ Fin n) (a : Row n) (x y : V) : Measured QueueEvent Bool :=
-  (traverse ⟨a, fun _ => []⟩ [e x]).map fun d => d[e y].isSome
+  reaches a (e x) (e y)
 
 theorem Represents.query_spec (h : Represents e a r) (x y : V) :
     (query e a x y).Ensures (1 + arcs ⟨a, fun _ => []⟩)
       (fun yes => yes = true ↔ Relation.ReflTransGen r x y) := by
-  let G : Net n := ⟨a, fun _ => []⟩
-  refine ⟨?_, (reach_iff a (e x) (e y)).trans (h.path x y)⟩
-  change (traverse G [e x]).cost ≤ 1 + arcs G
-  obtain ⟨_, _, _, _, _, _, _, seen, bound, _⟩ := work G [e x]
-  rw [stack_exact a [e x]]
-  exact Nat.add_le_add_left (seen.ge.trans bound) _
+  exact ⟨(reaches_spec a (e x) (e y)).1, (reach_iff a (e x) (e y)).trans (h.path x y)⟩
 
 /-- Reachability in Mathlib's simple graph, with no choice of a canonical numbering. -/
 theorem simpleGraph_spec (G : SimpleGraph V) [DecidableRel G.Adj]

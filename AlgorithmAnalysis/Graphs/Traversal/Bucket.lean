@@ -1,5 +1,9 @@
 module
-public import AlgorithmAnalysis.Nagamochi1992.Defs
+public import Mathlib.Algebra.GroupWithZero.Nat
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic.Choose
 
 @[expose] public section
 /-! Two buckets suffice for a stack, a FIFO and binary-length shortest paths.
@@ -198,3 +202,35 @@ theorem verified (G : Net n) (S : List (Fin n)) : Exact G S (run G S).1 := by
 def dfs (g : Row n) (S : List (Fin n)) := run ⟨g,fun _ => []⟩ S
 def bfs (g : Row n) (S : List (Fin n)) := run ⟨fun _ => [],g⟩ S
 end AlgorithmAnalysis.Bucket
+
+namespace AlgorithmAnalysis.Search
+open Bucket
+variable {n : ℕ}
+
+inductive Path (a : Row n) (s : Fin n) : Fin n → Prop
+  | root : Path a s s
+  | step {x y} : Path a s x → y ∈ a x → Path a s y
+
+def reach (a : Row n) (s t : Fin n) := ((dfs a [s]).1[t]'t.isLt).isSome
+
+theorem reach_iff (a : Row n) (s t : Fin n) : reach a s t ↔ Path a s t := by
+  rw [reach,Option.isSome_iff_exists]
+  let G : Net n := ⟨a,fun _ => []⟩
+  have H := verified G [s]
+  constructor
+  · rintro ⟨i,e⟩
+    have u := H.1 t i e
+    clear e
+    induction u with
+    | root h => rw [List.mem_singleton.mp h]; exact .root
+    | zero _ e ih => exact .step ih e
+    | one _ e => simp [G] at e
+  · intro p
+    have w : Walk G [s] t 0 := by
+      induction p with
+      | root => exact .root (by simp)
+      | step _ e ih => exact .zero ih e
+    obtain ⟨i,_,e⟩ := H.2 _ _ w
+    exact ⟨_,e⟩
+
+end AlgorithmAnalysis.Search

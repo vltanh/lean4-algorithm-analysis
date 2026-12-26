@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Applications.Tours
-public meta import AlgorithmAnalysis.Graphs.Applications.Tours
+public import AlgorithmAnalysis.Graphs.Tours.Euler
+public meta import AlgorithmAnalysis.Graphs.Tours.Euler
 public import Mathlib.Data.List.Defs
 public meta import Mathlib.Data.List.Defs
 
@@ -15,7 +15,7 @@ def testTours (n m mask : ℕ) : IO Unit := do
   let vs := List.finRange (n+1)
   let es := List.finRange m
   let endpoint := fun j : ℕ => (⟨mask / (n+1)^j % (n+1), Nat.mod_lt _ (by omega)⟩ : Fin (n+1))
-  let g : Forest.Graph (n+1) m :=
+  let g : EdgeArray (n+1) m :=
     ⟨fun e => endpoint (2*e.val), fun e => endpoint (2*e.val+1), fun _ => 0⟩
   let ps := es.permutations
   for s in vs do

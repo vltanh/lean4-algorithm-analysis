@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Graphs.Applications.Constraints
-public meta import AlgorithmAnalysis.Graphs.Applications.Constraints
+public import AlgorithmAnalysis.Graphs.Constraints.Exact
+public meta import AlgorithmAnalysis.Graphs.Constraints.Exact
 
 @[expose] public section
 open AlgorithmAnalysis Matching

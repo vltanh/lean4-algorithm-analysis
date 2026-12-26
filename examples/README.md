@@ -17,8 +17,10 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Can I use a verified operation in another proof? | [Insertion sort](Start.lean) | Replace the input lists. Try ties or an empty list. |
 | When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
 | What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
+| How many candidates must a scheduler test? | [Topological scheduling](Elimination.lean) | Change the dependency rows. Compare a blocked schedule, free choices and the worst case. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
+| Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
@@ -91,6 +93,16 @@ In [`EarlyExit.lean`](EarlyExit.lean), the operation `Measured.tick Comparison (
 
 In [`TwoCosts.lean`](TwoCosts.lean), filtering `[12, 4, 15, 8]` at threshold 10 yields `[12, 15]`. `Joint.tick` records four predicate tests and two output copies. At prices 1 and 5 the total is $4+10=14$. At prices 2 and 1 it is $8+2=10$. The proof `exact_cost` quantifies over all prices. Inspecting the separate counters also explains which part of a computation an optimization would have to reduce.
 
+## Count the instructions of a loop
+
+[ArrayCopy.lean](ArrayCopy.lean) uses `AlgorithmAnalysis.RAM.Loops` and `AlgorithmAnalysis.RAM.Charges`. Its program copies the first $n$ entries of `src` into `dst`. After $j$ iterations the first $j$ entries agree with the source. The rest of the destination keeps its initial contents. The statement covers any initial arrays, including an empty prefix.
+
+`Within.forLt` charges initialization, every guard, the body and the index increments. With one array assignment per body, the budget is $3n+2$. Even at $n=0$ the program initializes the index and tests the guard. `copy_bill` charges the subexpressions in each instruction too. The largest charge is four, so $4(3n+2)$ suffices for the same output guarantee.
+
+```bash
+lake env lean examples/ArrayCopy.lean
+```
+
 ## Query a changing sequence
 
 ```bash
@@ -120,7 +132,7 @@ Suppose you need $\binom{10}{4}$. Pascal's rule adds two entries from the previo
 
 If only the last coefficient matters, represent an entry by the number of choices made and the number skipped. The entry at $(a,b)$ is $\binom{a+b}{a}$. Its neighbors $(a-1,b)$ and $(a,b-1)$ suffice and the boundaries equal one. Only $4\cdot6=24$ additions are needed. Compare the calls `byRows 10 4` and `single 10 4`. The count ignores storing the rows and the bit size of the coefficients.
 
-In [`Layers.lean`](Layers.lean), `cell` states what a single entry means. `all_columns` passes the base case and [`advance_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean) to [`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean). The rule supplies the induction and the exact count. `cheaper` uses the resulting savings formula for every interior coefficient.
+In [`Layers.lean`](Layers.lean), `cell` states what a single entry means. `all_columns` passes the base case and [`advance_spec`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean) to [`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean). The rule supplies the induction and the exact count. `cheaper` uses the resulting savings formula for every interior coefficient.
 
 ## Find an optimum and count the trials
 
@@ -128,7 +140,7 @@ In [`Layers.lean`](Layers.lean), `cell` states what a single entry means. `all_c
 lake env lean examples/Planning.lean
 ```
 
-Suppose you need to make 6 using coins of value 1, 3 and 4. Starting with the largest coin leaves 2 to make with ones. [`change`](../AlgorithmAnalysis/Dynamic/Cutting.lean) finds `[3,3]`. It tries every denomination at each target from 1 through 6, so its charge is 18 trials. With `[0,4,6]` and target 5 it returns `none`. A zero denomination is tried but cannot be used.
+Suppose you need to make 6 using coins of value 1, 3 and 4. Starting with the largest coin leaves 2 to make with ones. [`change`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean) finds `[3,3]`. It tries every denomination at each target from 1 through 6, so its charge is 18 trials. With `[0,4,6]` and target 5 it returns `none`. A zero denomination is tried but cannot be used.
 
 [`Planning.lean`](Planning.lean) shows how to use the result in your own proof. Give `at_most` the equation for a successful run and a feasible list of coins. It proves that your list is at least as long as the answer. For a failed run `impossible` rules out every feasible list.
 
@@ -139,7 +151,7 @@ The same price list can describe two different decisions. For `[(1,1),(2,5),(3,8
 | Length and selling price | Maximize revenue with `rod` | `[2,2]` | 10 | 16 |
 | Capacity and shipping fee | Minimize fees with `shipping` | `[1,1,1,1]` | 4 | 16 |
 
-For [matrix chains](../AlgorithmAnalysis/Dynamic/MatrixChain.lean), `[10,100,5,50]` describes matrices $A,B,C$ with adjacent dimensions. The left grouping $(AB)C$ costs $10\cdot100\cdot5+10\cdot5\cdot50=7500$ scalar multiplications. The right grouping $A(BC)$ costs $75000$. The result stores the better tree and 7500 in `.value`. Its `.cost` is 4 because each adjacent pair has a single split and the whole chain has two. The planner never multiplies matrices.
+For [matrix chains](../AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean), `[10,100,5,50]` describes matrices $A,B,C$ with adjacent dimensions. The left grouping $(AB)C$ costs $10\cdot100\cdot5+10\cdot5\cdot50=7500$ scalar multiplications. The right grouping $A(BC)$ costs $75000$. The result stores the better tree and 7500 in `.value`. Its `.cost` is 4 because each adjacent pair has a single split and the whole chain has two. The planner never multiplies matrices.
 
 ## Check alternative budgets
 

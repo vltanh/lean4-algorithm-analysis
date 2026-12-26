@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Dynamic.Pascal
-public meta import AlgorithmAnalysis.Dynamic.Pascal
+public import AlgorithmAnalysis.DynamicProgramming.Pascal
+public meta import AlgorithmAnalysis.DynamicProgramming.Pascal
 
 @[expose] public section
 open AlgorithmAnalysis.Pascal

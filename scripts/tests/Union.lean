@@ -39,7 +39,7 @@ def checkEdges {n : ℕ} (es : List (Fin n × Fin n)) : IO Unit := do
         ensure (v.parent y == root && decide (after.cost ≤ 2)) s!"on path {es} {x} {y}"
       else
         ensure (v.parent y == t.parent y) s!"off path {es} {x} {y}"
-  let G : Forest.Graph n es.length :=
+  let G : EdgeArray n es.length :=
     ⟨fun i => (es.get i).1, fun i => (es.get i).2, fun i => (i.val % 3 : ℕ) - (1 : ℤ)⟩
   let edges := List.finRange es.length
   for order in [edges.reverse ++ edges, Forest.ordered G] do

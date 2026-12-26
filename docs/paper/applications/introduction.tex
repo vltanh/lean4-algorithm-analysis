@@ -31,7 +31,8 @@ interfaces that check a proposed answer.
 Sections~\ref{sec:sorting} to~\ref{sec:tables} give comparison,
 amortization and table arguments. The nested list in \code{README.md}
 links each algorithm to its definition. The catalog
-\code{docs/algorithms.md} links each result to its proof.
+\code{docs/algorithms.md} links each result to its proof. The tables in
+\code{docs/complexity.md} give the counts and assumptions by problem.
 
 Unless specified otherwise, $n$ counts vertices, $m$ counts edges
 with multiplicity, $M$ counts stored arcs and $\lambda$ denotes
@@ -42,3 +43,43 @@ a natural-valued Lean bound truncates at zero. References to Lean
 declarations omit the namespace \code{AlgorithmAnalysis} where appropriate.
 Section~\ref{sec:audit} gives instructions for checking the proofs
 and running the executable examples.
+
+\subsection{Selected complexity bounds}
+An equality in the table gives the cost on each input. A maximum
+is a worst case over the indicated inputs. For the traversal rows
+$s$ is the length of the source list, $M_R$ counts arcs leaving
+reached vertices and $D$ counts distinct ordered pairs. Write
+$L(n)=\lceil\log_2 n\rceil$ for $n>0$ and $L(0)=0$.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Algorithm & Charge & Count & Section\\
+\midrule
+Depth-first search & Stack pops & $=s+M_R$ & \ref{sec:bucket}\\
+Breadth-first search & Pops and level changes & $\le s+2M_R$ & \ref{sec:bucket}\\
+Kahn & Source tests, maximum & $n(n+1)/2$ & \ref{sec:peel}\\
+Kosaraju & DFS requests & $=4n+M+D$ & \ref{sec:routes}\\
+Dijkstra & Real RAM steps & $\le 303M+265n+92n\ell(n)+39$ & \ref{sec:paths}\\
+Floyd--Warshall & Matrix instructions & $=11n^3+10n^2+9n+4$ & \ref{sec:floyd}\\
+Bellman--Ford & Relaxation attempts & $=nM$ & \ref{sec:passes}\\
+Maximum Prim & Real RAM steps & $\le 293M+250n+92n\ell(n)+24$ & \ref{sec:prim}\\
+Kruskal & Parent reads & $\le 2m(1+\ell(n))$ & \ref{sec:kruskal}\\
+\midrule
+Binary search & Probes, maximum & $L(n+1)$ & \ref{sec:sorting}\\
+Mergesort & Key comparisons & $\le nL(n)+1-2^{L(n)}$ & \ref{sec:sorting}\\
+First-pivot quicksort & Comparisons, maximum & $n(n-1)/2$ & \ref{sec:sorting}\\
+Kadane & Comparisons & $=2n$ & \ref{sec:patterns}\\
+Segment tree query & Joins, maximum & $\max(0,2h-1)$ & \ref{sec:structures}\\
+Matrix chain & Split trials & $=(n^3-n)/6$ & \ref{sec:tables}\\
+Knapsack & Table cells & $=n(c+1)$ & \ref{sec:tables}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Kahn's procedure scans the pending list afresh at each step.
+Kosaraju's count excludes building the transpose. The Bellman--Ford
+row excludes propagation from improved vertices. Kruskal uses
+union by size and charges sorting comparisons separately. Kadane's
+scan permits an empty segment. The segment tree has height $h$,
+the chain contains $n$ matrices and the knapsack has capacity $c$.

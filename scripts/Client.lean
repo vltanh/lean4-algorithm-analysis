@@ -1,6 +1,8 @@
 module
 public import AlgorithmAnalysis.Core
 public meta import AlgorithmAnalysis.Core
+public import AlgorithmAnalysis.Profile
+public meta import AlgorithmAnalysis.Profile
 
 /-!
 # Client with a user-defined cost model

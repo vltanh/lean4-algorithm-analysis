@@ -1,5 +1,7 @@
 module
-public import AlgorithmAnalysis.Graphs.Paths.Closure
+public import AlgorithmAnalysis.Core.Tabulate
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Max
 
 @[expose] public section
 /-! Minimum cost perfect assignment with signed integer costs.

@@ -4,9 +4,10 @@ public import AlgorithmAnalysis
 /-! # Proofs of the graph algorithm specifications -/
 
 @[expose] public section
+open AlgorithmAnalysis
 
 namespace ApplicationChallenge
-open Nagamochi1992 SW Dijkstra
+open AlgorithmAnalysis.RAM AlgorithmAnalysis.FlatArcs Dijkstra
 
 /-- Shortest walks with any source mask and any compatible signed reweighting. -/
 theorem multisource :
@@ -25,7 +26,7 @@ theorem multisource :
 end ApplicationChallenge
 
 namespace ApplicationChallenge
-open Nagamochi1992 SW Finset
+open AlgorithmAnalysis.RAM AlgorithmAnalysis.FlatArcs SW Finset
 
 /-- A minimum cut in the original vertex names under pairwise capacity symmetry. -/
 theorem globalCut :
@@ -155,7 +156,7 @@ namespace ApplicationChallenge
 open AlgorithmAnalysis.Forest
 
 /-- Threshold dominance against spanning lists and simultaneous monotone optimality. -/
-theorem kruskal {n m : ℕ} (G : Graph n m) :
+theorem kruskal {n m : ℕ} (G : AlgorithmAnalysis.EdgeArray n m) :
     Spanning G (kruskal G) ∧
     (∀ q, Spans G q → ∀ z, heavy G z (kruskal G) ≤ heavy G z q) ∧
     ∀ q, Spanning G q → ∀ f : ℤ → ℤ, Monotone f → total G f (kruskal G) ≤ total G f q := by

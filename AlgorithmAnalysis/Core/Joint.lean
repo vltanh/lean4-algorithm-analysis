@@ -1,6 +1,7 @@
 module
 public import AlgorithmAnalysis.Core.Cost
-public import AlgorithmAnalysis.Profile.Prices
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Group.Pi.Lemmas
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
@@ -12,6 +13,17 @@ client can inspect the cumulative vector after sequencing.
 -/
 
 @[expose] public section
+namespace AlgorithmAnalysis.Profile
+open Finset
+variable {I : Type} [Fintype I]
+
+def price (w x : I → ℕ) := ∑ i, w i * x i
+
+theorem price_mono (w : I → ℕ) : Monotone (price w) :=
+  fun _ _ h => sum_le_sum fun i _ => Nat.mul_le_mul_left _ (h i)
+
+end AlgorithmAnalysis.Profile
+
 namespace AlgorithmAnalysis
 open Profile Finset
 

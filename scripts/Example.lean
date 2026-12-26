@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.Graphs.Paths.Relaxation
+public meta import AlgorithmAnalysis.Graphs.Paths.Relaxation
 public import AlgorithmAnalysis.Graphs.Rules
 public meta import AlgorithmAnalysis.Graphs.Rules
 

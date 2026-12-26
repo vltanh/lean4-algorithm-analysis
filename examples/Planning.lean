@@ -1,8 +1,8 @@
 module
-public import AlgorithmAnalysis.Dynamic.Cutting
-public import AlgorithmAnalysis.Dynamic.MatrixChain
-public meta import AlgorithmAnalysis.Dynamic.Cutting
-public meta import AlgorithmAnalysis.Dynamic.MatrixChain
+public import AlgorithmAnalysis.DynamicProgramming.Cutting
+public import AlgorithmAnalysis.DynamicProgramming.MatrixChain
+public meta import AlgorithmAnalysis.DynamicProgramming.Cutting
+public meta import AlgorithmAnalysis.DynamicProgramming.MatrixChain
 
 /-!
 # Compare a proposed solution with an optimum

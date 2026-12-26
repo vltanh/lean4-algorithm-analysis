@@ -1,6 +1,6 @@
 module
-public import AlgorithmAnalysis.Dynamic.Grid
-public meta import AlgorithmAnalysis.Dynamic.Grid
+public import AlgorithmAnalysis.DynamicProgramming.Grid
+public meta import AlgorithmAnalysis.DynamicProgramming.Grid
 
 @[expose] public section
 open AlgorithmAnalysis.Grid
