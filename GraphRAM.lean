@@ -25,7 +25,10 @@ public import GraphRAM.Applications.Hamilton
 public import GraphRAM.Applications.Square
 public import GraphRAM.Sequences.Boundary
 public import GraphRAM.Sequences.Ordering
+public import GraphRAM.Sequences.Pattern
+public import GraphRAM.Sequences.Selection
 public import GraphRAM.Structures.Leftist
 public import GraphRAM.Structures.Queue
+public import GraphRAM.Structures.SearchTree
 public import GraphRAM.Dynamic.Grid
 public import GraphRAM.Dynamic.Packing
