@@ -11,6 +11,12 @@ and hollow heap. AlgorithmAnalysis/Graphs/Cuts/NagamochiIbaraki.lean contains
 the cut programs. The adaptations concern dependencies, module interfaces,
 Lean syntax, library lemmas and explicit heap cost constants.
 
+AlgorithmAnalysis/RAM/Rename.lean is modified from the Lean formalization of
+Goldberg (1984), maintained by The-Anh Vu-Le.
+https://github.com/formal-network-science/lean4-goldberg1984
+Revision 6eb691aaa6234fd0042287aaa802cf5353f37be1
+Apache License 2.0 (see LICENSE).
+
 AlgorithmAnalysis/Graphs/Forests/Prim/Program.lean and
 AlgorithmAnalysis/Graphs/PriorityScan/Program.lean adapt the CAPFOREST
 logarithmic budget argument. Palomar/Applications/Challenge.lean contains

@@ -167,7 +167,9 @@ import all AlgorithmAnalysis.Profile.Tests.Single
 import all AlgorithmAnalysis.Profile.Work
 import all AlgorithmAnalysis.RAM
 import all AlgorithmAnalysis.RAM.Charges
+import all AlgorithmAnalysis.RAM.Compose
 import all AlgorithmAnalysis.RAM.Dual
+import all AlgorithmAnalysis.RAM.Fragment
 import all AlgorithmAnalysis.RAM.HollowHeap
 import all AlgorithmAnalysis.RAM.HollowHeap.DeleteMax
 import all AlgorithmAnalysis.RAM.HollowHeap.Heap
@@ -180,6 +182,7 @@ import all AlgorithmAnalysis.RAM.Logic
 import all AlgorithmAnalysis.RAM.Loops
 import all AlgorithmAnalysis.RAM.Model
 import all AlgorithmAnalysis.RAM.Notation
+import all AlgorithmAnalysis.RAM.Rename
 import all AlgorithmAnalysis.Sequences
 import all AlgorithmAnalysis.Sequences.Boundary
 import all AlgorithmAnalysis.Sequences.Coding
