@@ -18,7 +18,8 @@
 \newcommand{\wpb}{\operatorname{wp}}
 \newcommand{\Runs}{\operatorname{Runs}}
 \newcommand{\logf}[1]{\lfloor\log_2 #1\rfloor}
-\newcommand{\src}[1]{\par\smallskip{\raggedright\noindent\footnotesize
+\newcommand{\src}[1]{\par\nobreak\smallskip\nobreak
+  {\raggedright\noindent\interlinepenalty=10000 \footnotesize
   \textit{Lean.} \texttt{#1}\par}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
 \newcommand{\gith}[3]{\href{https://github.com/#1/tree/#2}{\texttt{#3}}}

@@ -7,12 +7,16 @@ public import AlgorithmAnalysis.Core.Permute
 public import AlgorithmAnalysis.Core.Constraints
 public import AlgorithmAnalysis.Core.Complexity
 public import AlgorithmAnalysis.Core.Ledger
+public import AlgorithmAnalysis.Core.History
+public import AlgorithmAnalysis.Core.Minimize
 
 /-!
 # Cost and correctness without a prescribed input representation
 
 `Measured` and `Joint` attach event counts to results. `Divide` checks
 ranked recursion and `Measured.layers` checks a table recurrence.
+`Measured.fill` permits lookups in any earlier cell. `Minimize.run`
+charges trials and relates the best feasible candidate to the output.
 `Permute` and `Assign` search permutations and finite domain assignments.
 `Measured.cheaper` chooses between budgets for the same postcondition.
 `Boundary.priced` optimizes with a measured decision procedure.

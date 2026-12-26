@@ -10,6 +10,7 @@ Use this library when the claim you need includes a **guarantee for arbitrary in
 | A new recursive function | One answer and a count of comparisons, visits or calls | [`Measured`](../AlgorithmAnalysis/Core/Cost.lean) and [early exit](../examples/EarlyExit.lean) |
 | Several types of work | Costs that can be repriced independently | [`Joint`](../AlgorithmAnalysis/Core/Joint.lean) and [filtering](../examples/TwoCosts.lean) |
 | Different algorithms giving the same answer | A choice with a predictable budget | [`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) and [preprocessing](../examples/Preprocessing.lean) |
+| A set of possible decisions at each step | A best feasible plan and the cost of finding it | [Table entries and candidates](#use-earlier-entries-to-find-an-optimum) and [planning](../examples/Planning.lean) |
 | A representation with deferred work | A bound on the whole sequence of updates | [Potential and simulation rules](../AlgorithmAnalysis/Core/Ledger.lean) |
 | Multiple possible executions or alternative limits | An exact set of maximal costs | [`Profile`](../AlgorithmAnalysis/Profile.lean) and [budgets](../examples/Budgets.lean) |
 | A graph | Reachability, paths or a weighted scan | [Edge-list example](../examples/Reachability.lean) and [representations](layout.md#choosing-a-representation) |
@@ -46,7 +47,7 @@ For a published revision, replace `path` with `git = "https://github.com/vltanh/
 | `AlgorithmAnalysis.Graphs` | Work with traversal, paths, forests, cuts and matchings. |
 | `AlgorithmAnalysis.Sequences` | Search, sort, compare strategies and process strings. |
 | `AlgorithmAnalysis.Structures` | Use queues, counters, trees, heaps and prefix codes. |
-| `AlgorithmAnalysis.Dynamic` | Solve sequence alignment, packing and scheduling problems. |
+| `AlgorithmAnalysis.Dynamic` | Compute table entries, optimize cuts and matrix chains, align sequences, pack items and schedule jobs. |
 | `AlgorithmAnalysis.Profile` | Compare sets of costs, optimize prices or classify finite systems. |
 | `AlgorithmAnalysis.Core` | Import the general rules, budget comparison and finite-state analysis without graph algorithms. |
 | `AlgorithmAnalysis.Graphs.Rules` | Import the core and the graph-specific rules. |
@@ -237,6 +238,8 @@ example : Verifies Filter.atTop visit (fun n answer => answer = n) id := by
 | --- | --- | --- |
 | [Ranked recursion](../AlgorithmAnalysis/Core/Divide.lean) | Prove that each child decreases the rank. Bound construction and joining using the child postconditions. | [Mergesort and quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean) |
 | [A table of layers](../AlgorithmAnalysis/Core/Tabulate.lean) | Establish the base row and one step from any correct previous row. The cost sums over the charged cells. | [Pascal’s triangle](../examples/Layers.lean) |
+| [Tables with earlier entries](../AlgorithmAnalysis/Core/History.lean) | Given the invariant at all smaller indices, prove it and the charge at the next index. | [Matrix chains](../AlgorithmAnalysis/Dynamic/MatrixChain.lean) |
+| [Minimizing a score](../AlgorithmAnalysis/Core/Minimize.lean) | Prove each candidate feasible and show how to match or improve an arbitrary feasible solution. | [Exact change and cutting](../examples/Planning.lean) |
 | [Repeated interval queries](../AlgorithmAnalysis/Structures/RangeIndex.lean) | Define associative summaries with an identity. Prove that the product of encoded entries has the meaning you need. | [Maximum subarray with updates](../examples/Intervals.lean) |
 | [Suffix tables](../AlgorithmAnalysis/Dynamic/Grid.lean) | Prove the empty boundaries and a cell rule depending on adjacent suffixes. | [Alignment, LCS and SCS](../AlgorithmAnalysis/Dynamic/Grid.lean) |
 | [Permutations](../AlgorithmAnalysis/Core/Permute.lean) | Give state updates for each candidate and a terminal predicate. | [Hamiltonian paths and cycles](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean) |
@@ -254,6 +257,36 @@ Suppose you know how to update a row but do not want to write a traversal or a s
 4. Use `Measured.layers_uniform` for an exact charge of `c` per cell, giving `k * (w * c)` after `k` layers. For a varying upper bound, use `Measured.layers_spec`. For the actual sum of costs use `Measured.layers_cost`.
 
 In the [runnable example](../examples/Layers.lean), `P j i x` says `x = Nat.choose j (i.val+1)`. The leading coefficient one is implicit. To compute a row prefix, apply [`row_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean). To get a single coefficient use `single_spec`. Here the cost is an equality, so it is possible to prove precisely how much work is saved.
+
+### Use earlier entries to find an optimum
+
+Suppose a customer needs a shipment of exact size `n`. You can reuse packages in a list of `(capacity, fee)` pairs. To try a package of capacity `w`, look up the cheapest way to fill the remaining `n-w`. Any earlier size might be needed, so keeping just the previous answer would lose information.
+
+If that is your problem, you can specialize [`Cutting.solve`](../AlgorithmAnalysis/Dynamic/Cutting.lean) directly. Use the first component as a natural width and the second as a signed price. A successful result has the minimum possible sum of fees. The theorem below proves a bound on that sum from **any** competing shipment, even if the optimum is unknown.
+
+```lean
+import AlgorithmAnalysis.Dynamic.Cutting
+
+open AlgorithmAnalysis.Cutting
+
+example (packages : List (Nat × Int)) (n : Nat)
+    (chosen other : List (Nat × Int))
+    (found : (solve Prod.fst Prod.snd packages n).value = some chosen)
+    (fits : Fits Prod.fst packages n other) :
+    total Prod.snd chosen ≤ total Prod.snd other :=
+  (solve_spec Prod.fst Prod.snd packages n).2.le found fits
+```
+
+The first part of `solve_spec` gives `n * packages.length` trials. The second part, `Minimize.Optimal`, supplies `.sound` to check the chosen shipment, `.le` to compare it with a competitor, and `.none_iff` to characterize failure. See [the worked example](../examples/README.md#find-an-optimum-and-count-the-trials) for concrete inputs.
+
+For a different recurrence, reuse the rules that prove this result.
+
+1. Give [`Measured.fill`](../AlgorithmAnalysis/Core/History.lean) a step at index `k`. It receives a vector of length `k`. A lookup needs a proof that the requested index is strictly smaller than `k`.
+2. Define `P k x` to describe a valid answer. Under `Measured.Entries P prior`, prove that the step establishes `P` and costs `budget k`. Use `fill_exact` to get the sum of these charges and the invariant at every position. Use `fill_spec` for upper bounds.
+3. If a step considers alternatives, let [`Minimize.run`](../AlgorithmAnalysis/Core/Minimize.lean) score each successful candidate. A trial also counts when a choice returns `none`. The theorem `run_spec` establishes optimality among the actual candidates.
+4. Use `Optimal.transfer` to justify the restricted search. Show that its candidates are legal. Given any feasible solution, show how to construct a candidate with no larger score. For the shipment, keep its first package and replace the rest by the optimum already stored for the remaining size.
+
+[Matrix chains](../AlgorithmAnalysis/Dynamic/MatrixChain.lean) use the same rules. One vector entry contains all answers for a fixed interval length. Keep the root split of a competing tree and replace both subtrees by their stored optima. This preserves dimensions and can only decrease the number of scalar multiplications.
 
 ## Compare possible runs with alternative budgets
 

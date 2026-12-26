@@ -48,6 +48,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Disjoint sets](#disjoint-sets)
 * **[Optimization and constraint solving](#optimization-and-constraint-solving)**
   * [Binomial coefficients](#binomial-coefficients)
+  * [Exact change and cutting](#exact-change-and-cutting)
+  * [Matrix chains](#matrix-chains)
   * [Packing and partition](#packing-and-partition)
   * [Scheduling intervals](#scheduling-intervals)
   * [Backtracking](#backtracking)
@@ -381,6 +383,20 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Pascal row prefix](../AlgorithmAnalysis/Dynamic/Pascal.lean#L58)<br>[`Pascal.row`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L25)<br>[`Pascal.advance`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L21) | Fill the first $w$ positive columns of Pascal's triangle in $nw$ additions. For one coefficient use symmetry to take $w=\min(k,n-k)$ when $k\le n$. | [`Pascal.row_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L37)<br>[`Pascal.byRows_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L61) |
 | [Pascal dependency rectangle](../AlgorithmAnalysis/Dynamic/Pascal.lean#L89) | Compute a coefficient in $k(n-k)$ additions for $k\le n$, saving $\min(k,n-k)^2$ additions. Return zero without filling cells if $k>n$. | [`Pascal.grid_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L77)<br>[`Pascal.single_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L94)<br>[`Pascal.savings`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L104) |
 
+### Exact change and cutting
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Minimum cost exact fill](../AlgorithmAnalysis/Dynamic/Cutting.lean#L115) | Reuse positive-width pieces to fill $n$ exactly at minimum total signed price. For a list of length $m$, try $nm$ entries, including rejected ones. | [`Cutting.solve_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L118)<br>[`Cutting.no_fill_iff`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L134) |
+| [Coin change](../AlgorithmAnalysis/Dynamic/Cutting.lean#L139) | Return a shortest list of positive denominations with the required sum, or certify infeasibility. The charge counts every denomination at each positive target. | [`Cutting.change_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L149) |
+| [Rod cutting](../AlgorithmAnalysis/Dynamic/Cutting.lean#L160) | Maximize signed revenue with no waste. Repeated cuts of a listed length are allowed. Missing lengths can make the problem infeasible. | [`Cutting.rod_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L172)<br>[`Cutting.rod_none`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L184) |
+
+### Matrix chains
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Matrix-chain multiplication order](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L219)<br>[`MatrixChain.solve`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L190)<br>[`MatrixChain.step`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L84) | Minimize scalar multiplications among order-preserving parenthesizations. Planning a chain of $n$ matrices takes $(n^3-n)/6$ split trials. The empty chain has no plan. | [`MatrixChain.optimize_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L223)<br>[`MatrixChain.solve_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L193)<br>[`MatrixChain.trials_exact`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L179) |
+
 ### Packing and partition
 
 | Algorithm and source | Correctness and cost | Proof or certificate |
@@ -418,6 +434,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Choosing by cost bound](../AlgorithmAnalysis/Core/Choice.lean#L17) | Execute a branch with the smaller budget. Both branches must satisfy the same result specification in the same cost unit. | [`Measured.cheaper_spec`](../AlgorithmAnalysis/Core/Choice.lean#L20) |
 | [Divide and conquer](../AlgorithmAnalysis/Core/Divide.lean#L26) | Ranked recursion with terminal, single-call and split cases. Prove a postcondition and cost recurrence together. | [`Divide.solve_spec`](../AlgorithmAnalysis/Core/Divide.lean#L69)<br>[`Divide.solve_rel`](../AlgorithmAnalysis/Core/Divide.lean#L50) |
 | [Layered dynamic programming](../AlgorithmAnalysis/Core/Tabulate.lean#L38) | Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant. | [`Measured.layers_spec`](../AlgorithmAnalysis/Core/Tabulate.lean#L59)<br>[`Measured.layers_cost`](../AlgorithmAnalysis/Core/Tabulate.lean#L52)<br>[`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean#L72) |
+| [Tables with earlier entries](../AlgorithmAnalysis/Core/History.lean#L17) | Read any earlier entries of a growing vector. A local invariant and an additive relation give a whole-table guarantee and a sum of charges. | [`Measured.fill_spec`](../AlgorithmAnalysis/Core/History.lean#L66)<br>[`Measured.fill_exact`](../AlgorithmAnalysis/Core/History.lean#L59)<br>[`Measured.fill_rel`](../AlgorithmAnalysis/Core/History.lean#L44) |
+| [Minimum feasible candidate](../AlgorithmAnalysis/Core/Minimize.lean#L25) | Try each alternative once. To prove global optimality it suffices that the candidates are feasible and can match or improve every feasible solution. | [`Minimize.run_spec`](../AlgorithmAnalysis/Core/Minimize.lean#L93)<br>[`Minimize.Optimal.transfer`](../AlgorithmAnalysis/Core/Minimize.lean#L60)<br>[`Minimize.Optimal.le`](../AlgorithmAnalysis/Core/Minimize.lean#L40)<br>[`Minimize.Optimal.none_iff`](../AlgorithmAnalysis/Core/Minimize.lean#L46) |
 | [Suffix grid](../AlgorithmAnalysis/Dynamic/Grid.lean#L34) | A rectangular recurrence uses the horizontal, vertical and diagonal suffix values. One charge per interior cell. | [`Grid.solve_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L70) |
 | [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L25) | Optimize via a monotone decision oracle, accounting separately for calls and their internal work. | [`Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L59)<br>[`Boundary.minimum`](../AlgorithmAnalysis/Core/Parametric.lean#L69) |
 

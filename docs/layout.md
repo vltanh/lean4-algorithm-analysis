@@ -7,6 +7,7 @@
 * [`AlgorithmAnalysis.Core`](../AlgorithmAnalysis/Core.lean) exports rules for proving results and costs independently of any algorithm or input representation.
   * [`Cost`](../AlgorithmAnalysis/Core/Cost.lean), [`Choice`](../AlgorithmAnalysis/Core/Choice.lean) and [`Joint`](../AlgorithmAnalysis/Core/Joint.lean) compose costs, choose between proved budgets and retain separate counters.
   * [`Divide`](../AlgorithmAnalysis/Core/Divide.lean), [`Tabulate`](../AlgorithmAnalysis/Core/Tabulate.lean), [`Ledger`](../AlgorithmAnalysis/Core/Ledger.lean) and [`Complexity`](../AlgorithmAnalysis/Core/Complexity.lean) support recurrences, potentials and asymptotics.
+  * [`History`](../AlgorithmAnalysis/Core/History.lean) gives a step access to all earlier entries in a table. [`Minimize`](../AlgorithmAnalysis/Core/Minimize.lean) chooses a minimum among feasible candidates and counts trials.
   * [`AlgorithmAnalysis.Profile`](../AlgorithmAnalysis/Profile.lean) covers alternative outcomes, scalar tests, least prices and finite systems. [`Optimize`](../AlgorithmAnalysis/Profile/Optimize.lean) exports the optimizer for test budgets and price ceilings.
   * [`Permute`](../AlgorithmAnalysis/Core/Permute.lean) and [`Constraints`](../AlgorithmAnalysis/Core/Constraints.lean) support exhaustive search with verified pruning.
 * [`AlgorithmAnalysis.Graphs.Rules`](../AlgorithmAnalysis/Graphs/Rules.lean) combines the core with graph rules, including [edge-list queries](../AlgorithmAnalysis/Graphs/Rules/EdgeList.lean), [label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean) and [RAM scans](../AlgorithmAnalysis/Graphs/Rules/Heap.lean).
@@ -23,9 +24,9 @@
 | Flow and cut certificates | [Flow](../AlgorithmAnalysis/Graphs/Flow/) covers residual levels, shortest augmentation, candidate generators and pair cuts. |
 | Matchings and covers | [Matching](../AlgorithmAnalysis/Graphs/Matching/) covers alternating paths, greedy packing, vertex covers, odd sets and assignment duality. |
 | Logical constraints and tours | [Applications](../AlgorithmAnalysis/Graphs/Applications/) covers coloring, implication models, embeddings, trails, Hamiltonian search and total wrappers. [Square](../AlgorithmAnalysis/Profile/Square.lean) applies the price theory to a finite box. |
-| Sequences and strings | [Sequences](../AlgorithmAnalysis/Sequences/) covers boundary search, repeated queries, sorting, selection, subsequences and pattern matching. |
-| Data structures | [Structures](../AlgorithmAnalysis/Structures/) covers queues, counters, trees, heaps and coding. [Disjoint](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean) treats union and find. |
-| Dynamic programming and scheduling | [Dynamic](../AlgorithmAnalysis/Dynamic/) covers suffix tables, alignments, packing, partitions and interval selection. |
+| Sequences and strings | [Sequences](../AlgorithmAnalysis/Sequences/) covers boundary search, repeated queries, sorting, selection, subsequences, maximum subarrays and pattern matching. |
+| Data structures | [Structures](../AlgorithmAnalysis/Structures/) covers queues, counters, trees, interval queries with updates, heaps and coding. [Disjoint](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean) treats union and find. |
+| Dynamic programming and scheduling | [Dynamic](../AlgorithmAnalysis/Dynamic/) covers binomial coefficients, suffix tables, alignments, exact change, rod cutting, matrix chains, packing, partitions and interval selection. |
 | Real RAM | [Engine](../AlgorithmAnalysis/Graphs/Engine/) covers priority scans, Dijkstra, seed propagation and Stoer–Wagner. [Prim](../AlgorithmAnalysis/Graphs/Prim/) covers maximum forests, operation charges and cut certificate repair. [Nagamochi1992](../AlgorithmAnalysis/Nagamochi1992/) supplies the adapted machine, heap, linked lists and cut programs. See [NOTICE](../NOTICE). |
 
 ## Choosing a representation

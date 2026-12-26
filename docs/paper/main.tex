@@ -32,7 +32,8 @@
 \newcommand{\digit}{\mathcal D}
 \newcommand{\grid}{B}
 \newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\src}[1]{\par\smallskip{\raggedright\noindent
+\newcommand{\src}[1]{\par\nobreak\smallskip\nobreak
+  {\raggedright\noindent\interlinepenalty=10000
   \footnotesize\textit{Lean.} #1\par}}
 \definecolor{inkblue}{HTML}{16466F}
 \definecolor{redbrown}{HTML}{963E25}

@@ -66,3 +66,14 @@ recurrence to a memoized computation. The table rules used here ask
 for the dependency order explicitly. The result and the charge follow
 from local cell obligations, so the same recurrence shape can return
 a witness, a number or a pair of the two.
+For rod cutting, CLRS-Lean~\cite{clrslean} counts $n(n+1)/2$
+first cuts by allowing every length from $1$ to the current target.
+Proposition~\ref{prop:exactfill} tries the supplied stock list at
+each target, whether or not each piece fits. For matrix chains,
+the \href{https://tanktechnology.github.io/CLRS-Lean/CLRSLean/FourthEdition/Chapter_14/Section_14_2_Matrix_Chain_Multiplication/Execution/}{CLRS-Lean execution}
+stores an optimal cost and split at each interval. Its
+\code{execute\_candidateVisits} gives the sum in
+Proposition~\ref{prop:matrixchain} with $n=N+1$ matrices.
+The table here stores the tree and work together. A common proof
+of optimality for restricted choices applies to both recurrences.
+The charges count trials, excluding table access and arithmetic.

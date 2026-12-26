@@ -75,6 +75,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Divide.solve_rel`](../AlgorithmAnalysis/Core/Divide.lean#L50)
 * [`AlgorithmAnalysis.Divide.solve_spec`](../AlgorithmAnalysis/Core/Divide.lean#L69)
 
+## [`AlgorithmAnalysis.Core.History`](../AlgorithmAnalysis/Core/History.lean)
+
+* [`AlgorithmAnalysis.Measured.Entries.push`](../AlgorithmAnalysis/Core/History.lean#L29)
+* [`AlgorithmAnalysis.Measured.fill_rel`](../AlgorithmAnalysis/Core/History.lean#L44)
+* [`AlgorithmAnalysis.Measured.fill_exact`](../AlgorithmAnalysis/Core/History.lean#L59)
+* [`AlgorithmAnalysis.Measured.fill_spec`](../AlgorithmAnalysis/Core/History.lean#L66)
+
 ## [`AlgorithmAnalysis.Core.Joint`](../AlgorithmAnalysis/Core/Joint.lean)
 
 * [`AlgorithmAnalysis.Joint.instLawfulMonad`](../AlgorithmAnalysis/Core/Joint.lean#L47)
@@ -99,6 +106,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Measured.simulate_exact_list`](../AlgorithmAnalysis/Core/Ledger.lean#L38)
 * [`AlgorithmAnalysis.Measured.simulate_bound`](../AlgorithmAnalysis/Core/Ledger.lean#L51)
 * [`AlgorithmAnalysis.Measured.simulate_bound_list`](../AlgorithmAnalysis/Core/Ledger.lean#L67)
+
+## [`AlgorithmAnalysis.Core.Minimize`](../AlgorithmAnalysis/Core/Minimize.lean)
+
+* [`AlgorithmAnalysis.Minimize.Optimal.sound`](../AlgorithmAnalysis/Core/Minimize.lean#L35)
+* [`AlgorithmAnalysis.Minimize.Optimal.least`](../AlgorithmAnalysis/Core/Minimize.lean#L36)
+* [`AlgorithmAnalysis.Minimize.Optimal.le`](../AlgorithmAnalysis/Core/Minimize.lean#L40)
+* [`AlgorithmAnalysis.Minimize.Optimal.none_iff`](../AlgorithmAnalysis/Core/Minimize.lean#L46)
+* [`AlgorithmAnalysis.Minimize.Optimal.transfer`](../AlgorithmAnalysis/Core/Minimize.lean#L60)
+* [`AlgorithmAnalysis.Minimize.better_spec`](../AlgorithmAnalysis/Core/Minimize.lean#L71)
+* [`AlgorithmAnalysis.Minimize.run_spec`](../AlgorithmAnalysis/Core/Minimize.lean#L93)
 
 ## [`AlgorithmAnalysis.Core.Parametric`](../AlgorithmAnalysis/Core/Parametric.lean)
 
@@ -146,6 +163,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Boundary.Tree.capacity`](../AlgorithmAnalysis/Core/Threshold.lean#L156)
 * [`AlgorithmAnalysis.Boundary.optimal`](../AlgorithmAnalysis/Core/Threshold.lean#L189)
 
+## [`AlgorithmAnalysis.Dynamic.Cutting`](../AlgorithmAnalysis/Dynamic/Cutting.lean)
+
+* [`AlgorithmAnalysis.Cutting.cell_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L104)
+* [`AlgorithmAnalysis.Cutting.solve_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L118)
+* [`AlgorithmAnalysis.Cutting.no_fill_iff`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L134)
+* [`AlgorithmAnalysis.Cutting.change_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L149)
+* [`AlgorithmAnalysis.Cutting.rod_spec`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L172)
+* [`AlgorithmAnalysis.Cutting.rod_none`](../AlgorithmAnalysis/Dynamic/Cutting.lean#L184)
+
 ## [`AlgorithmAnalysis.Dynamic.Grid`](../AlgorithmAnalysis/Dynamic/Grid.lean)
 
 * [`AlgorithmAnalysis.Grid.solve_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L70)
@@ -170,6 +196,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Grid.Align.of_sublist`](../AlgorithmAnalysis/Dynamic/Grid.lean#L412)
 * [`AlgorithmAnalysis.Grid.edit_sublist_iff`](../AlgorithmAnalysis/Dynamic/Grid.lean#L423)
 * [`AlgorithmAnalysis.Grid.edit_lcs`](../AlgorithmAnalysis/Dynamic/Grid.lean#L438)
+
+## [`AlgorithmAnalysis.Dynamic.MatrixChain`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean)
+
+* [`AlgorithmAnalysis.MatrixChain.Valid.pos`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L44)
+* [`AlgorithmAnalysis.MatrixChain.Valid.one`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L49)
+* [`AlgorithmAnalysis.MatrixChain.Valid.parts`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L54)
+* [`AlgorithmAnalysis.MatrixChain.exists_plan`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L62)
+* [`AlgorithmAnalysis.MatrixChain.previous`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L93)
+* [`AlgorithmAnalysis.MatrixChain.cell_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L128)
+* [`AlgorithmAnalysis.MatrixChain.step_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L147)
+* [`AlgorithmAnalysis.MatrixChain.trials_succ`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L160)
+* [`AlgorithmAnalysis.MatrixChain.trials_exact`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L179)
+* [`AlgorithmAnalysis.MatrixChain.solve_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L193)
+* [`AlgorithmAnalysis.MatrixChain.solve_none`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L210)
+* [`AlgorithmAnalysis.MatrixChain.optimize_spec`](../AlgorithmAnalysis/Dynamic/MatrixChain.lean#L223)
 
 ## [`AlgorithmAnalysis.Dynamic.Packing`](../AlgorithmAnalysis/Dynamic/Packing.lean)
 

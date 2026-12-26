@@ -3,6 +3,7 @@ import argparse
 from collections import defaultdict
 from functools import cache
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -152,10 +153,16 @@ def source_length(path):
     return len(text(path).splitlines())
 
 
+def markdown_pages():
+    for folder, dirs, files in os.walk(ROOT):
+        dirs[:] = sorted(set(dirs) - {".git", ".lake", "upstream-check", "notes", ".vscode"})
+        for name in sorted(files):
+            if name.lower().endswith(".md") and name != "CLAUDE.md":
+                yield Path(folder) / name
+
+
 def check_links():
-    pages = [*ROOT.glob("*.md"), *(ROOT / "docs").rglob("*.md"),
-             *(ROOT / "examples").rglob("*.md"), *(ROOT / "AlgorithmAnalysis").rglob("*.md")]
-    for page in pages:
+    for page in markdown_pages():
         for target in re.findall(r"\]\(([^)\s]+)\)", text(page)):
             if "://" in target or target.startswith("mailto:"):
                 continue
@@ -176,9 +183,11 @@ def check_links():
 
 
 def check_examples():
-    for page in ("README.md", "docs/analysis.md"):
+    for path in markdown_pages():
+        page = path.relative_to(ROOT).as_posix()
         examples = re.findall(r"^```lean\n(.+?)^```", text(page), re.M | re.S)
-        require(examples, f"No Lean example in {page}")
+        if page in ("README.md", "docs/analysis.md"):
+            require(examples, f"No Lean example in {page}")
         for i, code in enumerate(examples, start=1):
             print(f"Checking {page} snippet {i}", flush=True)
             subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", "--stdin"],

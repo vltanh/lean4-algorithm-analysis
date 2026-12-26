@@ -82,6 +82,96 @@ admits an insertion-only alignment of cost $n-m$.
 edit\_spec, Align.compose, edit\_zero\_iff, edit\_symm, edit\_triangle,
 edit\_sublist\_iff, edit\_lcs}
 
+\subsection{Using a table of earlier answers}\label{ss:history}
+Several optimizations can use any strictly smaller subproblem.
+At index $k$, a step receives the vector $(x_0,\ldots,x_{k-1})$
+of earlier answers. Fix a predicate $P(k,x)$ and a budget $b(k)$.
+Suppose that whenever $P(i,x_i)$ holds at every $i<k$, the step
+returns an $x_k$ satisfying $P(k,x_k)$ at charge $b(k)$. Then
+every entry of the table of length $n$ satisfies its predicate,
+and the charge is $\sum_{k<n} b(k)$. Indeed, appending the new
+answer preserves all earlier entries and adds exactly the last
+summand. The same induction works for a bound in place of an
+equality, or any relation on charges containing $(0,0)$ and closed
+under componentwise addition.
+
+A step can minimize a score over a list of trials, each of which
+may fail to yield a candidate. Take the least score among the
+successful trials, breaking ties by their order in the list.
+Charge once for each trial, including failures. The restricted
+search gives a global optimum if every candidate is feasible and
+each feasible solution has a candidate of no greater score.
+Under these hypotheses the absence of a candidate is equivalent
+to infeasibility. This follows by comparing a feasible solution
+first with its candidate and then with the least candidate.
+\src{Measured.fill\_rel, fill\_exact, fill\_spec, Minimize.run\_spec,
+Optimal.transfer, Optimal.le, Optimal.none\_iff}
+
+\subsection{Making change and cutting rods}
+Let $S$ be a list of $m$ pieces. A piece $x$ has natural width
+$w(x)$ and integer price $p(x)$. A feasible plan for $n$ is a
+list of pieces from $S$ of positive widths summing to $n$.
+Repetition is allowed.
+
+\begin{prop}\label{prop:exactfill}
+A table with $nm$ trials returns a feasible plan of least total
+price, or reports that none exists. Unit prices give a minimum
+number of coins for exact change~\cite{coins}. Negating the selling
+prices gives a cutting of maximum revenue without waste~\cite{rod}.
+\end{prop}
+\begin{proof}
+At width zero, the empty list is the only feasible plan. At each
+positive width $k$, try each listed piece. For $0<w(x)\le k$, if
+the entry at $k-w(x)$ contains a plan, prepend $x$ and add $p(x)$
+to the stored price. All other trials fail. Each candidate fits.
+For any feasible plan, keep its first piece and replace the tail
+by the stored optimum for the remaining width. This cannot
+increase the total, even when the first price is negative.
+The table rule proves the result, charging $m$ for each positive
+width, including repeated and unusable entries.
+\end{proof}
+For denominations $1,3,4$ the target $6$ is met by $3+3$. Starting
+with the largest coin would take a further two coins. The table
+uses $18$ trials. Its running count depends on the numeric target
+and is pseudopolynomial for binary inputs.
+\src{Cutting.cell\_spec, solve\_spec, no\_fill\_iff, change\_spec,
+rod\_spec, rod\_none}
+
+\subsection{Parenthesizing a matrix product}
+Let matrix $A_i$ have dimensions $d_i$ by $d_{i+1}$ for $0\le i<n$.
+A plan for an interval is a binary tree whose leaves are exactly
+its matrices in order. A leaf has work zero. Multiplying two
+subproducts adds the two work counts and the scalar multiplication
+count for the ordinary rectangular matrix product~\cite{tomescu}.
+
+\begin{prop}\label{prop:matrixchain}
+For $n>0$ the table returns a plan of least work and its work count.
+The empty chain has no plan. For every $n$ the number of split
+trials made while constructing the table is $(n^3-n)/6$.
+\end{prop}
+\begin{proof}
+Entry $k$ stores the plans for all intervals of length $k+1$.
+The first entry consists of leaves. For a longer interval $[i,j)$,
+each split $i<t<j$ uses the stored plans for $[i,t)$ and $[t,j)$
+and charges their product $d_i d_t d_j$ to the work of the plan.
+These shorter intervals occur in earlier entries. A competing
+tree has some such root split. Replacing its subtrees by the
+corresponding optima preserves the dimensions at the root and
+does not increase the work. This gives the required candidate.
+Every nonempty interval admits a plan by repeatedly splitting
+off its last matrix. The trial count is
+\[
+   \sum_{k=0}^{n-1}(n-k)k = \binom{n+1}{3},
+\]
+since each trial chooses precisely the three boundaries $i<t<j$
+from $0,\ldots,n$.
+\end{proof}
+Dimensions $(10,100,5,50)$ give work $7500$ for $(A_0A_1)A_2$
+and $75000$ for $A_0(A_1A_2)$. Planning costs four split trials.
+The table constructs the tree without multiplying any matrices.
+\src{MatrixChain.cell\_spec, step\_spec, solve\_spec, solve\_none,
+trials\_exact, optimize\_spec}
+
 \subsection{Capacity constraints}
 An item has a natural weight and a natural profit. Each occurrence
 may be taken at most once, even when it weighs zero. For the suffix

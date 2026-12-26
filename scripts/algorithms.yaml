@@ -674,6 +674,25 @@ Optimization and constraint solving:
       code: Pascal.single
       proof: [Pascal.grid_spec, Pascal.single_spec, Pascal.savings]
       scope: Compute a coefficient in $k(n-k)$ additions for $k\le n$, saving $\min(k,n-k)^2$ additions. Return zero without filling cells if $k>n$.
+  Exact change and cutting:
+    Minimum cost exact fill:
+      code: Cutting.solve
+      proof: [Cutting.solve_spec, Cutting.no_fill_iff]
+      scope: Reuse positive-width pieces to fill $n$ exactly at minimum total signed price. For a list of length $m$, try $nm$ entries, including rejected ones.
+    Coin change:
+      code: Cutting.change
+      proof: Cutting.change_spec
+      scope: Return a shortest list of positive denominations with the required sum, or certify infeasibility. The charge counts every denomination at each positive target.
+    Rod cutting:
+      code: Cutting.rod
+      proof: [Cutting.rod_spec, Cutting.rod_none]
+      scope: Maximize signed revenue with no waste. Repeated cuts of a listed length are allowed. Missing lengths can make the problem infeasible.
+  Matrix chains:
+    Matrix-chain multiplication order:
+      code: MatrixChain.optimize
+      related: [MatrixChain.solve, MatrixChain.step]
+      proof: [MatrixChain.optimize_spec, MatrixChain.solve_spec, MatrixChain.trials_exact]
+      scope: Minimize scalar multiplications among order-preserving parenthesizations. Planning a chain of $n$ matrices takes $(n^3-n)/6$ split trials. The empty chain has no plan.
   Packing and partition:
     "0/1 knapsack":
       code: Packing.pack
@@ -744,6 +763,14 @@ Reusable analysis:
       code: Measured.layers
       proof: [Measured.layers_spec, Measured.layers_cost, Measured.layers_uniform]
       scope: Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant.
+    Tables with earlier entries:
+      code: Measured.fill
+      proof: [Measured.fill_spec, Measured.fill_exact, Measured.fill_rel]
+      scope: Read any earlier entries of a growing vector. A local invariant and an additive relation give a whole-table guarantee and a sum of charges.
+    Minimum feasible candidate:
+      code: Minimize.run
+      proof: [Minimize.run_spec, Minimize.Optimal.transfer, Minimize.Optimal.le, Minimize.Optimal.none_iff]
+      scope: Try each alternative once. To prove global optimality it suffices that the candidates are feasible and can match or improve every feasible solution.
     Suffix grid:
       code: Grid.solve
       proof: Grid.solve_spec

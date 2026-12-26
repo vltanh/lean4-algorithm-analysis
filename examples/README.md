@@ -21,6 +21,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
+| How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
 | Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
 
 The sample guards pin down the printed cases. Add a fresh `#eval` to experiment without changing those assertions.
@@ -120,6 +121,25 @@ Suppose you need $\binom{10}{4}$. Pascal's rule adds two entries from the previo
 If only the last coefficient matters, represent an entry by the number of choices made and the number skipped. The entry at $(a,b)$ is $\binom{a+b}{a}$. Its neighbors $(a-1,b)$ and $(a,b-1)$ suffice and the boundaries equal one. Only $4\cdot6=24$ additions are needed. Compare the calls `byRows 10 4` and `single 10 4`. The count ignores storing the rows and the bit size of the coefficients.
 
 In [`Layers.lean`](Layers.lean), `cell` states what a single entry means. `all_columns` passes the base case and [`advance_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean) to [`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean). The rule supplies the induction and the exact count. `cheaper` uses the resulting savings formula for every interior coefficient.
+
+## Find an optimum and count the trials
+
+```bash
+lake env lean examples/Planning.lean
+```
+
+Suppose you need to make 6 using coins of value 1, 3 and 4. Starting with the largest coin leaves 2 to make with ones. [`change`](../AlgorithmAnalysis/Dynamic/Cutting.lean) finds `[3,3]`. It tries every denomination at each target from 1 through 6, so its charge is 18 trials. With `[0,4,6]` and target 5 it returns `none`. A zero denomination is tried but cannot be used.
+
+[`Planning.lean`](Planning.lean) shows how to use the result in your own proof. Give `at_most` the equation for a successful run and a feasible list of coins. It proves that your list is at least as long as the answer. For a failed run `impossible` rules out every feasible list.
+
+The same price list can describe two different decisions. For `[(1,1),(2,5),(3,8),(4,9)]`, require total length 4 and permit reuse.
+
+| Interpretation of a pair | Objective | Selected lengths | Value | Trials |
+| --- | --- | --- | --- | --- |
+| Length and selling price | Maximize revenue with `rod` | `[2,2]` | 10 | 16 |
+| Capacity and shipping fee | Minimize fees with `shipping` | `[1,1,1,1]` | 4 | 16 |
+
+For [matrix chains](../AlgorithmAnalysis/Dynamic/MatrixChain.lean), `[10,100,5,50]` describes matrices $A,B,C$ with adjacent dimensions. The left grouping $(AB)C$ costs $10\cdot100\cdot5+10\cdot5\cdot50=7500$ scalar multiplications. The right grouping $A(BC)$ costs $75000$. The result stores the better tree and 7500 in `.value`. Its `.cost` is 4 because each adjacent pair has a single split and the whole chain has two. The planner never multiplies matrices.
 
 ## Check alternative budgets
 
