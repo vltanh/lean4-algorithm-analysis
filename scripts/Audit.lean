@@ -141,6 +141,7 @@ import all AlgorithmAnalysis.Profile.Tariffs
 import all AlgorithmAnalysis.Sequences
 import all AlgorithmAnalysis.Sequences.Boundary
 import all AlgorithmAnalysis.Sequences.Frequency
+import all AlgorithmAnalysis.Sequences.MaxSegment
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern
 import all AlgorithmAnalysis.Sequences.Radix
@@ -150,6 +151,7 @@ import all AlgorithmAnalysis.Structures
 import all AlgorithmAnalysis.Structures.Huffman
 import all AlgorithmAnalysis.Structures.Leftist
 import all AlgorithmAnalysis.Structures.Queue
+import all AlgorithmAnalysis.Structures.RangeIndex
 import all AlgorithmAnalysis.Structures.SearchTree
 import all AlgorithmAnalysis.Structures.SegmentTree
 import all AlgorithmAnalysis.Structures.TwoQueue
@@ -327,6 +329,12 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Huffman.TwoQueue.sorted_sharp
 #print axioms AlgorithmAnalysis.Queue.worst_iff
 #print axioms AlgorithmAnalysis.SearchTree.balance_spec
+#print axioms AlgorithmAnalysis.RangeIndex.read_map
+#print axioms AlgorithmAnalysis.MaxSegment.kadane_spec
+#print axioms AlgorithmAnalysis.MaxSegment.nonempty_spec
+#print axioms AlgorithmAnalysis.MaxSegment.conventions
+#print axioms AlgorithmAnalysis.MaxSegment.query_spec
+#print axioms AlgorithmAnalysis.MaxSegment.replace_spec
 #print axioms AlgorithmAnalysis.SegmentTree.query_worst
 #print axioms AlgorithmAnalysis.Leftist.Heap.meld_sharp
 #print axioms AlgorithmAnalysis.Disjoint.Valid.compress_spec

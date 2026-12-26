@@ -141,6 +141,7 @@ import all AlgorithmAnalysis.Profile.Tariffs
 import all AlgorithmAnalysis.Sequences
 import all AlgorithmAnalysis.Sequences.Boundary
 import all AlgorithmAnalysis.Sequences.Frequency
+import all AlgorithmAnalysis.Sequences.MaxSegment
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern
 import all AlgorithmAnalysis.Sequences.Radix
@@ -150,6 +151,7 @@ import all AlgorithmAnalysis.Structures
 import all AlgorithmAnalysis.Structures.Huffman
 import all AlgorithmAnalysis.Structures.Leftist
 import all AlgorithmAnalysis.Structures.Queue
+import all AlgorithmAnalysis.Structures.RangeIndex
 import all AlgorithmAnalysis.Structures.SearchTree
 import all AlgorithmAnalysis.Structures.SegmentTree
 import all AlgorithmAnalysis.Structures.TwoQueue

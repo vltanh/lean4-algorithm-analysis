@@ -1969,6 +1969,22 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Frequency.cheaper_index`](../AlgorithmAnalysis/Sequences/Frequency.lean#L100)
 * [`AlgorithmAnalysis.Frequency.adaptive_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L112)
 
+## [`AlgorithmAnalysis.Sequences.MaxSegment`](../AlgorithmAnalysis/Sequences/MaxSegment.lean)
+
+* [`AlgorithmAnalysis.MaxSegment.Optimum.union`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L39)
+* [`AlgorithmAnalysis.MaxSegment.scan_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L68)
+* [`AlgorithmAnalysis.MaxSegment.kadane_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L81)
+* [`AlgorithmAnalysis.MaxSegment.nonempty_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L143)
+* [`AlgorithmAnalysis.MaxSegment.conventions`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L152)
+* [`AlgorithmAnalysis.MaxSegment.Block.ok`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L175)
+* [`AlgorithmAnalysis.MaxSegment.Block.ext`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L192)
+* [`AlgorithmAnalysis.MaxSegment.Block.step`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L219)
+* [`AlgorithmAnalysis.MaxSegment.Block.agrees`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L227)
+* [`AlgorithmAnalysis.MaxSegment.Block.best_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L237)
+* [`AlgorithmAnalysis.MaxSegment.build_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L264)
+* [`AlgorithmAnalysis.MaxSegment.query_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L270)
+* [`AlgorithmAnalysis.MaxSegment.replace_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L279)
+
 ## [`AlgorithmAnalysis.Sequences.Ordering`](../AlgorithmAnalysis/Sequences/Ordering.lean)
 
 * [`AlgorithmAnalysis.Ordering.partition_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L56)
@@ -2153,6 +2169,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.BinaryCounter.popcount_one`](../AlgorithmAnalysis/Structures/Queue.lean#L233)
 * [`AlgorithmAnalysis.BinaryCounter.from_zero_bound`](../AlgorithmAnalysis/Structures/Queue.lean#L263)
 * [`AlgorithmAnalysis.BinaryCounter.from_zero_sharp`](../AlgorithmAnalysis/Structures/Queue.lean#L269)
+
+## [`AlgorithmAnalysis.Structures.RangeIndex`](../AlgorithmAnalysis/Structures/RangeIndex.lean)
+
+* [`AlgorithmAnalysis.RangeIndex.build_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L43)
+* [`AlgorithmAnalysis.RangeIndex.Represents.query_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L58)
+* [`AlgorithmAnalysis.RangeIndex.Represents.set_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L66)
+* [`AlgorithmAnalysis.RangeIndex.read_map`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L88)
+* [`AlgorithmAnalysis.RangeIndex.update_map`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L94)
 
 ## [`AlgorithmAnalysis.Structures.SearchTree`](../AlgorithmAnalysis/Structures/SearchTree.lean)
 

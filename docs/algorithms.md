@@ -36,6 +36,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Sorting by digits](#sorting-by-digits)
   * [Selection and extrema](#selection-and-extrema)
 * **[Sequences and strings](#sequences-and-strings)**
+  * [Maximum subarray](#maximum-subarray)
   * [Subsequences and alignments](#subsequences-and-alignments)
   * [Pattern matching](#pattern-matching)
   * [Prefix coding](#prefix-coding)
@@ -291,6 +292,14 @@ A cost is measured in the indicated operations. A proof about the value alone le
 
 ## Sequences and strings
 
+### Maximum subarray
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Kadane with an empty segment](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L66)<br>[`MaxSegment.scan`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L58) | Maximum sum of a contiguous segment, allowing the empty one. Exactly $2n$ comparisons. | [`MaxSegment.kadane_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L81)<br>[`MaxSegment.scan_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L68) |
+| [Kadane with a required entry](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L139) | Return no answer on empty input and the best nonempty segment sum otherwise. Exactly $2\max(0,n-1)$ comparisons. | [`MaxSegment.nonempty_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L143)<br>[`MaxSegment.conventions`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L152) |
+| [Dynamic maximum subarray](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L252)<br>[`MaxSegment.build`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L248)<br>[`MaxSegment.replace`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L255)<br>[`MaxSegment.Block.join`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L185) | Answer arbitrary half-open intervals under point updates. Each answer equals a fresh scan allowing an empty segment. One comparison per item encoding and four per tree join. | [`MaxSegment.Block.agrees`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L227)<br>[`MaxSegment.build_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L264)<br>[`MaxSegment.query_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L270)<br>[`MaxSegment.replace_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L279) |
+
 ### Subsequences and alignments
 
 | Algorithm and source | Correctness and cost | Proof or certificate |
@@ -338,6 +347,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
 
 | Algorithm and source | Correctness and cost | Proof or certificate |
 | --- | --- | --- |
+| [Range products on a list](../AlgorithmAnalysis/Structures/RangeIndex.lean#L30)<br>[`RangeIndex.set`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L38)<br>[`RangeIndex.query`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L35) | Use the least power-of-two capacity. Queries clip to the list and updates outside it do nothing. The charge counts monoid products. | [`RangeIndex.build_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L43)<br>[`RangeIndex.Represents.set_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L66)<br>[`RangeIndex.Represents.query_spec`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L58)<br>[`RangeIndex.read_map`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L88)<br>[`RangeIndex.update_map`](../AlgorithmAnalysis/Structures/RangeIndex.lean#L94) |
 | [Segment tree construction](../AlgorithmAnalysis/Structures/SegmentTree.lean#L41) | Build a perfect tree over an arbitrary monoid using $n-1$ joins for $n$ leaves. | [`SegmentTree.build_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L80) |
 | [Point update](../AlgorithmAnalysis/Structures/SegmentTree.lean#L47) | Replace a value and repair stored products. One join per level for an in-range update and none out of range. | [`SegmentTree.set_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L95) |
 | [Range query](../AlgorithmAnalysis/Structures/SegmentTree.lean#L55) | Ordered product of a clipped half-open range. Sharp worst cost of $\max(0,2h-1)$ joins at height $h$. | [`SegmentTree.query_spec`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L206)<br>[`SegmentTree.query_worst`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L272)<br>[`SegmentTree.query_after_set`](../AlgorithmAnalysis/Structures/SegmentTree.lean#L281) |

@@ -19,6 +19,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
+| Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
 
@@ -88,6 +89,25 @@ In [`EarlyExit.lean`](EarlyExit.lean), the operation `Measured.tick Comparison (
 `many_spec` uses the single-query proof as an input to `Measured.batch_spec`. The bound for a batch of $q$ requests on $n$ entries is $qn$. `linear` shows how to state the single-query bound in Mathlib's asymptotic notation.
 
 In [`TwoCosts.lean`](TwoCosts.lean), filtering `[12, 4, 15, 8]` at threshold 10 yields `[12, 15]`. `Joint.tick` records four predicate tests and two output copies. At prices 1 and 5 the total is $4+10=14$. At prices 2 and 1 it is $8+2=10$. The proof `exact_cost` quantifies over all prices. Inspecting the separate counters also explains which part of a computation an optimization would have to reduce.
+
+## Query a changing sequence
+
+```bash
+lake env lean examples/Intervals.lean
+```
+
+For daily net changes `[-5,4,-3,6,-8,5]`, the best contiguous gain is 7, from `[4,-3,6]`. [`kadane`](../AlgorithmAnalysis/Sequences/MaxSegment.lean) allows the empty segment, so an entirely negative series gives zero. If a trading period must include a day, use `nonempty`. It returns `some (-1)` on `[-5,-4,-1]` and `none` on an empty list.
+
+| Operation on the sample | Best gain | Comparisons of sums |
+| --- | --- | --- |
+| Scan the whole list | 7 | 12 |
+| Build the index | Stored in the tree | 34 |
+| Query the original interval `[0,6)` | 7 | 8 |
+| Replace the entry at index 2 by 2 | Stored in the tree | 13 |
+| Query `[0,6)` after the correction | 12 | 8 |
+| Query `[2,5)` after the correction | 8 | 16 |
+
+Here a scan is cheaper for a single request. The shorter interval crosses a boundary and takes more work in the tree than the full query. For longer inputs the index guarantees a logarithmic comparison bound for every query or update after construction. In [`revise_spec`](Intervals.lean), the update proof supplies the input invariant for the query proof through `Measured.Ensures.bind`.
 
 ## Prove a table recurrence
 

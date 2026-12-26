@@ -237,6 +237,7 @@ example : Verifies Filter.atTop visit (fun n answer => answer = n) id := by
 | --- | --- | --- |
 | [Ranked recursion](../AlgorithmAnalysis/Core/Divide.lean) | Prove that each child decreases the rank. Bound construction and joining using the child postconditions. | [Mergesort and quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean) |
 | [A table of layers](../AlgorithmAnalysis/Core/Tabulate.lean) | Establish the base row and one step from any correct previous row. The cost sums over the charged cells. | [Pascal’s triangle](../examples/Layers.lean) |
+| [Repeated interval queries](../AlgorithmAnalysis/Structures/RangeIndex.lean) | Define associative summaries with an identity. Prove that the product of encoded entries has the meaning you need. | [Maximum subarray with updates](../examples/Intervals.lean) |
 | [Suffix tables](../AlgorithmAnalysis/Dynamic/Grid.lean) | Prove the empty boundaries and a cell rule depending on adjacent suffixes. | [Alignment, LCS and SCS](../AlgorithmAnalysis/Dynamic/Grid.lean) |
 | [Permutations](../AlgorithmAnalysis/Core/Permute.lean) | Give state updates for each candidate and a terminal predicate. | [Hamiltonian paths and cycles](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean) |
 | [Finite domains](../AlgorithmAnalysis/Core/Constraints.lean) | Show that pruning preserves every restriction of an accepted total map. | [Coloring, cliques, embeddings and queens](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean) |

@@ -1,4 +1,58 @@
-\section{Subsequences and pattern occurrences}\label{sec:patterns}
+\section{Segments, subsequences and pattern occurrences}\label{sec:patterns}
+
+\subsection{Maximum subarray}
+In a list of integers, a segment means a contiguous sublist.
+Allowing the empty segment gives a different answer on strictly
+negative inputs from requiring an entry~\cite{kadane}. Compute from
+right to left, maintaining the best prefix sum $P$ and segment
+sum $B$ for the processed suffix. When the empty segment is allowed
+start both at zero. On prepending $x$, set
+\[
+               P'=\max(0,x+P),\qquad B'=\max(P',B).
+\]
+When an entry is required, initialize both sums with the last item
+and use $P'=\max(x,x+P)$. An empty input then has no answer.
+
+\begin{prop}\label{prop:subarray}
+The scans give the indicated optima in $2n$ and $2(n-1)_+$ comparisons
+respectively. For nonempty inputs the former optimum equals the
+maximum of zero and the latter.
+\end{prop}
+\begin{proof}
+An admissible prefix is empty or starts with the head. When the
+empty prefix is forbidden, a prefix starting with the head can stop
+immediately or use a nonempty prefix of the tail. Every segment
+either starts at the head, lies wholly in the tail or is empty.
+These alternatives give the two updates. Each maximum compares two
+arguments. The last assertion follows by adjoining the empty segment
+to the candidates.
+\end{proof}
+
+To support changes to the list, encode a block by $(T,P,S,B)$,
+where $T$ is its total, $S$ the greatest suffix sum, and the empty
+segment is allowed~\cite{sleator}. Combine consecutive blocks $u,v$
+by the rule
+\[
+\begin{aligned}
+ T&=T_u+T_v, &P&=\max(P_u,T_u+P_v),\\
+ S&=\max(S_v,S_u+T_v), &B&=\max(B_u,B_v,S_u+P_v).
+\end{aligned}
+\]
+The inequalities $\max(0,T)\le P,S\le B$ are preserved and make
+$(0,0,0,0)$ an identity. Associativity follows by distributing
+addition over maxima. Combining a singleton on the left with any
+valid summary implements the displayed scan updates for $P,B$.
+Induction thus identifies the query result with a fresh scan.
+
+With $h=L(n)$, the segment tree of Proposition~\ref{prop:segment}
+uses $2^h$ leaves, padding on the right by the identity. Queries
+and replacements are restricted to the logical length $n$. Encoding
+$x$ computes $\max(0,x)$ once and shares it. A join costs four
+comparisons. Hence building costs $n+4(2^h-1)$ comparisons,
+an in-range replacement $1+4h$, and any interval query at most
+$4(2h-1)_+$. The units exclude index arithmetic and memory access.
+\src{MaxSegment.kadane\_spec, nonempty\_spec, conventions, Block.agrees,
+build\_spec, replace\_spec, query\_spec, RangeIndex.read\_map, update\_map}
 
 \subsection{Longest increasing subsequences}
 For every attainable positive length $j$, store the least possible

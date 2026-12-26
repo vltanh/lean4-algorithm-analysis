@@ -4,7 +4,7 @@
 
 * [General theory](#joint-costs-and-scalar-tests) covers execution budgets, prices, [finite systems](#certifying-successful-executions) and [rules for proving costs](#proving-a-cost-bound).
 * [Graph algorithms](#reachability-and-distances) cover [dependencies and connectivity](#dependencies-and-connectivity), [weighted paths](#weighted-paths), [spanning forests and cuts](#spanning-forests-and-cuts), [flow](#terminal-flow-and-cuts), [matching](#matching-and-covering) and [logic and trails](#coloring-logic-and-trails).
-* [Sequences](#search-sorting-and-selection), [strings](#strings-and-subsequences), [data structures](#data-structures-and-coding) and [optimization](#dynamic-programming-and-constraint-solving) illustrate comparisons, storage access, table cells and search tests.
+* [Sequences](#search-sorting-and-selection), [segments and strings](#strings-and-subsequences), [data structures](#data-structures-and-coding) and [optimization](#dynamic-programming-and-constraint-solving) illustrate comparisons, storage access, table cells and search tests.
 
 A **direct** proof applies to the output of the named algorithm. A **checker** proves a conditional claim about an accepted witness. A **total solver** either returns an accepted witness or computes an answer by another route. The tables identify both routes when a fallback exists. A blank cost claim means the proof is about the answer.
 
@@ -161,6 +161,10 @@ For list length $n$ set $L(n)=\lceil\log_2 n\rceil$ when $n>0$, $L(0)=0$, $P(n)=
 | [Quickselect, median and extrema](../AlgorithmAnalysis/Sequences/Selection.lean) | The selected key straddles the requested zero-based rank in the strict and weak counts, or the procedure fails for $k\ge n$. The cost on sorted input is $P(n)-P(\max(0,n-1-k))$. A paired scan computes both extremes in $\lfloor 3\max(0,n-1)/2\rfloor$ comparisons. |
 
 ## Strings and subsequences
+
+For contiguous segments [`MaxSegment.kadane`](../AlgorithmAnalysis/Sequences/MaxSegment.lean) returns the largest sum allowing the empty segment in exactly $2n$ comparisons. `nonempty` requires an entry, returns `none` for an empty list and uses $2\max(0,n-1)$ comparisons. Where a nonempty optimum exists, the first answer is its maximum with zero.
+
+Repeated subarray queries can use an [interval index](../AlgorithmAnalysis/Structures/RangeIndex.lean). At height $h=L(n)$, the [maximum subarray implementation](../AlgorithmAnalysis/Sequences/MaxSegment.lean) pays $n+4(2^h-1)$ key comparisons to build and $1+4h$ per in-range replacement. A half-open interval query uses at most $4\max(0,2h-1)$ comparisons and agrees with the empty-allowed scan on the clipped sublist. See the [price of each operation](../examples/README.md#query-a-changing-sequence).
 
 * [Knuth–Morris–Pratt](../AlgorithmAnalysis/Sequences/Pattern.lean) reports precisely the occurrences, including overlaps. For pattern length $m$ and text length $n$ the sharp maximum number of symbol comparisons for preprocessing and scanning together is zero at $m=0$, $n$ at $m=1$ and $2m-3+\max(0,2n-1)$ otherwise. [`Pattern.kmp_worst_attained`](../AlgorithmAnalysis/Sequences/Pattern.lean) constructs inputs attaining the bound on a ternary alphabet.
 * [Longest increasing subsequence](../AlgorithmAnalysis/Sequences/Subsequence.lean) computes the optimum length $k$ by keeping minimum tails. For $B(k)=\sum_{j=1}^k L(j)$ the probe count lies between $B(k)+n-k$ and $B(k)+(n-k)L(k+1)$. Both bounds are attained at each feasible pair of lengths.

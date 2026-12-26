@@ -513,6 +513,21 @@ Search and ordering:
       scope: Both extremes in one paired scan with an exact comparison count, including the empty case.
 
 Sequences and strings:
+  Maximum subarray:
+    Kadane with an empty segment:
+      related: [MaxSegment.scan]
+      code: MaxSegment.kadane
+      proof: [MaxSegment.kadane_spec, MaxSegment.scan_spec]
+      scope: Maximum sum of a contiguous segment, allowing the empty one. Exactly $2n$ comparisons.
+    Kadane with a required entry:
+      code: MaxSegment.nonempty
+      proof: [MaxSegment.nonempty_spec, MaxSegment.conventions]
+      scope: Return no answer on empty input and the best nonempty segment sum otherwise. Exactly $2\max(0,n-1)$ comparisons.
+    Dynamic maximum subarray:
+      code: MaxSegment.query
+      related: [MaxSegment.build, MaxSegment.replace, MaxSegment.Block.join]
+      proof: [MaxSegment.Block.agrees, MaxSegment.build_spec, MaxSegment.query_spec, MaxSegment.replace_spec]
+      scope: Answer arbitrary half-open intervals under point updates. Each answer equals a fresh scan allowing an empty segment. One comparison per item encoding and four per tree join.
   Subsequences and alignments:
     Longest increasing subsequence length:
       code: Subsequence.lis
@@ -588,6 +603,11 @@ Data structures:
       proof: [SearchTree.balance_spec, SearchTree.height_lower, SearchTree.rebalance]
       scope: Minimum height with the same inorder sequence. Exactly $n$ constructed nodes.
   Segment trees:
+    Range products on a list:
+      code: RangeIndex.build
+      related: [RangeIndex.set, RangeIndex.query]
+      proof: [RangeIndex.build_spec, RangeIndex.Represents.set_spec, RangeIndex.Represents.query_spec, RangeIndex.read_map, RangeIndex.update_map]
+      scope: Use the least power-of-two capacity. Queries clip to the list and updates outside it do nothing. The charge counts monoid products.
     Segment tree construction:
       code: SegmentTree.build
       proof: SegmentTree.build_spec
