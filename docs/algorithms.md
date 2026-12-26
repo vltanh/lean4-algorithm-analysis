@@ -46,6 +46,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Priority queues](#priority-queues)
   * [Disjoint sets](#disjoint-sets)
 * **[Optimization and constraint solving](#optimization-and-constraint-solving)**
+  * [Binomial coefficients](#binomial-coefficients)
   * [Packing and partition](#packing-and-partition)
   * [Scheduling intervals](#scheduling-intervals)
   * [Backtracking](#backtracking)
@@ -363,6 +364,13 @@ A cost is measured in the indicated operations. A proof about the value alone le
 
 ## Optimization and constraint solving
 
+### Binomial coefficients
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Pascal row prefix](../AlgorithmAnalysis/Dynamic/Pascal.lean#L58)<br>[`Pascal.row`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L25)<br>[`Pascal.advance`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L21) | Fill the first $w$ positive columns of Pascal's triangle in $nw$ additions. For one coefficient use symmetry to take $w=\min(k,n-k)$ when $k\le n$. | [`Pascal.row_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L37)<br>[`Pascal.byRows_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L61) |
+| [Pascal dependency rectangle](../AlgorithmAnalysis/Dynamic/Pascal.lean#L89) | Compute a coefficient in $k(n-k)$ additions for $k\le n$, saving $\min(k,n-k)^2$ additions. Return zero without filling cells if $k>n$. | [`Pascal.grid_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L77)<br>[`Pascal.single_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L94)<br>[`Pascal.savings`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L104) |
+
 ### Packing and partition
 
 | Algorithm and source | Correctness and cost | Proof or certificate |
@@ -399,7 +407,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Batch evaluation](../AlgorithmAnalysis/Core/Cost.lean#L118) | Keep results in input order and sum their individual charges. | [`Measured.batch_spec`](../AlgorithmAnalysis/Core/Cost.lean#L129)<br>[`Measured.batch_exact`](../AlgorithmAnalysis/Core/Cost.lean#L122)<br>[`Measured.batch_uniform`](../AlgorithmAnalysis/Core/Choice.lean#L29) |
 | [Choosing by cost bound](../AlgorithmAnalysis/Core/Choice.lean#L17) | Execute a branch with the smaller budget. Both branches must satisfy the same result specification in the same cost unit. | [`Measured.cheaper_spec`](../AlgorithmAnalysis/Core/Choice.lean#L20) |
 | [Divide and conquer](../AlgorithmAnalysis/Core/Divide.lean#L26) | Ranked recursion with terminal, single-call and split cases. Prove a postcondition and cost recurrence together. | [`Divide.solve_spec`](../AlgorithmAnalysis/Core/Divide.lean#L69)<br>[`Divide.solve_rel`](../AlgorithmAnalysis/Core/Divide.lean#L50) |
-| [Layered dynamic programming](../AlgorithmAnalysis/Core/Tabulate.lean#L38) | Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant. | [`Measured.layers_spec`](../AlgorithmAnalysis/Core/Tabulate.lean#L59)<br>[`Measured.layers_cost`](../AlgorithmAnalysis/Core/Tabulate.lean#L52) |
+| [Layered dynamic programming](../AlgorithmAnalysis/Core/Tabulate.lean#L38) | Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant. | [`Measured.layers_spec`](../AlgorithmAnalysis/Core/Tabulate.lean#L59)<br>[`Measured.layers_cost`](../AlgorithmAnalysis/Core/Tabulate.lean#L52)<br>[`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean#L72) |
 | [Suffix grid](../AlgorithmAnalysis/Dynamic/Grid.lean#L34) | A rectangular recurrence uses the horizontal, vertical and diagonal suffix values. One charge per interior cell. | [`Grid.solve_spec`](../AlgorithmAnalysis/Dynamic/Grid.lean#L70) |
 | [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L25) | Optimize via a monotone decision oracle, accounting separately for calls and their internal work. | [`Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L59)<br>[`Boundary.minimum`](../AlgorithmAnalysis/Core/Parametric.lean#L69) |
 

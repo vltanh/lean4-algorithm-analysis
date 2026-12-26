@@ -236,12 +236,23 @@ example : Verifies Filter.atTop visit (fun n answer => answer = n) id := by
 | Algorithm shape | Local obligation | Worked use |
 | --- | --- | --- |
 | [Ranked recursion](../AlgorithmAnalysis/Core/Divide.lean) | Prove that each child decreases the rank. Bound construction and joining using the child postconditions. | [Mergesort and quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean) |
-| [A table of layers](../AlgorithmAnalysis/Core/Tabulate.lean) | Establish the base row and one step from any correct previous row. The cost sums over the charged cells. | [Binary lifting](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean) |
+| [A table of layers](../AlgorithmAnalysis/Core/Tabulate.lean) | Establish the base row and one step from any correct previous row. The cost sums over the charged cells. | [Pascal’s triangle](../examples/Layers.lean) |
 | [Suffix tables](../AlgorithmAnalysis/Dynamic/Grid.lean) | Prove the empty boundaries and a cell rule depending on adjacent suffixes. | [Alignment, LCS and SCS](../AlgorithmAnalysis/Dynamic/Grid.lean) |
 | [Permutations](../AlgorithmAnalysis/Core/Permute.lean) | Give state updates for each candidate and a terminal predicate. | [Hamiltonian paths and cycles](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean) |
 | [Finite domains](../AlgorithmAnalysis/Core/Constraints.lean) | Show that pruning preserves every restriction of an accepted total map. | [Coloring, cliques, embeddings and queens](../AlgorithmAnalysis/Graphs/Applications/Constraints.lean) |
 | [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean) | Prove the predicate monotone, the upper endpoint feasible and each decision call bounded. | [Minimum price range](../AlgorithmAnalysis/Profile/Optimize.lean) |
 | [Label setting](../AlgorithmAnalysis/Graphs/Rules/Setting.lean) | Edge actions preserve the order and never decrease a label. | [Consistent heuristics and bottlenecks](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean) |
+
+### Fill a table from a local rule
+
+Suppose you know how to update a row but do not want to write a traversal or a separate cost induction. [`Measured.layers`](../AlgorithmAnalysis/Core/Tabulate.lean) takes an initial row indexed by `Fin w`, a step of the form `k → previous row → column → measured cell` and a layer count. The step sees the entire previous row. If it also needs entries to its left in the **current** row, consider the [suffix grid](../AlgorithmAnalysis/Dynamic/Grid.lean) with an appropriate ordering of the dependencies.
+
+1. Define `P j i x` to say what value `x` means at layer `j` and column `i`.
+2. Prove `P 0 i (initial i)` at every column.
+3. Assume the previous row satisfies `P` at every column. Prove that the step returns the intended value at layer `j+1` and incurs the specified charge.
+4. Use `Measured.layers_uniform` for an exact charge of `c` per cell, giving `k * (w * c)` after `k` layers. For a varying upper bound, use `Measured.layers_spec`. For the actual sum of costs use `Measured.layers_cost`.
+
+In the [runnable example](../examples/Layers.lean), `P j i x` says `x = Nat.choose j (i.val+1)`. The leading coefficient one is implicit. To compute a row prefix, apply [`row_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean). To get a single coefficient use `single_spec`. Here the cost is an equality, so it is possible to prove precisely how much work is saved.
 
 ## Compare possible runs with alternative budgets
 

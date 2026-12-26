@@ -68,4 +68,22 @@ theorem layers_spec (P : ℕ → Fin n → α → Prop) (b : ℕ → Fin n → �
     rw [layers,Finset.sum_range_succ]
     exact ih.bind _ (fun v hv => tabulate_spec _ _ _ (cell k v hv))
 
+/-- A uniform cell rule gives an exact rectangular count. -/
+theorem layers_uniform (P : ℕ → Fin n → α → Prop) (c : ℕ)
+    (base : ∀ i, P 0 i (init i))
+    (cell : ∀ k v, (∀ j, P k j (v j)) → ∀ i,
+      (step k v i).cost = c ∧ P (k+1) i (step k v i).value) (k : ℕ) :
+    (layers init step k).cost = k * (n * c) ∧
+      ∀ i, P k i ((layers init step k).value i) := by
+  induction k with
+  | zero => exact ⟨by simp [layers,pure],base⟩
+  | succ k ih =>
+    have cells := cell k _ ih.2
+    rw [layers]
+    simp only [bind,tabulate_cost,tabulate_value]
+    refine ⟨?_,fun i => (cells i).2⟩
+    rw [ih.1,Nat.succ_mul]
+    congr 1
+    simp [fun i => (cells i).1]
+
 end AlgorithmAnalysis.Measured

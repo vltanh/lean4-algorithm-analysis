@@ -17,6 +17,7 @@ import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.Dynamic
 import all AlgorithmAnalysis.Dynamic.Grid
 import all AlgorithmAnalysis.Dynamic.Packing
+import all AlgorithmAnalysis.Dynamic.Pascal
 import all AlgorithmAnalysis.Dynamic.Scheduling
 import all AlgorithmAnalysis.Graphs
 import all AlgorithmAnalysis.Graphs.Applications.Applications
@@ -329,6 +330,8 @@ run_cmd do
 #print axioms AlgorithmAnalysis.SegmentTree.query_worst
 #print axioms AlgorithmAnalysis.Leftist.Heap.meld_sharp
 #print axioms AlgorithmAnalysis.Disjoint.Valid.compress_spec
+#print axioms AlgorithmAnalysis.Measured.layers_uniform
+#print axioms AlgorithmAnalysis.Pascal.savings
 #print axioms AlgorithmAnalysis.Grid.edit_triangle
 #print axioms AlgorithmAnalysis.Packing.pack_spec
 #print axioms AlgorithmAnalysis.Scheduling.solve_sharp

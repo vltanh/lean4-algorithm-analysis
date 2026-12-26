@@ -157,6 +157,8 @@
 'AlgorithmAnalysis.SegmentTree.query_worst' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Leftist.Heap.meld_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Disjoint.Valid.compress_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Measured.layers_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Pascal.savings' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Grid.edit_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Packing.pack_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Scheduling.solve_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]

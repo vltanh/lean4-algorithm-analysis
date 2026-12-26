@@ -644,6 +644,16 @@ Data structures:
       scope: After a list of unions, root equality agrees with connectivity.
 
 Optimization and constraint solving:
+  Binomial coefficients:
+    Pascal row prefix:
+      related: [Pascal.row, Pascal.advance]
+      code: Pascal.byRows
+      proof: [Pascal.row_spec, Pascal.byRows_spec]
+      scope: Fill the first $w$ positive columns of Pascal's triangle in $nw$ additions. For one coefficient use symmetry to take $w=\min(k,n-k)$ when $k\le n$.
+    Pascal dependency rectangle:
+      code: Pascal.single
+      proof: [Pascal.grid_spec, Pascal.single_spec, Pascal.savings]
+      scope: Compute a coefficient in $k(n-k)$ additions for $k\le n$, saving $\min(k,n-k)^2$ additions. Return zero without filling cells if $k>n$.
   Packing and partition:
     "0/1 knapsack":
       code: Packing.pack
@@ -712,7 +722,7 @@ Reusable analysis:
       scope: Ranked recursion with terminal, single-call and split cases. Prove a postcondition and cost recurrence together.
     Layered dynamic programming:
       code: Measured.layers
-      proof: [Measured.layers_spec, Measured.layers_cost]
+      proof: [Measured.layers_spec, Measured.layers_cost, Measured.layers_uniform]
       scope: Fill successive layers from an initial table and a local rule. Combine cell counts with the invariant.
     Suffix grid:
       code: Grid.solve

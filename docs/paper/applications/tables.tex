@@ -1,5 +1,33 @@
 \section{Optimal witnesses from tables}\label{sec:tables}
 
+\subsection{One coefficient or a row}
+Pascal's recurrence~\cite{levitin} illustrates the effect of the
+table shape. Suppose a layer stores $\binom{j}{i}$ in columns
+$1\le i\le w$, with an implicit one at column zero. The initial row
+has zeros in the stored columns. To form the next row add the
+previous entries at $i-1$ and $i$. Induction on the layer proves the
+formula in every column. The cost in coefficient additions is $nw$
+for $n$ layers, including additions whose result is zero.
+
+\begin{prop}\label{prop:pascal}
+For $0\le k\le n$ let $w=\min(k,n-k)$. A computation of
+$\binom nk$ by a rectangular table of dependencies takes $k(n-k)$
+additions and saves exactly $w^2$ additions over the row algorithm
+of width $w$.
+\end{prop}
+\begin{proof}
+For a rectangle with sides $k,n-k$, set the entries on both axes
+to one. At an interior point $(a,b)$ add the entries at $(a-1,b)$
+and $(a,b-1)$. The invariant is $\binom{a+b}{a}$. The desired entry
+is at the opposite corner and there is one addition per interior
+cell. Symmetry gives the same value for the row algorithm.
+Since $k(n-k)=w(n-w)$, subtraction gives the saving.
+\end{proof}
+At $n=10$, $k=4$, the row prefix returns $10,45,120,210$
+in $40$ additions. The rectangle returns $210$ in $24$ additions.
+Both algorithms return zero without additions at $k>n$.
+\src{Measured.layers\_uniform, Pascal.row\_spec, byRows\_spec, single\_spec, savings}
+
 \subsection{Comparing sequences}
 A rectangular recurrence gives boundary values when either suffix
 is empty. At a pair of nonempty suffixes a rule receives their heads

@@ -131,6 +131,7 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Measured.layer_succ`](../AlgorithmAnalysis/Core/Tabulate.lean#L47)
 * [`AlgorithmAnalysis.Measured.layers_cost`](../AlgorithmAnalysis/Core/Tabulate.lean#L52)
 * [`AlgorithmAnalysis.Measured.layers_spec`](../AlgorithmAnalysis/Core/Tabulate.lean#L59)
+* [`AlgorithmAnalysis.Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean#L72)
 
 ## [`AlgorithmAnalysis.Core.Threshold`](../AlgorithmAnalysis/Core/Threshold.lean)
 
@@ -193,6 +194,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Packing.complement_perm`](../AlgorithmAnalysis/Dynamic/Packing.lean#L224)
 * [`AlgorithmAnalysis.Packing.balance_spec`](../AlgorithmAnalysis/Dynamic/Packing.lean#L245)
 * [`AlgorithmAnalysis.Packing.partition_iff_balance`](../AlgorithmAnalysis/Dynamic/Packing.lean#L270)
+
+## [`AlgorithmAnalysis.Dynamic.Pascal`](../AlgorithmAnalysis/Dynamic/Pascal.lean)
+
+* [`AlgorithmAnalysis.Pascal.advance_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L27)
+* [`AlgorithmAnalysis.Pascal.row_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L37)
+* [`AlgorithmAnalysis.Pascal.last_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L49)
+* [`AlgorithmAnalysis.Pascal.byRows_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L61)
+* [`AlgorithmAnalysis.Pascal.grid_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L77)
+* [`AlgorithmAnalysis.Pascal.single_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L94)
+* [`AlgorithmAnalysis.Pascal.savings`](../AlgorithmAnalysis/Dynamic/Pascal.lean#L104)
 
 ## [`AlgorithmAnalysis.Dynamic.Scheduling`](../AlgorithmAnalysis/Dynamic/Scheduling.lean)
 

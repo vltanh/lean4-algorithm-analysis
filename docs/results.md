@@ -179,6 +179,7 @@ For list length $n$ set $L(n)=\lceil\log_2 n\rceil$ when $n>0$, $L(0)=0$, $P(n)=
 
 ## Dynamic programming and constraint solving
 
+* [Pascal’s triangle](../AlgorithmAnalysis/Dynamic/Pascal.lean) computes $\binom{n}{k}$ for $0\le k\le n$ with $n\min(k,n-k)$ additions by filling a row prefix or $k(n-k)$ additions by filling the dependency rectangle. The [worked proof](../examples/Layers.lean) shows why the saving is strict in the interior.
 * [Knapsack and partition](../AlgorithmAnalysis/Dynamic/Packing.lean) return optimal sublists. The 0/1 table charges exactly $n(c+1)$ cells at capacity $c$, including zero-weight items. Equal weights and profits decide subset sum. An odd total precludes equal partition immediately. A half-total capacity gives an optimal division between identical processors for both maximum load and load difference.
 * [Interval scheduling](../AlgorithmAnalysis/Dynamic/Scheduling.lean) gives a maximum-cardinality sublist in finish order with $n$ compatibility tests. In start order the maximum-reward recurrence has sharp worst cost $n+B(n)$ comparisons. Positive durations extend the optima to arbitrary feasible arrangements.
 * [Permutation search](../AlgorithmAnalysis/Core/Permute.lean) with $j$ remaining items has trial budget $H(0)=1$, $H(j+1)=(j+1)(1+H(j))$, with $j!\le H(j)\le4j!-2$. The [Hamiltonian solver](../AlgorithmAnalysis/Graphs/Applications/Hamilton.lean) uses a fixed start and returns a path or cycle visiting each vertex exactly once, or proves infeasibility. Circuit failure can attain $H(n-1)$.

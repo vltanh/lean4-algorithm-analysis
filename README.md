@@ -40,6 +40,7 @@ Both calls return `[1, 2, 3, 4]`. The first uses **3 comparisons** and the secon
 | Ask whether a destination is reachable or get a path | [Give an edge list and run queries](examples/Reachability.lean) |
 | Verify my own function | [Charge one comparison at a time and prove an early-exit bound](examples/EarlyExit.lean) |
 | Change prices without rerunning a proof | [Count tests and copies separately](examples/TwoCosts.lean) |
+| Prove a dynamic program from its recurrence | [Compare the costs of a row and a single entry](examples/Layers.lean) |
 | Test whether a run fits a choice of budgets | [Compare resource vectors and analyze a retry loop](examples/Budgets.lean) |
 
 ## Algorithms by problem
@@ -82,6 +83,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Priority queues](docs/algorithms.md#priority-queues)** · [Leftist heap meld](AlgorithmAnalysis/Structures/Leftist.lean#L44), [Leftist heap insertion](AlgorithmAnalysis/Structures/Leftist.lean#L53), [Leftist heap extract-min](AlgorithmAnalysis/Structures/Leftist.lean#L215), [Hollow heap insertion](AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L129), [Hollow heap increase-key](AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L134), [Hollow heap delete-max](AlgorithmAnalysis/Nagamochi1992/Programs/Code.lean#L181)
   * **[Disjoint sets](docs/algorithms.md#disjoint-sets)** · [Find](AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L32), [Union by size](AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L37), [Path compression](AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L449), [Incremental connectivity](AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L43)
 * **[Optimization and constraint solving](docs/algorithms.md#optimization-and-constraint-solving)**
+  * **[Binomial coefficients](docs/algorithms.md#binomial-coefficients)** · [Pascal row prefix](AlgorithmAnalysis/Dynamic/Pascal.lean#L58), [Pascal dependency rectangle](AlgorithmAnalysis/Dynamic/Pascal.lean#L89)
   * **[Packing and partition](docs/algorithms.md#packing-and-partition)** · [0/1 knapsack](AlgorithmAnalysis/Dynamic/Packing.lean#L43), [Subset sum](AlgorithmAnalysis/Dynamic/Packing.lean#L46), [Equal partition](AlgorithmAnalysis/Dynamic/Packing.lean#L49), [Two-processor scheduling](AlgorithmAnalysis/Dynamic/Packing.lean#L240)
   * **[Scheduling intervals](docs/algorithms.md#scheduling-intervals)** · [Earliest finish first](AlgorithmAnalysis/Dynamic/Scheduling.lean#L25), [Weighted interval scheduling](AlgorithmAnalysis/Dynamic/Scheduling.lean#L151)
   * **[Backtracking](docs/algorithms.md#backtracking)** · [Permutation search](AlgorithmAnalysis/Core/Permute.lean#L109), [Finite domain search](AlgorithmAnalysis/Core/Assign.lean#L69), [Constraint satisfaction](AlgorithmAnalysis/Core/Constraints.lean#L58), [Binary constraints](AlgorithmAnalysis/Core/Constraints.lean#L165), [N-queens](AlgorithmAnalysis/Graphs/Applications/Constraints.lean#L248)

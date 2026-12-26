@@ -19,6 +19,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
+| Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
 
 The sample guards pin down the printed cases. Add a fresh `#eval` to experiment without changing those assertions.
@@ -87,6 +88,18 @@ In [`EarlyExit.lean`](EarlyExit.lean), the operation `Measured.tick Comparison (
 `many_spec` uses the single-query proof as an input to `Measured.batch_spec`. The bound for a batch of $q$ requests on $n$ entries is $qn$. `linear` shows how to state the single-query bound in Mathlib's asymptotic notation.
 
 In [`TwoCosts.lean`](TwoCosts.lean), filtering `[12, 4, 15, 8]` at threshold 10 yields `[12, 15]`. `Joint.tick` records four predicate tests and two output copies. At prices 1 and 5 the total is $4+10=14$. At prices 2 and 1 it is $8+2=10$. The proof `exact_cost` quantifies over all prices. Inspecting the separate counters also explains which part of a computation an optimization would have to reduce.
+
+## Prove a table recurrence
+
+```bash
+lake env lean examples/Layers.lean
+```
+
+Suppose you need $\binom{10}{4}$. Pascal's rule adds two entries from the previous row. The left boundary has value one. Keeping the first four positive columns through row ten gives `[10,45,120,210]` and uses 40 additions.
+
+If only the last coefficient matters, represent an entry by the number of choices made and the number skipped. The entry at $(a,b)$ is $\binom{a+b}{a}$. Its neighbors $(a-1,b)$ and $(a,b-1)$ suffice and the boundaries equal one. Only $4\cdot6=24$ additions are needed. Compare the calls `byRows 10 4` and `single 10 4`. The count ignores storing the rows and the bit size of the coefficients.
+
+In [`Layers.lean`](Layers.lean), `cell` states what a single entry means. `all_columns` passes the base case and [`advance_spec`](../AlgorithmAnalysis/Dynamic/Pascal.lean) to [`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean). The rule supplies the induction and the exact count. `cheaper` uses the resulting savings formula for every interior coefficient.
 
 ## Check alternative budgets
 
