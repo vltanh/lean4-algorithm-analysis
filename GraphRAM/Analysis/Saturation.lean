@@ -4,9 +4,9 @@ public import GraphRAM.Analysis.Range
 /-!
 # The price of exposing a point on every level
 
-On a chain meeting every rank the minimum price span is the volume of
-the box minus one. A linear mixed-radix order attains the bound. The
-lower bound applies to any diminishing price, including coupled prices.
+Among diminishing prices exposing some point at every rank, the
+minimum span is the volume of the box minus one. A linear mixed-radix
+order attains the bound. A prescribed chain can require a larger span.
 -/
 
 @[expose] public section

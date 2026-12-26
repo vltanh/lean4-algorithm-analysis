@@ -17,6 +17,7 @@ public import GraphRAM.Applications.Total
 public import GraphRAM.Traversal.Postorder
 public import GraphRAM.Traversal.Lifting
 public import GraphRAM.Traversal.Routes
+public import GraphRAM.Traversal.Cycle
 public import GraphRAM.Paths.AllPairs
 public import GraphRAM.Forests.SortedForest
 public import GraphRAM.Matching.Bipartite
@@ -30,5 +31,7 @@ public import GraphRAM.Sequences.Selection
 public import GraphRAM.Structures.Leftist
 public import GraphRAM.Structures.Queue
 public import GraphRAM.Structures.SearchTree
+public import GraphRAM.Structures.SegmentTree
 public import GraphRAM.Dynamic.Grid
 public import GraphRAM.Dynamic.Packing
+public import GraphRAM.Dynamic.Scheduling
