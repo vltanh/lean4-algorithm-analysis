@@ -1,0 +1,103 @@
+# Worked examples
+
+Use the examples from the repository root with [Elan](https://github.com/leanprover/elan) on your path. Fetch the compiled dependencies and build the library before the first run.
+
+```bash
+lake exe cache get
+lake build GraphRAM
+lake env lean examples/Start.lean
+```
+
+Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an unexpected answer or cost fail the check. A theorem takes arbitrary inputs and proves a statement about every one of them. When working in the Lean editor, put the cursor on a name to see its type and follow the definition to see exactly what the program charges.
+
+## Choose a starting point
+
+| Question | Example | What to change |
+| --- | --- | --- |
+| Can I use a verified operation in another proof? | [Insertion sort](Start.lean) | Replace the input lists. Try ties or an empty list. |
+| When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
+| What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
+| What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
+| How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
+| Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
+
+The sample guards pin down the printed cases. Add a fresh `#eval` to experiment without changing those assertions.
+
+## Read a result and its proof
+
+[`Start.lean`](Start.lean) sorts lists in opposite orders.
+
+```text
+{ value := [1, 2, 3, 4], cost := 3 }
+{ value := [1, 2, 3, 4], cost := 6 }
+```
+
+Insertion sort puts the head into a sorted tail. The head of a strictly increasing list always fits at the front. In the reverse order it must pass every element of the tail. Both inputs have the same length, so their worst-case budget is the same.
+
+The proof `insertion_spec xs` has two useful projections. Take `.1` for the comparison bound and `.2` for the result property. The latter proves both that no entry was lost or duplicated and that keys are in order. Inspect [the source](../GraphRAM/Sequences/Ordering.lean) to see the comparison being charged.
+
+## Decide whether to preprocess
+
+```bash
+lake env lean examples/Preprocessing.lean
+```
+
+Suppose you need the number of occurrences of each requested key, including duplicate requests. [`Preprocessing.lean`](Preprocessing.lean) compares a full scan per key with mergesort followed by binary searches for the equal ranges.
+
+| Requests on the example list | Scan comparisons | Sort and search comparisons | Selected cost |
+| --- | --- | --- | --- |
+| `[0]` | 64 | 293 | 64 |
+| `[0, 1, 5, 8, 11, 0, 9]` | 448 | 368 | 368 |
+
+On every input with 64 entries, sorting needs at most $64\cdot6+1-2^6=321$ comparisons. Locating both ends of a range needs at most $2\lceil\log_2 65\rceil=14$ more. For seven requests the bound is $321+7\cdot14=419$, strictly below the 448 comparisons that scanning must make. This conclusion holds for every arrangement of the data. The example prints actual counts, which can be lower.
+
+[`Frequency.adaptive`](../GraphRAM/Sequences/Frequency.lean) uses these upper bounds to choose a branch before running it. Only that branch runs. The bound excludes making a vector, reading list lengths and computing the budgets. In particular it does not promise to choose the fastest branch on each input.
+
+## Reuse a representation
+
+```bash
+lake env lean examples/Reachability.lean
+```
+
+The [road network](Reachability.lean) has vertices `0,1,2,3` and arcs `[(0,1), (0,1), (1,2)]`. A path of length zero is allowed in a reachability query.
+
+| Request | Answer | Stack pops | Reason |
+| --- | --- | --- | --- |
+| `0 → 2` | `true` | 4 | Pop the starting vertex, both entries for vertex 1 and the entry for vertex 2. |
+| `2 → 0` | `false` | 1 | Vertex 2 has no outgoing arcs. |
+| `3 → 3` | `true` | 1 | A vertex reaches itself without traversing an edge. |
+
+`EdgeList.reachable` measures the search in stack pops. `EdgeList.batch` constructs the rows once and accounts for setup and all queries separately. Here it reports three insertions and six pops. With the same queries and only one arc from 0 to 1 the answers agree, but setup costs two insertions and the batch uses five pops. To recover an actual path, pass `EdgeList.rows roads` to `Routes.shortest`. It returns `some [0, 1, 2]` from 0 to 2 and `none` in reverse.
+
+## Instrument your code
+
+```bash
+lake env lean examples/EarlyExit.lean
+lake env lean examples/TwoCosts.lean
+```
+
+In [`EarlyExit.lean`](EarlyExit.lean), the operation `Measured.tick Comparison (key == x)` returns the result of the equality test and adds one unit. Lean's `do` notation sequences the charges on the branch taken. Returning from the empty list costs zero tests. A hit at the front takes one. A miss pays one plus the cost on the tail. This is the induction behind `contains_spec`.
+
+| Search for 7 in | Answer | Tests |
+| --- | --- | --- |
+| `[7, 2, 7, 3]` | `true` | 1 |
+| `[2, 3, 7, 5]` | `true` | 3 |
+| `[2, 3, 5, 8]` | `false` | 4 |
+
+`many_spec` uses the single-query proof as an input to `Measured.batch_spec`. The bound for a batch of $q$ requests on $n$ entries is $qn$. `linear` shows how to state the single-query bound in Mathlib's asymptotic notation.
+
+In [`TwoCosts.lean`](TwoCosts.lean), filtering `[12, 4, 15, 8]` at threshold 10 yields `[12, 15]`. `Joint.tick` records four predicate tests and two output copies. At prices 1 and 5 the total is $4+10=14$. At prices 2 and 1 it is $8+2=10$. The proof `exact_cost` quantifies over all prices. Inspecting the separate counters also explains which part of a computation an optimization would have to reduce.
+
+## Check alternative budgets
+
+```bash
+lake env lean examples/Budgets.lean
+```
+
+Suppose a storage plan allows either two reads and no writes or two writes and no reads. A job with one of each fails both plans. Summing the limits or taking independent maxima would accept it. [`Budgets.lean`](Budgets.lean) uses `Blocks.test` and its correctness theorem to prove rejection. Offering `(1,2)` as an additional plan makes the job feasible.
+
+A retry loop gives a different reason to keep the counters separate. State 0 can retry at a cost of one read or exit with one write. Every successful run has exactly one write. There is no finite upper bound on reads. State 2 can only loop, so no run from it reaches the exit. `Network.peak` distinguishes all of these outcomes.
+
+## Apply the pattern elsewhere
+
+The [library guide](../docs/analysis.md) covers local Lake dependencies, exact budgets, composition, asymptotic bounds and proof obligations. The [algorithm catalog](../docs/algorithms.md) links each implementation to theorems that a client can apply. The [verification guide](../docs/verification.md) explains what the automated checks establish.

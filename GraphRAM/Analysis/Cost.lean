@@ -15,7 +15,9 @@ namespace GraphRAM
 structure Measured (unit : Type) (α : Type) where
   value : α
   cost : Nat
-  deriving Repr
+
+instance {u α : Type} [Repr α] : Repr (Measured u α) where
+  reprPrec x _ := f!"\{ value := {repr x.value}, cost := {x.cost} }"
 
 namespace Measured
 variable {u α β σ : Type}
@@ -28,6 +30,40 @@ def bind (x : Measured u α) (f : α → Measured u β) : Measured u β :=
   ⟨y.value, x.cost + y.cost⟩
 
 def pure (a : α) : Measured u α := ⟨a, 0⟩
+
+/-- A single charged operation. The event type fixes the unit of the count. -/
+def tick (unit : Type) (result : α) : Measured unit α := ⟨result, 1⟩
+
+/-- Charge a known number of events without changing the result of a later step. -/
+def pay (unit : Type) (amount : Nat) : Measured unit Unit := ⟨(), amount⟩
+
+instance : Monad (Measured u) where
+  pure := pure
+  bind := bind
+  map := map
+
+instance : LawfulMonad (Measured u) := LawfulMonad.mk' _
+  (id_map := by intros; rfl)
+  (pure_bind := by intros; simp [Bind.bind, Pure.pure, bind, pure])
+  (bind_assoc := by intros; simp [Bind.bind, bind, Nat.add_assoc])
+  (bind_pure_comp := by intros; simp [Bind.bind, Pure.pure, Functor.map, bind, pure, map])
+
+@[simp] theorem tick_value (a : α) : (tick u a).value = a := rfl
+@[simp] theorem tick_cost (a : α) : (tick u a).cost = 1 := rfl
+@[simp] theorem pay_cost (n : Nat) : (pay u n).cost = n := rfl
+
+@[simp] theorem return_value (a : α) : (Pure.pure a : Measured u α).value = a := rfl
+@[simp] theorem return_cost (a : α) : (Pure.pure a : Measured u α).cost = 0 := rfl
+
+@[simp] theorem then_value (x : Measured u α) (f : α → Measured u β) :
+    (x >>= f).value = (f x.value).value := rfl
+@[simp] theorem then_cost (x : Measured u α) (f : α → Measured u β) :
+    (x >>= f).cost = x.cost + (f x.value).cost := rfl
+
+@[simp] theorem fmap_value (x : Measured u α) (f : α → β) :
+    (f <$> x).value = f x.value := rfl
+@[simp] theorem fmap_cost (x : Measured u α) (f : α → β) :
+    (f <$> x).cost = x.cost := rfl
 
 /-- Partial results can carry evidence used to budget a continuation. -/
 def Ensures (x : Measured u α) (budget : Nat) (post : α → Prop) : Prop :=

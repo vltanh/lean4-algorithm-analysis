@@ -28,6 +28,7 @@ public import GraphRAM.Applications.Square
 public import GraphRAM.Applications.Constraints
 public import GraphRAM.Applications.Implications
 public import GraphRAM.Sequences.Boundary
+public import GraphRAM.Sequences.Frequency
 public import GraphRAM.Sequences.Ordering
 public import GraphRAM.Sequences.Pattern
 public import GraphRAM.Sequences.Selection
