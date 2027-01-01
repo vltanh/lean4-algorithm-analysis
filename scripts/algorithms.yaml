@@ -4367,3 +4367,28 @@ Advanced algorithms:
       - ScalePaths.patch
       - ScalePaths.expense
       - ScalePaths.changes
+  Geodesics in a sleeve:
+    Euclidean funnel through a triangle corridor:
+      code: Funnel.build
+      proof: &id115
+      - Funnel.interpolate
+      - Funnel.aim
+      - Funnel.supported
+      - Funnel.shortest
+      - Funnel.cover
+      - Funnel.update
+      - Funnel.charge
+      - Funnel.invariant
+      - Funnel.traverse
+      - Funnel.solve
+      scope: The corridor supplies ordered gates and a geometric wedge-clipping primitive with local ray incidences, sector order and endpoint projection tests. Lean proves portal coverage, path attainment and optimality against every ordered crossing route, plus amortized cost. Computing the triangulation, locating the endpoints and implementing clipping predicates on raw coordinates are outside this interface.
+      cost:
+        kind: upper
+        bound: 14m+3
+        unit: For m portals, charges for two-ended wedge scans, pushes, pops, apex advances, final fan lookup and reconstruction of turns with persistent back pointers.
+        proof: *id115
+      related:
+      - Funnel.answer
+      - Funnel.sleeve
+      - Funnel.budget
+      - Funnel.turnOK

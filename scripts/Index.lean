@@ -53,6 +53,7 @@ import all AlgorithmAnalysis.Advanced.FlowChoice
 import all AlgorithmAnalysis.Advanced.FlowPieces
 import all AlgorithmAnalysis.Advanced.Frechet
 import all AlgorithmAnalysis.Advanced.Freivalds
+import all AlgorithmAnalysis.Advanced.Funnel
 import all AlgorithmAnalysis.Advanced.Fusion
 import all AlgorithmAnalysis.Advanced.Hanoi
 import all AlgorithmAnalysis.Advanced.Hashing

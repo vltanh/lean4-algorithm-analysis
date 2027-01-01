@@ -565,3 +565,40 @@ $\min(h,2^d)(\lfloor n/2^d\rfloor+1)(2d+1)$ comparisons for
 wrapping. A failed trial satisfies $2^d<h$. Even counting all
 failures, the sum through the first success is at most
 $36n(1+\lfloor\log_2 h\rfloor)$ per chain.
+
+\subsection{Euclidean optimality through a triangle sleeve}
+Use the ordered sleeve of triangles between the two endpoints.
+The geometric interface is the wedge description of the funnel
+(see Jeff Erickson's
+\href{https://jeffe.cs.illinois.edu/teaching/comptop/2009/notes/shortest-homotopic-paths.pdf}
+{notes on shortest homotopic paths}). A route chooses one crossing
+per portal, in order. Consecutive crossings can be joined by a
+segment inside the supplied triangle. The proof works with the
+actual Euclidean norm in the plane.
+
+For a represented path to $p$ of length $D$ with outgoing support
+direction $u$, maintain the lower bound
+$D+\langle u,y-p\rangle$ on the cost of every competing route to
+$y$. At a portal the outgoing direction may change to $v$ if
+$\langle v,y-p\rangle\le\langle u,y-p\rangle$ at both endpoints.
+Affine interpolation proves the same inequality throughout the
+portal. For a target $z$ on the new ray,
+$\langle v,z-p\rangle=\|z-p\|$ and $\|v\|\le1$.
+Projection bounds the next segment of every competing route,
+preserving the lower bound with equality on the constructed
+route. Straight continuation uses $v=u$.
+
+The formal interface takes a geometric clip for each new triangle.
+It specifies contacts of retained rays with the old portal, new
+sectors based at old endpoints, and adjoining intervals of the new
+portal cut by the sector boundaries. These are incidence hypotheses.
+The Lean proof derives coverage, feasibility and global optimality.
+It does not build an orientation kernel for arbitrary polygon input.
+
+One edit deletes wedges from the two ends of the deque and pushes
+at most one at each end. Allow one test per deletion, four further
+tests, and at most one apex advance per deletion plus one. Adding
+three times the change in deque length gives at most thirteen units
+per edit. Including a final scan and reconstruction along shared
+predecessors gives $14m+3$ units for $m$ portals. Triangulation
+and point location are supplied separately.

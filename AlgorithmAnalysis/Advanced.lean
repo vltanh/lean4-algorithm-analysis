@@ -50,6 +50,7 @@ public import AlgorithmAnalysis.Advanced.FlowChoice
 public import AlgorithmAnalysis.Advanced.FlowPieces
 public import AlgorithmAnalysis.Advanced.Frechet
 public import AlgorithmAnalysis.Advanced.Freivalds
+public import AlgorithmAnalysis.Advanced.Funnel
 public import AlgorithmAnalysis.Advanced.Fusion
 public import AlgorithmAnalysis.Advanced.Hanoi
 public import AlgorithmAnalysis.Advanced.Hashing
