@@ -12,6 +12,7 @@ import all AlgorithmAnalysis.Advanced.Boruvka
 import all AlgorithmAnalysis.Advanced.Breaks
 import all AlgorithmAnalysis.Advanced.Butterfly
 import all AlgorithmAnalysis.Advanced.CYK
+import all AlgorithmAnalysis.Advanced.Cascade
 import all AlgorithmAnalysis.Advanced.Centers
 import all AlgorithmAnalysis.Advanced.ChainQueries
 import all AlgorithmAnalysis.Advanced.Clauses
@@ -28,6 +29,7 @@ import all AlgorithmAnalysis.Advanced.FastWildcard
 import all AlgorithmAnalysis.Advanced.FirstFit
 import all AlgorithmAnalysis.Advanced.Five
 import all AlgorithmAnalysis.Advanced.FlowChoice
+import all AlgorithmAnalysis.Advanced.FlowPieces
 import all AlgorithmAnalysis.Advanced.Frechet
 import all AlgorithmAnalysis.Advanced.Freivalds
 import all AlgorithmAnalysis.Advanced.Hanoi
@@ -67,11 +69,13 @@ import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.SetCover
 import all AlgorithmAnalysis.Advanced.Shifts
+import all AlgorithmAnalysis.Advanced.Skip
 import all AlgorithmAnalysis.Advanced.SparseFlow
 import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.SuffixIndex
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape
+import all AlgorithmAnalysis.Advanced.Treap
 import all AlgorithmAnalysis.Advanced.TreeSpace
 import all AlgorithmAnalysis.Advanced.TwoTables
 import all AlgorithmAnalysis.Advanced.Universe

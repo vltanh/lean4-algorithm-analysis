@@ -9,6 +9,7 @@ public import AlgorithmAnalysis.Advanced.Boruvka
 public import AlgorithmAnalysis.Advanced.Breaks
 public import AlgorithmAnalysis.Advanced.Butterfly
 public import AlgorithmAnalysis.Advanced.CYK
+public import AlgorithmAnalysis.Advanced.Cascade
 public import AlgorithmAnalysis.Advanced.Centers
 public import AlgorithmAnalysis.Advanced.ChainQueries
 public import AlgorithmAnalysis.Advanced.Clauses
@@ -25,6 +26,7 @@ public import AlgorithmAnalysis.Advanced.FastWildcard
 public import AlgorithmAnalysis.Advanced.FirstFit
 public import AlgorithmAnalysis.Advanced.Five
 public import AlgorithmAnalysis.Advanced.FlowChoice
+public import AlgorithmAnalysis.Advanced.FlowPieces
 public import AlgorithmAnalysis.Advanced.Frechet
 public import AlgorithmAnalysis.Advanced.Freivalds
 public import AlgorithmAnalysis.Advanced.Hanoi
@@ -64,11 +66,13 @@ public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling
 public import AlgorithmAnalysis.Advanced.SetCover
 public import AlgorithmAnalysis.Advanced.Shifts
+public import AlgorithmAnalysis.Advanced.Skip
 public import AlgorithmAnalysis.Advanced.SparseFlow
 public import AlgorithmAnalysis.Advanced.Strassen
 public import AlgorithmAnalysis.Advanced.SuffixIndex
 public import AlgorithmAnalysis.Advanced.Tables
 public import AlgorithmAnalysis.Advanced.Tape
+public import AlgorithmAnalysis.Advanced.Treap
 public import AlgorithmAnalysis.Advanced.TreeSpace
 public import AlgorithmAnalysis.Advanced.TwoTables
 public import AlgorithmAnalysis.Advanced.Universe

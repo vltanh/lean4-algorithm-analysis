@@ -699,3 +699,80 @@ $2^d$ distinct bases, ending with every reduced coefficient negative.
 This counts $2^d-1$ pivots without pricing rational arithmetic.
 \src{PivotCube.positive, PivotCube.segment, PivotCube.dantzig,
 PivotCube.gain, PivotCube.exponential}
+
+\subsection{Searching a path of catalogs}
+Augment each catalog with every second key from the next augmented
+catalog. With $N$ input keys and $k$ catalogs, the sum of the
+augmented sizes plus the first size is at most $2N$. Indeed, adding
+an original catalog of size $a$ before an augmented array of length
+$b$ increases that quantity by $2(a+\lfloor b/2\rfloor)-b\le 2a$.
+Store two ranks per augmented slot and per end sentinel. The arrays
+and ranks take at most $6N+2k$ words, excluding array headers.
+
+At a query's lower bound, the first key at least the query has
+exactly the query's strict rank in both constituent sets of entries.
+Otherwise a constituent key in the gap would contradict the lower
+bound. This remains true for repeated keys. If $p$ sampled keys
+precede the query, the full rank in the next augmented array is
+either $2p$ or $2p+1$. One comparison distinguishes them. The query
+uses at most $\lceil\log_2(N+1)\rceil+\max(0,k-1)$ comparisons.
+The tables here are specified using full rank computations during
+construction. The query estimate excludes this preprocessing.
+\src{Cascade.bridge, Cascade.gap, Cascade.adjust, Cascade.space,
+Cascade.storage, Cascade.search}
+
+\subsection{How many rotations does insertion take?}
+Consider a fixed missing key with $L$ smaller keys and $R$ larger
+ones. Give all keys, including the new one, a uniform random
+permutation of priorities. In a Cartesian tree the best priority
+is at the root. List each side in order from the outside toward
+the gap. A visited key wins the minimum of its suffix on that side.
+The root removes all entries through itself from its side, proving
+the correspondence by induction. A key remains an ancestor after
+insertion precisely when it also beats the new priority. Each lost
+ancestor accounts for one upward rotation.
+
+Put $H_m=\sum_{j=1}^m 1/j$. On the two sides the expected numbers of
+visited keys add to $H_L+H_R$, by symmetry of the minimum.
+Including the new priority shifts both denominators by one.
+Subtracting the resulting expected depth gives
+\[
+  \mathbb E[\text{rotations}]
+   =2-\frac1{L+1}-\frac1{R+1}<2.
+\]
+This calculation allows dependence between successive records.
+\src{Treap.exists\_path, Treap.account, Treap.uniform,
+Treap.record\_mean, Treap.exact}
+
+\subsection{A capped skip list}
+Trace a predecessor search backwards through $k$ independent rounds
+of fair promotion. Among $i$ predecessors, the expected number
+promoted is $i/2$. Moving from right to left, the expected distance
+to the first promotion or the sentinel is $1-2^{-i}$. Linearity
+gives an expected search cost at most $2k+i/2^k$ including vertical
+moves. Counting one forward slot per present key and sentinel, the
+expected storage on $n$ keys is $(2-2^{-k})n+k+1$. For
+$k=\lceil\log_2 n\rceil$ the two bounds are $2k+1$ moves and $3n+1$
+slots. A realization with no promotions attains the deterministic
+maximum of $i+k$ moves.
+\src{Skip.realize, Skip.affine, Skip.moves, Skip.links,
+Skip.worst, Skip.capped}
+
+\subsection{Components and output length in a flow}
+Take a finite network with nonnegative rational arc flows, no source
+inflow and no sink outflow. While positive arcs remain, start at
+the source if possible. Otherwise total balance forces zero sink
+inflow, so any positive starting edge will do. Follow positive arcs
+until reaching the sink or repeating an arrival vertex. In the
+second case retain only the closing cycle. Conservation guarantees
+continuation at every other vertex. Distinct arrivals bound each
+component length by $V$.
+Subtract its minimum positive arc value along the component.
+The divergence changes only at the path endpoints, and a cycle
+has zero divergence. The positive support strictly shrinks.
+With $E$ initially positive arcs one obtains at most $E$ weighted
+components and at most $VE$ recorded arc occurrences. These are
+output bounds, independent of the time spent locating the next
+component.
+\src{FlowPieces.extend, FlowPieces.divergence, FlowPieces.remove,
+FlowPieces.decompose}

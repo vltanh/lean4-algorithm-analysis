@@ -3099,3 +3099,90 @@ Advanced algorithms:
       - PivotCube.pick
       - PivotCube.left
       - PivotCube.trace
+    Fractional cascading:
+      code: Cascade.query
+      proof: &id067
+      - Cascade.half
+      - Cascade.gap
+      - Cascade.below
+      - Cascade.bridge
+      - Cascade.adjust
+      - Cascade.links
+      - Cascade.all_ranks
+      - Cascade.binary
+      - Cascade.space
+      - Cascade.storage
+      - Cascade.search
+      scope: Return all strict lower-bound ranks with duplicate keys. Augmented arrays contain at most twice the input size. Key and link data use at most 6N+2k words, at most 8N for nonempty catalogs. Preprocessing time is separate.
+      cost:
+        kind: upper
+        bound: \lceil\log_2(N+1)\rceil+\max(0,k-1)
+        unit: Key comparisons for k catalogs with N entries in total.
+        proof: *id067
+      related:
+      - Cascade.build
+      - Cascade.follow
+      - Cascade.level
+      - Cascade.link
+      - Cascade.words
+    Path and cycle decomposition:
+      code: FlowPieces.reconstruct
+      proof: &id068
+      - FlowPieces.suffix
+      - FlowPieces.balance
+      - FlowPieces.extend
+      - FlowPieces.find
+      - FlowPieces.divergence
+      - FlowPieces.remove
+      - FlowPieces.lift
+      - FlowPieces.decompose
+      scope: Every nonnegative rational flow on a finite network with no source inflow or sink outflow decomposes exactly into positive multiples of simple paths and cycles. Removing a full bottleneck strictly shrinks support.
+      cost:
+        kind: upper
+        bound: E
+        unit: Terms for E initially positive arcs. Their total encoded arc count is at most V times the number of terms.
+        proof: *id068
+      related:
+      - FlowPieces.part
+      - FlowPieces.support
+      - FlowPieces.length
+    Treap insertion:
+      code: Treap.promote
+      proof: &id069
+      - Treap.exists_path
+      - Treap.prune
+      - Treap.account
+      - Treap.uniform
+      - Treap.record_mean
+      - Treap.exact
+      scope: A Cartesian-tree descent with L smaller and R larger keys has mean gap search length H(L)+H(R). The inserted depth has mean H(L+1)+H(R+1)−2. The mean rotation count below is strictly less than two.
+      cost:
+        kind: exact
+        bound: 2-1/(L+1)-1/(R+1)
+        unit: Mean rotations for insertion of a fixed new key under a uniform random permutation of all priorities.
+        proof: *id069
+      related:
+      - Treap.records
+      - Treap.both
+      - Treap.mean
+    Capped skip lists:
+      code: Skip.law
+      proof: &id070
+      - Skip.realize
+      - Skip.affine
+      - Skip.moves
+      - Skip.links
+      - Skip.disjoint
+      - Skip.worst
+      - Skip.capped
+      scope: Independent fair promotions with one sentinel per level. At cap k the expected forward slot count is (2−2^(−k))n+k+1. A search across i predecessors may take i+k moves when all promotions fail.
+      cost:
+        kind: upper
+        bound: 2\lceil\log_2 n\rceil+1
+        unit: Expected horizontal and vertical moves at the ceiling-log cap, with at most 3n+1 expected forward slots including sentinels.
+        proof: *id070
+      related:
+      - Skip.row
+      - Skip.toss
+      - Skip.run
+      - Skip.fair
