@@ -2476,6 +2476,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Grid.edit_sublist_iff`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L429)
 * [`AlgorithmAnalysis.Grid.edit_lcs`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L444)
 
+## [`AlgorithmAnalysis.DynamicProgramming.GridPaths`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean)
+
+* [`AlgorithmAnalysis.GridPaths.Good.extend`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L43)
+* [`AlgorithmAnalysis.GridPaths.Good.merge`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L59)
+* [`AlgorithmAnalysis.GridPaths.distinct`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L108)
+* [`AlgorithmAnalysis.GridPaths.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L147)
+* [`AlgorithmAnalysis.GridPaths.count_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L175)
+* [`AlgorithmAnalysis.GridPaths.best_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L180)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Intervals`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean)
 
 * [`AlgorithmAnalysis.Intervals.Local.empty`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L47)

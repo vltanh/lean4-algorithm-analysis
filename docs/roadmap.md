@@ -24,6 +24,7 @@ Choose a chapter to open a reading. The algorithm links open Lean definitions. T
   * [Dynamic programming (chapter 6)](https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf) · [Weighted interval scheduling](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L151), [0/1 knapsack](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L43), [Bellman–Ford](../AlgorithmAnalysis/Graphs/Paths/Certificates.lean#L110)
 
 * **Laaksonen, Competitive Programmer’s Handbook**
+  * [Paths in a grid (section 7.3)](https://cses.fi/book/book.pdf#page=81) · [Maximum reward grid path](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L173)
   * [Paths in acyclic graphs (chapter 16)](https://cses.fi/book/book.pdf#page=162) · [Path counting in a DAG](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L108), [DAG shortest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L73), [DAG longest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L118)
   * [Sequence scans (chapter 8)](https://cses.fi/book/book.pdf#page=87) · [Two-pointer pair sum](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L137), [Nearest smaller on the left](../AlgorithmAnalysis/Sequences/Neighbors.lean#L119), [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L183), [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L184)
   * [Optimization on sequences (chapters 2 and 7)](https://cses.fi/book/book.pdf#page=3) · [Kadane with an empty segment](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L66), [Coin change](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L139), [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33), [Levenshtein edit distance](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L161)
@@ -47,6 +48,7 @@ Choose a chapter to open a reading. The algorithm links open Lean definitions. T
   * [Computing spans](https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5) · [Stock spans](../AlgorithmAnalysis/Sequences/Neighbors.lean#L125)
 
 * **CSES, Problem Set**
+  * [Grid Paths I](https://cses.fi/problemset/task/1638/) · [Counting paths around obstacles](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L172)
   * [Removal Game](https://cses.fi/problemset/task/1097/) · [Removal game](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L57)
 
 ## Questions

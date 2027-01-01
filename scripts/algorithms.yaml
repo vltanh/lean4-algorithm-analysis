@@ -3808,6 +3808,27 @@ Data structures:
       target: 67
 
 Optimization and constraint solving:
+  Grid paths:
+    Counting paths around obstacles:
+      code: GridPaths.count
+      related: [GridPaths.solve]
+      proof: [GridPaths.count_spec, GridPaths.distinct]
+      scope: Count right and down paths from the first cell to the last. A blocked cell has no weight. Different move sequences count separately, even if their rewards agree.
+      cost:
+        kind: exact
+        bound: 'mn'
+        unit: Cells evaluated in an $m$ by $n$ grid. Arithmetic on the exact path count is separate.
+        proof: GridPaths.count_spec
+    Maximum reward grid path:
+      code: GridPaths.best
+      related: [GridPaths.solve]
+      proof: GridPaths.best_spec
+      scope: Return a legal path maximizing the sum of signed cell rewards, including both endpoints, or none when the destination is unreachable.
+      cost:
+        kind: exact
+        bound: 'mn'
+        unit: Cells evaluated in an $m$ by $n$ grid. The table computes the path count and a maximizing witness together.
+        proof: GridPaths.best_spec
   Exact change and cutting:
     Minimum cost exact fill:
       code: Cutting.solve

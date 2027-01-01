@@ -166,6 +166,7 @@ import all AlgorithmAnalysis.DynamicProgramming
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
 import all AlgorithmAnalysis.DynamicProgramming.Grid
+import all AlgorithmAnalysis.DynamicProgramming.GridPaths
 import all AlgorithmAnalysis.DynamicProgramming.Intervals
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
@@ -684,6 +685,10 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Palindrome.shortest_spec
 #print axioms AlgorithmAnalysis.Palindrome.edit_counts
 #print axioms AlgorithmAnalysis.Removal.score_spec
+
+#print axioms AlgorithmAnalysis.GridPaths.distinct
+#print axioms AlgorithmAnalysis.GridPaths.count_spec
+#print axioms AlgorithmAnalysis.GridPaths.best_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

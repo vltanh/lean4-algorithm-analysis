@@ -67,6 +67,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Integer keys and succinct indexes](#integer-keys-and-succinct-indexes)
   * [Hash tables and allocation](#hash-tables-and-allocation)
 * **[Optimization and constraint solving](#optimization-and-constraint-solving)**
+  * [Grid paths](#grid-paths)
   * [Exact change and cutting](#exact-change-and-cutting)
   * [Matrix chains](#matrix-chains)
   * [Packing and partition](#packing-and-partition)
@@ -753,6 +754,15 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [One choice versus two choices](../AlgorithmAnalysis/Advanced/Choices.lean#L120)<br>[`Choices.frac`](../AlgorithmAnalysis/Advanced/Choices.lean#L121)<br>[`Choices.barrier`](../AlgorithmAnalysis/Advanced/Choices.lean#L257)<br>[`Choices.ceiling`](../AlgorithmAnalysis/Advanced/Choices.lean#L338)<br>[`Choices.probes`](../AlgorithmAnalysis/Advanced/Choices.lean#L494) | After n placements, the mean is one. The lighter bin is represented by its load rank. Fixed threshold intervals use the pairwise moments of uniform draws. One-choice upper tails use independent placements. Explicit finite upper and lower failure bounds give order log n over log log n versus log log n with high probability, with threshold choices given in the paper. | [`Choices.conserved`](../AlgorithmAnalysis/Advanced/Choices.lean#L139)<br>[`Choices.step`](../AlgorithmAnalysis/Advanced/Choices.lean#L166)<br>[`Choices.moments`](../AlgorithmAnalysis/Advanced/Choices.lean#L65)<br>[`Choices.tail`](../AlgorithmAnalysis/Advanced/Choices.lean#L105)<br>[`Choices.lower_hit`](../AlgorithmAnalysis/Advanced/Choices.lean#L211)<br>[`Choices.lower_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L322)<br>[`Choices.single`](../AlgorithmAnalysis/Advanced/Choices.lean#L261)<br>[`Choices.double`](../AlgorithmAnalysis/Advanced/Choices.lean#L266)<br>[`Choices.upper`](../AlgorithmAnalysis/Advanced/Choices.lean#L350)<br>[`Choices.two_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L408)<br>[`Choices.one_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L466)<br>[`Choices.mean_and_cost`](../AlgorithmAnalysis/Advanced/Choices.lean#L497) |
 
 ## Optimization and constraint solving
+
+### Grid paths
+
+[Complexity table](complexity.md#grid-paths)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Counting paths around obstacles](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L172)<br>[`GridPaths.solve`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L141) | Count right and down paths from the first cell to the last. A blocked cell has no weight. Different move sequences count separately, even if their rewards agree.<br>Reading · [CSES, Grid Paths I](https://cses.fi/problemset/task/1638/) | [`GridPaths.count_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L175)<br>[`GridPaths.distinct`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L108) |
+| [Maximum reward grid path](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L173)<br>[`GridPaths.solve`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L141) | Return a legal path maximizing the sum of signed cell rewards, including both endpoints, or none when the destination is unreachable.<br>Reading · [Laaksonen, Paths in a grid (section 7.3)](https://cses.fi/book/book.pdf#page=81) | [`GridPaths.best_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L180) |
 
 ### Exact change and cutting
 

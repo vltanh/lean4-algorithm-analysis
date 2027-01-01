@@ -306,3 +306,6 @@
 'AlgorithmAnalysis.Palindrome.shortest_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Palindrome.edit_counts' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Removal.score_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.GridPaths.distinct' depends on axioms: [propext, Quot.sound]
+'AlgorithmAnalysis.GridPaths.count_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.GridPaths.best_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

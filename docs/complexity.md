@@ -65,6 +65,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Integer keys and succinct indexes](#integer-keys-and-succinct-indexes)
   * [Hash tables and allocation](#hash-tables-and-allocation)
 * **[Optimization and constraint solving](#optimization-and-constraint-solving)**
+  * [Grid paths](#grid-paths)
   * [Exact change and cutting](#exact-change-and-cutting)
   * [Matrix chains](#matrix-chains)
   * [Packing and partition](#packing-and-partition)
@@ -767,6 +768,15 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [One choice versus two choices](../AlgorithmAnalysis/Advanced/Choices.lean#L120)<br>[`Choices.frac`](../AlgorithmAnalysis/Advanced/Choices.lean#L121)<br>[`Choices.barrier`](../AlgorithmAnalysis/Advanced/Choices.lean#L257)<br>[`Choices.ceiling`](../AlgorithmAnalysis/Advanced/Choices.lean#L338)<br>[`Choices.probes`](../AlgorithmAnalysis/Advanced/Choices.lean#L494) | Exact | $cn$ | Bin probes for c choices per placement. The maximum-load bounds concern the same n placements. | [`Choices.conserved`](../AlgorithmAnalysis/Advanced/Choices.lean#L139)<br>[`Choices.step`](../AlgorithmAnalysis/Advanced/Choices.lean#L166)<br>[`Choices.moments`](../AlgorithmAnalysis/Advanced/Choices.lean#L65)<br>[`Choices.tail`](../AlgorithmAnalysis/Advanced/Choices.lean#L105)<br>[`Choices.lower_hit`](../AlgorithmAnalysis/Advanced/Choices.lean#L211)<br>[`Choices.lower_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L322)<br>[`Choices.single`](../AlgorithmAnalysis/Advanced/Choices.lean#L261)<br>[`Choices.double`](../AlgorithmAnalysis/Advanced/Choices.lean#L266)<br>[`Choices.upper`](../AlgorithmAnalysis/Advanced/Choices.lean#L350)<br>[`Choices.two_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L408)<br>[`Choices.one_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L466)<br>[`Choices.mean_and_cost`](../AlgorithmAnalysis/Advanced/Choices.lean#L497) |
 
 ## Optimization and constraint solving
+
+### Grid paths
+
+[Specifications and assumptions](algorithms.md#grid-paths)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Counting paths around obstacles](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L172)<br>[`GridPaths.solve`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L141) | Exact | $mn$ | Cells evaluated in an $m$ by $n$ grid. Arithmetic on the exact path count is separate. | [`GridPaths.count_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L175) |
+| [Maximum reward grid path](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L173)<br>[`GridPaths.solve`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L141) | Exact | $mn$ | Cells evaluated in an $m$ by $n$ grid. The table computes the path count and a maximizing witness together. | [`GridPaths.best_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L180) |
 
 ### Exact change and cutting
 

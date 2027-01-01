@@ -40,6 +40,9 @@ Kleinberg and Tardos, Algorithm Design:
     url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
     entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]
 Laaksonen, Competitive Programmer’s Handbook:
+  Paths in a grid (section 7.3):
+    url: https://cses.fi/book/book.pdf#page=81
+    entries: [Maximum reward grid path]
   Paths in acyclic graphs (chapter 16):
     url: https://cses.fi/book/book.pdf#page=162
     entries: [Path counting in a DAG, DAG shortest paths, DAG longest paths]
@@ -84,6 +87,9 @@ Goodrich and Tamassia, Stacks (lecture notes):
     url: https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5
     entries: [Stock spans]
 CSES, Problem Set:
+  Grid Paths I:
+    url: https://cses.fi/problemset/task/1638/
+    entries: [Counting paths around obstacles]
   Removal Game:
     url: https://cses.fi/problemset/task/1097/
     entries: [Removal game]
