@@ -81,11 +81,12 @@ def notation(link):
         "* **Exact** gives the charge on every specified input. **Upper bound** allows "
         "smaller charges. **Sharp maximum** includes an attaining input under the stated "
         "conditions. **Amortized** includes the change in potential.",
-        "* **Minimum** counts the smallest sufficient family of tests. "
+        "* **Minimum** gives a necessary and attainable size or number of operations. "
         "A repair bound counts restored edges. These quantities measure the output.",
         "* **Approximation**, **regret**, **probability** and **limiting value** describe "
         "the quality or distribution of a result. Their units are given in the same row.",
-        "* **† Checked** proves a statement "
+        "* **Correctness only** records a result without a cost claim. "
+        "**† Checked** proves a statement "
         "about a certificate or a wrapper. A fallback may run a different algorithm.",
         "* **‡ Upstream** links the RAM program to a [pinned graph proof](verification.md) "
         "for loopless undirected multigraphs with at least two vertices.", "",
@@ -108,8 +109,9 @@ def notation(link):
         + r", the smaller of $B(k,V)$ and $1+k\sum_{i=0}^{V-1} p_k(i)$, where $p_k(i)$ "
         "counts set partitions into at most $k$ blocks.",
         r"* For a finite system, $C(r)$ counts the "
-        + link("Profile.Network.run_cost", "theorem", "candidates in the first $r$ rounds")
-        + ". Each round charges the exits and one candidate per arc and point on its "
+        + link("Profile.Network.run_cost", "theorem", "candidates")
+        + " in the first $r$ rounds. Each round charges the exits and one candidate "
+        "per arc and point on its "
         "destination frontier in the preceding round.", "",
     ]
 
@@ -140,6 +142,18 @@ def render(locations):
         return f"[{display}]({base}{source})"
 
     targets = {}
+    sources = {}
+    chapters = {}
+    books = yaml.load((ROOT / "scripts/books.yaml").read_text(encoding="utf-8"),
+                      Loader=UniqueKeys)
+    for book, readings in books.items():
+        authors = book.rsplit(", ", 1)[0]
+        for chapter, spec in readings.items():
+            url = spec["url"]
+            if not url.startswith("https://") or not spec["entries"]:
+                raise ValueError(f"Invalid reading in {book}: {chapter}")
+            for label in spec["entries"]:
+                chapters.setdefault(label, []).append(f"[{authors}, {chapter}]({url})")
     overview = [
         OVERVIEW, "",
         "The [full tables](docs/complexity.md) give formulas, assumptions and proof links "
@@ -156,7 +170,9 @@ def render(locations):
         HEADING, "",
         "Follow **area → problem → algorithm**. Each algorithm links to its Lean definition. "
         "The [catalog](docs/algorithms.md) pairs the code with proofs and assumptions. "
-        "A † marks a checked candidate and a ‡ marks a program whose graph proof is upstream.", "",
+        "A † marks a checked candidate and a ‡ marks a program whose graph proof is upstream. "
+        "The [textbook guide](docs/roadmap.md#textbooks) starts from a chapter.", "",
+        " · ".join(f"[{area}](docs/algorithms.md#{anchor(area)})" for area in groups), "",
     ]
     contents, body, costs = [], [], []
     for area, problems in groups.items():
@@ -167,21 +183,23 @@ def render(locations):
         for problem, algorithms in problems.items():
             contents.append(f"  * {section(problem)}")
             ref = anchor(problem)
-            body += [f"### {problem}", "", f"[Complexity table](complexity.md#{ref})", "",
+            guide = (f" · [Questions and readings](roadmap.md#{ref})"
+                     if any("target" in entry for entry in algorithms.values()) else "")
+            body += [f"### {problem}", "", f"[Complexity table](complexity.md#{ref}){guide}", "",
                      "| Algorithm and source | Correctness and cost | Proof or certificate |",
                      "| --- | --- | --- |"]
-            costs += [f"### {problem}", "", f"[Specifications and assumptions](algorithms.md#{ref})", "",
+            costs += [f"### {problem}", "", f"[Specifications and assumptions](algorithms.md#{ref}){guide}", "",
                       "| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |",
                       "| --- | --- | --- | --- | --- |"]
             links = []
             for label, entry in algorithms.items():
                 allowed = {"code", "proof", "scope", "checked", "upstream", "related",
-                           "alternative", "cost"}
-                if area == "Advanced algorithms":
-                    allowed.add("target")
-                    target = entry.get("target")
-                    if type(target) is not int or not 1 <= target <= 130:
-                        raise ValueError(f"Missing or invalid roadmap number for {label}")
+                           "alternative", "cost", "target"}
+                target = entry.get("target")
+                if "target" in entry and (type(target) is not int or target < 1):
+                    raise ValueError(f"Invalid reading ID for {label}")
+                if label in sources:
+                    raise ValueError(f"Duplicate algorithm label: {label}")
                 if set(entry) - allowed:
                     raise ValueError(f"Unknown catalog field for {label}")
                 code = entry["code"]
@@ -197,8 +215,11 @@ def render(locations):
                     raise ValueError(f"Missing proof reference for {label}")
                 cost_proofs = validate_cost(entry, label)
                 refs = [link(name, "theorem") for name in dict.fromkeys(proofs + cost_proofs)]
-                if area == "Advanced algorithms":
-                    scopes, evidence = targets.setdefault(target, ([], []))
+                if target is not None:
+                    area_name, topic, scopes, evidence = targets.setdefault(
+                        target, (area, problem, [], []))
+                    if (area, problem) != (area_name, topic):
+                        raise ValueError(f"Reading {target} is split across problems")
                     scopes.append(scope)
                     for theorem in dict.fromkeys(proofs + cost_proofs):
                         evidence.append(link(theorem, "theorem", "`" + theorem.split(".")[-1] + "`"))
@@ -207,6 +228,9 @@ def render(locations):
                 if upstream:
                     refs.append(f"[Graph proof]({UPSTREAM}/{upstream})")
                 source = link(code, "definition", label) + marker
+                sources[label] = source
+                if label in chapters:
+                    scope += "<br>Reading · " + " · ".join(chapters[label])
                 for ref_name in entry.get("related", []):
                     source += "<br>" + link(ref_name, "definition")
                 cost = entry["cost"]
@@ -239,14 +263,29 @@ def render(locations):
             body.append("")
             costs.append("")
             brief.append(f"  * **{section(problem, 'docs/algorithms.md')}** · " + ", ".join(links))
+        brief.append("")
+
+    unknown = set(chapters) - sources.keys()
+    if unknown:
+        raise ValueError(f"Unknown algorithms in textbook readings: {sorted(unknown)}")
+    readings = []
+    for book, sections in books.items():
+        readings.append(f"* **{book}**")
+        for chapter, spec in sections.items():
+            links = ", ".join(sources[k] for k in spec["entries"])
+            readings.append(f"  * [{chapter}]({spec['url']}) · {links}")
+        readings.append("")
 
     catalog = [
         "# Algorithms by problem", "",
         "Choose an area and a problem below. Each algorithm name opens its definition. "
         "The right column links to the corresponding Lean declarations. "
-        "Compare [complexity tables](complexity.md) and the [result guide](results.md). The "
+        "Compare [complexity tables](complexity.md), [textbook readings](roadmap.md#textbooks) "
+        "and the [result guide](results.md). The "
         "[theorem index](theorems.md) lists the supporting lemmas.", "",
-        "* **Direct** entries concern the specified algorithm, under the stated hypotheses.",
+        "* **Direct** entries concern the stated model. It can be an executable "
+        "procedure, a recurrence, a relational run or an analysis with oracle costs. "
+        "The scope column gives its hypotheses.",
         "* **† Checked** entries give a candidate and a certificate test. "
         "A total procedure may fall back to a different solver. "
         "A successful check gives no running-time guarantee for the candidate.",
@@ -270,50 +309,73 @@ def render(locations):
         "stores only distinct arcs. The cost of constructing that transpose is outside "
         "the DFS count.", "",
         "[Reading the bounds](#reading-the-bounds) · [Notation](#notation) · "
-        "[Using a bound in Lean](analysis.md)", "",
+        "[Using a bound in Lean](analysis.md) · [Textbook readings](roadmap.md#textbooks)", "",
         "## Contents", "", *contents, "", *notation(link), *costs,
     ]
-    return "\n".join(overview + [""] + brief) + "\n", "\n".join(catalog), "\n".join(complexity), targets
+    return ("\n".join(overview + [""] + brief), "\n".join(catalog),
+            "\n".join(complexity), roadmap(targets, readings))
 
 
-def roadmap(targets):
-    """Preserve research questions, phases and readings while refreshing scopes and citations."""
+def roadmap(targets, readings):
+    """Keep the question text and citations, grouping the answers by catalog topic."""
     source = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
     pattern = re.compile(
         r"^(\| (\d+) \| [^|\n]+ \| [^|\n]+?)"
-        r"(?:<br><br>\*\*Model\.\*\* [^|\n]+)? \| \*\*(Proved|Partial|Open)\*\* [^|\n]*\|$",
+        r"(?:<br><br>\*\*Model\.\*\* [^|\n]+)? \| \*\*(Proved|Partial)\*\* [^|\n]*\|$",
         re.M,
     )
-    found = []
+    questions = {}
+    for question, number, status in pattern.findall(source):
+        if int(number) in questions:
+            raise ValueError(f"Duplicate question {number}")
+        questions[int(number)] = (question, status)
+    if questions.keys() != targets.keys():
+        raise ValueError(f"Unmatched catalog questions: {sorted(questions.keys() ^ targets.keys())}")
 
-    def refresh(match):
-        question, number, status = match.groups()
-        n = int(number)
-        found.append(n)
-        if status == "Open":
-            if n in targets:
-                raise ValueError(f"Open roadmap row {n} has catalog proofs")
-            return match[0]
-        if n not in targets:
-            raise ValueError(f"No catalog entry for roadmap row {n}")
-        scopes, refs = targets[n]
-        return (f"{question}<br><br>**Model.** {' '.join(scopes)} | "
-                f"**{status}** {' '.join(refs)} |")
+    groups = {}
+    for number, (area, problem, scopes, refs) in targets.items():
+        question, status = questions[number]
+        row = (f"{question}<br><br>**Model.** {' '.join(scopes)} | "
+               f"**{status}** {' '.join(dict.fromkeys(refs))} |")
+        groups.setdefault(area, {}).setdefault(problem, []).append(row)
 
-    result = pattern.sub(refresh, source)
-    if sorted(found) != list(range(1, 131)):
-        raise ValueError("Expected the 130 numbered roadmap questions exactly once")
-    return result
+    lines = [
+        "# Textbooks and questions by problem", "",
+        "[Catalog](algorithms.md) · [Complexity results](complexity.md) · "
+        "[Textbooks](#textbooks) · [Questions](#questions) · [Course key](#course-key)", "",
+        "## Textbooks", "",
+        "Choose a chapter to open a reading. The algorithm links open Lean definitions. "
+        "These are topic matches. See the [catalog](algorithms.md) for the variant, "
+        "hypotheses and proof, especially when the implementation differs from the book.",
+        "", *readings, "## Questions", "",
+        " · ".join(f"[{area}](#{anchor(area)})" for area in groups), "",
+        "Each number identifies a question. The model describes the claim proved in Lean. "
+        "It can have additional hypotheses, restrict the operations counted or examine "
+        "an external argument. A proof about a proposed argument need not establish its "
+        "conclusion. The letters identify [course readings](#course-key).", "",
+    ]
+    for area, problems in groups.items():
+        lines += [f"## {area}", ""]
+        for problem, rows in problems.items():
+            ref = anchor(problem)
+            lines += [
+                f"### {problem}", "",
+                f"[Algorithms and proofs](algorithms.md#{ref}) · [Complexity](complexity.md#{ref})",
+                "", "| ID | Problem and reading | Question and model | Status and proof |",
+                "| ---: | --- | --- | --- |", *rows, "",
+            ]
+    key = source[source.index("## Course key\n"):]
+    return "\n".join(lines + [key])
 
 
 def synchronize(locations, write):
-    brief, catalog, complexity, targets = render(locations)
+    brief, catalog, complexity, readings = render(locations)
     readme = ROOT / "README.md"
     current = readme.read_text(encoding="utf-8")
     start = current.index(OVERVIEW + "\n")
     end = current.index(HEADING + "\n", start)
     stop = current.index("\n## ", end + len(HEADING))
-    for path, expected in ((ROOT / "docs/roadmap.md", roadmap(targets)),
+    for path, expected in ((ROOT / "docs/roadmap.md", readings),
                            (ROOT / "docs/algorithms.md", catalog),
                            (ROOT / "docs/complexity.md", complexity),
                            (readme, current[:start] + brief + current[stop:])):

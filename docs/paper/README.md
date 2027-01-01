@@ -4,9 +4,7 @@ Use [Joint costs of algorithms. Scalar tests and local certificates](main.pdf) f
 
 For a first experiment, run the [budget example](../../examples/Budgets.lean). The [library guide](../analysis.md) explains how to choose a cost model. The [catalog](../algorithms.md) pairs each algorithm with its source and proofs. The [complexity tables](../complexity.md) list the formulas and cost units by problem.
 
-## Advanced algorithms
-
-The [roadmap](../roadmap.md) links all 130 questions to Lean proofs and records each model. The papers develop selected arguments. The [main article](sections/recursive-costs.tex) includes the two-pass pairing heap potential, recursive products and path reconstruction in a corridor. The [companion](applications/advanced.tex) covers the uniform limit of median selection tails, graph algorithm counterexamples, randomized bounds and the separate pairing heap audit. The independent Palomar statements cover the results named in their two alignment files.
+The [textbook guide](../roadmap.md) pairs course questions with their hypotheses and Lean proofs. The independent Palomar statements cover the results named in their alignment files.
 
 ## Joint costs of algorithms
 
@@ -23,6 +21,8 @@ Start with [the read and write example](sections/introduction.tex). It shows why
 
 [Root source](main.tex) · [References](references.tex) · [Palomar alignment](../../Palomar/formalization.yaml) · [Independent statements](../../Palomar/Challenge.lean) · [Proofs](../../Palomar/Solution.lean)
 
+[Recursive cost arguments](sections/recursive-costs.tex) cover the pairing heap potential, recursive products and path reconstruction in a corridor.
+
 ## Verifying algorithms with explicit cost models
 
 The [source](supporting_results.tex) orders the files in [applications](applications/). Each section specifies the input representation, the result and the operations at issue. Lean names following a proof can be located in the [theorem index](../theorems.md).
@@ -30,6 +30,7 @@ The [source](supporting_results.tex) orders the files in [applications](applicat
 * [Composition and potentials](applications/calculus.tex) supply proof rules. The [real RAM](applications/ram.tex) accounts for individual instructions.
 * [Traversal](applications/exploration.tex), [paths](applications/paths.tex), [forests](applications/forest.tex), [cuts](applications/cut.tex), [augmentation](applications/augmentation.tex) and [matching](applications/matching.tex) concern graph problems.
 * [Sorting and search](applications/sorting.tex), [strings](applications/patterns.tex), [data structures](applications/structures.tex), [coding](applications/coding.tex) and [table recurrences](applications/tables.tex) illustrate other cost units.
+* [State counts and exact charges](applications/advanced.tex) treats median selection tails, graph counterexamples, randomized estimates and the pairing heap audit.
 * [Related work](applications/literature.tex), [checks](applications/checks.tex) and [references](applications/references.tex) describe earlier results, external dependencies and verification.
 
 [Palomar alignment](../../Palomar/Applications/formalization.yaml) · [Independent statements](../../Palomar/Applications/Challenge.lean) · [Proofs](../../Palomar/Applications/Solution.lean)

@@ -45,7 +45,9 @@ Edit [`scripts/algorithms.yaml`](../scripts/algorithms.yaml) to place an algorit
 
 For measured work, give `cost.kind`, `cost.bound`, `cost.unit` and the cost theorems in `cost.proof`. Write the expression in LaTeX without dollar signs. Specify the unit, any restricted inputs and omitted work. Use `cost.highlight` and `cost.order` to include a row in the README. The optional `cost.summary` shortens the unit explanation for that table. Use `cost: correctness` for a value proof alone and `cost: checked` for a checked candidate. For a program whose theorem is upstream, the `upstream` link supplies the evidence.
 
-For an entry in **Advanced algorithms**, give its original [roadmap](roadmap.md) number in `target`. Several entries can share that number when they prove different parts of one result. Edit the question, reading and status in the roadmap. The generator supplies the model from `scope` and resolves every proof link from the Lean index. A row marked proved covers that model, including any listed oracle assumptions. The auditor checks all library declarations, including supporting lemmas outside the catalog.
+In [`books.yaml`](../scripts/books.yaml), give the book, the chapter label, its URL and the algorithm labels in `entries`. Each label must belong to exactly one catalog row. A chapter can point to entries in different areas. The generator links the reading from each specification and supplies the [chapter index](roadmap.md#textbooks).
+
+For a [course question](roadmap.md#questions), set `target` to its numeric ID in any problem group. Edit the question, reading and status in the Markdown table. The renderer groups rows by problem, inserts the model from `scope` and resolves every proof link from the Lean index. Related entries may share a question within the same problem. A proved row covers the stated model, including any oracle assumptions.
 
 For a numerical performance guarantee, `quality` records approximation bounds, `probability` records events, `regret` records cumulative loss against a comparator and `limit` records limiting values. Use the unit field to state whether a bound is expected, conditional or worst case.
 

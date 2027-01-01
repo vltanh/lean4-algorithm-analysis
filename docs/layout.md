@@ -22,11 +22,12 @@
 
 | Subject import under `AlgorithmAnalysis` | Where to look |
 | --- | --- |
-| [`Advanced`](../AlgorithmAnalysis/Advanced.lean) | The [six phases](roadmap.md) link each question to its Lean proofs. The [catalog](algorithms.md#advanced-algorithms) groups the same material by problem. See [examples](../examples/Advanced.lean) for direct computations and theorem applications. |
 | [`Graphs`](../AlgorithmAnalysis/Graphs.lean) | The [graph directory guide](../AlgorithmAnalysis/Graphs/) groups traversal, paths, forests, cuts, flow, matching, constraints and tours. [Checked](../AlgorithmAnalysis/Graphs/Checked.lean) handles unsuccessful certificates. |
 | [`DataStructures`](../AlgorithmAnalysis/DataStructures.lean) | [Queues and counters](../AlgorithmAnalysis/DataStructures/Queue.lean), [search trees](../AlgorithmAnalysis/DataStructures/SearchTree.lean), [interval products](../AlgorithmAnalysis/DataStructures/RangeIndex.lean) and [leftist heaps](../AlgorithmAnalysis/DataStructures/Leftist.lean). |
 | [`Sequences`](../AlgorithmAnalysis/Sequences.lean) | [Search, sorting, selection, strings and subarrays](../AlgorithmAnalysis/Sequences/). [Heapsort](../AlgorithmAnalysis/Sequences/HeapSort.lean) uses the leftist heap. [Coding](../AlgorithmAnalysis/Sequences/Coding/) compares Huffman implementations. |
 | [`DynamicProgramming`](../AlgorithmAnalysis/DynamicProgramming.lean) | [Recurrences](../AlgorithmAnalysis/DynamicProgramming/) for alignments, binomial coefficients, exact change, cutting, matrix chains, packing and scheduling. |
+
+The [catalog](algorithms.md) and [textbook guide](roadmap.md) group related implementations across modules. For example, Kahn’s algorithm uses [repeated scans](../AlgorithmAnalysis/Graphs/Traversal/Kahn.lean) or [an indegree queue](../AlgorithmAnalysis/Advanced/Indegree.lean). The [cost examples](../examples/Advanced.lean) apply results about selection, heaps, dynamic arrays and packing.
 
 ### How machine proofs depend on one another
 

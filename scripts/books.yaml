@@ -1,0 +1,54 @@
+Sedgewick and Wayne, Algorithms (4th ed.):
+  Stacks and queues (section 1.3):
+    url: https://algs4.cs.princeton.edu/13stacks/
+    entries: [FIFO queue from two stacks]
+  Elementary sorting (section 2.1):
+    url: https://algs4.cs.princeton.edu/21elementary/
+    entries: [Selection sort, Insertion sort]
+  Quicksort and selection (section 2.3):
+    url: https://algs4.cs.princeton.edu/23quicksort/
+    entries: [First-pivot quicksort, Randomized quicksort, First-pivot Quickselect]
+  Searching (chapter 3):
+    url: https://algs4.cs.princeton.edu/30searching/
+    entries: [Lookup, Red–black tree updates, Separate chaining, Linear probing and graveyard hashing]
+  String algorithms (chapter 5):
+    url: https://algs4.cs.princeton.edu/50strings/
+    entries: [LSD radix sort, Knuth–Morris–Pratt (KMP), Rabin–Karp with verification, Huffman by linear selection]
+Kleinberg and Tardos, Algorithm Design:
+  Greedy algorithms (chapter 4):
+    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
+    entries: [Earliest finish first, Earliest due date, Prim, Kruskal]
+  Dynamic programming (chapter 6):
+    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
+    entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]
+Laaksonen, Competitive Programmer’s Handbook:
+  Optimization on sequences (chapters 2 and 7):
+    url: https://cses.fi/book/book.pdf#page=3
+    entries: [Kadane with an empty segment, Coin change, Longest increasing subsequence length, Levenshtein edit distance]
+  Range queries (chapter 9):
+    url: https://cses.fi/book/book.pdf#page=93
+    entries: [Segment tree construction, Point update, Range query]
+  Graph search and paths (chapters 12 and 13):
+    url: https://cses.fi/book/book.pdf#page=5
+    entries: [Depth-first search (DFS), Breadth-first search (BFS), Bellman–Ford, Dijkstra with a hollow heap, Floyd–Warshall closure]
+  Orders and tree queries (chapters 16 to 18):
+    url: https://cses.fi/book/book.pdf#page=5
+    entries: [Kahn with an indegree queue, Kosaraju SCC, 2-SAT, Binary lifting, Lowest common ancestor (LCA)]
+Morin, Open Data Structures:
+  Binary trees (chapter 6):
+    url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
+    entries: [Lookup, Insertion, Deletion, Median rebuilding]
+Erickson, Algorithms:
+  Dynamic programming (chapter 3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
+    entries: [Word segmentation, Longest increasing subsequence length, Levenshtein edit distance]
+Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
+  Sorting and selection (chapters 7 to 9):
+    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    entries: [Randomized quicksort, LSD radix sort, Median of medians]
+  Dynamic programming (chapter 14):
+    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    entries: [Rod cutting, Matrix-chain multiplication order, Longest common subsequence (LCS), Optimal binary search tree]
+  Greedy algorithms (chapter 15):
+    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    entries: [Earliest finish first, Huffman with two queues]
