@@ -2506,6 +2506,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Pascal.single_spec`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L94)
 * [`AlgorithmAnalysis.Pascal.savings`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L104)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Rooms`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean)
+
+* [`AlgorithmAnalysis.Rooms.room_bound`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L28)
+* [`AlgorithmAnalysis.Rooms.depth_bound`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L44)
+* [`AlgorithmAnalysis.Rooms.place_spec`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L71)
+* [`AlgorithmAnalysis.Rooms.allocate_spec`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L116)
+* [`AlgorithmAnalysis.Rooms.partition_spec`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L157)
+* [`AlgorithmAnalysis.Rooms.repeated`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L178)
+* [`AlgorithmAnalysis.Rooms.schedule_spec`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L202)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Scheduling`](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean)
 
 * [`AlgorithmAnalysis.Scheduling.greedy_from`](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L31)

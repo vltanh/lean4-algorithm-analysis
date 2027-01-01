@@ -762,6 +762,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Earliest finish first](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L25) | Exact | $n$ | Compatibility tests in finish order. | [`Scheduling.greedy_spec`](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L69) |
+| [Interval partitioning](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L199)<br>[`Rooms.partition`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L149)<br>[`Rooms.place`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L61) | Sharp maximum | $\binom n2$ | Availability tests by first-fit in start order, excluding presorting. Identical intervals attain the bound. | [`Rooms.partition_spec`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L157)<br>[`Rooms.repeated`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean#L178) |
 | [Weighted interval scheduling](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L151) | Sharp maximum | $n+\sum_{j=1}^n L(j)$ | Reward comparisons and successor probes in start order. Repeating a positive-duration job attains the bound. | [`Scheduling.solve_budget`](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L326)<br>[`Scheduling.solve_sharp`](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L357) |
 
 ### Deadlines and parallel machines

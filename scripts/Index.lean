@@ -167,6 +167,7 @@ import all AlgorithmAnalysis.DynamicProgramming.Grid
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
 import all AlgorithmAnalysis.DynamicProgramming.Pascal
+import all AlgorithmAnalysis.DynamicProgramming.Rooms
 import all AlgorithmAnalysis.DynamicProgramming.Scheduling
 import all AlgorithmAnalysis.Graphs
 import all AlgorithmAnalysis.Graphs.Checked

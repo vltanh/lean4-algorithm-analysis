@@ -284,3 +284,7 @@
 'AlgorithmAnalysis.RunLength.encode_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.RunLength.decode_spec' depends on axioms: [propext]
 'AlgorithmAnalysis.RunLength.Canonical.unique' depends on axioms: [propext]
+'AlgorithmAnalysis.Rooms.depth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Rooms.partition_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Rooms.repeated' depends on axioms: [propext, Classical.choice]
+'AlgorithmAnalysis.Rooms.schedule_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

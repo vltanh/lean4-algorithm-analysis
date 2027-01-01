@@ -3812,6 +3812,16 @@ Optimization and constraint solving:
         bound: n
         unit: Compatibility tests in finish order.
         proof: Scheduling.greedy_spec
+    Interval partitioning:
+      code: Rooms.schedule
+      related: [Rooms.partition, Rooms.place]
+      proof: [Rooms.schedule_spec, Rooms.partition_spec, Rooms.depth_bound]
+      scope: Assign every positive-duration job to a room and minimize the room count. Touching endpoints can share a room. Peak simultaneous occupancy equals the number of rooms used.
+      cost:
+        kind: sharp
+        bound: '\binom n2'
+        unit: Availability tests by first-fit in start order, excluding presorting. Identical intervals attain the bound.
+        proof: [Rooms.partition_spec, Rooms.repeated]
     Weighted interval scheduling:
       code: Scheduling.solve
       proof: [Scheduling.solve_spec, Scheduling.solve_positive, Scheduling.solve_sharp, Scheduling.solve_budget]

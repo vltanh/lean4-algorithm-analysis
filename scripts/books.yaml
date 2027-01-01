@@ -29,7 +29,7 @@ Sedgewick and Wayne, Algorithms (4th ed.):
 Kleinberg and Tardos, Algorithm Design:
   Greedy algorithms (chapter 4):
     url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
-    entries: [Earliest finish first, Earliest due date, Prim, Kruskal]
+    entries: [Earliest finish first, Earliest due date, Prim, Kruskal, Interval partitioning]
   Dynamic programming (chapter 6):
     url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
     entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]

@@ -167,6 +167,7 @@ import all AlgorithmAnalysis.DynamicProgramming.Grid
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
 import all AlgorithmAnalysis.DynamicProgramming.Pascal
+import all AlgorithmAnalysis.DynamicProgramming.Rooms
 import all AlgorithmAnalysis.DynamicProgramming.Scheduling
 import all AlgorithmAnalysis.Graphs
 import all AlgorithmAnalysis.Graphs.Checked
@@ -648,6 +649,11 @@ run_cmd do
 #print axioms AlgorithmAnalysis.RunLength.encode_spec
 #print axioms AlgorithmAnalysis.RunLength.decode_spec
 #print axioms AlgorithmAnalysis.RunLength.Canonical.unique
+
+#print axioms AlgorithmAnalysis.Rooms.depth_bound
+#print axioms AlgorithmAnalysis.Rooms.partition_spec
+#print axioms AlgorithmAnalysis.Rooms.repeated
+#print axioms AlgorithmAnalysis.Rooms.schedule_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile
