@@ -12,6 +12,37 @@ depth $d$ equals the left-to-right list at that depth. Both schemes
 charge exactly $n$ visits for $n$ nonempty nodes.
 \src{Traversal.visit\_spec, inorder\_spec, levelOrder\_spec}
 
+\subsection{Longest paths in a binary tree}\label{ss:tree-diameter}
+A position is a word of left and right choices from the root.
+The distance between positions is the sum of their lengths after
+removing the common prefix. Equal labels cause no ambiguity.
+Let $h$ be the number of nodes on a longest root path and let $d$
+be the maximum distance in edges. Both are zero for an empty tree.
+
+At an occupied root, the left and right summaries give
+\[
+ h=1+\max(h_L,h_R),\qquad d=\max(d_L,d_R,h_L+h_R).
+\]
+Indeed, a path either stays on one side or passes through the
+root~\cite[Section 14.2]{handbook}. In the latter case take a deepest
+node on each side, using the root itself for an empty side. This
+attains $h_L+h_R$. Induction supplies endpoints when a child diameter
+wins. The same postorder pass checks whether child heights differ by
+at most one everywhere. It visits exactly $n$ occupied nodes.
+
+Suppose instead that the diameter routine recomputes each child
+height at every node. Its visit count $V$ satisfies
+$V=V_L+V_R+n$. Write $S$ for the sum of $n_L n_R$ over occupied
+nodes, where $n_L,n_R$ are the child subtree sizes at that node.
+Then
+\[
+                 V+S=n(n+1)/2.
+\]
+This follows by substituting $n=1+n_L+n_R$ and using induction.
+On a chain every product vanishes, so the quadratic bound is sharp.
+\src{TreeMetrics.measure\_spec, deepest, upper, attained, diameter\_spec,
+rescan\_exact, rescan\_sharp}
+
 \subsection{String dictionaries}
 In an $r$-way trie a node may carry a binding independently of its
 children. The root represents the empty key. Following a word of

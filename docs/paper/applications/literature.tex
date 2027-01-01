@@ -110,3 +110,17 @@ the same interval choices. Similarly, the acyclic path recurrence
 in Laaksonen~\cite[Section 16.2]{handbook} admits distinct local
 operations for counting and maximizing. Section~\ref{ss:dag-table}
 charges visits to the same predecessor lists in each case.
+
+The majority problem in Dasgupta, Papadimitriou and Vazirani~\cite[exercise 2.23]{dpv} assumes only equality of keys.
+Filli\^atre's Why3 proof~\cite{whyvote} uses a candidate count and
+returns when verification has found enough copies. The verification
+in Section~\ref{ss:majority} runs a full frequency query if a
+candidate survives. Its sharp maximum depends on this stopping rule.
+
+For Horn clauses, the repeated search for an enabled
+implication~\cite[Section 5.3]{dpv} can inspect premises many times.
+The indexed method of Dowling and Gallier~\cite{horn} uses a
+counter per rule. Section~\ref{ss:horn} measures the same propagation
+events for arbitrary variable types. Translating the count into
+a time bound requires a representation of the index and the set
+of derived facts with suitable access costs.

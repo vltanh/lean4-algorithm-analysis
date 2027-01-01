@@ -20,6 +20,11 @@ The file \repo{examples/Reachability.lean} separates building an
 input representation from using it across requests. For a choice
 among range indexes, \repo{examples/RangeSums.lean} compares queries
 on fixed data with requests interleaved with updates.
+To compare related problems on the same input, use
+\repo{examples/Planning.lean} for counting payments and minimizing
+their length, \repo{examples/Knapsack.lean} for divisible goods
+and sealed boxes, or \repo{examples/TreePaths.lean} for the effect
+of recomputing subtree heights.
 
 The independent statements in \code{Palomar.Applications.Challenge} have placeholder proofs. The corresponding proofs in \code{Palomar.Applications.Solution} import only the library. The comparator checks the declarations named in \code{Palomar/Applications/comparator.json}. The axiom audit traverses the declarations of all library and solution modules and allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 
@@ -114,13 +119,24 @@ For example, \repo{scripts/tests/ZAlgorithm.lean} compares each array
 entry with a prefix scan and each occurrence list with a search
 at every offset. The sparse table tests in
 \repo{scripts/tests/SparseTable.lean} include the associative,
-idempotent operation $x\star y=x$. Unlike minimum and maximum, it
-detects a reversal of the blocks. The heap tests in
+idempotent operation $x\star y=x$. Since it is order-sensitive, it
+detects a reversal of the blocks on distinct values. The heap tests in
 \repo{scripts/tests/BinaryHeap.lean} compare the multiset of keys
 and the parent inequalities after each edit. The interval tests in
 \repo{scripts/tests/IntervalTables.lean} compare palindromes against
 enumeration and game scores against alternating maximum and minimum
 over all legal plays.
+
+The truth tables in \repo{scripts/tests/Horn.lean} test both
+infeasibility and the intersection of all satisfying assignments.
+Intersecting the models of just the rules with positive conclusions
+gives an independent count of unused work even on inconsistent
+inputs. The sorting tests in
+\repo{scripts/tests/StringSort.lean} tag each record with its input
+position, so an exchange of equal keys is visible. For divisible
+goods, \repo{scripts/tests/Fractional.lean} compares half-integral
+test instances against enumeration in half-unit increments. On
+these inputs the greedy loads are themselves half-integral.
 
 \subsubsection*{What to inspect}
 Start with \repo{docs/roadmap.md} for textbook chapters or

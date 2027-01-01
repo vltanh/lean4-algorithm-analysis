@@ -209,6 +209,45 @@ and is pseudopolynomial for binary inputs.
 \src{Cutting.cell\_spec, solve\_spec, no\_fill\_iff, change\_spec,
 rod\_spec, rod\_none}
 
+\subsection{Counting payments}
+An optimal payment answers a different question from the number of
+possible payments. Let $D$ be a list of distinct denominations.
+Ignore zero denominations and allow each positive value any number
+of times. For ordered payments, let $A(0)=1$ and set
+\[
+              A(j)=\sum_{d\in D,\ 0<d\le j} A(j-d)
+              \qquad(j>0).
+\]
+Choosing the first coin partitions the sequences into disjoint
+classes~\cite[Section 7.1]{handbook}. The table tries each of $m$
+denominations at every positive amount through $n$, for exactly
+$nm$ trials.
+
+To count up to permutation, take $D$ in strictly increasing order.
+A sorted payment either omits the first denomination or starts with
+it~\cite[Section 1.2.2]{sicp}. Writing $D=d::E$ gives
+\[
+ B_D(j)=B_E(j)+
+   \begin{cases}
+       B_D(j-d)& 0<d\le j,\\
+       0&\text{otherwise}.
+   \end{cases}
+\]
+With no denominations only the empty payment is possible.
+Compute each row in increasing order of amount, so the second
+term can use the current row. The cost is $m(n+1)$ cells, excluding
+initialization of the empty-stock row. Both recurrences exclude
+the bit cost of the integer counts.
+
+Induction identifies each entry with the cardinality of the indicated
+set of lists. The cases are exhaustive and disjoint. In particular
+$B_D(n)\le A(n)$, and sorting a feasible payment proves that either
+count vanishes precisely when the minimum-coin solver fails.
+For $D=(1,3,4)$ and $n=6$, the ordered count is nine and the
+unordered count is four. The shortest payment is $(3,3)$.
+\src{Change.ordered\_spec, ordered\_exact, ordered\_zero, bags\_spec,
+unordered\_spec, unordered\_exact, unordered\_le, unordered\_zero}
+
 \subsection{Parenthesizing a matrix product}
 Let matrix $A_i$ have dimensions $d_i$ by $d_{i+1}$ for $0\le i<n$.
 A plan for an interval is a binary tree whose leaves are exactly
@@ -274,6 +313,46 @@ The cell bound depends on the numeric capacity. It is
 pseudopolynomial in the usual binary representation.
 \src{Packing.table\_spec, pack\_spec, pack\_mono, pack\_perm, subsetSum\_spec,
 partition\_cost, partition\_spec, balance\_spec, partition\_iff\_balance}
+
+\subsection{A price certificate for divisible goods}\label{ss:fractional}
+A divisible item has available weight $w_i$ and unit value $r_i$.
+All data and the capacity $c$ are nonnegative rationals. Choose
+$0\le x_i\le w_i$ with $\sum_i x_i\le c$. Sort by decreasing
+unit value and take as much as fits from each item~\cite{fractional}.
+
+\begin{prop}\label{prop:fractional}
+The greedy allocation is optimal. The algorithm supplies a price
+$p\ge0$ such that its value equals
+\[
+              pc+\sum_i \max(r_i-p,0)w_i.
+\]
+On ordered input the scan visits $n$ items. Including mergesort,
+the cost is at most $nL(n)+1-2^{L(n)}+n$ key comparisons and item
+visits, excluding rational arithmetic.
+\end{prop}
+\begin{proof}
+For any feasible allocation and any nonnegative price, each
+contribution satisfies
+$r_i x_i\le p x_i+\max(r_i-p,0)w_i$.
+Summing and using the capacity gives the displayed upper bound.
+If the scan fills the capacity, take the rate of the first item
+at which this happens. All higher rates are fully used, all lower
+rates contribute zero, and equal rates give equality regardless of
+the amount taken. If capacity remains, take $p=0$. Every available
+weight was taken. The empty list uses this price as well. Thus the
+algorithm attains the bound in each case. The sorting and visit
+counts add because the sorted list is a permutation of the input.
+\end{proof}
+
+For positive integral weights and profits $v_i\ge0$, put
+$r_i=v_i/w_i$. Every feasible whole-item sublist gives a feasible
+fractional allocation of the same value. For example, at capacity
+$50$ the weight and value pairs $(30,120),(10,60),(20,100)$ give
+whole-item optimum $220$. Taking weights $10,20,20$ in decreasing
+rate order earns $240$. Price $4$ gives the upper bound
+$4\cdot50+2\cdot10+1\cdot20=240$.
+\src{Fractional.upper, Certified.optimal, scan\_spec, scan\_cost, order\_spec,
+solve\_spec, bounds\_sublist, bounds\_pack}
 
 \subsection{Knapsack by value scaling}
 A choice of index can make capacity disappear from a knapsack table.

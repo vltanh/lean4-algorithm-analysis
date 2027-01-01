@@ -6,7 +6,7 @@ IsaGraphLib. Formally verified efficient graph algorithms in Isabelle/HOL.
 \href{https://arxiv.org/abs/2611.20039}{arXiv:2611.20039}, 2026.
 \bibitem{sicp} H. Abelson and G. J. Sussman with J. Sussman.
 \emph{Structure and Interpretation of Computer Programs}, second edition.
-MIT Press, 1996. Sections 1.2.4 and 1.2.5, exercises 2.18 and 2.39.
+MIT Press, 1996. Sections 1.2.2, 1.2.4 and 1.2.5, exercises 2.18 and 2.39.
 \href{https://sicp.sourceacademy.org/chapters/1.2.5.html}{Comparison edition}.
 \bibitem{agu} A. V. Aho, M. R. Garey and J. D. Ullman. The transitive reduction of a directed graph.
 \emph{SIAM J. Comput.} 1 (1972), 131--137. \doi{10.1137/0201008}.
@@ -36,6 +36,10 @@ An almost optimal algorithm for unbounded searching.
 \emph{Archive of Formal Proofs}, 2008.
 \bibitem{bm} R. S. Boyer and J. S. Moore. A fast string searching algorithm.
 \emph{Commun. ACM} 20 (1977), 762--772. \doi{10.1145/359842.359859}.
+\bibitem{majority} R. S. Boyer and J. S. Moore.
+\href{https://www.cs.utexas.edu/~moore/best-ideas/mjrty/}{MJRTY. A fast majority vote algorithm}.
+In R. S. Boyer, editor, \emph{Automated Reasoning. Essays in Honor of Woody Bledsoe},
+Kluwer, 1991, 105--117. \doi{10.1007/978-94-011-3488-0_5}.
 \bibitem{unionfind} A. Chargu\'eraud and F. Pottier.
 \href{https://cambium.inria.fr/~fpottier/publis/chargueraud-pottier-uf.pdf}{Machine-checked
 verification of the correctness and amortized complexity of an
@@ -61,10 +65,16 @@ See \code{Algorithms/WordRAM} under \code{CslibFrontier}, especially \code{Stoer
 \href{https://www.cslib.io/cslib-frontier/CslibFrontier/Algorithms/Lean/Huffman/TwoQueue.html}{two-queue Huffman coding}
 and \href{https://www.cslib.io/cslib-frontier/CslibFrontier/Algorithms/WordRAM/Huffman.html}{word-RAM Huffman coding}.
 Lean documentation.
+\bibitem{dpv} S. Dasgupta, C. H. Papadimitriou and U. V. Vazirani.
+\href{https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf}{\emph{Algorithms}}.
+July 2006 manuscript, exercise 2.23 and Section 5.3.
 \bibitem{dijkstra} E. W. Dijkstra. A note on two problems in connexion with graphs.
 \emph{Numer. Math.} 1 (1959), 269--271. \doi{10.1007/BF01386390}.
 \bibitem{dinic} E. A. Dinitz. Algorithm for solution of a problem of maximum flow in networks with power estimation.
 \emph{Soviet Math. Dokl.} 11 (1970), 1277--1280.
+\bibitem{horn} W. F. Dowling and J. H. Gallier.
+Linear-time algorithms for testing the satisfiability of propositional Horn formulae.
+\emph{J. Logic Programming} 1 (1984), 267--284. \doi{10.1016/0743-1066(84)90014-1}.
 \bibitem{blossom} J. Edmonds. Paths, trees, and flowers.
 \emph{Canad. J. Math.} 17 (1965), 449--467. \doi{10.4153/CJM-1965-045-4}.
 \bibitem{ek} J. Edmonds and R. M. Karp. Theoretical improvements in algorithmic efficiency for network flow problems.
@@ -76,6 +86,9 @@ Lean documentation.
 \emph{Software: Practice and Experience} 24 (1994), 327--336. \doi{10.1002/spe.4380240306}.
 \bibitem{filliatre} J.-C. Filli\^atre.
 \href{https://toccata.gitlabpages.inria.fr/toccata/gallery/longest_increasing_subsequence.en.html}{Longest increasing subsequence}.
+Toccata Gallery of Verified Programs, Why3.
+\bibitem{whyvote} J.-C. Filli\^atre.
+\href{https://toccata.gitlabpages.inria.fr/toccata/gallery/mjrty.en.html}{Boyer and Moore's MJRTY algorithm}.
 Toccata Gallery of Verified Programs, Why3.
 \bibitem{floyd} R. W. Floyd. Algorithm 97. Shortest path.
 \emph{Commun. ACM} 5 (1962), 345. \doi{10.1145/367766.368168}.
@@ -150,7 +163,7 @@ Fast pattern matching in strings.
 \par\medskip
 \bibitem{handbook} A. Laaksonen.
 \href{https://cses.fi/book/book.pdf}{\emph{Competitive Programmer's Handbook}},
-chapters 8 and 9, Sections 16.2 and 26.4.
+chapters 7, 8 and 9, Sections 14.2, 16.2 and 26.4.
 \bibitem{gabow} P. Lammich.
 \href{https://isa-afp.org/entries/Gabow_SCC.html}{Verified efficient implementation of Gabow's strongly connected components algorithm}.
 \emph{Archive of Formal Proofs}, 2014.
@@ -161,6 +174,8 @@ second edition, chapter 8, Pearson Addison-Wesley, 2007.
 \bibitem{coins} Massachusetts Institute of Technology.
 \href{https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/d187472426117c2ebec700a22c209b3f_MIT6_046JS15_Recitation5.pdf}{Dynamic programming}.
 \emph{6.046J Design and Analysis of Algorithms}, Recitation 5, 2015, p.~3.
+\bibitem{frequent} J. Misra and D. Gries. Finding repeated elements.
+\emph{Science of Computer Programming} 2 (1982), 143--152. \doi{10.1016/0167-6423(82)90012-0}.
 \bibitem{ni} H. Nagamochi and T. Ibaraki.
 Computing edge-connectivity in multigraphs and capacitated graphs.
 \emph{SIAM J. Discrete Math.} 5 (1992), 54--66. \doi{10.1137/0405004}.
@@ -193,6 +208,8 @@ Carnegie Mellon University, 2013.
 \bibitem{sw} M. Stoer and F. Wagner.
 A simple min-cut algorithm. \emph{J. ACM} 44 (1997), 585--591.
 \doi{10.1145/263867.263872}.
+\bibitem{fractional} J. Su. \href{https://web.stanford.edu/class/archive/cs/cs161/cs161.1168/lecture13.pdf\#page=7}{Greedy algorithms}.
+CS 161, Stanford University, lecture 13, Section 2.2.2.
 \bibitem{rod} D. Suthers.
 \href{https://courses.ics.hawaii.edu/ReviewICS311/morea/120.dynamic-programming/reading-notes.html}{Notes on dynamic programming}.
 \emph{Review ICS 311}, University of Hawai‘i at M\=anoa, 2014.

@@ -160,3 +160,51 @@ Each forest takes exactly $4n+2m$ stack pops. Including the reserved
 input, index and output passes gives $23n+13m$ indexed events.
 \src{ImplicationIndex.size, ImplicationIndex.keys\_eq,
 ImplicationIndex.answer, ImplicationIndex.linear}
+
+\subsection{Conjunctive prerequisites and Horn satisfiability}\label{ss:horn}
+A Horn clause has the form $B_i\Rightarrow h_i$, where $B_i$ is a
+list of variables interpreted conjunctively and $h_i$ is a variable
+or false~\cite[Section 5.3]{dpv}. An empty list asserts its
+conclusion. For example, $a\Rightarrow b$ and $b\Rightarrow a$
+alone force neither variable. Adding the fact $a$ forces both.
+Adding the prohibition $\{a,b\}\Rightarrow\bot$ then produces a
+contradiction.
+
+\begin{prop}\label{prop:horn}
+For $m$ clauses and $L=\sum_i |B_i|$ premise occurrences, indexed
+forward chaining returns the least satisfying set of true variables
+or detects unsatisfiability. It uses at most $2(m+L)$ events, counting
+initialization of each rule and index occurrence, removal of an
+enabled rule and each decrement of a premise counter.
+\end{prop}
+\begin{proof}
+Regard $\bot$ as a distinguished conclusion. Use an inverted index
+listing a rule once for each occurrence of the indexed variable in its
+premises~\cite{horn}. Maintain a set $S$ of known conclusions and a
+count $d_i$ of the occurrences in $B_i$ outside $S$. Initially $S$
+is empty. Put all rules with $d_i=0$ on the worklist. On removing a
+rule, insert its conclusion. Only a fresh insertion causes decrements
+along the corresponding index row. Enqueue exactly on a transition
+to zero. Thus repeated premises count with multiplicity and each
+rule becomes ready at most once.
+
+For a worklist of length $q$, use the potential
+\[
+              q+\sum_{i:\ d_i>0}(d_i+1).
+\]
+Initially this equals $m+L$. A removal decreases it by one.
+A decrement also decreases it by one, even at the last occurrence,
+where two units leave the sum and one enters the list. This proves
+termination. The cost including initialization plus the final
+potential is exactly $2(m+L)$. Equality in the upper bound holds
+precisely when all premises become known.
+
+Every closed set contains $S$ by induction on the removals.
+Once the list is empty, every enabled conclusion belongs to $S$,
+so $S$ itself is closed. A satisfying assignment is a closed set
+omitting $\bot$. Consequently $\bot\in S$ rules out every such
+assignment, and otherwise $S$ gives the least one.
+\end{proof}
+The event unit leaves lookup, set operations and allocation unpriced.
+\src{Forward.index\_spec, activate, release\_spec, drain\_spec, closure\_exact,
+tight\_iff, Horn.closed\_iff, least, unsat, solve\_cost}

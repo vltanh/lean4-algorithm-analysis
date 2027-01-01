@@ -1,5 +1,40 @@
 \section{Sampling, stream summaries and online decisions}\label{sec:streaming}
 
+\subsection{A strict majority and frequent items}\label{ss:majority}
+Boyer and Moore's voting algorithm~\cite{majority} keeps a candidate
+and its balance. At balance zero, the next vote becomes the candidate
+with balance one. Otherwise an agreement increases the balance and
+a disagreement cancels a pair of distinct votes. If a candidate
+survives, a second pass counts its votes on the original list.
+
+\begin{prop}
+A key is returned exactly when it occurs more than $n/2$ times.
+On nonempty input the maximum cost is $2n-1$ key equality tests.
+\end{prop}
+\begin{proof}
+Write $b$ for the final balance and $s_x$ for $b$ if the survivor
+is $x$, zero otherwise. Every canceled pair contains at most one
+copy of $x$. Thus its frequency $f_x$ satisfies
+$2f_x+b\le n+2s_x$. A strict majority must therefore survive.
+Counting it distinguishes a true majority from a candidate left
+over after cancellation. The first vote requires no equality test
+and verification uses exactly $n$ tests when it runs. Unanimous
+input attains both bounds.
+\end{proof}
+The sequences $(a,b,c)$ and $(a,c,c)$ on distinct symbols finish
+with the same candidate and balance but only the latter has a
+majority. The second pass needs access to the original sequence.
+\src{Majority.fold\_bound, survivor, solve\_spec, solve\_cost, sharp}
+
+For a threshold $n/k$ with $k>0$, Misra and Gries~\cite{frequent}
+retain at most $k-1$ positive counters. When a fresh key would
+exceed the limit, cancel it against one copy from every live
+counter. After $d$ cancellations, the sum of the remaining counters
+is $n-kd$ and every key loses at most $d$ copies. Any key occurring
+more than $n/k$ times must still have a positive counter. This
+guarantee concerns the candidate set.
+\src{MisraGries.invariant, MisraGries.heavy}
+
 \subsection{MinHash and intersection size}
 MinHash uses a single uniform permutation shared by two nonempty sets.
 Exchanging any two elements of the union gives a bijection between

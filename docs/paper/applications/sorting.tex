@@ -210,6 +210,40 @@ updates and the cost of copying lists.
 \src{Radix.distribute\_spec, Stable.combine, Stable.eq\_mergeSort,
 pass\_spec, sort\_spec}
 
+\subsection{Sorting keys of different lengths}
+Most significant digit sorting~\cite[Section 5.1]{swbook} starts with
+the leftmost symbol. An end marker smaller than every symbol makes a
+proper prefix precede its extensions. The marker bucket is final.
+In every other bucket the records share a first symbol, so comparison
+of the suffixes suffices. Stop immediately on a singleton.
+
+\begin{prop}\label{prop:msd}
+On $n$ keys of lengths $\ell_1,\ldots,\ell_n$, the algorithm returns
+the same records in the same order as stable mergesort. It uses at
+most $n+\sum_i\ell_i$ digit inspections, including end markers.
+Repeated copies of a single word attain this bound for $n\ge2$.
+\end{prop}
+\begin{proof}
+Induct on the maximum remaining length, allowing one pass to
+recognize empty words. Each distribution is stable. Distinct buckets
+are ordered, and within a bucket the induction hypothesis preserves
+the order of every group of equal suffixes. Hence filtering the result
+by any given key recovers the original subsequence of records with
+that key. Together with sortedness and permutation this characterizes
+the result uniquely.
+
+Give each record one credit per symbol and one final credit. Reading
+a symbol consumes its credit and leaves the suffix budget. A marker
+ends the record. A singleton saves every remaining credit. Identical
+words stay together through their final marker, so none of their
+credits is saved.
+\end{proof}
+For the keys \texttt{artist}, \texttt{art}, \texttt{book}, \texttt{art}
+the first pass reads four digits. The three keys beginning with
+\texttt{a} require three more passes each, giving thirteen inspections.
+The count excludes computing the length bound and managing the buckets.
+\src{StringSort.gather\_spec, visit\_spec, msd\_spec, eq\_mergeSort, sharp}
+
 \subsection{Counting and bucket sorting}
 For keys in $\{0,\ldots,r-1\}$ the histogram records the multiplicity
 of every key. Emitting copies in increasing key order yields the
