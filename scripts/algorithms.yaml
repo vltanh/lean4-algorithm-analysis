@@ -3415,3 +3415,72 @@ Advanced algorithms:
       - Ellipsoid.factor
       - Ellipsoid.limit
       - Ellipsoid.budget
+    Random sign projection:
+      code: Projection.project
+      proof: &id080
+      - Projection.difference
+      - Projection.length
+      - Projection.two
+      - Projection.shrink
+      - Projection.row
+      - Projection.matrix
+      - Projection.fixed
+      - Projection.simultaneous
+      - Projection.jl
+      scope: All signs are independently fair, the same matrix acts on all points, and coincident points are allowed. The failure probability for n points is at most n(n−1) exp(−kε²/8). The dimension below suffices for failure probability at most δ when n≥2, 0<ε≤1 and 0<δ<1.
+      cost:
+        kind: upper
+        bound: \max(1,\lceil 8\log(n(n-1)/\delta)/\varepsilon^2\rceil)
+        unit: Sufficient output dimension k. A dense application uses k length-d dot products and k normalizations per d-dimensional point.
+        proof: *id080
+      related:
+      - Projection.law
+      - Projection.error
+      - Projection.dimension
+      - Projection.failure
+    Randomized incremental linear optimization:
+      code: Incremental.solve
+      proof: &id081
+      - Incremental.segment
+      - Incremental.force
+      - Incremental.drop
+      - Incremental.optimal
+      - Incremental.independent
+      - Incremental.extreme
+      - Incremental.expected
+      - Incremental.select
+      - Incremental.lp
+      scope: Feasible halfspaces on a compact convex fixed domain. Break objective ties lexicographically by coordinates. A base oracle minimizes on the domain with at most d forced equalities. Helly bounds the number of violating deletions by the dimension of the current face.
+      cost:
+        kind: upper
+        bound: n C_d,\quad C_0=1,\quad C_{d+1}=1+(d+1)C_d
+        unit: Expected variable constraint tests under uniform deletion and fresh recursive choices. Fixed-dimensional base minimizations and sampling are separate.
+        proof: *id081
+      related:
+      - Incremental.tests
+      - Incremental.rank
+      - Incremental.coefficient
+      - Incremental.linear
+      - Incremental.linearBase
+    Minimum enclosing disk:
+      code: Disk.answer
+      proof: &id082
+      - Disk.pack_eq
+      - Disk.contains
+      - Disk.identity
+      - Disk.strict
+      - Disk.bounded
+      - Disk.base_min
+      - Disk.small
+      - Disk.enclosing
+      scope: One anchor is a permanent containment constraint. Lift a disk to two center coordinates and squared radius minus squared center norm. The primitive solves the anchor with at most three forced boundary points. The optimum exists and is unique, including collinear and repeated inputs. Primitive selection uses classical choice.
+      cost:
+        kind: upper
+        bound: 16(n-1)
+        unit: Expected containment tests for n positive inputs, with uniform deletion. A binary recursion uses at most one more base call than internal tests.
+        proof: *id082
+      related:
+      - Disk.disks
+      - Disk.plane
+      - Disk.radius2
+      - Disk.primitive

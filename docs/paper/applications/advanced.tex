@@ -984,3 +984,80 @@ trials. Collisions of finite hash words would require a separate
 model.
 \src{Bottom.stream, Bottom.threshold, Bottom.derivative,
 Bottom.normal, Bottom.mean, Bottom.second, Bottom.variance}
+
+\subsection{An edgewise constant for random hyperplanes}
+Two unit vectors at angle $\theta\in[0,\pi]$ give relaxation
+contribution $(1-\cos\theta)/2$ per unit of weight. In coordinates
+on their plane the projections onto a common random normal are
+$r\sin u$ and $r\sin(u-\theta)$. The sampler hypothesis gives a
+uniform $u$ in $(0,\pi)$ and excludes zero projections almost surely.
+The scale $r$ can have either sign. Opposite signs occur exactly
+when $u<\theta$, giving probability $\theta/\pi$.
+No independence between edges is needed.
+
+The formal bounds enclose the best coefficient $\alpha$ in
+$\alpha(1-\cos\theta)/2\le\theta/\pi$ in the interval
+$[0.87856720578,0.87856720579)$. Below $\pi/2$ use the chord
+bound for sine. Above $\pi/2$ set $y=\pi-\theta$ and use the
+tangent upper bound for $\cos y$ at $0.810470283181176$.
+Alternating series bound its value and derivative by rationals.
+The same point gives a strict upper bound on the possible
+coefficient. Summing with nonnegative weights gives expected
+cut weight at least $0.87856720578(\mathrm{OPT}-\eta)$ for
+additive relaxation error $\eta$, since every cut has a
+one-dimensional unit-vector embedding. Sampling the normal
+and solving the relaxation remain separate assumptions.
+\src{Hyperplane.numeric, Hyperplane.ratio, Hyperplane.ceiling,
+Hyperplane.angle, Hyperplane.guarantee}
+
+\subsection{A volume argument for central cuts}
+In dimension $n\ge1$, express the current ellipsoid as the affine
+image of the Euclidean unit ball. The separating oracle provides
+coordinates on the same ellipsoid with the retained half given by
+$x_1\ge0$. Shift the unit center by $1/(n+1)$ along the first
+axis, shrink that axis by $a=n/(n+1)$ and scale perpendicular
+axes by $b=\sqrt{1+1/(n^2-1)}$ for $n>1$. The normalized squared
+radius is at most one, as witnessed by the slack
+$2(n+1)x_1(1-x_1)/n^2$ when all the remaining squared length
+is used. In dimension one keep the right half interval.
+
+The actual volume ratio is $ab^{n-1}$ by the linear image law
+for Lebesgue measure. Applying $\log u\le u-1$ to $a$ and $b^2$
+gives log ratio at most $-1/(2(n+1))$. A target between an inner
+ball of radius $r>0$ and an outer ball of radius $R$ therefore
+admits at most $2n(n+1)\log(R/r)$ consecutive separating cuts.
+One further call suffices. This is an exact-real query bound.
+The cost of coordinate transformations and finite-precision
+rounding is outside the statement.
+\src{Ellipsoid.enclosure, Ellipsoid.contraction, Ellipsoid.iterations,
+Ellipsoid.feasible}
+
+\subsection{A sign projection with two exponential tails}
+For a vector $v$ with $M=\|v\|^2$, write $Z$ for the inner product
+with independent fair signs. For either sign of $t$, if
+$|t|M\le1/4$, the formal estimate is
+\[
+ \mathbb E e^{tZ^2}\le \exp(tM+2t^2M^2).
+\]
+Indeed, averaging a sign with coefficient $a$ and remaining sum
+$B$ gives
+\[
+ e^{t(a^2+B^2)}\cosh(2taB)
+ \le e^{ta^2}\exp\bigl((t+2t^2a^2)B^2\bigr).
+\]
+Writing $s=a^2$ and $u=M-s$, we have
+$|t+2t^2s|u\le |t|(u+s/2)$. This preserves the induction domain
+and leaves sufficient quadratic slack for the extra $2t^2su$.
+
+For $k$ independent rows use the exponential estimates at
+$t=\pm\varepsilon/(4M)$ and divide the projected coordinates by
+$\sqrt{k}$. The probability of relative squared-distance error
+exceeding $0<\varepsilon\le1$ for one nonzero difference is at
+most $2e^{-k\varepsilon^2/8}$. Zero differences remain zero.
+The same matrix is applied to all $n$ points. Each failing pair
+contributes in both orders to the off-diagonal count, giving
+failure probability at most $n(n-1)e^{-k\varepsilon^2/8}$.
+A dense application to one point uses $k$ dot products and
+$k$ normalizations.
+\src{Projection.two, Projection.shrink, Projection.row,
+Projection.fixed, Projection.simultaneous, Projection.jl}

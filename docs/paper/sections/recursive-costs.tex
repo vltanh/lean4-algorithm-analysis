@@ -226,3 +226,67 @@ output storage and implementation-specific call stacks within a row.
 \end{proof}
 \src{\code{Grid.table\_spec}, \code{Hirschberg.crossing},
 \code{Hirschberg.area} and \code{Hirschberg.reconstruct}.}
+
+\subsection{Charging the second recursive call}
+A ball in the plane can be encoded by its center $(u,v)$ and
+$z=r^2-u^2-v^2$. Containment of $(a,b)$ becomes
+\[
+  2au+2bv+z\ \ge\ a^2+b^2.
+\]
+Consequently, minimum enclosing disks and bounded linear programs
+admit a common analysis of randomized incremental optimization.
+
+Maintain a convex fixed domain, forced affine equalities $T$, and
+a set $S$ of inequalities. Minimize an ordered score with convex
+strict lower contours. On a segment between distinct points,
+assume the interior scores are strictly better than the worse
+endpoint. We use the linear objective followed by all coordinates
+in lexicographic order for a linear program. For a disk the score
+is $u^2+v^2+z$. Along a segment between two lifted disks with
+centers $p,q$ the score lies below the linear interpolation by
+$\lambda(1-\lambda)\|p-q\|^2$. Equal centers and equal scores
+imply equal lifted points.
+
+\begin{proposition}
+For a feasible problem with attained base optima, let $d$ be the
+dimension left after imposing $T$. Uniform deletion with fresh
+recursive choices costs at most $C_d|S|$ expected inequality tests,
+where $C_0=1$ and $C_{d+1}=1+(d+1)C_d$.
+\end{proposition}
+\begin{proof}
+Delete $i$ and solve the smaller problem. A feasible answer is
+already optimal. Otherwise any feasible point strictly inside
+constraint $i$ can be improved by moving toward the old optimum
+until $i$ is tight. The segment preserves the remaining constraints.
+Solve again with $i$ forced. The two points have different values
+under its linear functional, so the dimension strictly decreases.
+
+Translate the affine slice to its direction space using the full
+optimum as origin. Intersect the halfspaces with the strict better
+contour inside the fixed domain. The intersection is empty. By
+Helly's theorem at most $d+1$ sets already have empty intersection.
+They must include the contour since the origin meets every halfspace.
+Every deletion triggering a second call must remove a halfspace
+from this subfamily. There are at most $d$ such deletions. For
+$m=|S|>0$ and $d>0$ the expected charge is bounded by
+\[
+ 1+(m-1)C_d+\frac{d}{m}(m-1)C_{d-1}\le m C_d .
+\]
+In dimension zero the last term vanishes. Uniqueness of the answer
+makes each branch decision independent of the internal choices
+made by the first recursive call.
+\end{proof}
+
+Fix one input point as a permanent containment constraint for
+disks. Every score sublevel is then bounded because the center
+must stay within the corresponding distance of the anchor.
+Closedness gives compactness and the base minimum is attained.
+A base call involves the anchor and at most three forced boundary
+points. This gives at most $16(n-1)$ expected tests on nonempty
+inputs, including repeated and collinear points. The model counts
+a constant-size exact base optimization as a primitive. The Lean
+definitions obtain the minimizer by classical choice. The same
+convention applies to optimization over a fixed compact convex
+domain with at most $d$ equalities for linear programs.
+\src{\code{Incremental.extreme}, \code{Incremental.expected},
+\code{Incremental.lp}, \code{Disk.base\_min} and \code{Disk.enclosing}.}

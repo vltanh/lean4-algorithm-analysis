@@ -24,6 +24,7 @@ public import AlgorithmAnalysis.Advanced.CutValues
 public import AlgorithmAnalysis.Advanced.DeferredAcceptance
 public import AlgorithmAnalysis.Advanced.Determinization
 public import AlgorithmAnalysis.Advanced.Discharge
+public import AlgorithmAnalysis.Advanced.Disk
 public import AlgorithmAnalysis.Advanced.Duality
 public import AlgorithmAnalysis.Advanced.DueDates
 public import AlgorithmAnalysis.Advanced.Ellipsoid
@@ -44,6 +45,7 @@ public import AlgorithmAnalysis.Advanced.Hirschberg
 public import AlgorithmAnalysis.Advanced.Hyperplane
 public import AlgorithmAnalysis.Advanced.Identity
 public import AlgorithmAnalysis.Advanced.ImplicationIndex
+public import AlgorithmAnalysis.Advanced.Incremental
 public import AlgorithmAnalysis.Advanced.Indegree
 public import AlgorithmAnalysis.Advanced.InfiniteFlow
 public import AlgorithmAnalysis.Advanced.Inversions
@@ -64,6 +66,7 @@ public import AlgorithmAnalysis.Advanced.PerfectHash
 public import AlgorithmAnalysis.Advanced.Persistence
 public import AlgorithmAnalysis.Advanced.PivotCube
 public import AlgorithmAnalysis.Advanced.Product
+public import AlgorithmAnalysis.Advanced.Projection
 public import AlgorithmAnalysis.Advanced.QueuePaths
 public import AlgorithmAnalysis.Advanced.QuickMean
 public import AlgorithmAnalysis.Advanced.QuickTail
