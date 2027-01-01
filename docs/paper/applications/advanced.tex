@@ -1806,3 +1806,55 @@ scale add one to every reduced length and use nonnegative SSSP.
 A simple competitor has at most $n$ edges, so the extra unit per
 edge cannot overturn a strict integral cost advantage. The
 theorem \texttt{ScalePaths.shortest} verifies this last conversion.
+
+\subsection{What the pairing-heap count implies}
+\label{sec:pairing-audit}
+Xiaoyang Xu and Robert E.\ Tarjan, \emph{Efficiency of the Pairing
+Heap}, arXiv:2612.27212v1 (16 December 2026), announce a tight
+$O(\log\log n)$ amortized decrease-key bound in the abstract. The
+introduction and Section~6 defer its proof. Theorem~5.16 of that
+version gives $O((\log\log n)^2\log\log\log n)$ per decrease,
+$O(\log n)$ per deletion and $O(1)$ per insert or meld.
+We isolate the dependence on the rank budget in that version.
+The concrete two-pass heap has a separate unconditional analysis
+in the main paper.
+
+For the positive-rank case of Lemma~5.14, suppose the pre-link
+rank $v$ and post-link ranks $u,w$ satisfy
+$2^w\le2^v-2^u$ and $v-u\le1$. Then $2^u\ge2^{v-1}$ and
+$w\le v-1$. The Lean proof also checks the threshold count for
+nonnegative weights on any finite set. A subset has size at most
+the total weight on the whole set plus the number of subset
+elements of weight below one.
+
+Let $A,M,D,Z$ count insertions, melds, decreases and deletions.
+Let $L,H$ accumulate the log-log size charges on decreases and
+log size charges on deletions, respectively, with the size
+conventions of the source. Denote the group count by $G$, the
+shifted rank sum by $S$, the number of real inner pass-two links
+by $P$, the inner and outer pairing counts by $I,O$, and the
+total link count by $T$. The following are \emph{inputs} to the
+formal implication. They come from Corollary~4.13, Theorem~5.13,
+Lemma~5.14 and threshold counting, Lemmas~5.2 and 3.3, and the
+final two-pass count, respectively.
+\[
+\begin{aligned}
+ G&\le 12L+9D+39H+37Z,& S&\le I/8+B,\\
+ P&\le S+3L+D+7H+8Z,& I&\le 4P+4G+5A+8D,\\
+ O&\le I+6G+A+D,& T&\le A+M+D+2(I+O).
+\end{aligned}
+\]
+Eliminating the intermediate counts in \texttt{Pairing.transfer}
+gives
+\[
+ T\le32B+624L+495D+1940H+1884Z+43A+M .
+\]
+Thus a bound $B=O(L+H+D+Z)$ would suffice for the announced rate.
+A quadratic allowance already permits $D=1$, $L=\ell$, $B=\ell^2$,
+$S=P=2\ell^2$, $I=O=8\ell^2$, $T=32\ell^2$ and all other
+counts zero in these inequalities. For any $c\ge0$ one can take
+$\ell=c+1$ to exceed $c(L+D)$. This is an algebraic witness to
+the missing implication. It makes no claim that such counts arise
+in a heap. The audit establishes neither a counterexample to the
+announced bound nor a formal derivation of the source's group
+and rank hypotheses from heap histories.

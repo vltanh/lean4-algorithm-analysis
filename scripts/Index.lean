@@ -83,6 +83,7 @@ import all AlgorithmAnalysis.Advanced.Multiway
 import all AlgorithmAnalysis.Advanced.NutsBolts
 import all AlgorithmAnalysis.Advanced.Ordered
 import all AlgorithmAnalysis.Advanced.Paging
+import all AlgorithmAnalysis.Advanced.Pairing
 import all AlgorithmAnalysis.Advanced.PathPhases
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence

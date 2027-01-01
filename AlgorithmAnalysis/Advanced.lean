@@ -80,6 +80,7 @@ public import AlgorithmAnalysis.Advanced.Multiway
 public import AlgorithmAnalysis.Advanced.NutsBolts
 public import AlgorithmAnalysis.Advanced.Ordered
 public import AlgorithmAnalysis.Advanced.Paging
+public import AlgorithmAnalysis.Advanced.Pairing
 public import AlgorithmAnalysis.Advanced.PathPhases
 public import AlgorithmAnalysis.Advanced.PerfectHash
 public import AlgorithmAnalysis.Advanced.Persistence

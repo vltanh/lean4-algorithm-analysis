@@ -35,3 +35,11 @@ example (s : Finset ℕ) (k : ℕ) (hk : k < s.card) :
     ∃ x c, Five.Ranked s k x ∧ c + 3 ≤ 30 * s.card := by
   obtain ⟨x,c,r⟩ := Five.terminate s k hk
   exact ⟨x,c,Five.verified r⟩
+
+-- The same heap size permits very different costs at the next deletion.
+example : Pairing.leftCount (Pairing.star 8 0) = 4 ∧
+    Pairing.rightCount (Pairing.pairs (Pairing.star 8 0)) = 4 := by decide
+
+example (k : ℕ) : Pairing.links (Pairing.star 0 k) = 0 ∧
+    Pairing.links (Pairing.star k 0) = k :=
+  ⟨(Pairing.deferred k).1, (Pairing.deferred k).2.1⟩

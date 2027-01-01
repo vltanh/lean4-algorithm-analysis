@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **129 proved, 0 partial, 1 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. In the stated models, **130 proved, 0 partial, 0 open**. Each row separates the original question from the Lean result and links to its proof. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -16,6 +16,8 @@ The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data 
 * [Static range minima](AlgorithmAnalysis/Advanced/StaticMin.lean) use one word per block prefix. A cached query reads at most thirteen entries, including key comparisons. The same index answers lowest common ancestor queries on a DFS Euler tour.
 * [Hirschberg reconstruction](AlgorithmAnalysis/Advanced/Hirschberg.lean) returns an actual longest common subsequence in at most $4mn$ cell evaluations and split comparisons. Three score buffers of $n+1$ entries suffice.
 * [Bottom-k](AlgorithmAnalysis/Advanced/Bottom.lean) gives an unbiased count estimate with exact relative variance $(N-k+1)/(N(k-2))$ for $N\ge k\ge 3$ and independent uniform continuous hashes.
+* [Two-pass pairing heaps](AlgorithmAnalysis/Advanced/Pairing.lean) can move from zero to $k$ links at the next delete-min after $k$ one-link decreases. Mixed operations have logarithmic amortized link bounds. The [Xu–Tarjan preprint](https://arxiv.org/abs/2612.27212v1) defers its tight decrease-key proof. The audit in row 50 identifies what the published inequalities yield.
+* [Link–cut trees](AlgorithmAnalysis/Advanced/DynamicPath.lean) use at most $10\lfloor\log_2 n\rfloor+5$ amortized rotations and path edits per primitive with stable handles and cached path aggregates.
 * [Dinic](AlgorithmAnalysis/Advanced/Blocking.lean) uses at most $n-1$ successful phases. [Push–relabel](AlgorithmAnalysis/Advanced/Discharge.lean) handles arbitrary live vertices. The [cut-value tree](AlgorithmAnalysis/Advanced/CutValues.lean) represents every undirected pairwise minimum-cut value with exactly $n-1$ flow calls.
 * [A* with reopening](AlgorithmAnalysis/Advanced/Reopening.lean) can expand non-goal vertices $3\cdot 2^n-2$ times on a graph with $2n+2$ vertices, even with arbitrarily small additive heuristic error.
 * [Dantzig’s simplex rule](AlgorithmAnalysis/Advanced/PivotCube.lean) visits all $2^d$ bases of a Klee–Minty cube in dimension $d$.
@@ -27,7 +29,10 @@ The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data 
 * [Random sign projections](AlgorithmAnalysis/Advanced/Projection.lean) preserve all pairwise squared distances up to relative error $\varepsilon$ except with probability at most $n(n-1)e^{-k\varepsilon^2/8}$.
 * [Random hyperplane rounding](AlgorithmAnalysis/Advanced/Hyperplane.lean) has an edgewise approximation constant in $[0.87856720578,0.87856720579)$. The proof separates the angular sampling law from the relaxation error.
 * [Incremental optimization](AlgorithmAnalysis/Advanced/Incremental.lean) bounds the expected number of linear constraint tests in fixed dimension. [Minimum enclosing disks](AlgorithmAnalysis/Advanced/Disk.lean) need at most $16(n-1)$ expected containment tests with the stated constant-size base oracle.
+* [Blossom search](AlgorithmAnalysis/Advanced/Blossom.lean) proves maximum matching by growing alternating forests and shrinking even ears. Exhaustion certifies optimality, including on nonbipartite graphs.
 * [Bloom queries](AlgorithmAnalysis/Advanced/Bloom.lean) stop at the first miss. Averaging the conditional powers of occupancy gives both false positives and the mean number of probes.
+
+**Scope.** The catalog includes executable algorithms, mathematical recurrences, relational runs and reductions with explicit oracle costs. For example, [negative-weight shortest paths](AlgorithmAnalysis/Advanced/ScalePaths.lean) assume a randomized separator and nonnegative distance routine. The [funnel](AlgorithmAnalysis/Advanced/Funnel.lean) takes local geometric clipping data. [Hash-table probes](AlgorithmAnalysis/Advanced/Probing.lean) use a stationary queue model.
 
 ## Try it
 
@@ -195,6 +200,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Preferred paths](docs/algorithms.md#preferred-paths)** · [Link cut trees by bottom up splaying](AlgorithmAnalysis/Advanced/DynamicPath.lean#L147)
   * **[Negative lengths](docs/algorithms.md#negative-lengths)** · [Scaling shortest paths with randomized separators](AlgorithmAnalysis/Advanced/ScalePaths.lean#L356)
   * **[Geodesics in a sleeve](docs/algorithms.md#geodesics-in-a-sleeve)** · [Euclidean funnel through a triangle corridor](AlgorithmAnalysis/Advanced/Funnel.lean#L299)
+  * **[Standard two pass pairing heaps](docs/algorithms.md#standard-two-pass-pairing-heaps)** · [Deferred links in pairing heaps](AlgorithmAnalysis/Advanced/Pairing.lean#L88)
 
 ## Using the library
 

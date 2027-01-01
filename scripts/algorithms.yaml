@@ -4392,3 +4392,39 @@ Advanced algorithms:
       - Funnel.sleeve
       - Funnel.budget
       - Funnel.turnOK
+  Standard two pass pairing heaps:
+    Deferred links in pairing heaps:
+      code: Pairing.pop
+      proof: &id116
+      - Pairing.least
+      - Pairing.link
+      - Pairing.link_order
+      - Pairing.first
+      - Pairing.second
+      - Pairing.sorted
+      - Pairing.counted
+      - Pairing.deletion
+      - Pairing.splice
+      - Pairing.remains
+      - Pairing.decrease
+      - Pairing.meld
+      - Pairing.amortized
+      - Pairing.moves
+      - Pairing.deferred
+      - Pairing.rank_drop
+      - Pairing.threshold
+      - Pairing.transfer
+      - Pairing.insufficient
+      scope: Standard left-to-right pairs, right-to-left assembly and known cut handles. Precisely k one-link decreases can raise the next deletion from zero links to k. The independent Xu–Tarjan v1 audit checks a rank-drop inequality, threshold counting, final transfer and the missing implication. The announced tight log-log bound is deferred in v1 and is not claimed here.
+      cost:
+        kind: amortized
+        bound: 4\lfloor\log_2 n\rfloor
+        unit: Delete-min links with n remaining nodes and log of zero taken as zero. A nonroot decrease on a subtree of size s costs one immediate link and has charge 1+2(floor(log n)−floor(log s)), with n the number of nonroot nodes. A meld charges two more using the smaller input size for s and the combined size minus one for n. Mixed traces retain both endpoint potentials.
+        proof: *id116
+      related:
+      - Pairing.pairs
+      - Pairing.assemble
+      - Pairing.lower
+      - Pairing.fee
+      - Pairing.credit
+      - Pairing.accounts

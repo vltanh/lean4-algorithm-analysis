@@ -602,3 +602,69 @@ three times the change in deque length gives at most thirteen units
 per edit. Including a final scan and reconstruction along shared
 predecessors gives $14m+3$ units for $m$ portals. Triangulation
 and point location are supplied separately.
+
+\subsection{How a decrease changes the price of a later deletion}
+\label{sec:two-pass-heap}
+A two-pass pairing heap links two roots by attaching the loser as
+the leftmost child of the winner. On deleting the minimum, link
+adjacent children from the left, then assemble the surviving roots
+from the right. Each link compares two keys. The cost model supplies
+the address and sibling splice for a decrease. It counts no search
+for the handle.
+
+Write $r(s)=\lfloor\log_2 s\rfloor$ for $s>0$ and $r(0)=0$.
+In the first-child, next-sibling binary representation, let $P$ sum
+the ranks of the binary subtree sizes. A node's size thus includes
+its following siblings in list order and their descendants. The
+potential of a collection is twice the sum of $P$ over its heaps.
+
+\begin{proposition}
+The total link count plus final potential is bounded by initial
+potential plus the following charges.
+\begin{enumerate}
+\item A singleton costs zero links. Melding two nonempty heaps
+of combined size $n+1$ charges $3+2(r(n)-r(s))$ for the smaller
+input size $s$.
+\item Decreasing a nonroot with an ordinary rooted subtree of
+size $s$ in a heap of size $n+1$ charges $1+2(r(n)-r(s))$.
+A root decrease costs zero links.
+\item A deletion leaving $n$ nodes charges $4r(n)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Consider the first two roots of a forest of mass $t$ with a
+remaining suffix of mass $u$. Write $y$ for the size of the
+second tree. Linking the two roots changes the rank contribution
+apart from the recursive suffix by
+$r(t-u-1)-r(y+u)$. For $u>0$ at least one of $t-u-1,u$
+is at most $t/2$. Thus
+\[
+ 1+r(t-u-1)-r(y+u)\le 2(r(t)-r(u)).
+\]
+The inequality also holds for $u=0$ since $t\ge2$. Summing gives
+a first-pass link count plus change in $P$ at most $2r(n)$.
+The second pass changes $P$ by at most $r(n)$, by telescoping
+$r(t-1)-r(u)\le r(t)-r(u)$ as each next root is assembled with
+the suffix. For $k$ children the total is $(k-1)^+$ links,
+at most twice the first-pass count. Doubling the two potential
+estimates and releasing $2r(n+1)$ for the deleted root proves the
+deletion bound.
+
+Cutting shrinks all affected ancestor masses and removes a binary
+node of mass at least $s$. Relinking restores the overall root
+rank and inserts a child of binary mass $n$. This gives the second
+charge. For meld, the new ranks are $r(n+1)$ and $r(n)$ and the
+larger old root rank is at least $r(n+1)-1$. These local inequalities
+compose under arbitrary independent heaps and reordering, as proved
+in \texttt{Pairing.amortized}.
+\end{proof}
+
+The example in \texttt{Pairing.deferred} starts with root $0$,
+one child $1$, and $k$ leaves of key $3$ below that child. Decrease
+each leaf to $2$, cutting and linking it to the root. Each operation
+uses one comparison. The next deletion now costs $k$ links where
+the original deletion would have cost zero. The proof checks the
+entire sequence, preservation of the heap order and the change of
+key multiset. This example compares immediate and deferred work.
+It gives no superconstant amortized lower bound.
