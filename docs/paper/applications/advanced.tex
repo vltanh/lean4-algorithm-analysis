@@ -1677,3 +1677,44 @@ gives $12x-1/2$ expected scan units uniformly in the truncation,
 plus $4cx$ amortized units for a rebuild at $c$ units per slot.
 This proves the comparison in the queue model. A coupling to a
 finite circular table is outside the theorem.
+
+\subsection{Why shrinking an odd cycle preserves search}
+In \texttt{Blossom}, a matching on $T$ partitions its vertices
+into edges and $d$ exposed singletons. Minimize $d$. An outer block
+admits a perfect matching after deletion of any one vertex. Start
+one tree at each exposed singleton. A grow operation adds an inner
+vertex and its mate as a new outer block. Every outer vertex can
+be exposed with the same number of holes by changing the pairs
+along its tree path.
+
+Consider an edge joining different outer blocks. During the
+induction it generalizes to an ear with an even set $W$ of internal
+vertices. The internal vertices admit a perfect matching on their
+own, and also together with both distinct endpoints. Removing
+one internal vertex permits matching the rest together with one
+endpoint. These are the three expansion rules of
+\texttt{Blossom.Ear}. Peeling a grow step from one end extends the
+ear by one block and its inner vertex, preserving the rules.
+Unrelated grows can be reattached. Reaching a separate root
+matches two formerly exposed vertices. Returning to a common block
+absorbs the ear and preserves the ability to expose any vertex of
+the enlarged block. For a bare edge between distinct blocks this
+strictly decreases the outer block count when no augmentation
+occurs. This is the induction in \texttt{Blossom.shrink}.
+
+At exhaustion every edge out of a block reaches an inner vertex.
+For any rival matching, count the outer blocks whose intersection
+with a given subset is odd. This count is subadditive under
+disjoint union. Each singleton contributes at most one and each
+edge contributes at most its number of inner endpoints.
+Consequently the rival needs at least as many holes as the number
+of outer blocks less the number of inner vertices, exactly $d$.
+
+A grow removes two unseen vertices and adds one block. A contraction
+leaves the unseen count unchanged and removes at least one block.
+Thus there are at most $n$ such steps per search. Starting with
+no edges gives at most $\lfloor n/2\rfloor+1$ searches, including
+the last failure. The relational construction allows a complete
+scan of $m$ adjacency entries at each stage, for at most
+$(\lfloor n/2\rfloor+1)(n+1)m$ entries. It leaves data structure
+costs for representatives and matching reconstruction separate.

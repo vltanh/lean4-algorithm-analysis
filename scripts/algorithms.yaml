@@ -4272,3 +4272,33 @@ Advanced algorithms:
       - Probing.inspected
       - Probing.scan
       - Probing.claims
+  General matching:
+    Edmonds search by shrinking even ears:
+      code: Blossom.phase
+      proof: &id112
+      - Blossom.parity
+      - Blossom.close
+      - Blossom.extend
+      - Blossom.expose
+      - Blossom.augment
+      - Blossom.peel
+      - Blossom.shrink
+      - Blossom.balance
+      - Blossom.dual
+      - Blossom.optimal
+      - Blossom.explore
+      - Blossom.complete
+      - Blossom.solve
+      - Blossom.edmonds
+      scope: Undirected loopless edges on a finite vertex set. A matching is a disjoint union of pairs and holes. Alternating forests of factor-critical blocks grow or absorb an even ear, with an inductive expansion for each exposed choice. Exhaustion certifies optimality by counting odd intersections. The proof constructs a relational run from any matching.
+      cost:
+        kind: upper
+        bound: (\lfloor n/2\rfloor+1)(n+1)m
+        unit: Adjacency entries examined if the list of m entries is scanned anew at each stage, including the last unsuccessful search. At most n grows and contractions combined per phase. Representation and matching reconstruction work are separate.
+        proof: *id112
+      related:
+      - Blossom.factor
+      - Blossom.outer
+      - Blossom.inner
+      - Blossom.closed
+      - Blossom.scans

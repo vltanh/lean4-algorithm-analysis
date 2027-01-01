@@ -10,6 +10,7 @@ public import AlgorithmAnalysis.Advanced.BinaryProduct
 public import AlgorithmAnalysis.Advanced.Blocking
 public import AlgorithmAnalysis.Advanced.Blocks
 public import AlgorithmAnalysis.Advanced.Bloom
+public import AlgorithmAnalysis.Advanced.Blossom
 public import AlgorithmAnalysis.Advanced.Boruvka
 public import AlgorithmAnalysis.Advanced.Bottom
 public import AlgorithmAnalysis.Advanced.Breaks

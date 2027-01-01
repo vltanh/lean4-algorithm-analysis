@@ -13,6 +13,7 @@ import all AlgorithmAnalysis.Advanced.BinaryProduct
 import all AlgorithmAnalysis.Advanced.Blocking
 import all AlgorithmAnalysis.Advanced.Blocks
 import all AlgorithmAnalysis.Advanced.Bloom
+import all AlgorithmAnalysis.Advanced.Blossom
 import all AlgorithmAnalysis.Advanced.Boruvka
 import all AlgorithmAnalysis.Advanced.Bottom
 import all AlgorithmAnalysis.Advanced.Breaks
