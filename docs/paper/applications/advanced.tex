@@ -140,6 +140,50 @@ one. No first path carries more than $U$. This proves both extrema
 over all choices of simple augmenting paths in this network.
 \src{Diamond.augment, Diamond.bound, Diamond.extremes}
 
+\subsection{An infinite sequence of full augmentations}
+\begin{prop}
+On an eight-vertex network of maximum flow value $30$, Ford--Fulkerson
+can produce a sequence of feasible flows converging on every arc to
+a feasible flow of value $(3+\sqrt{5})/2<3$.
+\end{prop}
+\begin{proof}
+Put $r=(\sqrt5-1)/2$, so $r^2=1-r$. Besides the source and sink use
+three pairs $L_i,R_i$ indexed modulo three. The arcs $L_i\to R_i$
+have capacities $1,r,1$ in index order. All remaining arcs have
+capacity ten. They are
+\[
+ s\to L_i,\quad L_i\to t,\quad R_i\to L_{i+1},\quad
+ R_i\to R_{i+1},\quad R_2\to t,
+\]
+where the last arc occurs once. The three paths through the $L_i$
+alone saturate the source cut, giving the optimum.
+
+First send one unit through $L_2,R_2$. Give the three pairs roles
+$(x,y,z)=(0,1,2)$. In round $n$, starting at zero, the three forward
+residual capacities in role order are $(r^n,r^{n+1},0)$. Choose
+the path
+\[
+ s,L_x,R_x,L_y,R_y,R_z,L_z,t .
+\]
+Its reverse traversal of the saturated third pair permits at least
+$r$. Every large arc carries at most the current flow value, which
+stays below three by the geometric sum below. The bottleneck is
+therefore exactly $r^{n+1}$. After sending it the residuals are
+$(r^{n+2},0,r^{n+1})$. Replacing the roles by $(z,x,y)$ restores
+the invariant. This proves inductively that after $n$ rounds the
+value is
+\[
+ 1+r+\cdots+r^n=\frac{1-r^{n+1}}{1-r}<3 .
+\]
+The three critical residuals tend to zero. On each other arc the
+flow is nondecreasing and bounded. Taking limits preserves every
+capacity constraint and conservation equation, and the value tends
+to $1/(1-r)$. Thus the limit itself is feasible and strictly
+suboptimal.
+\end{proof}
+\src{InfiniteFlow.initial, InfiniteFlow.bottleneck, InfiniteFlow.legal,
+InfiniteFlow.optimum, InfiniteFlow.suboptimal, InfiniteFlow.converge}
+
 For a signed graph with $V$ vertices and $E$ incoming adjacency entries,
 the synchronous shortest-walk table retains the old label and tries
 every final arc. Induction on the layer number allows negative cycles

@@ -3,6 +3,7 @@ public meta import Lean.Elab.Command
 import all AlgorithmAnalysis
 import all AlgorithmAnalysis.Advanced
 import all AlgorithmAnalysis.Advanced.Amortized
+import all AlgorithmAnalysis.Advanced.Augment
 import all AlgorithmAnalysis.Advanced.Blocks
 import all AlgorithmAnalysis.Advanced.Bloom
 import all AlgorithmAnalysis.Advanced.Boruvka
@@ -33,6 +34,8 @@ import all AlgorithmAnalysis.Advanced.HeapPaths
 import all AlgorithmAnalysis.Advanced.Heavy
 import all AlgorithmAnalysis.Advanced.HeldKarp
 import all AlgorithmAnalysis.Advanced.Identity
+import all AlgorithmAnalysis.Advanced.Indegree
+import all AlgorithmAnalysis.Advanced.InfiniteFlow
 import all AlgorithmAnalysis.Advanced.Inversions
 import all AlgorithmAnalysis.Advanced.Isolation
 import all AlgorithmAnalysis.Advanced.KDTree

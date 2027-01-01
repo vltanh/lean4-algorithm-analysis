@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.Advanced.Amortized
+public import AlgorithmAnalysis.Advanced.Augment
 public import AlgorithmAnalysis.Advanced.Blocks
 public import AlgorithmAnalysis.Advanced.Bloom
 public import AlgorithmAnalysis.Advanced.Boruvka
@@ -30,6 +31,8 @@ public import AlgorithmAnalysis.Advanced.HeapPaths
 public import AlgorithmAnalysis.Advanced.Heavy
 public import AlgorithmAnalysis.Advanced.HeldKarp
 public import AlgorithmAnalysis.Advanced.Identity
+public import AlgorithmAnalysis.Advanced.Indegree
+public import AlgorithmAnalysis.Advanced.InfiniteFlow
 public import AlgorithmAnalysis.Advanced.Inversions
 public import AlgorithmAnalysis.Advanced.Isolation
 public import AlgorithmAnalysis.Advanced.KDTree

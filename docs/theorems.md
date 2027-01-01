@@ -12,6 +12,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)
 * [`AlgorithmAnalysis.RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111)
 
+## [`AlgorithmAnalysis.Advanced.Augment`](../AlgorithmAnalysis/Advanced/Augment.lean)
+
+* [`AlgorithmAnalysis.Augment.compute`](../AlgorithmAnalysis/Advanced/Augment.lean#L34)
+* [`AlgorithmAnalysis.Augment.shortest`](../AlgorithmAnalysis/Advanced/Augment.lean#L43)
+* [`AlgorithmAnalysis.Augment.path`](../AlgorithmAnalysis/Advanced/Augment.lean#L48)
+* [`AlgorithmAnalysis.Augment.minimum`](../AlgorithmAnalysis/Advanced/Augment.lean#L62)
+* [`AlgorithmAnalysis.Augment.augmentation`](../AlgorithmAnalysis/Advanced/Augment.lean#L82)
+
 ## [`AlgorithmAnalysis.Advanced.Blocks`](../AlgorithmAnalysis/Advanced/Blocks.lean)
 
 * [`AlgorithmAnalysis.BlockTree.exact`](../AlgorithmAnalysis/Advanced/Blocks.lean#L41)
@@ -274,6 +282,48 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.IdentityTest.complete`](../AlgorithmAnalysis/Advanced/Identity.lean#L22)
 * [`AlgorithmAnalysis.IdentityTest.transcripts`](../AlgorithmAnalysis/Advanced/Identity.lean#L26)
 * [`AlgorithmAnalysis.IdentityTest.sound`](../AlgorithmAnalysis/Advanced/Identity.lean#L32)
+
+## [`AlgorithmAnalysis.Advanced.Indegree`](../AlgorithmAnalysis/Advanced/Indegree.lean)
+
+* [`AlgorithmAnalysis.Indegree.counts`](../AlgorithmAnalysis/Advanced/Indegree.lean#L20)
+* [`AlgorithmAnalysis.Indegree.Ready.nodup`](../AlgorithmAnalysis/Advanced/Indegree.lean#L29)
+* [`AlgorithmAnalysis.Indegree.Ready.mem`](../AlgorithmAnalysis/Advanced/Indegree.lean#L30)
+* [`AlgorithmAnalysis.Indegree.release_spec`](../AlgorithmAnalysis/Advanced/Indegree.lean#L40)
+* [`AlgorithmAnalysis.Indegree.zero`](../AlgorithmAnalysis/Advanced/Indegree.lean#L93)
+* [`AlgorithmAnalysis.Indegree.run`](../AlgorithmAnalysis/Advanced/Indegree.lean#L97)
+* [`AlgorithmAnalysis.Indegree.linear`](../AlgorithmAnalysis/Advanced/Indegree.lean#L171)
+
+## [`AlgorithmAnalysis.Advanced.InfiniteFlow`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean)
+
+* [`AlgorithmAnalysis.InfiniteFlow.irr`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L22)
+* [`AlgorithmAnalysis.InfiniteFlow.pos`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L23)
+* [`AlgorithmAnalysis.InfiniteFlow.small`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L24)
+* [`AlgorithmAnalysis.InfiniteFlow.golden`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L25)
+* [`AlgorithmAnalysis.InfiniteFlow.third`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L26)
+* [`AlgorithmAnalysis.InfiniteFlow.floorCap`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L28)
+* [`AlgorithmAnalysis.InfiniteFlow.distinct`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L33)
+* [`AlgorithmAnalysis.InfiniteFlow.rotations`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L36)
+* [`AlgorithmAnalysis.InfiniteFlow.balance`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L77)
+* [`AlgorithmAnalysis.InfiniteFlow.increment`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L86)
+* [`AlgorithmAnalysis.InfiniteFlow.up`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L90)
+* [`AlgorithmAnalysis.InfiniteFlow.optimum_witness`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L106)
+* [`AlgorithmAnalysis.InfiniteFlow.optimum`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L111)
+* [`AlgorithmAnalysis.InfiniteFlow.initial`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L119)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.order`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L144)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.conservation`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L145)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.limit`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L146)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.amount`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L147)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.a`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L148)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.b`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L149)
+* [`AlgorithmAnalysis.InfiniteFlow.Valid.c`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L150)
+* [`AlgorithmAnalysis.InfiniteFlow.below`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L152)
+* [`AlgorithmAnalysis.InfiniteFlow.power`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L158)
+* [`AlgorithmAnalysis.InfiniteFlow.bottleneck`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L161)
+* [`AlgorithmAnalysis.InfiniteFlow.invariant`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L179)
+* [`AlgorithmAnalysis.InfiniteFlow.legal`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L216)
+* [`AlgorithmAnalysis.InfiniteFlow.suboptimal`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L244)
+* [`AlgorithmAnalysis.InfiniteFlow.core_limit`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L259)
+* [`AlgorithmAnalysis.InfiniteFlow.converge`](../AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L287)
 
 ## [`AlgorithmAnalysis.Advanced.Inversions`](../AlgorithmAnalysis/Advanced/Inversions.lean)
 

@@ -2203,7 +2203,7 @@ Advanced algorithms:
       - Diamond.bound
       - Diamond.alternating
       - Diamond.extremes
-      scope: Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum. Irrational networks remain open.
+      scope: Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum.
       cost:
         kind: sharp
         bound: 2U
@@ -2858,3 +2858,52 @@ Advanced algorithms:
       related:
       - Shifts.choices
       - Shifts.part
+    Irrational Ford Fulkerson:
+      code: InfiniteFlow.run
+      proof:
+      - InfiniteFlow.irr
+      - InfiniteFlow.initial
+      - InfiniteFlow.invariant
+      - InfiniteFlow.bottleneck
+      - InfiniteFlow.legal
+      - InfiniteFlow.optimum_witness
+      - InfiniteFlow.optimum
+      - InfiniteFlow.suboptimal
+      - InfiniteFlow.core_limit
+      - InfiniteFlow.converge
+      scope: All arc flows converge on an eight-vertex network. The limit is feasible and has value below three while maximum flow is thirty. Every selected path pushes a positive bottleneck.
+      cost: correctness
+      related:
+      - InfiniteFlow.send
+      - InfiniteFlow.bottle
+    Queued Kahn sorting:
+      code: Indegree.solve
+      proof: &id059
+      - Indegree.counts
+      - Indegree.release_spec
+      - Indegree.zero
+      - Indegree.run
+      - Indegree.linear
+      scope: A zero count enqueues a source exactly once. The emitted order and blocked remainder meet the same specification as source scanning, including repeated arcs.
+      cost:
+        kind: upper
+        bound: 4V+2E
+        unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
+        proof: *id059
+      related:
+      - Indegree.release
+      - Indegree.inc
+      - Indegree.drain
+    Shortest residual augmentation:
+      code: Augment.selected
+      proof:
+      - Augment.compute
+      - Augment.shortest
+      - Augment.path
+      - Augment.minimum
+      - Augment.augmentation
+      scope: The predecessor path of the proved shortest flow program has minimum residual length. Its true bottleneck is attained, is positive and equals the increase in source divergence.
+      cost: correctness
+      related:
+      - Augment.increaseBy
+      - Augment.applyPath

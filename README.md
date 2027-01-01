@@ -8,13 +8,13 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **65 proved, 4 partial, 61 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **68 proved, 3 partial, 59 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Kasai’s scan](AlgorithmAnalysis/Advanced/Kasai.lean) uses at most $2n$ character comparisons even when the output entries sum to $n(n-1)/2$.
 * [Exact nearest-neighbor search](AlgorithmAnalysis/Advanced/KDTree.lean) can visit every node of a perfect planar tree with distinct point coordinates under split-plane pruning.
 * A $k+1$ state NFA can require [exactly $2^k$ DFA states](AlgorithmAnalysis/Advanced/Determinization.lean). A single suffix distinguishes any two different histories.
-* The same [four-vertex network](AlgorithmAnalysis/Advanced/FlowChoice.lean) admits both two and $2U$ successful augmentations. Both counts are optimal at their respective extremes.
+* The same [four-vertex network](AlgorithmAnalysis/Advanced/FlowChoice.lean) admits both two and $2U$ successful augmentations. On [eight vertices](AlgorithmAnalysis/Advanced/InfiniteFlow.lean) every augmentation can be legal while the limiting flow has value below 3 and the maximum is 30.
 * [Freivalds verification](AlgorithmAnalysis/Advanced/Freivalds.lean) works over arbitrary rings. Exactly $3rn^2$ scalar products suffice for false acceptance probability at most $2^{-r}$.
 * [Bloom queries](AlgorithmAnalysis/Advanced/Bloom.lean) stop at the first miss. Averaging the conditional powers of occupancy gives both false positives and the mean number of probes.
 
@@ -155,7 +155,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Terminal separation](docs/algorithms.md#terminal-separation)** · [Minimum isolating cuts](AlgorithmAnalysis/Advanced/Isolation.lean#L157), [Multiway cut partition](AlgorithmAnalysis/Advanced/Multiway.lean#L44)
   * **[Sampling and contraction](docs/algorithms.md#sampling-and-contraction)** · [Uniform reservoir](AlgorithmAnalysis/Advanced/Reservoir.lean#L16), [Random contraction](AlgorithmAnalysis/Advanced/Contraction.lean#L93), [Boruvka edge scans](AlgorithmAnalysis/Advanced/Boruvka.lean#L62), [Nearest neighbor by split planes](AlgorithmAnalysis/Advanced/KDTree.lean#L117), [LRU and optimal paging](AlgorithmAnalysis/Advanced/Paging.lean#L22)
   * **[Sequence and packing bounds](docs/algorithms.md#sequence-and-packing-bounds)** · [Kasai longest common prefixes](AlgorithmAnalysis/Advanced/Kasai.lean#L87), [Weighted greedy set cover](AlgorithmAnalysis/Advanced/SetCover.lean#L47), [First fit decreasing](AlgorithmAnalysis/Advanced/FirstFit.lean#L18), [Nuts and bolts](AlgorithmAnalysis/Advanced/NutsBolts.lean#L144), [Groups of five](AlgorithmAnalysis/Advanced/Five.lean#L112), [FIFO relaxation on a positive DAG](AlgorithmAnalysis/Advanced/QueuePaths.lean#L79)
-  * **[Automaton simulation](docs/algorithms.md#automaton-simulation)** · [Regular expression simulation](AlgorithmAnalysis/Advanced/Regex.lean#L283), [Dense van Emde Boas predecessor](AlgorithmAnalysis/Advanced/Universe.lean#L39), [Optimal binary search tree](AlgorithmAnalysis/Advanced/Knuth.lean#L160), [Exponential weights](AlgorithmAnalysis/Advanced/Weights.lean#L65), [Randomized MAX SAT rounding](AlgorithmAnalysis/Advanced/Rounding.lean#L132), [Shifting unit squares](AlgorithmAnalysis/Advanced/Shifts.lean#L94)
+  * **[Automaton simulation](docs/algorithms.md#automaton-simulation)** · [Regular expression simulation](AlgorithmAnalysis/Advanced/Regex.lean#L283), [Dense van Emde Boas predecessor](AlgorithmAnalysis/Advanced/Universe.lean#L39), [Optimal binary search tree](AlgorithmAnalysis/Advanced/Knuth.lean#L160), [Exponential weights](AlgorithmAnalysis/Advanced/Weights.lean#L65), [Randomized MAX SAT rounding](AlgorithmAnalysis/Advanced/Rounding.lean#L132), [Shifting unit squares](AlgorithmAnalysis/Advanced/Shifts.lean#L94), [Irrational Ford Fulkerson](AlgorithmAnalysis/Advanced/InfiniteFlow.lean#L139), [Queued Kahn sorting](AlgorithmAnalysis/Advanced/Indegree.lean#L164), [Shortest residual augmentation](AlgorithmAnalysis/Advanced/Augment.lean#L79)
 
 ## Using the library
 
