@@ -1148,3 +1148,54 @@ and otherwise restoring labels gives the Floyd matrix. These are
 counts on adjacency lists with indexed label and membership flags.
 \src{Ordered.smallest, Ordered.settled, Ordered.exact,
 Ordered.success, Ordered.negative}
+
+\subsection{Two examples of amortization with pointers}
+In the Fibonacci heap model, an incoming edge carries the mark.
+A child with $j$ older surviving siblings was linked at degree
+at least $j$ and has since lost at most one child. Induction on
+the children in attachment order gives at least $F_{d+2}$ nodes
+below a root of degree $d$, including the root. Hence at size $n$
+the degree array needs only $w=2\lfloor\log_2 n\rfloor+2$ slots.
+
+Charge twice the number of roots and four times the number of
+marks as potential. A decrease with $k$ cuts creates $k$ roots,
+clears at least $k-1$ marks, and sets at most one. Charging one
+unit for the operation and one per cut gives amortized cost at
+most nine. Insertion costs three. On deleting the distinguished
+minimum root the model charges removal, promotions, root visits,
+equal-degree links, and $w$ slots. Each link eliminates one root.
+At most $w$ remain, giving amortized cost at most $5w-4$.
+By contrast, a single deletion from $n$ singleton roots costs
+at least $n$. This is a structural analysis with direct handles
+and a degree array. The separate hollow heap development charges
+the instructions of a RAM program.
+\src{FibHeap.weight, FibHeap.cascade, FibHeap.decrease,
+FibHeap.deletion, FibHeap.expensive}
+
+For disjoint sets use stored component size $s$ and rank
+$x=1+\lfloor\log_2 s\rfloor$. Ranks strictly increase at each
+nonroot parent step. Define $A_0(x)=x+1$ and $A_{k+1}(x)$ by
+applying $A_k$ to $x$ successively $x+1$ times. Choose the least
+positive $a$ such that $A_a(1)>1+\lfloor\log_2 n\rfloor$.
+At a nonroot with parent rank $y$, let $k$ be the largest
+level satisfying $A_k(x)\le y$, and let $j$ be the largest count
+of iterations of $A_k$ from $x$ that still reaches at most $y$.
+Then $k<a$ and $1\le j\le x$. Assign $ax-kx-j$ credits to
+this vertex and $ax$ to a root.
+
+Compression cannot increase credits. If a higher nonroot has
+level at least $k$, the shortcut reaches at least $A_k(y)$ and
+earns one additional iteration or a higher level. The exceptions
+are strict records when reading levels back down the path, so
+there are at most $a$ of them. Only the surviving root can gain
+credit in a size-based link, and its rank rises by at most one.
+Using twice the credit sum as potential pays for both reads and
+writes. From $n$ singletons a stream of $q$ finds and $u$ unions
+thus uses at most
+\[
+ 2na+(2a+2)q+(6a+5)u
+\]
+parent accesses. Each subsequent operation reads the table with
+all previous shortcuts installed.
+\src{Compression.gain, Compression.walk, Compression.merge,
+Compression.stream, Compression.total}

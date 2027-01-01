@@ -3642,3 +3642,58 @@ Advanced algorithms:
       - Strip.consult
       - Strip.pack
       - Strip.blocks
+  Heap maintenance:
+    Marked Fibonacci heap roots:
+      code: FibHeap.delete
+      proof: &id089
+      - FibHeap.weight
+      - FibHeap.growth
+      - FibHeap.degree
+      - FibHeap.detach
+      - FibHeap.repair
+      - FibHeap.cascade
+      - FibHeap.stopped
+      - FibHeap.decrease
+      - FibHeap.insert
+      - FibHeap.carry
+      - FibHeap.fold
+      - FibHeap.promote
+      - FibHeap.short
+      - FibHeap.deletion
+      - FibHeap.expensive
+      scope: Structural model with handles, chronological links and an arbitrary root comparison. A child is cut at its second loss. Potential twice the root count plus four times the mark count pays for cascades. The Fibonacci subtree lower bound holds at every degree. Insertion costs 3 amortized and decrease costs at most 9. Deleting from n singleton roots takes linear work.
+      cost:
+        kind: amortized
+        bound: 10\lfloor\log_2 n\rfloor+6
+        unit: Delete-min removal, promotions, initial root visits, links and degree slots at size n. The lists specify ranks and splices. Access by rank and known edge handle is assumed.
+        proof: *id089
+      related:
+      - FibHeap.place
+      - FibHeap.consolidate
+      - FibHeap.rank
+      - FibHeap.marks
+      - FibHeap.bank
+    Full compression across mixed operations:
+      code: Compression.run
+      proof: &id090
+      - Compression.grows
+      - Compression.threshold
+      - Compression.gain
+      - Compression.walk
+      - Compression.paid
+      - Compression.merge
+      - Compression.join_spec
+      - Compression.stream
+      - Compression.total
+      scope: Union by current component size on n elements, with every compressed table passed to the next operation. Includes representative queries and unions, including redundant pairs. The final representatives induce exactly the connectivity relation of the union edges. The inverse parameter is the least positive a with A(a,1) above 1+floor(log₂ n).
+      cost:
+        kind: upper
+        bound: 2n\alpha(n)+(6\alpha(n)+5)m
+        unit: Parent reads and writes for m commands. A lookup alone pays 2α(n)+2 amortized. Size fields and initialization are separate.
+        proof: *id090
+      related:
+      - Compression.join
+      - Compression.lookup
+      - Compression.alpha
+      - Compression.A
+      - Compression.bank

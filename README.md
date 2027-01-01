@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **101 proved, 0 partial, 29 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **103 proved, 0 partial, 27 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -168,6 +168,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Ordered shortest paths](docs/algorithms.md#ordered-shortest-paths)** · [Johnson with a tournament priority queue](AlgorithmAnalysis/Advanced/Ordered.lean#L238)
   * **[Monotone matrix search](docs/algorithms.md#monotone-matrix-search)** · [SMAWK row minima](AlgorithmAnalysis/Advanced/Smawk.lean#L223), [Maximum perimeter in convex order](AlgorithmAnalysis/Advanced/Polygon.lean#L112)
   * **[Packed difference tables](docs/algorithms.md#packed-difference-tables)** · [Four Russians for LCS](AlgorithmAnalysis/Advanced/Strip.lean#L154)
+  * **[Heap maintenance](docs/algorithms.md#heap-maintenance)** · [Marked Fibonacci heap roots](AlgorithmAnalysis/Advanced/FibHeap.lean#L274), [Full compression across mixed operations](AlgorithmAnalysis/Advanced/Compression.lean#L317)
 
 ## Using the library
 

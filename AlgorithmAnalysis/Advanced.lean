@@ -19,6 +19,7 @@ public import AlgorithmAnalysis.Advanced.Centers
 public import AlgorithmAnalysis.Advanced.ChainQueries
 public import AlgorithmAnalysis.Advanced.Clauses
 public import AlgorithmAnalysis.Advanced.Coloring
+public import AlgorithmAnalysis.Advanced.Compression
 public import AlgorithmAnalysis.Advanced.Contraction
 public import AlgorithmAnalysis.Advanced.Convolution
 public import AlgorithmAnalysis.Advanced.Counters
@@ -32,6 +33,7 @@ public import AlgorithmAnalysis.Advanced.Duality
 public import AlgorithmAnalysis.Advanced.DueDates
 public import AlgorithmAnalysis.Advanced.Ellipsoid
 public import AlgorithmAnalysis.Advanced.FastWildcard
+public import AlgorithmAnalysis.Advanced.FibHeap
 public import AlgorithmAnalysis.Advanced.FirstFit
 public import AlgorithmAnalysis.Advanced.Five
 public import AlgorithmAnalysis.Advanced.FlowChoice
