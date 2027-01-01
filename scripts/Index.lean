@@ -23,6 +23,7 @@ import all AlgorithmAnalysis.Advanced.Counters
 import all AlgorithmAnalysis.Advanced.CoverSum
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Determinization
+import all AlgorithmAnalysis.Advanced.Discharge
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
 import all AlgorithmAnalysis.Advanced.FastWildcard
@@ -63,6 +64,7 @@ import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
 import all AlgorithmAnalysis.Advanced.QuickTail
+import all AlgorithmAnalysis.Advanced.Rebuild
 import all AlgorithmAnalysis.Advanced.Regex
 import all AlgorithmAnalysis.Advanced.Reopening
 import all AlgorithmAnalysis.Advanced.Reservoir

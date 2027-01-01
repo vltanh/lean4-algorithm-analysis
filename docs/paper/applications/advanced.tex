@@ -846,3 +846,64 @@ $\varepsilon/(T+1)$. The error becomes strictly smaller than
 $\varepsilon$ at every vertex. All strict comparisons persist.
 \src{Reopening.optimal, Reopening.normalize, Reopening.expand,
 Reopening.exponential, Reopening.inconsistent, Reopening.scale}
+
+\subsection{Paying for a full subtree rebuild}
+On returning from an update, rebuild each subtree whose larger
+child holds more than two thirds of the nodes. This eager variant
+uses stored sizes and counts a visit to a node, an entry in an
+inorder traversal, and a median construction on an indexed segment
+as one unit each. With child sizes $l,r$, store credit
+$6\max(0,|l-r|-1)$. At a violation this covers both passes,
+$2(l+r+1)$, and splitting into halves leaves zero credit at
+every node of the rebuilt subtree. A single edit changes a child
+size by at most one, so at each visited node the increase before
+rebuilding is at most six. The deletion proof includes the walk
+to extract the successor. For height $h$ and size $n$ the verified
+bounds are
+\[
+  2^h\le(n+1)^3,\qquad
+  \text{cost}+\Delta\Phi\le 7h+1\le21\lceil\log_2(n+1)\rceil+1.
+\]
+Here $\Phi$ is the total credit. Computing sizes by traversing
+linked lists at each recursive call would change the cost model.
+\src{Rebuild.funded, Rebuild.height\_bound, Rebuild.update, Rebuild.lookup}
+
+\subsection{An accounting argument for generic preflow push}
+Use $n$ vertices and $E$ oriented pairs of distinct vertices
+with positive capacity in at least one direction. Saturate the
+source arcs. A vertex with positive excess other than the source
+or sink is live. Labels start at $n$ for the source and zero
+elsewhere. A residual arc $ij$ requires $h_i\le h_j+1$.
+Any live vertex can push down a unit label difference, or raise
+its label by any positive amount preserving these inequalities.
+
+A missing integer label defines a cut consisting of vertices
+strictly above it. Every outgoing arc is saturated. If a live
+vertex had height at least $2n$, a missing label in $[n,2n]$
+would give such a cut excluding the source and containing that
+vertex. The sum of divergences inside would be strictly negative,
+contradicting its equality to the capacity. This also bounds new
+labels because raising a label leaves the excess unchanged.
+At termination a missing label in $[0,n]$ separates the source
+and sink and certifies optimality.
+
+Give each oriented pair $ij$ credit
+\[
+  2(h_i+h_j)+{\bf 1}\{h_i=h_j+1,\ f_{ij}=c_{ij}\}.
+\]
+A relabel gains at least the degree of the vertex in total credit.
+A saturating push earns one unit and its reverse indicator was
+already zero. Write $R$ for the sum of degrees at relabels,
+$S$ for saturations and $P$ for the remaining pushes.
+The sum of live labels drops by at least one on a nonsaturating
+push and rises by at most $2n$ on any other step. Thus
+\[
+ R+S\le (8n+1)E,\qquad P\le 2n(R+S).
+\]
+With excess counters and an active list, a skipped arc stays
+unusable until its tail is relabelled. The current-arc scan
+therefore requires at most $E+R$ skipped slots, allowing the
+initial rows. These counts concern an adjacency implementation.
+They do not price a dense search through all vertices per push.
+\src{Discharge.sealed\_cut, Discharge.cursor, Discharge.bounds,
+Discharge.finish}

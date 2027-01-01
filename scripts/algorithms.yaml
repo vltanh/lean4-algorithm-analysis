@@ -3233,3 +3233,53 @@ Advanced algorithms:
       - Reopening.h
       - Reopening.delay
       - Reopening.work
+    Eager scapegoat rebuilding:
+      code: Rebuild.edit
+      proof: &id073
+      - Rebuild.funded
+      - Rebuild.balanced
+      - Rebuild.height_bound
+      - Rebuild.restore
+      - Rebuild.pops
+      - Rebuild.remove_spec
+      - Rebuild.amortized
+      - Rebuild.update
+      - Rebuild.lookup
+      scope: Rebuild any subtree whose heavier child exceeds two thirds of its nodes. For this eager variant, search visits at most three times the ceiling binary log of n+1. Count cached subtree sizes and indexed segments during reconstruction.
+      cost:
+        kind: amortized
+        bound: 21\lceil\log_2(n+1)\rceil+1
+        unit: Node visits, inorder entries and new median nodes per insertion or deletion on n keys under the stated indexed cost model.
+        proof: *id073
+      related:
+      - Rebuild.fix
+      - Rebuild.pop
+      - Rebuild.potential
+      - Rebuild.bank
+    Generic push and relabel:
+      code: Discharge.start
+      proof: &id074
+      - Discharge.init
+      - Discharge.sealed_cut
+      - Discharge.low
+      - Discharge.relabel
+      - Discharge.send_valid
+      - Discharge.terminal
+      - Discharge.cursor
+      - Discharge.progress
+      - Discharge.account
+      - Discharge.bounds
+      - Discharge.finish
+      scope: Arbitrary live vertices and any legal height increase. The run produces a maximum flow and a minimum cut. E counts oriented supported pairs, n counts vertices. Current arcs stay skipped until their tail is relabelled.
+      cost:
+        kind: upper
+        bound: (2n+1)(8n+1)E
+        unit: Pushes plus degree scans at relabels, excluding an initial E slots and O(n+E) setup. This uses cached excess, an active list and current arcs.
+        proof: *id074
+      related:
+      - Discharge.raiseTo
+      - Discharge.sendTo
+      - Discharge.degree
+      - Discharge.bank
+      - Discharge.potential
+      - Discharge.budget
