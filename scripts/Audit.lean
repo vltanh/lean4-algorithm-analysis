@@ -193,6 +193,8 @@ import all AlgorithmAnalysis.Graphs.Constraints
 import all AlgorithmAnalysis.Graphs.Constraints.Clauses
 import all AlgorithmAnalysis.Graphs.Constraints.Coloring
 import all AlgorithmAnalysis.Graphs.Constraints.Exact
+import all AlgorithmAnalysis.Graphs.Constraints.Forward
+import all AlgorithmAnalysis.Graphs.Constraints.Horn
 import all AlgorithmAnalysis.Graphs.Constraints.Implications
 import all AlgorithmAnalysis.Graphs.Constraints.Models
 import all AlgorithmAnalysis.Graphs.Cuts

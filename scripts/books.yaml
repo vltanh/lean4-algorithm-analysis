@@ -337,6 +337,9 @@ Dasgupta, Papadimitriou and Vazirani, Algorithms:
   Prefix codes (section 5.2):
     url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=153
     entries: [Huffman by linear selection, Huffman with presorting]
+  Horn formulas (section 5.3):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=157
+    entries: [Horn satisfiability, Forward chaining]
   Increasing subsequences (section 6.2):
     url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=170
     entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]

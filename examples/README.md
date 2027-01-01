@@ -18,6 +18,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
 | What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
 | How many candidates must a scheduler test? | [Topological scheduling](Elimination.lean) | Change the dependency rows. Compare a blocked schedule, free choices and the worst case. |
+| Which prerequisites force a task? | [Forward chaining](Prerequisites.lean) | Supply a draft to start a cycle, then forbid the resulting report. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |

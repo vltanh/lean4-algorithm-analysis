@@ -2787,6 +2787,35 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Embedding.isomorphism`](../AlgorithmAnalysis/Graphs/Constraints/Exact.lean#L226)
 * [`AlgorithmAnalysis.Queens.solve_spec`](../AlgorithmAnalysis/Graphs/Constraints/Exact.lean#L250)
 
+## [`AlgorithmAnalysis.Graphs.Constraints.Forward`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean)
+
+* [`AlgorithmAnalysis.Forward.entries_length`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L33)
+* [`AlgorithmAnalysis.Forward.scatter_spec`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L48)
+* [`AlgorithmAnalysis.Forward.index_spec`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L62)
+* [`AlgorithmAnalysis.Forward.ready_iff`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L80)
+* [`AlgorithmAnalysis.Forward.activate`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L84)
+* [`AlgorithmAnalysis.Forward.lower_budget`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L111)
+* [`AlgorithmAnalysis.Forward.release_spec`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L132)
+* [`AlgorithmAnalysis.Forward.Ready.counters`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L178)
+* [`AlgorithmAnalysis.Forward.Ready.enabled`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L179)
+* [`AlgorithmAnalysis.Forward.Ready.cover`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L180)
+* [`AlgorithmAnalysis.Forward.Ready.done`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L182)
+* [`AlgorithmAnalysis.Forward.drain_spec`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L188)
+* [`AlgorithmAnalysis.Forward.start`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L265)
+* [`AlgorithmAnalysis.Forward.start_budget`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L276)
+* [`AlgorithmAnalysis.Forward.closure_exact`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L304)
+* [`AlgorithmAnalysis.Forward.closure_spec`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L316)
+* [`AlgorithmAnalysis.Forward.tight_iff`](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean#L321)
+
+## [`AlgorithmAnalysis.Graphs.Constraints.Horn`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean)
+
+* [`AlgorithmAnalysis.Horn.size_eq`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L32)
+* [`AlgorithmAnalysis.Horn.closed_iff`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L40)
+* [`AlgorithmAnalysis.Horn.lift_erase`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L55)
+* [`AlgorithmAnalysis.Horn.solve_cost`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L64)
+* [`AlgorithmAnalysis.Horn.least`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L68)
+* [`AlgorithmAnalysis.Horn.unsat`](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean#L84)
+
 ## [`AlgorithmAnalysis.Graphs.Constraints.Implications`](../AlgorithmAnalysis/Graphs/Constraints/Implications.lean)
 
 * [`AlgorithmAnalysis.Postorder.rank_min`](../AlgorithmAnalysis/Graphs/Constraints/Implications.lean#L26)

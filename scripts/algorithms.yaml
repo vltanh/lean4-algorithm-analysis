@@ -1638,6 +1638,17 @@ Graph algorithms:
       - ImplicationIndex.keys
       - ImplicationIndex.charge
       target: 124
+    Horn satisfiability:
+      code: Horn.solve
+      related: [Horn.program, Horn.Holds, Forward.closure]
+      example: Prerequisites
+      proof: [Horn.closed_iff, Horn.least, Horn.unsat]
+      scope: A conjunction implies a variable or false. Return the least set of true variables, or fail exactly when no assignment works. An empty premise is allowed.
+      cost:
+        kind: upper
+        bound: '2(m+L)'
+        unit: Initialization and propagation events for $m$ clauses and $L$ premise occurrences. Set membership, indexing and allocation are separate.
+        proof: [Horn.solve_cost, Horn.size_eq, Forward.closure_exact]
     Randomized MAX SAT rounding:
       code: Rounding.expected
       proof: &id124
@@ -5341,6 +5352,17 @@ Reusable analysis:
         unit: Oracle calls and internal work for a monotone decision with per-call budget $c$.
         proof: Boundary.priced_spec
   Generic graph scans:
+    Forward chaining:
+      code: Forward.closure
+      example: Prerequisites
+      related: [Forward.entries, Forward.scatter, Forward.drain, Forward.release]
+      proof: [Forward.index_spec, Forward.activate, Forward.closure_spec]
+      scope: Given indexed rules, compute the least closed set of labels. Repeated premises contribute separately. The bound is attained exactly when all prerequisites are derived.
+      cost:
+        kind: upper
+        bound: '2(m+L)'
+        unit: Rule and occurrence visits in preparation, rule pops and counter decrements. Here $m$ is the rule count and $L$ the total premise length.
+        proof: [Forward.release_spec, Forward.closure_exact, Forward.tight_iff]
     Worklist expansion:
       code: Bounds.Expansion.run
       proof: Bounds.Expansion.run_spec
