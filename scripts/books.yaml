@@ -1,4 +1,7 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Union-find (section 1.5):
+    url: https://algs4.cs.princeton.edu/15uf/
+    entries: [Quick-find connectivity, Quick-find unions, Find, Union by size, Path compression, Union by size with full path compression]
   Priority queues (section 2.4):
     url: https://algs4.cs.princeton.edu/24pq/
     entries: [Array heapsort, Floyd heap construction in an array, Binary heap insertion, Binary heap extract-min, Bottom-up heap construction]

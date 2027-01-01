@@ -315,3 +315,6 @@
 'AlgorithmAnalysis.BinaryHeap.extract_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.BinaryHeap.sort_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.BinaryHeap.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.QuickFind.build_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.QuickFind.connected_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.QuickFind.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]

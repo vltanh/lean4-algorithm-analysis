@@ -1,7 +1,7 @@
 module
-public import AlgorithmAnalysis.Graphs.Forests.Disjoint
+public import AlgorithmAnalysis.Graphs.Forests.QuickFind
 public import AlgorithmAnalysis.Graphs.Traversal.Rank
-public meta import AlgorithmAnalysis.Graphs.Forests.Disjoint
+public meta import AlgorithmAnalysis.Graphs.Forests.QuickFind
 public meta import AlgorithmAnalysis.Graphs.Traversal.Rank
 
 @[expose] public section
@@ -15,6 +15,9 @@ def checkEdges {n : ℕ} (es : List (Fin n × Fin n)) : IO Unit := do
   let g : Bucket.Row n := fun x =>
     vs.filter fun y => es.contains (x, y) || es.contains (y, x)
   let connected := Search.reach g
+  let quick := QuickFind.build es
+  let reps := vs.filter fun x => vs.all fun y => !(connected x y) || decide (x ≤ y)
+  ensure (quick.cost == 2 * es.length + n * (n - reps.length)) s!"label reads {es}"
   let bound := 1 + Nat.log 2 n
   let z := stream es (empty _)
   let t := z.value
@@ -33,6 +36,8 @@ def checkEdges {n : ℕ} (es : List (Fin n × Fin n)) : IO Unit := do
     for y in vs do
       let r := (find t y).value
       let after := find v y
+      let same := QuickFind.connected quick.value x y
+      ensure (same.value == connected x y && same.cost == 2) s!"quick-find {es} {x} {y}"
       ensure ((r == root) == connected x y) s!"connectivity {es} {x} {y}"
       ensure (after.value == r && v.size y == t.size y) s!"compression invariant {es} {x} {y}"
       if path.contains y then

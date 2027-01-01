@@ -3063,6 +3063,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Prim.State.progress`](../AlgorithmAnalysis/Graphs/Forests/Prim/Scan.lean#L121)
 * [`AlgorithmAnalysis.Prim.scan_spec`](../AlgorithmAnalysis/Graphs/Forests/Prim/Scan.lean#L124)
 
+## [`AlgorithmAnalysis.Graphs.Forests.QuickFind`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean)
+
+* [`AlgorithmAnalysis.QuickFind.label_initial`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L38)
+* [`AlgorithmAnalysis.QuickFind.unite_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L40)
+* [`AlgorithmAnalysis.QuickFind.Fixed.step`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L53)
+* [`AlgorithmAnalysis.QuickFind.run_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L75)
+* [`AlgorithmAnalysis.QuickFind.build_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L94)
+* [`AlgorithmAnalysis.QuickFind.connected_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L113)
+* [`AlgorithmAnalysis.QuickFind.agrees`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L119)
+
 ## [`AlgorithmAnalysis.Graphs.Forests.SortedKruskal`](../AlgorithmAnalysis/Graphs/Forests/SortedKruskal.lean)
 
 * [`AlgorithmAnalysis.SortedForest.ordered_ties`](../AlgorithmAnalysis/Graphs/Forests/SortedKruskal.lean#L33)

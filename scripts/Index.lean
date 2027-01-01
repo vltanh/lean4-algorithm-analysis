@@ -217,6 +217,7 @@ import all AlgorithmAnalysis.Graphs.Forests.Prim.Generic
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Optimal
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Program
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Scan
+import all AlgorithmAnalysis.Graphs.Forests.QuickFind
 import all AlgorithmAnalysis.Graphs.Forests.SortedKruskal
 import all AlgorithmAnalysis.Graphs.Matching
 import all AlgorithmAnalysis.Graphs.Matching.Assignment

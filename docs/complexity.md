@@ -731,6 +731,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
+| [Quick-find connectivity](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L26) | Exact | $2$ | Label reads per connectivity query. | [`QuickFind.connected_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L113) |
+| [Quick-find unions](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L92)<br>[`QuickFind.unite`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L29) | Exact | $2m+n(n-c)$ | Label reads on $n$ vertices for $m$ requests with $c$ final components. Excludes allocation and writes. | [`QuickFind.build_spec`](../AlgorithmAnalysis/Graphs/Forests/QuickFind.lean#L94) |
 | [Find](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L33) | Upper bound | $1+\ell(c)$ | Parent reads in a component of size $c$ under the size invariant. | [`Disjoint.Valid.component_bound`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L141) |
 | [Union by size](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L38) | Upper bound | $2(1+\ell(n))$ | Parent reads on $n$ elements. | [`Disjoint.Valid.unite_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L240) |
 | [Path compression](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L450) | Upper bound | $1+\ell(n)$ | Parent reads. Immediate lookup on the compressed path costs at most two reads. | [`Disjoint.Valid.compress_spec`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L502)<br>[`Disjoint.Valid.find_after_compress`](../AlgorithmAnalysis/Graphs/Forests/Disjoint.lean#L508) |

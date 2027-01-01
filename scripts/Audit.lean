@@ -217,6 +217,7 @@ import all AlgorithmAnalysis.Graphs.Forests.Prim.Generic
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Optimal
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Program
 import all AlgorithmAnalysis.Graphs.Forests.Prim.Scan
+import all AlgorithmAnalysis.Graphs.Forests.QuickFind
 import all AlgorithmAnalysis.Graphs.Forests.SortedKruskal
 import all AlgorithmAnalysis.Graphs.Matching
 import all AlgorithmAnalysis.Graphs.Matching.Assignment
@@ -701,6 +702,10 @@ run_cmd do
 
 #print axioms AlgorithmAnalysis.BinaryHeap.sort_spec
 #print axioms AlgorithmAnalysis.BinaryHeap.agrees
+
+#print axioms AlgorithmAnalysis.QuickFind.build_spec
+#print axioms AlgorithmAnalysis.QuickFind.connected_spec
+#print axioms AlgorithmAnalysis.QuickFind.agrees
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile
