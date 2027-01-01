@@ -152,3 +152,140 @@ vertex cover at one half preserves every edge and at most doubles each
 nonnegative weighted contribution.
 \src{HopLimit.exact, HopLimit.cost, LinearCertificate.weak,
 LinearCertificate.optimal, LinearCertificate.exact\_cost, HalfCover.cover}
+
+\section{Choosing a state space}\label{sec:advanced-state-space}
+\subsection{When the counter is a table dimension}
+A choice of index can make capacity disappear from a knapsack table.
+The algorithm below uses the existing exact capacity solver. Its
+input is the collection of items to \emph{discard}. The roles of
+profit and weight are exchanged.
+
+\begin{prop}\label{prop:advanced-knapsack}
+Consider $n$ items of nonnegative integral weight and profit. Remove
+individually infeasible items before counting $n$. For every integer
+$d\ge1$, a table with at most $n(n^2d+1)$ charged cells suffices to
+return a feasible sublist of profit at least $(1-1/d)\mathrm{OPT}$.
+\end{prop}
+\begin{proof}
+Let $P$ be the largest remaining profit. Empty inputs and $P=0$ are
+immediate. Write $p_i$ for the profit of item $i$ and put
+$v_i=\lfloor ndp_i/P\rfloor$. Each $v_i\le nd$, so the sum of scaled
+values is at most $n^2d$. For each budget $j$ up to that sum, maximize
+the discarded weight subject to discarding scaled value at most $j$.
+At the first budget for which the discarded weight is sufficient, keep
+the complement. The discarded part of any feasible competitor could
+have been considered at its own scaled budget, so the retained set $S$
+maximizes scaled value among feasible sets. This argument counts
+multiplicities when items coincide.
+
+For an optimal sublist $T$, summing the rounding inequalities gives
+\[
+ nd\,p(T)\le P v(T)+nP\le P v(S)+nP\le nd\,p(S)+nP.
+\]
+An item of profit $P$ is feasible, hence $P\le p(T)$. Rearranging
+proves the claim. The cell count excludes the initial filtering,
+the scan for the first feasible budget and the list difference.
+\end{proof}
+\src{ProfitScaling.inverse\_exact, ProfitScaling.rounding,
+ProfitScaling.approximation}
+
+For Held--Karp, a state consists of a current city and a subset of the
+other cities still to visit. At the empty subset the route takes the
+arc home. For a nonempty subset, try each remaining city, pay for the
+arc and prepend that city to the route already stored for the smaller
+subset. Induction in order of increasing cardinality proves that all
+returned routes are possible and no valid tour costs less. Signed
+weights are allowed. With a fixed home, there are at most $2^{n-1}$
+masks, $n$ current cities and $n$ trials per state. This counts
+successor trials separately from sorting masks, retrieving rows and
+copying route witnesses.
+\src{HeldKarp.possible, HeldKarp.cell\_spec, HeldKarp.build\_spec, HeldKarp.exact}
+
+A rectangular CYK chart uses $vn^2$ Boolean slots for $v$ nonterminals
+and $n$ symbols. Row $k$ is for length $k+1$. For each of $n$ start
+positions, every binary rule tries $k$ splits. Each successful test
+combines two shorter derivations, and every binary derivation has
+such a split. Given the terminal table, this yields exactly
+$g_2n\binom n2$ binary tests for $g_2$ binary rules. The rectangular
+layout pads cells that extend beyond the input. A triangular layout
+would have a different exact count.
+\src{CYK.cell\_ok, CYK.exact, CYK.storage}
+
+\subsection{When choices are random}
+Condition on a uniform pivot rank among $n$ distinct keys. The
+partition makes $n-1$ comparisons and the child sizes are $i$ and
+$n-1-i$. Reflection permutes the ranks. Therefore the expected
+comparison counts obey
+\[
+ nC_n=n(n-1)+2\sum_{i<n} C_i,\qquad C_0=0 .
+\]
+For $H_n=\sum_{j=1}^n1/j$ put $f_n=2(n+1)H_n-4n$.
+The identity $2\sum_{i<n}f_i=nf_n-n(n-1)$ follows by induction
+using $H_{n+1}=H_n+1/(n+1)$. A second induction gives $C_n=f_n$.
+This calculation concerns the uniform-rank recursion. It assumes no
+particular pseudorandom generator.
+\src{PivotMean.prefix\_sum, PivotMean.reflect, PivotMean.exact}
+
+MinHash uses a single uniform permutation shared by two nonempty sets.
+Exchanging any two elements of the union gives a bijection between
+permutations making one or the other first. The minimum is unique and
+the two minima agree precisely when the first union element belongs
+to the intersection. Thus the collision probability is the Jaccard
+similarity. For polynomial equality testing, the library uses Mathlib's
+Schwartz--Zippel theorem for one trial. Taking Cartesian powers of the
+passing set bounds false acceptance by $(D/q)^r$ for $r$ independent
+trials, difference degree $D$ and a sample set of size $q>0$ in an
+integral domain.
+\src{MinHash.exchange, MinHash.jaccard, IdentityTest.transcripts,
+IdentityTest.sound}
+
+\subsection{When the algorithm chooses an order}
+In weighted Max-Cut, store an edge at its later endpoint. With the
+earlier choices fixed, the two possible gains sum to the weight of
+the current row. Choosing the larger gain preserves the contributions
+of all previous rows. Two scans per row thus suffice to cut at least
+half the total weight. For uniform independent sides, flipping the
+current vertex instead pairs the assignments. Each pair cuts the
+entire row weight between them, proving equality in expectation.
+\src{MaxCut.guarantee, MaxCut.random\_row, MaxCut.expectation}
+
+For farthest-first clustering, one sweep updates every distance to
+the set of selected centers. This costs exactly $nk$ distance
+evaluations for $k$ choices, including the initial one. If the final
+radius were greater than twice the radius of a competing cover, the
+centers together with a farthest client would form $k+1$ points at
+pairwise distances larger than the diameter of any competing ball.
+Assigning each to its covering ball would inject $k+1$ indices into
+$k$. This proof uses symmetry and the triangle inequality.
+\src{Centers.run\_spec, Centers.approximation}
+
+\begin{prop}\label{prop:advanced-proposals}
+With complete strict preferences on two sides of size $n\ge1$,
+sequential deferred acceptance makes at most $n^2-n+1$ proposals.
+Every completed run gives the proposer-optimal stable assignment.
+\end{prop}
+\begin{proof}
+Keep the set of distinct offers. Each recipient holds its favorite
+offer so far. A free proposer offers to its favorite untried recipient,
+so no proposer is held twice. If every recipient has seen an offer,
+the holders determine an injection between two sets of the same
+cardinality. It is surjective, leaving nobody free. Before any proposal
+some recipient therefore has an empty column. The history then has
+at most $n(n-1)$ entries. Each step adds exactly one, and whenever a
+proposer is free an untried recipient exists. This proves termination
+and the bound.
+
+A proposer favoring a different recipient must have already tried
+that recipient, who now holds an offer at least as good. This proves
+stability. Fix any other stable matching. Inductively no recipient has
+seen an offer strictly preferable to its partner in that matching.
+Indeed, a newly offering proposer cannot have previously tried its
+own stable partner, since that partner would still be holding the
+offer by induction and strictness. If the new recipient differs from
+the stable partner, the proposer strictly prefers the new recipient.
+Stability forces that recipient to prefer its stable partner. This
+preserves the invariant. At termination every proposer holds a match
+at least as good as its partner in the fixed stable matching.
+\end{proof}
+\src{Deferred.invariant, Deferred.before\_last, Deferred.proposals,
+Deferred.terminate, Deferred.no\_rejection, Deferred.proposer\_optimal}

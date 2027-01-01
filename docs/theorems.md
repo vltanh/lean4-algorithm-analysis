@@ -12,6 +12,12 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)
 * [`AlgorithmAnalysis.RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111)
 
+## [`AlgorithmAnalysis.Advanced.Blocks`](../AlgorithmAnalysis/Advanced/Blocks.lean)
+
+* [`AlgorithmAnalysis.BlockTree.exact`](../AlgorithmAnalysis/Advanced/Blocks.lean#L41)
+* [`AlgorithmAnalysis.BlockTree.capacity`](../AlgorithmAnalysis/Advanced/Blocks.lean#L58)
+* [`AlgorithmAnalysis.BlockTree.logarithmic`](../AlgorithmAnalysis/Advanced/Blocks.lean#L81)
+
 ## [`AlgorithmAnalysis.Advanced.Bloom`](../AlgorithmAnalysis/Advanced/Bloom.lean)
 
 * [`AlgorithmAnalysis.Bloom.correct`](../AlgorithmAnalysis/Advanced/Bloom.lean#L25)
@@ -34,6 +40,24 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RadixTwo.Grid.opposite`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L28)
 * [`AlgorithmAnalysis.RadixTwo.correct`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L46)
 * [`AlgorithmAnalysis.RadixTwo.cost`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L65)
+
+## [`AlgorithmAnalysis.Advanced.CYK`](../AlgorithmAnalysis/Advanced/CYK.lean)
+
+* [`AlgorithmAnalysis.CYK.cell_ok`](../AlgorithmAnalysis/Advanced/CYK.lean#L46)
+* [`AlgorithmAnalysis.CYK.trials_length`](../AlgorithmAnalysis/Advanced/CYK.lean#L69)
+* [`AlgorithmAnalysis.CYK.row_spec`](../AlgorithmAnalysis/Advanced/CYK.lean#L75)
+* [`AlgorithmAnalysis.CYK.exact`](../AlgorithmAnalysis/Advanced/CYK.lean#L88)
+* [`AlgorithmAnalysis.CYK.storage`](../AlgorithmAnalysis/Advanced/CYK.lean#L96)
+
+## [`AlgorithmAnalysis.Advanced.Centers`](../AlgorithmAnalysis/Advanced/Centers.lean)
+
+* [`AlgorithmAnalysis.Centers.far`](../AlgorithmAnalysis/Advanced/Centers.lean#L23)
+* [`AlgorithmAnalysis.Centers.Valid.count`](../AlgorithmAnalysis/Advanced/Centers.lean#L36)
+* [`AlgorithmAnalysis.Centers.Valid.witness`](../AlgorithmAnalysis/Advanced/Centers.lean#L37)
+* [`AlgorithmAnalysis.Centers.Valid.nearest`](../AlgorithmAnalysis/Advanced/Centers.lean#L38)
+* [`AlgorithmAnalysis.Centers.Valid.separation`](../AlgorithmAnalysis/Advanced/Centers.lean#L39)
+* [`AlgorithmAnalysis.Centers.run_spec`](../AlgorithmAnalysis/Advanced/Centers.lean#L41)
+* [`AlgorithmAnalysis.Centers.approximation`](../AlgorithmAnalysis/Advanced/Centers.lean#L71)
 
 ## [`AlgorithmAnalysis.Advanced.Clauses`](../AlgorithmAnalysis/Advanced/Clauses.lean)
 
@@ -68,6 +92,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.CoverSum.subset`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L109)
 * [`AlgorithmAnalysis.CoverSum.output`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L124)
 
+## [`AlgorithmAnalysis.Advanced.DeferredAcceptance`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean)
+
+* [`AlgorithmAnalysis.Deferred.invariant`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L32)
+* [`AlgorithmAnalysis.Deferred.winner`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L57)
+* [`AlgorithmAnalysis.Deferred.missing`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L64)
+* [`AlgorithmAnalysis.Deferred.before_last`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L77)
+* [`AlgorithmAnalysis.Deferred.proposals`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L86)
+* [`AlgorithmAnalysis.Deferred.finish`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L98)
+* [`AlgorithmAnalysis.Deferred.terminate`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L116)
+* [`AlgorithmAnalysis.Deferred.no_rejection`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L138)
+* [`AlgorithmAnalysis.Deferred.proposer_optimal`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L153)
+
 ## [`AlgorithmAnalysis.Advanced.Determinization`](../AlgorithmAnalysis/Advanced/Determinization.lean)
 
 * [`AlgorithmAnalysis.LastBit.simulation`](../AlgorithmAnalysis/Advanced/Determinization.lean#L28)
@@ -83,6 +119,12 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.LinearCertificate.exact_cost`](../AlgorithmAnalysis/Advanced/Duality.lean#L50)
 * [`AlgorithmAnalysis.LinearCertificate.optimal`](../AlgorithmAnalysis/Advanced/Duality.lean#L56)
 * [`AlgorithmAnalysis.HalfCover.cover`](../AlgorithmAnalysis/Advanced/Duality.lean#L67)
+
+## [`AlgorithmAnalysis.Advanced.DueDates`](../AlgorithmAnalysis/Advanced/DueDates.lean)
+
+* [`AlgorithmAnalysis.DueDates.necessary`](../AlgorithmAnalysis/Advanced/DueDates.lean#L26)
+* [`AlgorithmAnalysis.DueDates.sufficient`](../AlgorithmAnalysis/Advanced/DueDates.lean#L49)
+* [`AlgorithmAnalysis.DueDates.optimal`](../AlgorithmAnalysis/Advanced/DueDates.lean#L68)
 
 ## [`AlgorithmAnalysis.Advanced.FlowChoice`](../AlgorithmAnalysis/Advanced/FlowChoice.lean)
 
@@ -126,6 +168,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Hashing.row`](../AlgorithmAnalysis/Advanced/Hashing.lean#L119)
 * [`AlgorithmAnalysis.Hashing.sketch`](../AlgorithmAnalysis/Advanced/Hashing.lean#L127)
 
+## [`AlgorithmAnalysis.Advanced.HeapPaths`](../AlgorithmAnalysis/Advanced/HeapPaths.lean)
+
+* [`AlgorithmAnalysis.HeapPaths.depth`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L19)
+* [`AlgorithmAnalysis.HeapPaths.budget`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L26)
+* [`AlgorithmAnalysis.HeapPaths.floyd`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L64)
+* [`AlgorithmAnalysis.HeapPaths.log_cost`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L74)
+* [`AlgorithmAnalysis.HeapPaths.insertion`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L84)
+
 ## [`AlgorithmAnalysis.Advanced.Heavy`](../AlgorithmAnalysis/Advanced/Heavy.lean)
 
 * [`AlgorithmAnalysis.Heavy.bound`](../AlgorithmAnalysis/Advanced/Heavy.lean#L19)
@@ -134,6 +184,40 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Heavy.positive`](../AlgorithmAnalysis/Advanced/Heavy.lean#L63)
 * [`AlgorithmAnalysis.Heavy.path`](../AlgorithmAnalysis/Advanced/Heavy.lean#L75)
 * [`AlgorithmAnalysis.Heavy.chain_count`](../AlgorithmAnalysis/Advanced/Heavy.lean#L90)
+
+## [`AlgorithmAnalysis.Advanced.HeldKarp`](../AlgorithmAnalysis/Advanced/HeldKarp.lean)
+
+* [`AlgorithmAnalysis.HeldKarp.possible`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L27)
+* [`AlgorithmAnalysis.HeldKarp.cell_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L45)
+* [`AlgorithmAnalysis.HeldKarp.build_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L83)
+* [`AlgorithmAnalysis.HeldKarp.exact`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L125)
+
+## [`AlgorithmAnalysis.Advanced.Identity`](../AlgorithmAnalysis/Advanced/Identity.lean)
+
+* [`AlgorithmAnalysis.IdentityTest.complete`](../AlgorithmAnalysis/Advanced/Identity.lean#L22)
+* [`AlgorithmAnalysis.IdentityTest.transcripts`](../AlgorithmAnalysis/Advanced/Identity.lean#L26)
+* [`AlgorithmAnalysis.IdentityTest.sound`](../AlgorithmAnalysis/Advanced/Identity.lean#L32)
+
+## [`AlgorithmAnalysis.Advanced.Inversions`](../AlgorithmAnalysis/Advanced/Inversions.lean)
+
+* [`AlgorithmAnalysis.InversionCount.append`](../AlgorithmAnalysis/Advanced/Inversions.lean#L15)
+* [`AlgorithmAnalysis.InversionCount.perm`](../AlgorithmAnalysis/Advanced/Inversions.lean#L25)
+* [`AlgorithmAnalysis.InversionCount.pass`](../AlgorithmAnalysis/Advanced/Inversions.lean#L32)
+* [`AlgorithmAnalysis.InversionCount.spec`](../AlgorithmAnalysis/Advanced/Inversions.lean#L55)
+* [`AlgorithmAnalysis.InversionCount.correct`](../AlgorithmAnalysis/Advanced/Inversions.lean#L99)
+* [`AlgorithmAnalysis.InversionCount.decreasing`](../AlgorithmAnalysis/Advanced/Inversions.lean#L130)
+
+## [`AlgorithmAnalysis.Advanced.Isolation`](../AlgorithmAnalysis/Advanced/Isolation.lean)
+
+* [`AlgorithmAnalysis.Isolation.codes`](../AlgorithmAnalysis/Advanced/Isolation.lean#L18)
+* [`AlgorithmAnalysis.Isolation.submodular`](../AlgorithmAnalysis/Advanced/Isolation.lean#L26)
+* [`AlgorithmAnalysis.Isolation.symmetric`](../AlgorithmAnalysis/Advanced/Isolation.lean#L36)
+* [`AlgorithmAnalysis.Isolation.disjoint`](../AlgorithmAnalysis/Advanced/Isolation.lean#L51)
+* [`AlgorithmAnalysis.Isolation.orient`](../AlgorithmAnalysis/Advanced/Isolation.lean#L65)
+* [`AlgorithmAnalysis.Isolation.localize`](../AlgorithmAnalysis/Advanced/Isolation.lean#L80)
+* [`AlgorithmAnalysis.Isolation.optimal`](../AlgorithmAnalysis/Advanced/Isolation.lean#L110)
+* [`AlgorithmAnalysis.Isolation.batch`](../AlgorithmAnalysis/Advanced/Isolation.lean#L127)
+* [`AlgorithmAnalysis.Isolation.calls`](../AlgorithmAnalysis/Advanced/Isolation.lean#L162)
 
 ## [`AlgorithmAnalysis.Advanced.Karatsuba`](../AlgorithmAnalysis/Advanced/Karatsuba.lean)
 
@@ -148,6 +232,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.HopLimit.exact`](../AlgorithmAnalysis/Advanced/Layered.lean#L52)
 * [`AlgorithmAnalysis.HopLimit.cost`](../AlgorithmAnalysis/Advanced/Layered.lean#L83)
 
+## [`AlgorithmAnalysis.Advanced.MaxCut`](../AlgorithmAnalysis/Advanced/MaxCut.lean)
+
+* [`AlgorithmAnalysis.MaxCut.unaffected`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L40)
+* [`AlgorithmAnalysis.MaxCut.prior`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L49)
+* [`AlgorithmAnalysis.MaxCut.partition`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L59)
+* [`AlgorithmAnalysis.MaxCut.guarantee`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L74)
+* [`AlgorithmAnalysis.MaxCut.random_row`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L89)
+* [`AlgorithmAnalysis.MaxCut.expectation`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L113)
+
 ## [`AlgorithmAnalysis.Advanced.MinHash`](../AlgorithmAnalysis/Advanced/MinHash.lean)
 
 * [`AlgorithmAnalysis.MinHash.unique`](../AlgorithmAnalysis/Advanced/MinHash.lean#L18)
@@ -156,6 +249,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.MinHash.joint`](../AlgorithmAnalysis/Advanced/MinHash.lean#L58)
 * [`AlgorithmAnalysis.MinHash.mass`](../AlgorithmAnalysis/Advanced/MinHash.lean#L69)
 * [`AlgorithmAnalysis.MinHash.jaccard`](../AlgorithmAnalysis/Advanced/MinHash.lean#L86)
+
+## [`AlgorithmAnalysis.Advanced.Multiway`](../AlgorithmAnalysis/Advanced/Multiway.lean)
+
+* [`AlgorithmAnalysis.Multiway.twice`](../AlgorithmAnalysis/Advanced/Multiway.lean#L24)
+* [`AlgorithmAnalysis.Multiway.feasible`](../AlgorithmAnalysis/Advanced/Multiway.lean#L49)
+* [`AlgorithmAnalysis.Multiway.union_bound`](../AlgorithmAnalysis/Advanced/Multiway.lean#L58)
+* [`AlgorithmAnalysis.Multiway.ratio`](../AlgorithmAnalysis/Advanced/Multiway.lean#L77)
 
 ## [`AlgorithmAnalysis.Advanced.Persistence`](../AlgorithmAnalysis/Advanced/Persistence.lean)
 
@@ -181,6 +281,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)
 * [`AlgorithmAnalysis.PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45)
 
+## [`AlgorithmAnalysis.Advanced.ScaledPacking`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean)
+
+* [`AlgorithmAnalysis.ProfitScaling.complement`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L16)
+* [`AlgorithmAnalysis.ProfitScaling.inverse_exact`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L28)
+* [`AlgorithmAnalysis.ProfitScaling.max_spec`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L69)
+* [`AlgorithmAnalysis.ProfitScaling.rounding`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L82)
+* [`AlgorithmAnalysis.ProfitScaling.approximation`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L107)
+
 ## [`AlgorithmAnalysis.Advanced.Scheduling`](../AlgorithmAnalysis/Advanced/Scheduling.lean)
 
 * [`AlgorithmAnalysis.ListSchedule.total`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L17)
@@ -205,6 +313,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 * [`AlgorithmAnalysis.Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)
 * [`AlgorithmAnalysis.Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66)
+
+## [`AlgorithmAnalysis.Advanced.TreeSpace`](../AlgorithmAnalysis/Advanced/TreeSpace.lean)
+
+* [`AlgorithmAnalysis.SuffixSpace.compact`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L31)
+* [`AlgorithmAnalysis.SuffixSpace.storage`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L43)
+* [`AlgorithmAnalysis.RedBlackHeight.bounds`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L79)
+* [`AlgorithmAnalysis.RedBlackHeight.logarithmic`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L86)
 
 ## [`AlgorithmAnalysis.Advanced.TwoTables`](../AlgorithmAnalysis/Advanced/TwoTables.lean)
 

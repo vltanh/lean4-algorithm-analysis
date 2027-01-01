@@ -2322,3 +2322,195 @@ Advanced algorithms:
         bound: '2'
         unit: Table probes.
         proof: *id031
+  Parsing and optimization:
+    CYK chart:
+      code: CYK.chart
+      proof: &id032
+      - CYK.cell_ok
+      - CYK.exact
+      - CYK.storage
+      scope: With the terminal relation supplied, a padded rectangular chart holds $vn^2$ Boolean cells. It recognizes nonempty spans by the CNF derivation relation.
+      cost:
+        kind: exact
+        bound: n\binom{n}{2}g_2
+        unit: Split tests for $g_2$ binary rules.
+        proof: *id032
+    Merge inversion count:
+      code: InversionCount.count
+      proof: &id033
+      - InversionCount.spec
+      - InversionCount.correct
+      - InversionCount.decreasing
+      scope: Strict inversions counted even with repeated keys. A descending input has every possible inversion.
+      cost:
+        kind: upper
+        bound: n\lceil\log_2 n\rceil
+        unit: Key comparisons in merging.
+        proof: *id033
+    Held Karp tour:
+      code: HeldKarp.solve
+      proof: &id034
+      - HeldKarp.possible
+      - HeldKarp.cell_spec
+      - HeldKarp.build_spec
+      - HeldKarp.exact
+      scope: Return a minimizing tour with signed directed weights on a complete graph. Excludes mask sorting, lookup and route copying.
+      cost:
+        kind: upper
+        bound: n^2 2^{n-1}
+        unit: Successor trials for n cities including the fixed home.
+        proof: *id034
+    Earliest due date:
+      code: DueDates.schedule
+      proof:
+      - DueDates.necessary
+      - DueDates.sufficient
+      - DueDates.optimal
+      scope: On one machine with all jobs available, the sorted schedule meets every maximum lateness bound feasible in any permutation, even a negative one.
+      cost: correctness
+    Array heap sift paths:
+      code: HeapPaths.rise
+      proof: &id035
+      - HeapPaths.depth
+      - HeapPaths.floyd
+      - HeapPaths.log_cost
+      - HeapPaths.insertion
+      scope: Arbitrary legal downward paths fit the budget. Full ascents have a matching logarithmic depth lower bound. Array mutation and key-order invariants remain open.
+      cost:
+        kind: upper
+        bound: n-\operatorname{popcount}(n)
+        unit: Downward edges in bottom-up construction.
+        proof: *id035
+    Farthest first centers:
+      code: Centers.run
+      proof: &id036
+      - Centers.far
+      - Centers.run_spec
+      - Centers.approximation
+      scope: Factor two against any k-center cover. The first center and ties are arbitrary. Distance evaluations are cached across steps.
+      cost:
+        kind: exact
+        bound: nk
+        unit: Distance evaluations on n clients with k positive.
+        proof: *id036
+    Weighted Max Cut:
+      code: MaxCut.greedy
+      proof: &id037
+      - MaxCut.expectation
+      - MaxCut.guarantee
+      scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
+      cost:
+        kind: exact
+        bound: 2E
+        unit: Neighbor inspections in the two scans for each vertex.
+        proof: *id037
+  Storage and matching:
+    Compact suffix tree storage:
+      code: SuffixSpace.nodes
+      proof: &id038
+      - SuffixSpace.compact
+      - SuffixSpace.storage
+      scope: One interval per incoming edge and one leaf per suffix of a terminated text. The storage theorem assumes that representation. Construction and suffix membership remain open.
+      cost:
+        kind: upper
+        bound: 2n-1
+        unit: Nodes for n suffixes with no unary branch.
+        proof: *id038
+      related:
+      - SuffixSpace.leaves
+    Red black height:
+      code: RedBlackHeight.height
+      proof: &id039
+      - RedBlackHeight.bounds
+      - RedBlackHeight.logarithmic
+      scope: Height under equal black height and no consecutive red nodes. The rotation budgets for updates remain open.
+      cost:
+        kind: upper
+        bound: 2\lfloor\log_2(n+1)\rfloor
+        unit: Levels in a valid tree with black root.
+        proof: *id039
+      related:
+      - RedBlackHeight.size
+    B tree lookup:
+      code: BlockTree.search
+      proof: &id040
+      - BlockTree.exact
+      - BlockTree.capacity
+      - BlockTree.logarithmic
+      scope: Leaf-oriented B-tree with one block per node and correct separators. Every nonroot branch has B to 2B children. One read per level including the leaf.
+      cost:
+        kind: upper
+        bound: 2+\lfloor\log_B n\rfloor
+        unit: Block reads for n records, B at least two.
+        proof: *id040
+    Gale Shapley proposals:
+      code: Deferred.holds
+      proof: &id041
+      - Deferred.invariant
+      - Deferred.before_last
+      - Deferred.proposals
+      - Deferred.terminate
+      - Deferred.proposer_optimal
+      scope: Every sequential run respects the bound. Under strict complete preferences it extends to a stable assignment optimal for every proposer.
+      cost:
+        kind: upper
+        bound: n^2-n+1
+        unit: Distinct proposals for n participants on each side.
+        proof: *id041
+      related:
+      - Deferred.free
+  Approximation and verification:
+    Polynomial identity testing:
+      code: IdentityTest.passes
+      proof: &id042
+      - IdentityTest.complete
+      - IdentityTest.transcripts
+      - IdentityTest.sound
+      scope: Mathlib supplies the one-trial Schwartz–Zippel bound. The independent transcript proof applies over integral domains. Use a nonempty sample set of size q and difference degree d.
+      cost:
+        kind: upper
+        bound: (d/q)^r
+        unit: False acceptance probability for r independent trials.
+        proof: *id042
+    Value scaled knapsack:
+      code: ProfitScaling.solve
+      proof: &id043
+      - ProfitScaling.inverse_exact
+      - ProfitScaling.rounding
+      - ProfitScaling.approximation
+      scope: After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d.
+      cost:
+        kind: upper
+        bound: n(n^2d+1)
+        unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
+        proof: *id043
+  Terminal separation:
+    Minimum isolating cuts:
+      code: Isolation.separate
+      proof: &id044
+      - Isolation.codes
+      - Isolation.submodular
+      - Isolation.symmetric
+      - Isolation.disjoint
+      - Isolation.localize
+      - Isolation.optimal
+      - Isolation.batch
+      - Isolation.calls
+      scope: Query a minimum cut for each terminal code bit and one cut on the disjoint union of restricted copies. The proof assumes exact constrained cut oracles. It counts calls only, with no size bound on the last network.
+      cost:
+        kind: upper
+        bound: \lceil\log_2 k\rceil+1
+        unit: Minimum cut queries in the oracle reduction.
+        proof: *id044
+      related:
+      - Isolation.region
+      - Isolation.cut
+    Multiway cut partition:
+      code: Multiway.partition
+      proof:
+      - Multiway.twice
+      - Multiway.feasible
+      - Multiway.union_bound
+      - Multiway.ratio
+      scope: Drop a most expensive minimum isolating cut. Overlap is allowed. The returned partition costs at most $2-2/k$ times any feasible partition for k at least two.
+      cost: correctness

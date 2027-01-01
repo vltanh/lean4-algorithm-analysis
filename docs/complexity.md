@@ -64,6 +64,10 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Finite sample bounds](#finite-sample-bounds)
   * [Search and optimization](#search-and-optimization)
   * [Selection and summaries](#selection-and-summaries)
+  * [Parsing and optimization](#parsing-and-optimization)
+  * [Storage and matching](#storage-and-matching)
+  * [Approximation and verification](#approximation-and-verification)
+  * [Terminal separation](#terminal-separation)
 
 ## Reading the bounds
 
@@ -670,3 +674,46 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [MinHash](../AlgorithmAnalysis/Advanced/MinHash.lean#L54) | Correctness only | n/a | Result specification | [`MinHash.exchange`](../AlgorithmAnalysis/Advanced/MinHash.lean#L35) |
 | [Misra Gries](../AlgorithmAnalysis/Advanced/Counters.lean#L29) | Upper bound | $k-1$ | Live counters after every prefix, for positive k. | [`MisraGries.invariant`](../AlgorithmAnalysis/Advanced/Counters.lean#L36)<br>[`MisraGries.heavy`](../AlgorithmAnalysis/Advanced/Counters.lean#L87) |
 | [Two table cuckoo lookup](../AlgorithmAnalysis/Advanced/TwoTables.lean#L19) | Sharp maximum | $2$ | Table probes. | [`Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)<br>[`Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)<br>[`Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34) |
+
+### Parsing and optimization
+
+[Specifications and assumptions](algorithms.md#parsing-and-optimization)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [CYK chart](../AlgorithmAnalysis/Advanced/CYK.lean#L86) | Exact | $n\binom{n}{2}g_2$ | Split tests for $g_2$ binary rules. | [`CYK.cell_ok`](../AlgorithmAnalysis/Advanced/CYK.lean#L46)<br>[`CYK.exact`](../AlgorithmAnalysis/Advanced/CYK.lean#L88)<br>[`CYK.storage`](../AlgorithmAnalysis/Advanced/CYK.lean#L96) |
+| [Merge inversion count](../AlgorithmAnalysis/Advanced/Inversions.lean#L97) | Upper bound | $n\lceil\log_2 n\rceil$ | Key comparisons in merging. | [`InversionCount.spec`](../AlgorithmAnalysis/Advanced/Inversions.lean#L55)<br>[`InversionCount.correct`](../AlgorithmAnalysis/Advanced/Inversions.lean#L99)<br>[`InversionCount.decreasing`](../AlgorithmAnalysis/Advanced/Inversions.lean#L130) |
+| [Held Karp tour](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L121) | Upper bound | $n^2 2^{n-1}$ | Successor trials for n cities including the fixed home. | [`HeldKarp.possible`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L27)<br>[`HeldKarp.cell_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L45)<br>[`HeldKarp.build_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L83)<br>[`HeldKarp.exact`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L125) |
+| [Earliest due date](../AlgorithmAnalysis/Advanced/DueDates.lean#L66) | Correctness only | n/a | Result specification | [`DueDates.necessary`](../AlgorithmAnalysis/Advanced/DueDates.lean#L26) |
+| [Array heap sift paths](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L70) | Upper bound | $n-\operatorname{popcount}(n)$ | Downward edges in bottom-up construction. | [`HeapPaths.depth`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L19)<br>[`HeapPaths.floyd`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L64)<br>[`HeapPaths.log_cost`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L74)<br>[`HeapPaths.insertion`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L84) |
+| [Farthest first centers](../AlgorithmAnalysis/Advanced/Centers.lean#L27) | Exact | $nk$ | Distance evaluations on n clients with k positive. | [`Centers.far`](../AlgorithmAnalysis/Advanced/Centers.lean#L23)<br>[`Centers.run_spec`](../AlgorithmAnalysis/Advanced/Centers.lean#L41)<br>[`Centers.approximation`](../AlgorithmAnalysis/Advanced/Centers.lean#L71) |
+| [Weighted Max Cut](../AlgorithmAnalysis/Advanced/MaxCut.lean#L67) | Exact | $2E$ | Neighbor inspections in the two scans for each vertex. | [`MaxCut.expectation`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L113)<br>[`MaxCut.guarantee`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L74) |
+
+### Storage and matching
+
+[Specifications and assumptions](algorithms.md#storage-and-matching)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Compact suffix tree storage](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L23)<br>[`SuffixSpace.leaves`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L27) | Upper bound | $2n-1$ | Nodes for n suffixes with no unary branch. | [`SuffixSpace.compact`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L31)<br>[`SuffixSpace.storage`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L43) |
+| [Red black height](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L67)<br>[`RedBlackHeight.size`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L63) | Upper bound | $2\lfloor\log_2(n+1)\rfloor$ | Levels in a valid tree with black root. | [`RedBlackHeight.bounds`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L79)<br>[`RedBlackHeight.logarithmic`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L86) |
+| [B tree lookup](../AlgorithmAnalysis/Advanced/Blocks.lean#L37) | Upper bound | $2+\lfloor\log_B n\rfloor$ | Block reads for n records, B at least two. | [`BlockTree.exact`](../AlgorithmAnalysis/Advanced/Blocks.lean#L41)<br>[`BlockTree.capacity`](../AlgorithmAnalysis/Advanced/Blocks.lean#L58)<br>[`BlockTree.logarithmic`](../AlgorithmAnalysis/Advanced/Blocks.lean#L81) |
+| [Gale Shapley proposals](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L20)<br>[`Deferred.free`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L23) | Upper bound | $n^2-n+1$ | Distinct proposals for n participants on each side. | [`Deferred.invariant`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L32)<br>[`Deferred.before_last`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L77)<br>[`Deferred.proposals`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L86)<br>[`Deferred.terminate`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L116)<br>[`Deferred.proposer_optimal`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L153) |
+
+### Approximation and verification
+
+[Specifications and assumptions](algorithms.md#approximation-and-verification)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Polynomial identity testing](../AlgorithmAnalysis/Advanced/Identity.lean#L18) | Upper bound | $(d/q)^r$ | False acceptance probability for r independent trials. | [`IdentityTest.complete`](../AlgorithmAnalysis/Advanced/Identity.lean#L22)<br>[`IdentityTest.transcripts`](../AlgorithmAnalysis/Advanced/Identity.lean#L26)<br>[`IdentityTest.sound`](../AlgorithmAnalysis/Advanced/Identity.lean#L32) |
+| [Value scaled knapsack](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L103) | Upper bound | $n(n^2d+1)$ | Dynamic programming cells. The final budget scan and preprocessing are separate. | [`ProfitScaling.inverse_exact`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L28)<br>[`ProfitScaling.rounding`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L82)<br>[`ProfitScaling.approximation`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L107) |
+
+### Terminal separation
+
+[Specifications and assumptions](algorithms.md#terminal-separation)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Minimum isolating cuts](../AlgorithmAnalysis/Advanced/Isolation.lean#L157)<br>[`Isolation.region`](../AlgorithmAnalysis/Advanced/Isolation.lean#L48)<br>[`Isolation.cut`](../AlgorithmAnalysis/Advanced/Isolation.lean#L22) | Upper bound | $\lceil\log_2 k\rceil+1$ | Minimum cut queries in the oracle reduction. | [`Isolation.codes`](../AlgorithmAnalysis/Advanced/Isolation.lean#L18)<br>[`Isolation.submodular`](../AlgorithmAnalysis/Advanced/Isolation.lean#L26)<br>[`Isolation.symmetric`](../AlgorithmAnalysis/Advanced/Isolation.lean#L36)<br>[`Isolation.disjoint`](../AlgorithmAnalysis/Advanced/Isolation.lean#L51)<br>[`Isolation.localize`](../AlgorithmAnalysis/Advanced/Isolation.lean#L80)<br>[`Isolation.optimal`](../AlgorithmAnalysis/Advanced/Isolation.lean#L110)<br>[`Isolation.batch`](../AlgorithmAnalysis/Advanced/Isolation.lean#L127)<br>[`Isolation.calls`](../AlgorithmAnalysis/Advanced/Isolation.lean#L162) |
+| [Multiway cut partition](../AlgorithmAnalysis/Advanced/Multiway.lean#L44) | Correctness only | n/a | Result specification | [`Multiway.twice`](../AlgorithmAnalysis/Advanced/Multiway.lean#L24) |

@@ -66,6 +66,10 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Finite sample bounds](#finite-sample-bounds)
   * [Search and optimization](#search-and-optimization)
   * [Selection and summaries](#selection-and-summaries)
+  * [Parsing and optimization](#parsing-and-optimization)
+  * [Storage and matching](#storage-and-matching)
+  * [Approximation and verification](#approximation-and-verification)
+  * [Terminal separation](#terminal-separation)
 
 ## Graph algorithms
 
@@ -657,3 +661,46 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [MinHash](../AlgorithmAnalysis/Advanced/MinHash.lean#L54) | One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty. | [`MinHash.exchange`](../AlgorithmAnalysis/Advanced/MinHash.lean#L35)<br>[`MinHash.joint`](../AlgorithmAnalysis/Advanced/MinHash.lean#L58)<br>[`MinHash.jaccard`](../AlgorithmAnalysis/Advanced/MinHash.lean#L86) |
 | [Misra Gries](../AlgorithmAnalysis/Advanced/Counters.lean#L29) | All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state. | [`MisraGries.invariant`](../AlgorithmAnalysis/Advanced/Counters.lean#L36)<br>[`MisraGries.heavy`](../AlgorithmAnalysis/Advanced/Counters.lean#L87) |
 | [Two table cuckoo lookup](../AlgorithmAnalysis/Advanced/TwoTables.lean#L19) | Three keys sharing a pair of slots cannot all be inserted, even with arbitrary table sizes. Every unsuccessful lookup attains the upper bound. | [`Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)<br>[`Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)<br>[`Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34) |
+
+### Parsing and optimization
+
+[Complexity table](complexity.md#parsing-and-optimization)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [CYK chart](../AlgorithmAnalysis/Advanced/CYK.lean#L86) | With the terminal relation supplied, a padded rectangular chart holds $vn^2$ Boolean cells. It recognizes nonempty spans by the CNF derivation relation. | [`CYK.cell_ok`](../AlgorithmAnalysis/Advanced/CYK.lean#L46)<br>[`CYK.exact`](../AlgorithmAnalysis/Advanced/CYK.lean#L88)<br>[`CYK.storage`](../AlgorithmAnalysis/Advanced/CYK.lean#L96) |
+| [Merge inversion count](../AlgorithmAnalysis/Advanced/Inversions.lean#L97) | Strict inversions counted even with repeated keys. A descending input has every possible inversion. | [`InversionCount.spec`](../AlgorithmAnalysis/Advanced/Inversions.lean#L55)<br>[`InversionCount.correct`](../AlgorithmAnalysis/Advanced/Inversions.lean#L99)<br>[`InversionCount.decreasing`](../AlgorithmAnalysis/Advanced/Inversions.lean#L130) |
+| [Held Karp tour](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L121) | Return a minimizing tour with signed directed weights on a complete graph. Excludes mask sorting, lookup and route copying. | [`HeldKarp.possible`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L27)<br>[`HeldKarp.cell_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L45)<br>[`HeldKarp.build_spec`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L83)<br>[`HeldKarp.exact`](../AlgorithmAnalysis/Advanced/HeldKarp.lean#L125) |
+| [Earliest due date](../AlgorithmAnalysis/Advanced/DueDates.lean#L66) | On one machine with all jobs available, the sorted schedule meets every maximum lateness bound feasible in any permutation, even a negative one. | [`DueDates.necessary`](../AlgorithmAnalysis/Advanced/DueDates.lean#L26)<br>[`DueDates.sufficient`](../AlgorithmAnalysis/Advanced/DueDates.lean#L49)<br>[`DueDates.optimal`](../AlgorithmAnalysis/Advanced/DueDates.lean#L68) |
+| [Array heap sift paths](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L70) | Arbitrary legal downward paths fit the budget. Full ascents have a matching logarithmic depth lower bound. Array mutation and key-order invariants remain open. | [`HeapPaths.depth`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L19)<br>[`HeapPaths.floyd`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L64)<br>[`HeapPaths.log_cost`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L74)<br>[`HeapPaths.insertion`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L84) |
+| [Farthest first centers](../AlgorithmAnalysis/Advanced/Centers.lean#L27) | Factor two against any k-center cover. The first center and ties are arbitrary. Distance evaluations are cached across steps. | [`Centers.far`](../AlgorithmAnalysis/Advanced/Centers.lean#L23)<br>[`Centers.run_spec`](../AlgorithmAnalysis/Advanced/Centers.lean#L41)<br>[`Centers.approximation`](../AlgorithmAnalysis/Advanced/Centers.lean#L71) |
+| [Weighted Max Cut](../AlgorithmAnalysis/Advanced/MaxCut.lean#L67) | Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows. | [`MaxCut.expectation`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L113)<br>[`MaxCut.guarantee`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L74) |
+
+### Storage and matching
+
+[Complexity table](complexity.md#storage-and-matching)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Compact suffix tree storage](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L23)<br>[`SuffixSpace.leaves`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L27) | One interval per incoming edge and one leaf per suffix of a terminated text. The storage theorem assumes that representation. Construction and suffix membership remain open. | [`SuffixSpace.compact`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L31)<br>[`SuffixSpace.storage`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L43) |
+| [Red black height](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L67)<br>[`RedBlackHeight.size`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L63) | Height under equal black height and no consecutive red nodes. The rotation budgets for updates remain open. | [`RedBlackHeight.bounds`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L79)<br>[`RedBlackHeight.logarithmic`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L86) |
+| [B tree lookup](../AlgorithmAnalysis/Advanced/Blocks.lean#L37) | Leaf-oriented B-tree with one block per node and correct separators. Every nonroot branch has B to 2B children. One read per level including the leaf. | [`BlockTree.exact`](../AlgorithmAnalysis/Advanced/Blocks.lean#L41)<br>[`BlockTree.capacity`](../AlgorithmAnalysis/Advanced/Blocks.lean#L58)<br>[`BlockTree.logarithmic`](../AlgorithmAnalysis/Advanced/Blocks.lean#L81) |
+| [Gale Shapley proposals](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L20)<br>[`Deferred.free`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L23) | Every sequential run respects the bound. Under strict complete preferences it extends to a stable assignment optimal for every proposer. | [`Deferred.invariant`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L32)<br>[`Deferred.before_last`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L77)<br>[`Deferred.proposals`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L86)<br>[`Deferred.terminate`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L116)<br>[`Deferred.proposer_optimal`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L153) |
+
+### Approximation and verification
+
+[Complexity table](complexity.md#approximation-and-verification)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Polynomial identity testing](../AlgorithmAnalysis/Advanced/Identity.lean#L18) | Mathlib supplies the one-trial Schwartz–Zippel bound. The independent transcript proof applies over integral domains. Use a nonempty sample set of size q and difference degree d. | [`IdentityTest.complete`](../AlgorithmAnalysis/Advanced/Identity.lean#L22)<br>[`IdentityTest.transcripts`](../AlgorithmAnalysis/Advanced/Identity.lean#L26)<br>[`IdentityTest.sound`](../AlgorithmAnalysis/Advanced/Identity.lean#L32) |
+| [Value scaled knapsack](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L103) | After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d. | [`ProfitScaling.inverse_exact`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L28)<br>[`ProfitScaling.rounding`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L82)<br>[`ProfitScaling.approximation`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L107) |
+
+### Terminal separation
+
+[Complexity table](complexity.md#terminal-separation)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Minimum isolating cuts](../AlgorithmAnalysis/Advanced/Isolation.lean#L157)<br>[`Isolation.region`](../AlgorithmAnalysis/Advanced/Isolation.lean#L48)<br>[`Isolation.cut`](../AlgorithmAnalysis/Advanced/Isolation.lean#L22) | Query a minimum cut for each terminal code bit and one cut on the disjoint union of restricted copies. The proof assumes exact constrained cut oracles. It counts calls only, with no size bound on the last network. | [`Isolation.codes`](../AlgorithmAnalysis/Advanced/Isolation.lean#L18)<br>[`Isolation.submodular`](../AlgorithmAnalysis/Advanced/Isolation.lean#L26)<br>[`Isolation.symmetric`](../AlgorithmAnalysis/Advanced/Isolation.lean#L36)<br>[`Isolation.disjoint`](../AlgorithmAnalysis/Advanced/Isolation.lean#L51)<br>[`Isolation.localize`](../AlgorithmAnalysis/Advanced/Isolation.lean#L80)<br>[`Isolation.optimal`](../AlgorithmAnalysis/Advanced/Isolation.lean#L110)<br>[`Isolation.batch`](../AlgorithmAnalysis/Advanced/Isolation.lean#L127)<br>[`Isolation.calls`](../AlgorithmAnalysis/Advanced/Isolation.lean#L162) |
+| [Multiway cut partition](../AlgorithmAnalysis/Advanced/Multiway.lean#L44) | Drop a most expensive minimum isolating cut. Overlap is allowed. The returned partition costs at most $2-2/k$ times any feasible partition for k at least two. | [`Multiway.twice`](../AlgorithmAnalysis/Advanced/Multiway.lean#L24)<br>[`Multiway.feasible`](../AlgorithmAnalysis/Advanced/Multiway.lean#L49)<br>[`Multiway.union_bound`](../AlgorithmAnalysis/Advanced/Multiway.lean#L58)<br>[`Multiway.ratio`](../AlgorithmAnalysis/Advanced/Multiway.lean#L77) |
