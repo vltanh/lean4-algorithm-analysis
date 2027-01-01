@@ -173,6 +173,7 @@ Graph algorithms:
         highlight: Kahn by rescanning
         order: n^2
     Kahn with an indegree queue:
+      example: Elimination
       code: Indegree.solve
       proof:
       - Indegree.counts
@@ -180,12 +181,14 @@ Graph algorithms:
       - Indegree.zero
       - Indegree.run
       - Indegree.linear
+      - Search.Kahn.Spec.unique
+      - Indegree.topo_iff
       scope: A zero count enqueues a source exactly once. The emitted order and blocked remainder meet the same specification as source scanning, including repeated arcs.
       cost:
-        kind: upper
-        bound: 4n+2M
-        unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
-        proof: Indegree.linear
+        kind: exact
+        bound: 4n+2M-2b-M_B
+        unit: Indexed counter operations and FIFO pushes and pops. The $b$ blocked vertices have $M_B$ outgoing entries. The cost reaches $4n+2M$ exactly on DAGs.
+        proof: [Indegree.account, Indegree.run_exact, Indegree.linear, Indegree.tight_iff]
         highlight: Kahn with a queue
         order: n+M
         summary: Counter and FIFO events on adjacency lists.
@@ -262,6 +265,7 @@ Graph algorithms:
         unit: Visit and finish requests for a permutation of roots. Component interpretation assumes symmetry.
         proof: Postorder.forest_spec
     Kosaraju SCC:
+      example: Reachability
       alternative: [Search.kosaraju, Total.kosaraju]
       code: Postorder.kosaraju
       proof: Postorder.kosaraju_spec
@@ -274,6 +278,7 @@ Graph algorithms:
         highlight: Kosaraju SCC
         order: n+M
     Tarjan SCC in one pass:
+      example: Reachability
       code: Tarjan.run
       proof:
       - Tarjan.start

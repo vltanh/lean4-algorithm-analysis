@@ -764,6 +764,50 @@ run_cmd do
 #print axioms AlgorithmAnalysis.SparseTable.range_min
 #print axioms AlgorithmAnalysis.SparseTable.range_max
 
+#print axioms AlgorithmAnalysis.Search.Kahn.Spec.blocked
+#print axioms AlgorithmAnalysis.Search.Kahn.Spec.unique
+#print axioms AlgorithmAnalysis.Search.Kahn.Spec.topo_iff
+
+#print axioms AlgorithmAnalysis.Indegree.account
+#print axioms AlgorithmAnalysis.Indegree.linear
+#print axioms AlgorithmAnalysis.Indegree.tight_iff
+#print axioms AlgorithmAnalysis.Indegree.topo_iff
+
+#print axioms AlgorithmAnalysis.Tarjan.tarjan
+
+#print axioms AlgorithmAnalysis.Majority.survivor
+#print axioms AlgorithmAnalysis.Majority.solve_iff
+#print axioms AlgorithmAnalysis.Majority.solve_spec
+#print axioms AlgorithmAnalysis.Majority.sharp
+
+#print axioms AlgorithmAnalysis.TreeMetrics.heightScan_spec
+#print axioms AlgorithmAnalysis.TreeMetrics.measure_spec
+#print axioms AlgorithmAnalysis.TreeMetrics.diameter_spec
+#print axioms AlgorithmAnalysis.TreeMetrics.rescan_exact
+#print axioms AlgorithmAnalysis.TreeMetrics.rescan_sharp
+
+#print axioms AlgorithmAnalysis.StringSort.msd_spec
+#print axioms AlgorithmAnalysis.StringSort.eq_mergeSort
+#print axioms AlgorithmAnalysis.StringSort.sharp
+
+#print axioms AlgorithmAnalysis.Change.ordered_spec
+#print axioms AlgorithmAnalysis.Change.ordered_exact
+#print axioms AlgorithmAnalysis.Change.unordered_spec
+#print axioms AlgorithmAnalysis.Change.unordered_exact
+
+#print axioms AlgorithmAnalysis.Forward.closure_exact
+#print axioms AlgorithmAnalysis.Forward.closure_spec
+#print axioms AlgorithmAnalysis.Forward.tight_iff
+
+#print axioms AlgorithmAnalysis.Horn.least
+#print axioms AlgorithmAnalysis.Horn.unsat
+#print axioms AlgorithmAnalysis.Horn.solve_cost
+
+#print axioms AlgorithmAnalysis.Fractional.scan_spec
+#print axioms AlgorithmAnalysis.Fractional.Certified.optimal
+#print axioms AlgorithmAnalysis.Fractional.solve_spec
+#print axioms AlgorithmAnalysis.Fractional.bounds_pack
+
 namespace Manuscript
 open AlgorithmAnalysis.Profile
 

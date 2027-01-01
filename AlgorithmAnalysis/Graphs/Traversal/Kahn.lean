@@ -85,58 +85,95 @@ theorem kahn_spec (a : Row n) :
     Kahn.Spec a (List.finRange n) (kahn a).1 (kahn a).2 :=
   Kahn.peel_spec a (List.nodup_finRange n) (by simp)
 
-theorem kahn_path (p : Path a x y) (h : y ∈ (kahn a).1) :
-    x ∈ (kahn a).1 ∧ (kahn a).1.idxOf x ≤ (kahn a).1.idxOf y := by
+namespace Kahn.Spec
+
+variable {out rest : List (Fin n)}
+
+theorem earlier (s : Spec a (List.finRange n) out rest) (p : Path a x y) (h : y ∈ out) :
+    x ∈ out ∧ out.idxOf x ≤ out.idxOf y := by
   induction p with
   | root => exact ⟨h, le_rfl⟩
   | step _ e ih =>
-    obtain ⟨mem, lt⟩ := (kahn_spec a).before _ h _ (List.mem_finRange _) e
+    obtain ⟨mem, lt⟩ := s.before _ h _ (List.mem_finRange _) e
     exact ⟨(ih mem).1, (ih mem).2.trans lt.le⟩
 
 /-- A vertex remains blocked precisely when a directed cycle can reach it.
 The vertex itself need not lie on the cycle. -/
-theorem kahn_blocked (a : Row n) (v : Fin n) :
-    v ∈ (kahn a).2 ↔ ∃ x y, y ∈ a x ∧ Path a y x ∧ Path a x v := by
-  have s := kahn_spec a
+theorem blocked (s : Spec a (List.finRange n) out rest) (v : Fin n) :
+    v ∈ rest ↔ ∃ x y, y ∈ a x ∧ Path a y x ∧ Path a x v := by
   constructor
   · intro h
-    let t := (kahn a).2.toFinset.filter fun i => reach a i v
-    have mem (i : Fin n) : i ∈ t ↔ i ∈ (kahn a).2 ∧ Path a i v := by
+    let t := rest.toFinset.filter fun i => reach a i v
+    have mem (i : Fin n) : i ∈ t ↔ i ∈ rest ∧ Path a i v := by
       simp [t, reach_iff]
     have ht : t.Nonempty := ⟨v, (mem v).mpr ⟨h, .root⟩⟩
     obtain ⟨y, hy, low⟩ := Finset.exists_min_image t (number a) ht
-    obtain ⟨rest, p⟩ := (mem y).mp hy
-    obtain ⟨x, hx, e⟩ := s.stuck y rest
+    obtain ⟨residual, p⟩ := (mem y).mp hy
+    obtain ⟨x, hx, e⟩ := s.stuck y residual
     have q : Path a x y := .step .root e
     have r := q.append p
     have eq := le_antisymm (number_mono q) (low x ((mem x).mpr ⟨hx, r⟩))
     exact ⟨x, y, e, (number_iff.mp eq).2, r⟩
   · rintro ⟨x, y, e, p, q⟩
     rcases List.mem_append.mp (s.perm.mem_iff.mpr (List.mem_finRange v)) with hv | hv
-    · obtain ⟨hy, le⟩ := kahn_path p (kahn_path q hv).1
+    · obtain ⟨hy, le⟩ := s.earlier p (s.earlier q hv).1
       exact (le.not_gt (s.before y hy x (List.mem_finRange _) e).2).elim
     · exact hv
 
+/-- The order of source choices affects neither the emitted set nor the remainder. -/
+theorem unique {xs ys : List (Fin n)}
+    (s : Spec a (List.finRange n) out rest) (t : Spec a (List.finRange n) xs ys) :
+    out.Perm xs ∧ rest.Perm ys := by
+  have left := List.nodup_append.mp (s.perm.symm.nodup (List.nodup_finRange _))
+  have right := List.nodup_append.mp (t.perm.symm.nodup (List.nodup_finRange _))
+  have same (v) := (s.blocked v).trans (t.blocked v).symm
+  refine ⟨(List.perm_ext_iff_of_nodup left.1 right.1).mpr ?_,
+    (List.perm_ext_iff_of_nodup left.2.1 right.2.1).mpr same⟩
+  intro v
+  constructor
+  · intro hv
+    exact (List.mem_append.mp (t.perm.mem_iff.mpr (List.mem_finRange v))).resolve_right
+      fun hy => left.2.2 v hv v ((same v).mpr hy) rfl
+  · intro hv
+    exact (List.mem_append.mp (s.perm.mem_iff.mpr (List.mem_finRange v))).resolve_right
+      fun hr => right.2.2 v hv v ((same v).mp hr) rfl
+
 /-- An empty residual list certifies acyclicity. -/
-theorem kahn_empty_iff (a : Row n) : (kahn a).2 = [] ↔ ¬ cycle a := by
+theorem empty_iff (s : Spec a (List.finRange n) out rest) : rest = [] ↔ ¬ cycle a := by
   constructor
   · intro h c
     obtain ⟨x, y, e, p⟩ := (cycle_iff a).mp c
-    have m := (kahn_blocked a x).mpr ⟨_, _, e, p, .root⟩
+    have m := (s.blocked x).mpr ⟨_, _, e, p, .root⟩
     simp [h] at m
   · intro h
     apply List.eq_nil_iff_forall_not_mem.mpr
     intro x hx
-    obtain ⟨u, v, e, p, _⟩ := (kahn_blocked a x).mp hx
+    obtain ⟨u, v, e, p, _⟩ := (s.blocked x).mp hx
     exact h ((cycle_iff a).mpr ⟨u, v, e, p⟩)
 
 /-- The emitted list is a topological ordering exactly on acyclic inputs. -/
-theorem kahn_iff (a : Row n) : Topo a (kahn a).1 ↔ ¬ cycle a := by
+theorem topo_iff (s : Spec a (List.finRange n) out rest) : Topo a out ↔ ¬ cycle a := by
   refine ⟨Topo.acyclic, fun h => ?_⟩
-  have s := kahn_spec a
-  have perm : (kahn a).1.Perm (List.finRange n) := by
-    simpa [(kahn_empty_iff a).mpr h] using s.perm
+  have perm : out.Perm (List.finRange n) := by
+    simpa [(s.empty_iff).mpr h] using s.perm
   exact ⟨perm, fun x y e => (s.before y (perm.mem_iff.mpr (List.mem_finRange y))
     x (List.mem_finRange x) e).2⟩
+
+end Kahn.Spec
+
+theorem kahn_path (p : Path a x y) (h : y ∈ (kahn a).1) :
+    x ∈ (kahn a).1 ∧ (kahn a).1.idxOf x ≤ (kahn a).1.idxOf y :=
+  (kahn_spec a).earlier p h
+
+/-- The residual vertices are precisely the vertices reachable from a cycle. -/
+theorem kahn_blocked (a : Row n) (v : Fin n) :
+    v ∈ (kahn a).2 ↔ ∃ x y, y ∈ a x ∧ Path a y x ∧ Path a x v :=
+  (kahn_spec a).blocked v
+
+theorem kahn_empty_iff (a : Row n) : (kahn a).2 = [] ↔ ¬ cycle a :=
+  (kahn_spec a).empty_iff
+
+theorem kahn_iff (a : Row n) : Topo a (kahn a).1 ↔ ¬ cycle a :=
+  (kahn_spec a).topo_iff
 
 end AlgorithmAnalysis.Search

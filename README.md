@@ -40,17 +40,21 @@ Both calls return `[1, 2, 3, 4]`. The first uses **3 comparisons** and the secon
 | Decide whether presorting is worth its cost | [Compare repeated scans with a sorted index](examples/Preprocessing.lean) |
 | Find the implementation and proof for a familiar algorithm | [Problem hierarchy](#algorithms-by-problem) and [catalog](docs/algorithms.md) |
 | Ask whether a destination is reachable or get a path | [Give an edge list and run queries](examples/Reachability.lean) |
+| Check whether a set of rules forces a contradiction | [Activate a cycle of prerequisites](examples/Prerequisites.lean) |
 | Find an input that attains a bound | [Count source tests for a scheduler](examples/Elimination.lean) |
 | Verify my own function | [Charge one comparison at a time and prove an early-exit bound](examples/EarlyExit.lean) |
 | Count instructions in a loop | [Copy an array prefix and price its reads and writes](examples/ArrayCopy.lean) |
 | Change prices without rerunning a proof | [Count tests and copies separately](examples/TwoCosts.lean) |
 | Sum a range before and after a correction | [Prefix tables, difference arrays and Fenwick trees](examples/RangeSums.lean) |
 | Track recent highs or count days since a higher price | [Rolling windows and stock spans](examples/Windows.lean) |
-| Match a key, a prefix or a pattern within text | [Tries, naive search and Boyer–Moore](examples/TextSearch.lean) |
+| Check whether a stream has a strict majority | [Cancel pairs and verify the remaining candidate](examples/Majority.lean) |
+| Sort string keys or find a pattern in text | [MSD, tries, Boyer–Moore, KMP and Z](examples/TextSearch.lean) |
+| Find a longest path in a binary tree | [Compare repeated height scans with postorder](examples/TreePaths.lean) |
 | Compare strings with and without gaps | [Common blocks, subsequences and palindromes](examples/Strings.lean) |
 | Allocate rooms or test a deadline | [Interval scheduling and critical paths](examples/Schedules.lean) |
 | Update an entry and query an interval | [Maximum subarray by scan or segment tree](examples/Intervals.lean) |
 | Prove a dynamic program from its recurrence | [Compare the costs of a row and a single entry](examples/Layers.lean) |
+| Bound the value of whole items by allowing a fractional load | [Compare sealed boxes with bulk goods](examples/Knapsack.lean) |
 | Find an optimum and measure the cost of finding it | [Coin change, rod cutting and matrix chains](examples/Planning.lean) |
 | Test whether a run fits a choice of budgets | [Compare resource vectors and analyze a retry loop](examples/Budgets.lean) |
 
@@ -65,7 +69,7 @@ Here $n$ counts vertices or items, $M$ stored arcs, $m$ edges or the other input
 | [DFS](AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L202) | $O(s+M)$ | Stack pops, including repeated starts. | [Exact](AlgorithmAnalysis/Graphs/Traversal/Cost.lean#L48) |
 | [BFS](AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L203) | $O(s+M)$ | Queue pops and level changes for $s$ starts. | [Upper bound](AlgorithmAnalysis/Graphs/Traversal/Cost.lean#L35) |
 | [Kahn by rescanning](AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L82) | $O(n^2)$ | Source tests in the list implementation. Each test can scan adjacency lists. | [Bound](AlgorithmAnalysis/Graphs/Traversal/Elimination.lean#L58) · [Attainment](AlgorithmAnalysis/Graphs/Traversal/Elimination.lean#L92) |
-| [Kahn with a queue](AlgorithmAnalysis/Advanced/Indegree.lean#L164) | $O(n+M)$ | Counter and FIFO events on adjacency lists. | [Upper bound](AlgorithmAnalysis/Advanced/Indegree.lean#L171) |
+| [Kahn with a queue](AlgorithmAnalysis/Advanced/Indegree.lean#L173) | $O(n+M)$ | Counter and FIFO events on adjacency lists. | [Exact](AlgorithmAnalysis/Advanced/Indegree.lean#L183) |
 | [DAG path counting](AlgorithmAnalysis/Graphs/Paths/Topological.lean#L108) | $O(n+M)$ | Vertex visits and incoming entries read. | [Exact](AlgorithmAnalysis/Graphs/Paths/Topological.lean#L111) |
 | [Kosaraju SCC](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L469) | $O(n+M)$ | DFS requests in both passes. Excludes transpose construction. | [Exact](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L506) |
 | [Tarjan SCC](AlgorithmAnalysis/Advanced/Tarjan.lean#L338) | $O(n+M)$ | Root tests, stack events and adjacency examinations. | [Exact](AlgorithmAnalysis/Advanced/Tarjan.lean#L340) |
@@ -112,7 +116,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
 * **[Graph algorithms](docs/algorithms.md#graph-algorithms)**
   * **[Traversal and reachability](docs/algorithms.md#traversal-and-reachability)** · [Depth-first search (DFS)](AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L202), [Breadth-first search (BFS)](AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L203), [0–1 BFS](AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L37), [Indexed reachability](AlgorithmAnalysis/Graphs/Rules/Reachability.lean#L47), [Reachability from an edge list](AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L86), [Batch reachability](AlgorithmAnalysis/Graphs/Rules/EdgeList.lean#L96), [Transitive closure](AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L22), [Regular language constrained BFS](AlgorithmAnalysis/Advanced/Product.lean#L24)
   * **[Unweighted routes and metrics](docs/algorithms.md#unweighted-routes-and-metrics)** · [Shortest path by reverse BFS](AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L42), [Shortest path membership](AlgorithmAnalysis/Graphs/Traversal/Routes.lean#L346), [Eccentricity](AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L113), [Radius](AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L117), [Diameter](AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L116), [Center](AlgorithmAnalysis/Graphs/Traversal/Metrics.lean#L121)
-  * **[Dependencies and directed cycles](docs/algorithms.md#dependencies-and-directed-cycles)** · [Cycle detection by reachability](AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L18), [Kahn by repeated source tests](AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L82), [Kahn with an indegree queue](AlgorithmAnalysis/Advanced/Indegree.lean#L164), [DFS topological sort](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L37), [Transitive reduction](AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L20)
+  * **[Dependencies and directed cycles](docs/algorithms.md#dependencies-and-directed-cycles)** · [Cycle detection by reachability](AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L18), [Kahn by repeated source tests](AlgorithmAnalysis/Graphs/Traversal/Kahn.lean#L82), [Kahn with an indegree queue](AlgorithmAnalysis/Advanced/Indegree.lean#L173), [DFS topological sort](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L37), [Transitive reduction](AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L20)
   * **[Path counts and project schedules](docs/algorithms.md#path-counts-and-project-schedules)** · [Path counting in a DAG](AlgorithmAnalysis/Graphs/Paths/Topological.lean#L108), [Critical path method](AlgorithmAnalysis/Graphs/Paths/Topological.lean#L156), [Project makespan](AlgorithmAnalysis/Graphs/Paths/Topological.lean#L188)
   * **[Components and separators](docs/algorithms.md#components-and-separators)** · [Connected components](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L34), [Kosaraju SCC](AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L469), [Tarjan SCC in one pass](AlgorithmAnalysis/Advanced/Tarjan.lean#L338), [Tarjan SCC candidate](AlgorithmAnalysis/Graphs/Traversal/Connectivity.lean#L79)†, [Component ranks](AlgorithmAnalysis/Graphs/Constraints/Implications.lean#L19), [Predecessor set ranks](AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L64), [Bridges and articulation points by deletion](AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L32), [Lowlink bridges, cut vertices and blocks by DFS](AlgorithmAnalysis/Advanced/CutsDFS.lean#L41), [Lowlink candidate](AlgorithmAnalysis/Graphs/Traversal/Lowlink.lean#L77)†
   * **[Vertex peeling](docs/algorithms.md#vertex-peeling)** · [k-core](AlgorithmAnalysis/Graphs/Traversal/Peeling.lean#L64), [Core numbers](AlgorithmAnalysis/Graphs/Traversal/Peeling.lean#L79), [Degeneracy](AlgorithmAnalysis/Graphs/Traversal/Peeling.lean#L103)

@@ -1,12 +1,14 @@
 module
+public import AlgorithmAnalysis.Advanced.Indegree
+public meta import AlgorithmAnalysis.Advanced.Indegree
 public import AlgorithmAnalysis.Graphs.Traversal.Elimination
 public meta import AlgorithmAnalysis.Graphs.Traversal.Elimination
 
 /-! # How many candidates does a scheduler inspect?
 
-An arc points from a prerequisite to its dependent. The scheduler looks
-for the first available job in index order, restarting after a removal.
-One source test can inspect many arcs.
+An arc points from a prerequisite to its dependent. Repeated scans look
+for the first available job in index order. One source test can inspect
+many arcs. A FIFO queue charges counter operations and queue events.
 -/
 
 @[expose] public section
@@ -44,5 +46,31 @@ theorem minimum (n b : ℕ) (covers : ∀ a : Bucket.Row n, (Kahn.measured a).co
     n * (n+1) / 2 ≤ b := by
   rw [← Kahn.measured_sharp]
   exact covers _
+
+/-- Jobs 0 and 2 can start immediately. Job 3 blocks itself and job 4. -/
+def workshop : Bucket.Row 5
+  | 0 => [1,1]
+  | 3 => [3,4]
+  | _ => []
+
+#eval Kahn.measured workshop
+#eval Indegree.solve workshop
+#guard (Kahn.measured workshop).value == ([0,1,2], [3,4])
+#guard (Kahn.measured workshop).cost == 5
+#guard (Indegree.solve workshop).1 == [0,2,1]
+#guard (Indegree.solve workshop).2 == 22
+#guard (Indegree.solve (Kahn.descending 4)).2 == 28
+
+/-- Different tie rules can reorder the emitted jobs. -/
+theorem same_jobs {n : ℕ} (a : Bucket.Row n) :
+    (Indegree.solve a).1.Perm (Kahn.measured a).value.1 := by
+  rw [(Kahn.measured_spec a).2]
+  exact (Indegree.account a).1
+
+/-- A full schedule exhausts the counter and queue budget. -/
+theorem full_work {n : ℕ} (a : Bucket.Row n) :
+    (Indegree.solve a).2 = 4*n + 2*(Indegree.edges a (List.finRange n)).length ↔
+      Topo a (Indegree.solve a).1 :=
+  (Indegree.tight_iff a).trans (Indegree.topo_iff a).symm
 
 end Schedule

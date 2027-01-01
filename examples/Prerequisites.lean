@@ -35,6 +35,13 @@ def enabled (cs : List (Clause String)) :=
 #guard (solve ready).cost == 2 * size ready
 #guard (solve rules).cost < 2 * size rules
 
+/-- A repeated premise is indexed twice. One known fact satisfies both positions. -/
+def repeated : List (Clause String) :=
+  [⟨[], some "data"⟩, ⟨["data", "data"], some "chart"⟩]
+
+#guard (solve repeated).value == some ({"data", "chart"} : Finset String)
+#guard (solve repeated).cost == 8
+
 /-- Once forced, a task belongs to every feasible plan. -/
 theorem forced {cs : List (Clause String)} {s : Finset String} {x : String}
     (answer : (solve cs).value = some s) (active : x ∈ s)

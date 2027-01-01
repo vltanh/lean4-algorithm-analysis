@@ -15,6 +15,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Question | Example | What to change |
 | --- | --- | --- |
 | Can I use a verified operation in another proof? | [Insertion sort](Start.lean) | Replace the input lists. Try ties or an empty list. |
+| What can I prove using just the cost theorems? | [Arrays, heaps, packing and selection](Advanced.lean) | Try an append across a capacity boundary or compare heaps of equal size. |
 | When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
 | What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
 | How many candidates must a scheduler test? | [Topological scheduling](Elimination.lean) | Change the dependency rows. Compare a blocked schedule, free choices and the worst case. |
@@ -85,6 +86,26 @@ The [road network](Reachability.lean) has vertices `0,1,2,3` and arcs `[(0,1), (
 | `3 → 3` | `true` | 1 | A vertex reaches itself without traversing an edge. |
 
 `EdgeList.reachable` measures the search in stack pops. `EdgeList.batch` constructs the rows once and accounts for setup and all queries separately. Here it reports three insertions and six pops. With the same queries and only one arc from 0 to 1 the answers agree, but setup costs two insertions and the batch uses five pops. To recover an actual path, pass `EdgeList.rows roads` to `Routes.shortest`. It returns `some [0, 1, 2]` from 0 to 2 and `none` in reverse.
+
+For a component query, add the return arc `(2,1)`. The graph has $M=4$ stored arcs but $D=3$ distinct directed pairs. [Tarjan](../AlgorithmAnalysis/Advanced/Tarjan.lean) charges $3n+M=16$ outer tests, stack events and arc scans. [Kosaraju](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean) charges $4n+M+D=23$ DFS requests because the transpose groups repeated arcs. Building that transpose is separate. The theorem `Delivery.agree` compares pairs of labels within each result, so the algorithms may choose different representatives.
+
+## Schedule jobs with prerequisites
+
+```bash
+lake env lean examples/Elimination.lean
+lake env lean examples/Prerequisites.lean
+```
+
+In the [workshop](Elimination.lean), jobs 0 and 2 are available immediately. Job 0 releases job 1, even though the input repeats that dependency. Job 3 depends on itself and blocks job 4.
+
+| Scheduler | Jobs in order | Measured work |
+| --- | --- | --- |
+| [Repeated source tests](../AlgorithmAnalysis/Graphs/Traversal/Elimination.lean) | `[0,1,2]` | 5 source tests. A test may scan several adjacency lists. |
+| [Indegree queue](../AlgorithmAnalysis/Advanced/Indegree.lean) | `[0,2,1]` | 22 indexed counter operations and FIFO events. Job 2 was already waiting when job 1 became ready. |
+
+The queue budget on this input is $4n+2M=28$. Each blocked job saves a push and a pop, and the blocked rows save a decrement per entry. The resulting charge is $28-4-2=22$. The theorem `Schedule.same_jobs` proves that the orders agree up to permutation on every input.
+
+Use [Horn rules](Prerequisites.lean) when a task has several ways to become available or a combination of facts is forbidden. A draft enables a review and a review enables a draft. Neither follows from the cycle alone. Supplying a draft unlocks the report. A rule forbidding that report then makes the system inconsistent.
 
 ## Instrument your code
 

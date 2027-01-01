@@ -94,11 +94,13 @@ theorem zero (g : Row n) (s : Seq n) (v : Fin n) :
     degree g s v = 0 ↔ ∀ u ∈ s, v ∉ g u := by
   simp [degree,counts,List.count_eq_zero,edges]
 
-theorem run (g : Row n) (k : ℕ) (s q : Seq n)
+/-- Each blocked vertex saves a push, a pop, and all decrements for its outgoing row. -/
+theorem run_exact (g : Row n) (k : ℕ) (s q : Seq n)
     (nd : s.Nodup) (space : s.length ≤ k) (live : ∀ u ∈ s, g u ⊆ s)
     (ok : Ready s q (degree g s)) :
     ∃ rest, Search.Kahn.Spec g s (drain g k (degree g s) q).1 rest ∧
-    (drain g k (degree g s) q).2 + q.length ≤ 2*s.length + (edges g s).length := by
+    (drain g k (degree g s) q).2 + q.length + 2*rest.length + (edges g rest).length =
+      2*s.length + (edges g s).length := by
   induction k generalizing s q with
   | zero =>
     have e : s = [] := List.length_eq_zero_iff.mp (by omega)
@@ -154,6 +156,13 @@ theorem run (g : Row n) (k : ℕ) (s q : Seq n)
         rw [List.length_cons]
         omega
 
+theorem run (g : Row n) (k : ℕ) (s q : Seq n)
+    (nd : s.Nodup) (space : s.length ≤ k) (live : ∀ u ∈ s, g u ⊆ s)
+    (ok : Ready s q (degree g s)) :
+    ∃ rest, Search.Kahn.Spec g s (drain g k (degree g s) q).1 rest ∧
+    (drain g k (degree g s) q).2 + q.length ≤ 2*s.length + (edges g s).length := by
+  obtain ⟨rest,spec,c⟩ := run_exact g k s q nd space live ok
+  exact ⟨rest,spec,by omega⟩
 
 def initial (g : Row n) : Seq n :=
   let d := degree g (List.finRange n)
@@ -168,18 +177,46 @@ def solve (g : Row n) : Seq n × ℕ :=
   let r := drain g n d q
   (r.1,n+(edges g s).length+n+q.length+r.2)
 
-theorem linear (g : Row n) :
-    (∃ rest, Search.Kahn.Spec g (List.finRange n) (solve g).1 rest) ∧
-    (solve g).2 ≤ 4*n+2*(edges g (List.finRange n)).length := by
+open Search
+
+/-- The queue emits the same jobs as repeated scans, possibly in a different order. -/
+theorem account (g : Row n) :
+    (solve g).1.Perm (kahn g).1 ∧
+    (solve g).2 + 2*(kahn g).2.length + (edges g (kahn g).2).length =
+      4*n + 2*(edges g (List.finRange n)).length ∧
+    ∃ rest, Kahn.Spec g (List.finRange n) (solve g).1 rest := by
   have h : Ready (List.finRange n) (initial g) (degree g (List.finRange n)) := by
     refine ⟨(List.nodup_finRange n).filter _,fun v => ?_⟩
     simp [initial]
-  obtain ⟨rest,valid,b⟩ := run g n _ _ (List.nodup_finRange n)
+  obtain ⟨rest,valid,b⟩ := run_exact g n _ _ (List.nodup_finRange n)
     (by simp) (fun _ _ _ _ => List.mem_finRange _) h
-  rw [List.length_finRange] at b
-  refine ⟨⟨rest,valid⟩,?_⟩
-  unfold solve initial at *
-  dsimp only at *
+  obtain ⟨p,r⟩ := valid.unique (kahn_spec g)
+  refine ⟨p,?_,rest,valid⟩
+  have same : (edges g rest).Perm (edges g (kahn g).2) := (r.map g).flatten
+  rw [List.length_finRange, r.length_eq, same.length_eq] at b
+  change n + (edges g (List.finRange n)).length + n + (initial g).length +
+    (drain g n (degree g (List.finRange n)) (initial g)).2 + _ + _ = _
   omega
+
+theorem linear (g : Row n) :
+    (∃ rest, Search.Kahn.Spec g (List.finRange n) (solve g).1 rest) ∧
+    (solve g).2 ≤ 4*n+2*(edges g (List.finRange n)).length := by
+  obtain ⟨_,h,spec⟩ := account g
+  exact ⟨spec,by omega⟩
+
+theorem topo_iff (g : Row n) : Topo g (solve g).1 ↔ ¬ cycle g := by
+  obtain ⟨_,s⟩ := (linear g).1
+  exact s.topo_iff
+
+/-- Precisely the acyclic inputs exhaust the counter and FIFO budget. -/
+theorem tight_iff (g : Row n) :
+    (solve g).2 = 4*n + 2*(edges g (List.finRange n)).length ↔ ¬ cycle g := by
+  have c := (account g).2.1
+  rw [← kahn_empty_iff g]
+  constructor
+  · intro h
+    exact List.length_eq_zero_iff.mp (by omega)
+  · intro h
+    simpa [h,edges] using c
 
 end AlgorithmAnalysis.Indegree

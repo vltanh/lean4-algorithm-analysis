@@ -26,12 +26,24 @@ one counter for each outgoing entry. Precisely the transition to zero
 enqueues a newly available vertex. Thus the queue contains every
 pending source once. An empty queue certifies that no source remains.
 
-Initializing and testing the counters costs $2n$ events. The initial
-increments and subsequent decrements cost at most $2M$. Each vertex
-enters and leaves the FIFO at most once. The total is at most $4n+2M$
-counter and queue events, assuming indexed access. Different choices
-among simultaneous sources need not give identical orders.
-\src{Indegree.counts, release\_spec, zero, run, linear}
+Write $B$ for the blocked set, $b$ for its cardinality and $M_B$
+for the number of outgoing entries at its vertices. The proof of
+Theorem~\ref{thm:blocked} uses only the predecessor condition on the
+output and the absence of a source in the remainder. Thus the queue
+and the repeated scans emit the same set, even if they break ties
+differently.
+
+Initializing and testing the counters costs $2n$ events. Each stored
+arc contributes an increment. An arc contributes a decrement exactly
+when its tail is emitted. Every emitted vertex enters and leaves the
+FIFO once. With indexed counters the exact charge is
+\[
+  2n+M+(M-M_B)+2(n-b)=4n+2M-2b-M_B.
+\]
+Consequently equality in the upper bound $4n+2M$ holds exactly on
+acyclic inputs.
+\src{Search.Kahn.Spec.blocked, Search.Kahn.Spec.unique,
+Indegree.release\_spec,\\ Indegree.run\_exact, Indegree.account, Indegree.tight\_iff}
 
 \subsubsection*{Which dependencies are necessary?}
 For a DAG, keep $x\to y$ if $x\ne y$, $R(x,y)$ and no distinct intermediate $z$ satisfies $R(x,z)$ and $R(z,y)$. The resulting rows have no duplicates. If an intermediate exists, the two subproblems have smaller gaps in component order. Induction gives a path of retained arcs. In any other presentation of the same reachability relation, the first nonloop step from $x$ toward a retained $y$ must reach $y$ itself, since any other endpoint would be an intermediate. This proves both preservation and minimality of the transitive reduction~\cite{agu}.
