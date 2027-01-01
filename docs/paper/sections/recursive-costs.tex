@@ -34,3 +34,40 @@ underlying implementation. The proof does not assign a machine cost
 to Lean's integer multiplication, division or allocation.
 \src{\code{Karatsuba.halves}, \code{Karatsuba.correct} and
 \code{Karatsuba.count} in \code{AlgorithmAnalysis.Advanced.Karatsuba}.}
+
+\subsection{When both branches survive}\label{sec:kd-both}
+Tree height measures the cost of following one path. For an exact
+nearest-neighbor query the number of surviving paths matters as well.
+Consider the usual split-plane test. At a node, evaluate the squared
+point distance and update the incumbent. Search the near subtree,
+then search the far subtree if the squared distance to the splitting
+plane is strictly smaller than the new incumbent.
+
+\begin{proposition}\label{prop:kd-all}
+For every positive $h$ there is a perfect planar $k$-d tree of height
+$h$, with strictly separated children at every split and rational
+coordinates, on which one query evaluates $2^h-1$ point distances.
+\end{proposition}
+\begin{proof}
+Take consecutive integer parameters $t=2,\ldots,2^h$ and points
+\[
+ p(t)=\left(\frac{t^2-1}{t^2+1},\frac{2t}{t^2+1}\right).
+\]
+Both coordinates lie strictly between zero and one and the squared
+norm is one. The first coordinate increases strictly, and the second
+decreases strictly. Splitting an interval at its middle parameter
+therefore gives an exact median along either axis. Reverse the order
+of the children at a split along the second axis. Recursing on the
+two remaining intervals yields a perfect tree with alternating axes.
+
+Query the origin with an initial squared bound of two. Visiting the
+root sets the bound to one. It stays there, even after the nearest
+possible distance has been achieved. Every splitting plane is strictly
+closer than one. Thus both children are searched, giving
+$C(0)=0$ and $C(h+1)=1+2C(h)$.
+\end{proof}
+The construction concerns split planes. A search that also consults
+subtree bounding boxes has a different pruning predicate.
+\src{\code{KDTree.distinct}, \code{KDTree.balanced},
+\code{KDTree.visit} and \code{KDTree.worst} in
+\code{AlgorithmAnalysis.Advanced.KDTree}.}

@@ -289,3 +289,80 @@ at least as good as its partner in the fixed stable matching.
 \end{proof}
 \src{Deferred.invariant, Deferred.before\_last, Deferred.proposals,
 Deferred.terminate, Deferred.no\_rejection, Deferred.proposer\_optimal}
+
+\subsection{The cost of two heap constructions}
+\begin{prop}
+Bottom-up sifting on a binary heap of size $n$ uses at most
+$n-\operatorname{popcount}(n)$ downward exchanges. Inserting the keys
+$n,n-1,\ldots,1$ into a min-heap uses exactly
+$\sum_{i=1}^n\lfloor\log_2 i\rfloor$ upward exchanges.
+\end{prop}
+\begin{proof}
+In one-based indexing, $d$ downward steps from $i$ require
+$2^d i\le n$. The number of paths of length at least $d$ is therefore
+at most $\lfloor n/2^d\rfloor$. Summing for $d\ge1$ gives the first
+claim, since a set bit in position $j$ contributes $2^j-1$. The
+implementation compares children before exchanging with the smaller
+one. Its path satisfies the inequality regardless of when it stops.
+
+On descending insertions the new key is strictly smaller than every
+ancestor. Moving each parent down by one place along this path
+preserves heap order and installs the new minimum at the root. The
+number of exchanges from index $i$ obeys $r(1)=0$ and
+$r(i)=1+r(\lfloor i/2\rfloor)$ for $i>1$. Even the final
+$n-\lfloor n/2\rfloor$ insertions alone cost at least
+$(n-\lfloor n/2\rfloor)\lfloor\log_2\lfloor n/2\rfloor\rfloor$
+for $n\ge2$.
+\end{proof}
+\src{HeapPaths.budget, HeapBuild.bottom\_up, HeapBuild.ascend,
+HeapBuild.run, HeapBuild.repeated}
+
+\subsection{One sample, many histories}
+\begin{prop}
+Start a reservoir with the indices $0,\ldots,k-1$. On arrival $n\ge k$,
+draw $j$ uniformly from $0,\ldots,n$ independently of the past and
+exchange indices $j$ and $n$ in the stored set. After $d$ such arrivals,
+each $k$-subset occurs in exactly $d!$ histories.
+\end{prop}
+\begin{proof}
+The update acts by a transposition, so it preserves cardinality and
+is its own inverse. Given a target set after arrival $n$, undoing a
+draw yields a legal predecessor precisely when $j$ lies outside the
+target. There are $n+1-k$ choices, including draws that leave the
+reservoir unchanged. Multiplication from the unique initial state
+gives $d!$. There are $\binom{k+d}{k}d!$ equiprobable histories in all.
+Only the $k$ indices, the counter and a fresh draw are needed.
+\end{proof}
+\src{Reservoir.stored, Reservoir.reverse\_step, Reservoir.preimage,
+Reservoir.uniform, Reservoir.normalization, Reservoir.probability}
+
+\subsection{Two ways of counting contractions}
+In a Bor\r{u}vka round each active component picks an edge to a
+different component. Contracting all these edges gives every new
+component at least two old members. If $s$ components were active,
+at most $\lfloor s/2\rfloor$ remain active. Thus at most
+$\lfloor\log_2 n\rfloor$ rounds inspect at most $m$ edge entries
+each, and at most $2n$ component visits suffice overall. This count
+leaves the cost of maintaining labels to the representation.
+\src{Boruvka.half, Boruvka.scans, Boruvka.total}
+
+\begin{prop}
+In an undirected multigraph on $n\ge2$ vertices with positive minimum
+cut value, a trial of uniform edge contraction down to two vertices
+preserves any fixed minimum cut with probability at least $2/(n(n-1))$.
+\end{prop}
+\begin{proof}
+Keep the original edge indices, discarding an index exactly when
+the two endpoints have the same current label. A surviving cut of
+size $\lambda$ is constant on each current block. Contracting a
+noncrossing edge removes exactly one block and preserves this property.
+At $r$ blocks every singleton block defines a nontrivial original cut
+of size at least $\lambda$. Summing these degrees counts every live
+edge twice, so $2m_r\ge r\lambda$ for the number $m_r$ of live indices.
+The next step survives with probability at least $(r-2)/r$. Applying
+the same argument separately in each surviving child gives the
+telescoping product from $r=n$ down through $3$. No independence
+between successive survival events is required.
+\end{proof}
+\src{Contraction.shrink, Contraction.safe, Contraction.degree\_sum,
+Contraction.edges, Contraction.karger, Contraction.initial}

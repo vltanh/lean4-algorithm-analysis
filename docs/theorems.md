@@ -26,6 +26,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Bloom.totals`](../AlgorithmAnalysis/Advanced/Bloom.lean#L51)
 * [`AlgorithmAnalysis.Bloom.mixture`](../AlgorithmAnalysis/Advanced/Bloom.lean#L72)
 
+## [`AlgorithmAnalysis.Advanced.Boruvka`](../AlgorithmAnalysis/Advanced/Boruvka.lean)
+
+* [`AlgorithmAnalysis.Boruvka.Round.active`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L15)
+* [`AlgorithmAnalysis.Boruvka.Round.neighbor`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L16)
+* [`AlgorithmAnalysis.Boruvka.Round.joined`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L17)
+* [`AlgorithmAnalysis.Boruvka.Round.remaining`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L18)
+* [`AlgorithmAnalysis.Boruvka.half`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L20)
+* [`AlgorithmAnalysis.Boruvka.cost`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L43)
+* [`AlgorithmAnalysis.Boruvka.scans`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L52)
+* [`AlgorithmAnalysis.Boruvka.total`](../AlgorithmAnalysis/Advanced/Boruvka.lean#L64)
+
 ## [`AlgorithmAnalysis.Advanced.Breaks`](../AlgorithmAnalysis/Advanced/Breaks.lean)
 
 * [`AlgorithmAnalysis.Breaks.cell_spec`](../AlgorithmAnalysis/Advanced/Breaks.lean#L30)
@@ -66,6 +77,26 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Clauses.gate_iff`](../AlgorithmAnalysis/Advanced/Clauses.lean#L80)
 * [`AlgorithmAnalysis.Clauses.clause`](../AlgorithmAnalysis/Advanced/Clauses.lean#L86)
 * [`AlgorithmAnalysis.Clauses.color_reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L100)
+
+## [`AlgorithmAnalysis.Advanced.Coloring`](../AlgorithmAnalysis/Advanced/Coloring.lean)
+
+* [`AlgorithmAnalysis.ClauseGraph.size`](../AlgorithmAnalysis/Advanced/Coloring.lean#L33)
+* [`AlgorithmAnalysis.ClauseGraph.graph_iff`](../AlgorithmAnalysis/Advanced/Coloring.lean#L47)
+* [`AlgorithmAnalysis.ClauseGraph.normalize`](../AlgorithmAnalysis/Advanced/Coloring.lean#L57)
+* [`AlgorithmAnalysis.ClauseGraph.colors`](../AlgorithmAnalysis/Advanced/Coloring.lean#L68)
+* [`AlgorithmAnalysis.ClauseGraph.sound`](../AlgorithmAnalysis/Advanced/Coloring.lean#L72)
+* [`AlgorithmAnalysis.ClauseGraph.complete`](../AlgorithmAnalysis/Advanced/Coloring.lean#L90)
+
+## [`AlgorithmAnalysis.Advanced.Contraction`](../AlgorithmAnalysis/Advanced/Contraction.lean)
+
+* [`AlgorithmAnalysis.Contraction.contains`](../AlgorithmAnalysis/Advanced/Contraction.lean#L20)
+* [`AlgorithmAnalysis.Contraction.shrink`](../AlgorithmAnalysis/Advanced/Contraction.lean#L23)
+* [`AlgorithmAnalysis.Contraction.safe`](../AlgorithmAnalysis/Advanced/Contraction.lean#L44)
+* [`AlgorithmAnalysis.Contraction.degree_sum`](../AlgorithmAnalysis/Advanced/Contraction.lean#L55)
+* [`AlgorithmAnalysis.Contraction.crossing`](../AlgorithmAnalysis/Advanced/Contraction.lean#L74)
+* [`AlgorithmAnalysis.Contraction.edges`](../AlgorithmAnalysis/Advanced/Contraction.lean#L79)
+* [`AlgorithmAnalysis.Contraction.karger`](../AlgorithmAnalysis/Advanced/Contraction.lean#L99)
+* [`AlgorithmAnalysis.Contraction.initial`](../AlgorithmAnalysis/Advanced/Contraction.lean#L133)
 
 ## [`AlgorithmAnalysis.Advanced.Convolution`](../AlgorithmAnalysis/Advanced/Convolution.lean)
 
@@ -168,6 +199,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Hashing.row`](../AlgorithmAnalysis/Advanced/Hashing.lean#L119)
 * [`AlgorithmAnalysis.Hashing.sketch`](../AlgorithmAnalysis/Advanced/Hashing.lean#L127)
 
+## [`AlgorithmAnalysis.Advanced.HeapBuild`](../AlgorithmAnalysis/Advanced/HeapBuild.lean)
+
+* [`AlgorithmAnalysis.HeapBuild.path`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L28)
+* [`AlgorithmAnalysis.HeapBuild.account`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L49)
+* [`AlgorithmAnalysis.HeapBuild.bottom_up`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L65)
+* [`AlgorithmAnalysis.HeapBuild.ascend`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L81)
+* [`AlgorithmAnalysis.HeapBuild.run`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L130)
+* [`AlgorithmAnalysis.HeapBuild.repeated`](../AlgorithmAnalysis/Advanced/HeapBuild.lean#L143)
+
 ## [`AlgorithmAnalysis.Advanced.HeapPaths`](../AlgorithmAnalysis/Advanced/HeapPaths.lean)
 
 * [`AlgorithmAnalysis.HeapPaths.depth`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L19)
@@ -219,6 +259,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Isolation.batch`](../AlgorithmAnalysis/Advanced/Isolation.lean#L127)
 * [`AlgorithmAnalysis.Isolation.calls`](../AlgorithmAnalysis/Advanced/Isolation.lean#L162)
 
+## [`AlgorithmAnalysis.Advanced.KDTree`](../AlgorithmAnalysis/Advanced/KDTree.lean)
+
+* [`AlgorithmAnalysis.KDTree.unit`](../AlgorithmAnalysis/Advanced/KDTree.lean#L18)
+* [`AlgorithmAnalysis.KDTree.inside`](../AlgorithmAnalysis/Advanced/KDTree.lean#L24)
+* [`AlgorithmAnalysis.KDTree.order`](../AlgorithmAnalysis/Advanced/KDTree.lean#L38)
+* [`AlgorithmAnalysis.KDTree.distinct`](../AlgorithmAnalysis/Advanced/KDTree.lean#L51)
+* [`AlgorithmAnalysis.KDTree.interval`](../AlgorithmAnalysis/Advanced/KDTree.lean#L87)
+* [`AlgorithmAnalysis.KDTree.balanced`](../AlgorithmAnalysis/Advanced/KDTree.lean#L98)
+* [`AlgorithmAnalysis.KDTree.visit`](../AlgorithmAnalysis/Advanced/KDTree.lean#L130)
+* [`AlgorithmAnalysis.KDTree.worst`](../AlgorithmAnalysis/Advanced/KDTree.lean#L144)
+
 ## [`AlgorithmAnalysis.Advanced.Karatsuba`](../AlgorithmAnalysis/Advanced/Karatsuba.lean)
 
 * [`AlgorithmAnalysis.Karatsuba.signed`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L18)
@@ -257,6 +308,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Multiway.union_bound`](../AlgorithmAnalysis/Advanced/Multiway.lean#L58)
 * [`AlgorithmAnalysis.Multiway.ratio`](../AlgorithmAnalysis/Advanced/Multiway.lean#L77)
 
+## [`AlgorithmAnalysis.Advanced.Paging`](../AlgorithmAnalysis/Advanced/Paging.lean)
+
+* [`AlgorithmAnalysis.Paging.tick`](../AlgorithmAnalysis/Advanced/Paging.lean#L30)
+* [`AlgorithmAnalysis.Paging.capacity`](../AlgorithmAnalysis/Advanced/Paging.lean#L43)
+* [`AlgorithmAnalysis.Paging.resident`](../AlgorithmAnalysis/Advanced/Paging.lean#L61)
+* [`AlgorithmAnalysis.Paging.extend`](../AlgorithmAnalysis/Advanced/Paging.lean#L74)
+* [`AlgorithmAnalysis.Paging.compare`](../AlgorithmAnalysis/Advanced/Paging.lean#L94)
+* [`AlgorithmAnalysis.Paging.competitive`](../AlgorithmAnalysis/Advanced/Paging.lean#L118)
+
 ## [`AlgorithmAnalysis.Advanced.Persistence`](../AlgorithmAnalysis/Advanced/Persistence.lean)
 
 * [`AlgorithmAnalysis.SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)
@@ -280,6 +340,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)
 * [`AlgorithmAnalysis.PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)
 * [`AlgorithmAnalysis.PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45)
+
+## [`AlgorithmAnalysis.Advanced.Reservoir`](../AlgorithmAnalysis/Advanced/Reservoir.lean)
+
+* [`AlgorithmAnalysis.Reservoir.stored`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L18)
+* [`AlgorithmAnalysis.Reservoir.reverse_step`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L21)
+* [`AlgorithmAnalysis.Reservoir.preimage`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L28)
+* [`AlgorithmAnalysis.Reservoir.uniform`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L51)
+* [`AlgorithmAnalysis.Reservoir.normalization`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L78)
+* [`AlgorithmAnalysis.Reservoir.probability`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L86)
 
 ## [`AlgorithmAnalysis.Advanced.ScaledPacking`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean)
 
