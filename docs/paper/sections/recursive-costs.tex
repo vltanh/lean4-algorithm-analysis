@@ -417,3 +417,33 @@ minimum. This proves the lowest-common-ancestor reduction, including
 ties. The implementation of the mathematical tables is specified
 by the recurrences in \texttt{StaticMin}. The constant query bound
 assumes that the entries have been materialized.
+
+\subsection{Suffix order from two residue classes}
+Use positive alphabet symbols below $B$ with zero padding.
+In the DC3 construction concatenate two tracks of
+$\lfloor n/3\rfloor+2$ triples each. Track $r$ reads triples from
+positions $3j+r$, for $r=1,2$. A three-pass stable radix sort
+assigns each triple the one-based start of its equal-key run.
+The extra padding ensures that a comparison of distinct sampled
+suffixes reaches a differing triple before crossing the track
+boundary. Induction on the number of remaining symbols shows that
+the recursive suffix order of the names agrees with the original
+order at every sampled position.
+
+After inverting that permutation, sort residue zero by first
+symbol and next rank, and the sampled positions by rank. To
+merge, compare one symbol against residue one and two against
+residue two. The remaining positions in either comparison have
+sampled ranks, with zero reserved for the empty suffix. The proof
+checks the comparison on every cross pair and transfers it to
+the list merge. The final list is a permutation of the original
+positions and is sorted at the first unequal character.
+
+For $n>24$ the recursive length $m=2\lfloor n/3\rfloor+4$ is at
+most $5n/6$. With radix visits and a budget of five scans per
+level, charge $3(m+B)+3(n+m+B+2)+5n$ before recursing with
+alphabet bound $m+2$. A direct cubic allowance covers the
+bounded bottom cases. The resulting budget is at most $576n+6B$.
+This model fills names and inverse ranks by scans of the sorted
+arrays. The Lean definitions specify their values extensionally.
+\texttt{Difference.dc3} states the order, permutation and budget.

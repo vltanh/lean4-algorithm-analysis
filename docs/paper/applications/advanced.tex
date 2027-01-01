@@ -1434,3 +1434,30 @@ With cached separators, there are at most
 $8(\lfloor\log_w n\rfloor+1)+1$ node visits because $w<B^8$.
 \src{Fusion.leaf, Fusion.closest, Fusion.route, Fusion.packed,
 Fusion.fits, Fusion.tuning, Fusion.fusion}
+
+\subsection{Counting bits in both directories}
+For $2^{2t^4}\le n<2^{32t^4}$ with $t\ge2$, keep the original
+$n$ bits. For rank store a prefix count every $t^8$ positions
+and its relative change every $t^4$ positions. For select sample
+the position of every $t^8$-th one and a relative position every
+$t^2$ ones. A large select group of span at least $t^{16}$
+stores all its absolute answers. Within the other large groups,
+a small group of span at least $t^4$ stores its answers relative
+to the large group. All other queries use a table on $t^4$-bit
+slices. Positions beyond the last one saturate at $n$.
+
+Let $G_d=1+\lfloor n/d\rfloor$. We reserve six absolute fields of
+$32t^4$ bits per large group, and four relative fields of $16t$ bits
+per small group, including pool indices and tags. Group spans
+telescope to at most $n$ at each scale. Thus the two explicit
+answer pools use at most
+$(n/t^{16})t^8(32t^4)+(n/t^4)t^2(16t)$ bits. The two shared
+tables together cost $2^{t^4}(t^4+1)8t$ bits. Including the
+directories with $G_{t^8}$ and $G_{t^2}$ entries, the total excess
+is at most $600n/t$. The permitted parameter ranges cover every
+$n\ge2^{32}$ and force $t$ to grow without bound. Hence the
+combined representation uses $n+o(n)$ bits. Smaller instances can
+use direct tables. The query model counts cached accesses with
+constant-time extraction of packed fields.
+\src{Succinct.ranking, Succinct.selection, Succinct.disjoint,
+Succinct.tune, Succinct.sublinear}

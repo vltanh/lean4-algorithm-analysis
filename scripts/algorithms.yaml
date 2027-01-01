@@ -3944,3 +3944,60 @@ Advanced algorithms:
       - Fusion.positions
       - Fusion.pack
       - Fusion.field
+  Succinct indexes:
+    Rank and select with two directory levels:
+      code: Succinct.rank
+      proof: &id100
+      - Succinct.threshold
+      - Succinct.found
+      - Succinct.part
+      - Succinct.narrow
+      - Succinct.ranking
+      - Succinct.selection
+      - Succinct.disjoint
+      - Succinct.fields
+      - Succinct.tune
+      - Succinct.overhead_bound
+      - Succinct.sublinear
+      scope: A rank query uses two cached prefixes and a shared table on short slices. A select query uses absolute positions for long large groups, relative positions for long small groups and a shared table otherwise. Bit extraction and packed addressing are unit-cost. The bit budget includes both tables and all directories.
+      cost:
+        kind: upper
+        bound: n+600n/t
+        unit: Bits for both structures together when t is at least two and 2^(2t^4) ≤ n < 2^(32t^4). The excess is o(n). Both cached queries use a constant number of directory and table probes.
+        proof: *id100
+      related:
+      - Succinct.select
+      - Succinct.count
+      - Succinct.pos
+      - Succinct.slice
+      - Succinct.overhead
+  Difference covers:
+    Skew suffix arrays:
+      code: Difference.dc
+      proof: &id101
+      - Difference.groups
+      - Difference.triples
+      - Difference.location
+      - Difference.transfer
+      - Difference.rank_lt
+      - Difference.sampled
+      - Difference.invert
+      - Difference.cross
+      - Difference.merge_eq
+      - Difference.lists
+      - Difference.shrink
+      - Difference.suffixes
+      - Difference.linear
+      - Difference.dc3
+      scope: Positive keys below B with zero padding. Each track reserves a terminal zero triple. Lexicographic order is strict at the first unequal position. The merge inspects at most two symbols then a sampled suffix rank. Sorted arrays and equal-key names are represented extensionally.
+      cost:
+        kind: upper
+        bound: 576n+6B
+        unit: Radix scatter and bucket visits plus a budget of five linear passes per level and cubic direct work below length 25. This assumes word addressing and linear scans for inverse and triple names.
+        proof: *id101
+      related:
+      - Difference.finish
+      - Difference.code
+      - Difference.reduce
+      - Difference.raw
+      - Difference.budget

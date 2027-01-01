@@ -28,6 +28,7 @@ public import AlgorithmAnalysis.Advanced.CoverSum
 public import AlgorithmAnalysis.Advanced.CutValues
 public import AlgorithmAnalysis.Advanced.DeferredAcceptance
 public import AlgorithmAnalysis.Advanced.Determinization
+public import AlgorithmAnalysis.Advanced.Difference
 public import AlgorithmAnalysis.Advanced.Discharge
 public import AlgorithmAnalysis.Advanced.Disk
 public import AlgorithmAnalysis.Advanced.Duality
@@ -101,6 +102,7 @@ public import AlgorithmAnalysis.Advanced.StaticMin
 public import AlgorithmAnalysis.Advanced.Steiner
 public import AlgorithmAnalysis.Advanced.Strassen
 public import AlgorithmAnalysis.Advanced.Strip
+public import AlgorithmAnalysis.Advanced.Succinct
 public import AlgorithmAnalysis.Advanced.SuffixIndex
 public import AlgorithmAnalysis.Advanced.Tables
 public import AlgorithmAnalysis.Advanced.Tape
