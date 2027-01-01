@@ -2,6 +2,7 @@ module
 public meta import Lean
 import all AlgorithmAnalysis
 import all AlgorithmAnalysis.Advanced
+import all AlgorithmAnalysis.Advanced.Alias
 import all AlgorithmAnalysis.Advanced.Amortized
 import all AlgorithmAnalysis.Advanced.Augment
 import all AlgorithmAnalysis.Advanced.BinaryProduct
@@ -36,6 +37,7 @@ import all AlgorithmAnalysis.Advanced.HeapPaths
 import all AlgorithmAnalysis.Advanced.Heavy
 import all AlgorithmAnalysis.Advanced.HeldKarp
 import all AlgorithmAnalysis.Advanced.Identity
+import all AlgorithmAnalysis.Advanced.ImplicationIndex
 import all AlgorithmAnalysis.Advanced.Indegree
 import all AlgorithmAnalysis.Advanced.InfiniteFlow
 import all AlgorithmAnalysis.Advanced.Inversions
@@ -55,6 +57,7 @@ import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
+import all AlgorithmAnalysis.Advanced.QuickTail
 import all AlgorithmAnalysis.Advanced.Regex
 import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding

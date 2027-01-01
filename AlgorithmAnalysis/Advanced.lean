@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.Advanced.Alias
 public import AlgorithmAnalysis.Advanced.Amortized
 public import AlgorithmAnalysis.Advanced.Augment
 public import AlgorithmAnalysis.Advanced.BinaryProduct
@@ -33,6 +34,7 @@ public import AlgorithmAnalysis.Advanced.HeapPaths
 public import AlgorithmAnalysis.Advanced.Heavy
 public import AlgorithmAnalysis.Advanced.HeldKarp
 public import AlgorithmAnalysis.Advanced.Identity
+public import AlgorithmAnalysis.Advanced.ImplicationIndex
 public import AlgorithmAnalysis.Advanced.Indegree
 public import AlgorithmAnalysis.Advanced.InfiniteFlow
 public import AlgorithmAnalysis.Advanced.Inversions
@@ -52,6 +54,7 @@ public import AlgorithmAnalysis.Advanced.Persistence
 public import AlgorithmAnalysis.Advanced.Product
 public import AlgorithmAnalysis.Advanced.QueuePaths
 public import AlgorithmAnalysis.Advanced.QuickMean
+public import AlgorithmAnalysis.Advanced.QuickTail
 public import AlgorithmAnalysis.Advanced.Regex
 public import AlgorithmAnalysis.Advanced.Reservoir
 public import AlgorithmAnalysis.Advanced.Rounding

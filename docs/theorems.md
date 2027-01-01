@@ -2,6 +2,19 @@
 
 Use the [analysis guide](analysis.md) for reusable rules and the [algorithm catalog](algorithms.md) to choose an algorithm. Each name below links to its declaration or structure field. Lean supplies the public theorem names and source locations.
 
+## [`AlgorithmAnalysis.Advanced.Alias`](../AlgorithmAnalysis/Advanced/Alias.lean)
+
+* [`AlgorithmAnalysis.Alias.split_hits`](../AlgorithmAnalysis/Advanced/Alias.lean#L32)
+* [`AlgorithmAnalysis.Alias.clean`](../AlgorithmAnalysis/Advanced/Alias.lean#L57)
+* [`AlgorithmAnalysis.Alias.small`](../AlgorithmAnalysis/Advanced/Alias.lean#L73)
+* [`AlgorithmAnalysis.Alias.fill_spec`](../AlgorithmAnalysis/Advanced/Alias.lean#L98)
+* [`AlgorithmAnalysis.Alias.partition_spec`](../AlgorithmAnalysis/Advanced/Alias.lean#L160)
+* [`AlgorithmAnalysis.Alias.scale_spec`](../AlgorithmAnalysis/Advanced/Alias.lean#L181)
+* [`AlgorithmAnalysis.Alias.exact_mass`](../AlgorithmAnalysis/Advanced/Alias.lean#L194)
+* [`AlgorithmAnalysis.Alias.lookup`](../AlgorithmAnalysis/Advanced/Alias.lean#L207)
+* [`AlgorithmAnalysis.Alias.distribution`](../AlgorithmAnalysis/Advanced/Alias.lean#L225)
+* [`AlgorithmAnalysis.Alias.linear`](../AlgorithmAnalysis/Advanced/Alias.lean#L238)
+
 ## [`AlgorithmAnalysis.Advanced.Amortized`](../AlgorithmAnalysis/Advanced/Amortized.lean)
 
 * [`AlgorithmAnalysis.Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)
@@ -312,6 +325,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.IdentityTest.transcripts`](../AlgorithmAnalysis/Advanced/Identity.lean#L26)
 * [`AlgorithmAnalysis.IdentityTest.sound`](../AlgorithmAnalysis/Advanced/Identity.lean#L32)
 
+## [`AlgorithmAnalysis.Advanced.ImplicationIndex`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean)
+
+* [`AlgorithmAnalysis.ImplicationIndex.entries`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L18)
+* [`AlgorithmAnalysis.ImplicationIndex.size`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L28)
+* [`AlgorithmAnalysis.ImplicationIndex.two`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L47)
+* [`AlgorithmAnalysis.ImplicationIndex.mem`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L52)
+* [`AlgorithmAnalysis.ImplicationIndex.edge`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L67)
+* [`AlgorithmAnalysis.ImplicationIndex.back`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L70)
+* [`AlgorithmAnalysis.ImplicationIndex.paths`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L80)
+* [`AlgorithmAnalysis.ImplicationIndex.index`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L96)
+* [`AlgorithmAnalysis.ImplicationIndex.keys_eq`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L116)
+* [`AlgorithmAnalysis.ImplicationIndex.equivalent`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L136)
+* [`AlgorithmAnalysis.ImplicationIndex.answer`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L148)
+* [`AlgorithmAnalysis.ImplicationIndex.linear`](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L201)
+
 ## [`AlgorithmAnalysis.Advanced.Indegree`](../AlgorithmAnalysis/Advanced/Indegree.lean)
 
 * [`AlgorithmAnalysis.Indegree.counts`](../AlgorithmAnalysis/Advanced/Indegree.lean#L20)
@@ -529,6 +557,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)
 * [`AlgorithmAnalysis.PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)
 * [`AlgorithmAnalysis.PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45)
+
+## [`AlgorithmAnalysis.Advanced.QuickTail`](../AlgorithmAnalysis/Advanced/QuickTail.lean)
+
+* [`AlgorithmAnalysis.QuickTail.next`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L26)
+* [`AlgorithmAnalysis.QuickTail.triangle`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L31)
+* [`AlgorithmAnalysis.QuickTail.shrink`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L39)
+* [`AlgorithmAnalysis.QuickTail.expected`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L64)
+* [`AlgorithmAnalysis.QuickTail.floor_law`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L84)
+* [`AlgorithmAnalysis.QuickTail.streak`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L97)
+* [`AlgorithmAnalysis.QuickTail.median`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L135)
 
 ## [`AlgorithmAnalysis.Advanced.Regex`](../AlgorithmAnalysis/Advanced/Regex.lean)
 

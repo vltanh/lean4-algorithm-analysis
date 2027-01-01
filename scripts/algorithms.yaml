@@ -2976,3 +2976,67 @@ Advanced algorithms:
       - SparseFlow.parent
       - SparseFlow.pass
       - SparseFlow.meter
+    Exact alias sampling:
+      code: Alias.prepare
+      proof: &id063
+      - Alias.split_hits
+      - Alias.fill_spec
+      - Alias.partition_spec
+      - Alias.scale_spec
+      - Alias.exact_mass
+      - Alias.lookup
+      - Alias.distribution
+      - Alias.linear
+      scope: Nonnegative integer weights of positive total B, repeated labels allowed. One uniform column and one independent threshold in [0,B) give one table access and one comparison per sample. Drawing random bits and integer bit complexity are separate.
+      cost:
+        kind: upper
+        bound: 6n-1
+        unit: Sum, scaling, partition, column emissions, residual insertions and array conversion on n input entries for n positive, allowing zero weights.
+        proof: *id063
+      related:
+      - Alias.partition
+      - Alias.fill
+      - Alias.build
+      - Alias.pick
+      - Alias.draw
+      - Alias.work
+    Uniform Quickselect tails:
+      code: QuickTail.law
+      proof: &id064
+      - QuickTail.next
+      - QuickTail.shrink
+      - QuickTail.expected
+      - QuickTail.floor_law
+      - QuickTail.streak
+      - QuickTail.median
+      scope: For every integer C at least zero and n at least 4j with j=3C+1, the median takes more than Cn comparisons with probability at least (4j) to the power −j. This positive lower limit is uniform in n. Convergence to an exact limiting law is separate.
+      cost:
+        kind: upper
+        bound: 4n
+        unit: Expected comparisons on distinct keys for every rank under independent uniform pivot choices.
+        proof: *id064
+      related:
+      - QuickTail.child
+      - QuickTail.tail
+    Indexed binary clauses:
+      code: ImplicationIndex.solve
+      proof: &id065
+      - ImplicationIndex.entries
+      - ImplicationIndex.size
+      - ImplicationIndex.two
+      - ImplicationIndex.mem
+      - ImplicationIndex.paths
+      - ImplicationIndex.index
+      - ImplicationIndex.keys_eq
+      - ImplicationIndex.answer
+      - ImplicationIndex.linear
+      scope: Load both graph orientations from clauses with duplicates and stamp the reverse finishing order once. Return a satisfying assignment or a literal in the same component as its complement.
+      cost:
+        kind: upper
+        bound: 23n+13m
+        unit: Reserved indexed work for n variables and m clauses including clause and arc operations, both traversals, component keys, conflict checks and output.
+        proof: *id065
+      related:
+      - ImplicationIndex.load
+      - ImplicationIndex.keys
+      - ImplicationIndex.charge

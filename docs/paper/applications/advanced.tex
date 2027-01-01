@@ -587,3 +587,57 @@ $\log(\sum_j w_j)-\log w_i$ gives
 For $T>0$ and $N\ge2$, $M\le T$ and the rate
 $\sqrt{2\log N/T}$ gives regret at most $\sqrt{2T\log N}$.
 \src{Weights.envelope, Weights.step, Weights.regret, Weights.tuned}
+
+\subsection{Uniform selection has no fixed linear cutoff}
+With $N$ distinct keys, a uniform pivot and target rank $k$ (starting
+at zero), the surviving subproblem has size $N-1-i$ if the pivot
+rank $i$ is below $k$, size $i$ if above it and size zero on a hit.
+Adding these sizes over the pivot ranks gives at most $3N^2/4$ by
+completing the square in $k$. Induction on the remaining depth now
+bounds the expected comparison count by $4N$ for every rank.
+
+Fix an integer $C\ge0$, put $j=3C+1$, and take $N\ge4j$. In each of
+the first $j$ steps require the pivot to be among the smallest
+$m=\lfloor N/(2j)\rfloor$ remaining keys. The starting median rank
+$\lfloor N/2\rfloor$ is at least $jm$. Each step removes at most
+$m$ keys below the target, so all these steps are possible. Each
+uses at least $\lfloor N/2\rfloor$ comparisons. Their total exceeds
+$CN$, and each conditional probability is at least $m/N\ge1/(4j)$.
+Hence
+\[
+ \Pr(T_N>CN)\ge (4j)^{-j}.
+\]
+This finite lower bound gives a positive lower limit without invoking
+weak convergence. Both estimates use the same recursion on test
+functions of the comparison count.
+\src{QuickTail.law, QuickTail.shrink, QuickTail.expected,
+QuickTail.streak, QuickTail.median}
+
+\subsection{Exact integer alias tables}
+For $n$ entries of total integer weight $B>0$, multiply all weights
+by $n$ and fill $n$ columns of height $B$. Pair a light item of mass
+$a<B$ with a heavy one of mass $b\ge B$. A column holds $a$ units of
+the first label and $B-a$ of the second. Reinsert the remainder
+$b+a-B$ into the appropriate stack. The pending mass remains $B$
+times the pending count. Thus any unpaired final items have mass
+exactly $B$. The bound of $n-1$ pairings gives at most $6n-1$
+preparation events, counting input traversals, column emissions,
+array conversion and residual insertions. A uniform column and
+independent uniform threshold select label $i$ on exactly $n w_i$
+of the $nB$ pairs, with $w_i$ summed over repeated labels. There is
+one array lookup and one comparison after drawing the integers.
+\src{Alias.fill\_spec, Alias.exact\_mass, Alias.distribution, Alias.linear}
+
+\subsection{Indexing both implications}
+For $m$ binary clauses on $n$ variables, write the two implications
+of each clause into both adjacency indexes, preserving duplicates.
+Number the $2n$ vertices once in reverse finishing order. A second
+forest on the reverse graph assigns each vertex the first reachable
+key in that order. These keys coincide with the component ranks of
+the specification. Equality of complementary keys exhibits a
+contradiction. Otherwise choosing the later key in each pair
+satisfies every implication by monotonicity in the two orientations.
+Each forest takes exactly $4n+2m$ stack pops. Including the reserved
+input, index and output passes gives $23n+13m$ indexed events.
+\src{ImplicationIndex.size, ImplicationIndex.keys\_eq,
+ImplicationIndex.answer, ImplicationIndex.linear}
