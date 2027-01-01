@@ -71,3 +71,42 @@ subtree bounding boxes has a different pruning predicate.
 \src{\code{KDTree.distinct}, \code{KDTree.balanced},
 \code{KDTree.visit} and \code{KDTree.worst} in
 \code{AlgorithmAnalysis.Advanced.KDTree}.}
+
+\subsection{Paying for both recursive calls in selection}
+\label{sec:five-selection}
+A comparison budget for a pivot rule must cover the choice of the
+pivot as well as the partition it produces. Consider $n$ distinct
+keys. Use all pairwise comparisons up to size $60$. Above that size
+form $m=\lfloor n/5\rfloor$ disjoint groups of five. Each group uses
+ten comparisons to find its median. Recursively select the key of
+zero-based rank $\lfloor m/2\rfloor$ among these medians. Compare
+the other $n-1$ keys with it and recurse only on the side containing
+the requested rank, if necessary. The at most four ungrouped keys
+participate in the partition.
+
+\begin{proposition}
+On every nonempty input, each valid rank admits a run. Every run
+returns a key of the requested rank within $30n-3$ comparisons.
+\end{proposition}
+\begin{proof}
+At least $\lceil m/2\rceil$ group medians are at most the pivot,
+and at least as many are at least the pivot. Each such median
+certifies three keys on its side, counting equality. Disjointness
+therefore bounds either strict subproblem size $s$ by
+$n-3\lceil m/2\rceil$. Both recursive inputs are smaller than $n$.
+On the left, the target rank stays unchanged. On the right, subtract
+the left cardinality and one. This proves existence and correctness
+by induction.
+
+For $1\le n\le60$ the charge $\binom n2$ is at most $30n-3$.
+With two recursive calls, the inductive upper bound is
+\[
+ 10m+n-1+(30m-3)+(30s-3)
+ \le 30n-3 .
+\]
+Indeed $m+s\le n-m/2$ and $n\le5m+4$. When the pivot is the answer
+the last call is omitted, and $10m+n-1+30m-3\le30n-3$ directly.
+\end{proof}
+The constant belongs to this particular all-pairs implementation.
+\src{\code{Five.charge}, \code{Five.discard}, \code{Five.verified}
+and \code{Five.terminate} in \code{AlgorithmAnalysis.Advanced.Five}.}

@@ -20,3 +20,18 @@ example (w p : ℕ → ℕ) (xs : List ℕ) (c : ℕ) (fits : ∀ x ∈ xs, w x 
     let z := ProfitScaling.solve w p xs c 10
     9 * (Packing.pack w p c xs).value.gain ≤ 10 * Packing.total p z.value :=
   (ProfitScaling.approximation w p xs c 10 fits _ (Packing.pack_spec w p c xs).2).2.2.2
+
+-- Short executable instances of the same algorithms used in the bounds.
+example : (HeapBuild.descending 8 8).2 = 13 := by
+  rw [(HeapBuild.run 8 8 le_rfl).2.2]
+  simp only [Finset.sum_range_succ,Finset.sum_range_zero]
+  norm_num [HeapPaths.rise]
+
+example : Kasai.scan List.tail [0,0,0,0,0] 0 = ([4,3,2,1,0],4) := by decide
+
+example : FirstFit.pack 10 [2,3,4,5,6] = [[4,6],[2,3,5]] := by decide
+
+example (s : Finset ℕ) (k : ℕ) (hk : k < s.card) :
+    ∃ x c, Five.Ranked s k x ∧ c + 3 ≤ 30 * s.card := by
+  obtain ⟨x,c,r⟩ := Five.terminate s k hk
+  exact ⟨x,c,Five.verified r⟩

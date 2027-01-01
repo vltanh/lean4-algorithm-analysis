@@ -2607,3 +2607,111 @@ Advanced algorithms:
       related:
       - Paging.touch
       - Paging.cache
+  Sequence and packing bounds:
+    Kasai longest common prefixes:
+      code: Kasai.scan
+      proof: &id050
+      - Kasai.offset
+      - Kasai.interval
+      - Kasai.carry
+      - Kasai.amortized
+      - Kasai.linear
+      - Kasai.quadratic
+      scope: Predecessor access through the inverse suffix array, with the empty suffix as sentinel. Repeating one symbol gives a sum of n(n−1)/2 adjacent prefix lengths.
+      cost:
+        kind: upper
+        bound: 2n
+        unit: Character comparisons over all n suffixes, using offsets into indexed text.
+        proof: *id050
+      related:
+      - Kasai.lcp
+      - Kasai.tests
+    Weighted greedy set cover:
+      code: SetCover.potential
+      proof:
+      - SetCover.harmonic_gain
+      - SetCover.logarithmic
+      - SetCover.amortized
+      - SetCover.ratio
+      - SetCover.peel
+      - SetCover.tight
+      scope: Any comparison cover of maximum set size d gives an H_d bound. A single universal set and d singletons attain the harmonic ratio with adversarial ties.
+      cost: correctness
+      related:
+      - SetCover.family
+    First fit decreasing:
+      code: FirstFit.pack
+      proof:
+      - FirstFit.insert_ok
+      - FirstFit.feasible
+      - FirstFit.opens
+      - FirstFit.per_bin
+      - FirstFit.crowded
+      - FirstFit.dense
+      - FirstFit.approximation
+      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
+      cost: correctness
+      related:
+      - FirstFit.place
+      - FirstFit.price
+    Nuts and bolts:
+      code: NutsBolts.expected
+      proof: &id051
+      - NutsBolts.split
+      - NutsBolts.exists_matching
+      - NutsBolts.correct
+      - NutsBolts.ranks
+      - NutsBolts.identity
+      - NutsBolts.exact
+      - NutsBolts.harmonic_bound
+      - NutsBolts.logarithmic
+      scope: Cross comparisons with distinct hidden sizes. The rank bijection turns a uniformly chosen nut into a uniform split. Each three-way test is shared between the partition buckets.
+      cost:
+        kind: exact
+        bound: 4(n+1)H_n-7n
+        unit: Expected cross comparisons on n matched pairs.
+        proof: *id051
+      related:
+      - NutsBolts.nuts
+      - NutsBolts.bolts
+    Groups of five:
+      code: Five.work
+      proof: &id052
+      - Five.rank
+      - Five.group
+      - Five.groups
+      - Five.charge
+      - Five.discard
+      - Five.budget
+      - Five.lift_left
+      - Five.lift_right
+      - Five.verified
+      - Five.terminate
+      scope: Distinct keys, disjoint complete groups, all-pairs comparison in each group and on inputs of size at most 60. Every valid rank admits a run and every run is correct.
+      cost:
+        kind: upper
+        bound: 30n-3
+        unit: Worst-case comparisons for nonempty inputs in this implementation of median of medians.
+        proof: *id052
+      related:
+      - Five.left
+      - Five.right
+    FIFO relaxation on a positive DAG:
+      code: QueuePaths.relax
+      proof: &id053
+      - QueuePaths.dag
+      - QueuePaths.distinct
+      - QueuePaths.closed
+      - QueuePaths.size
+      - QueuePaths.rounds
+      - QueuePaths.quadratic
+      - QueuePaths.unique
+      scope: A descending chain repeatedly improves one hub and all its leaves. Each walk of the queue has the same count.
+      cost:
+        kind: exact
+        bound: r^2+3r+1
+        unit: Arc scans on 2r+2 vertices and 3r+1 positive arcs.
+        proof: *id053
+      related:
+      - QueuePaths.graph
+      - QueuePaths.initial

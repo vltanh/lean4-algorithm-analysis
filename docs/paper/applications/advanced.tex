@@ -366,3 +366,63 @@ between successive survival events is required.
 \end{proof}
 \src{Contraction.shrink, Contraction.safe, Contraction.degree\_sum,
 Contraction.edges, Contraction.karger, Contraction.initial}
+
+\subsection{Many outputs from few comparisons}
+The input to Kasai's scan provides indexed predecessor access in
+lexicographic suffix order, with the empty suffix as sentinel.
+Write $L(s)$ for the length of the longest common prefix of suffix
+$s$ and its predecessor. If the two start with the same letter,
+removing the letter preserves strict order and leaves two suffixes
+with at least $L(s)-1$ common letters. Every suffix between them has
+that same prefix. Thus $L(\operatorname{tail}(s))\ge L(s)-1$.
+Carrying $k$ certified letters into a scan costs at most $L(s)-k+1$
+new comparisons and passes $\max(0,L(s)-1)$ to the next suffix.
+Summation gives at most $2n$ comparisons. On a unary word the output
+sum is $n(n-1)/2$. This is a comparison count with direct indexing,
+independent of the cost of constructing the suffix array.
+\src{Kasai.interval, Kasai.carry, Kasai.amortized, Kasai.quadratic}
+
+\subsection{A sparse queue with quadratic scan cost}
+\begin{prop}
+For every $r\ge0$ there is a positive-weight directed acyclic graph
+with $2r+2$ vertices and $3r+1$ arcs on which FIFO label correction
+scans exactly $r^2+3r+1$ arcs.
+\end{prop}
+\begin{proof}
+Use vertices $v_r,\ldots,v_0$, a hub and $r$ leaves. From $v_i$ list
+the arc to the hub of weight $2i+1$ first, followed for $i>0$ by
+a unit arc to $v_{i-1}$. The hub has one unit arc to each leaf.
+Start at $v_r$. The source label is zero and $2r+3$ serves as the
+initial upper bound elsewhere.
+
+When $v_i$ is removed, any other pending vertices are leaves.
+Its label $r-i$ proposes $r+i+1$ at the hub, one less than the
+previous proposal for $i<r$. The old leaves leave the queue before
+the hub, so every hub scan improves and requeues every leaf.
+When $i>0$ these new leaves follow $v_{i-1}$. Induction gives
+$r+1$ hub scans of $r$ arcs each and one inspection of each of the
+$2r+1$ chain and hub-entry arcs. Leaves have no outgoing arcs.
+\end{proof}
+\src{QueuePaths.dag, QueuePaths.closed, QueuePaths.spread,
+QueuePaths.rounds, QueuePaths.quadratic, QueuePaths.unique}
+
+\subsection{Exact harmonic loss in set cover}
+Let $G$ be a comparison cover and $U$ the uncovered elements. Give
+an offer $S$ of weight $w_S$ the potential $w_SH_{|S\cap U|}$,
+where $H_0=0$. Suppose a greedy step pays $p$ per newly covered
+element and removes $b$ elements from the $a+b$ still uncovered in
+$S$. Then $p(a+b)\le w_S$ and
+\[
+  pb\le w_S(H_{a+b}-H_a).
+\]
+This follows by bounding the $b$ new harmonic summands below by
+$1/(a+b)$ when $b>0$. Summing over $G$ covers the whole payment.
+Telescoping proves the $H_d$ bound for sets of size at most $d$.
+It is attained under adverse ties. Offer the whole universe of $d$
+elements for one and its singletons at prices $1,1/2,\ldots,1/d$.
+At $j$ remaining elements the cheapest remaining singleton and the
+whole universe have the same price $1/j$ per uncovered element.
+Choosing that singleton each time costs $H_d$. In particular,
+$H_{2^k}\ge1+k/2$.
+\src{SetCover.harmonic\_gain, SetCover.ratio, SetCover.tight,
+SetCover.logarithmic}

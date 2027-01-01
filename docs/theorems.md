@@ -157,6 +157,33 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.DueDates.sufficient`](../AlgorithmAnalysis/Advanced/DueDates.lean#L49)
 * [`AlgorithmAnalysis.DueDates.optimal`](../AlgorithmAnalysis/Advanced/DueDates.lean#L68)
 
+## [`AlgorithmAnalysis.Advanced.FirstFit`](../AlgorithmAnalysis/Advanced/FirstFit.lean)
+
+* [`AlgorithmAnalysis.FirstFit.insert_ok`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L24)
+* [`AlgorithmAnalysis.FirstFit.feasible`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L47)
+* [`AlgorithmAnalysis.FirstFit.opens`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L56)
+* [`AlgorithmAnalysis.FirstFit.per_bin`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L70)
+* [`AlgorithmAnalysis.FirstFit.lower`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L85)
+* [`AlgorithmAnalysis.FirstFit.crowded`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L96)
+* [`AlgorithmAnalysis.FirstFit.dense`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L122)
+* [`AlgorithmAnalysis.FirstFit.bound`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L133)
+* [`AlgorithmAnalysis.FirstFit.approximation`](../AlgorithmAnalysis/Advanced/FirstFit.lean#L164)
+
+## [`AlgorithmAnalysis.Advanced.Five`](../AlgorithmAnalysis/Advanced/Five.lean)
+
+* [`AlgorithmAnalysis.Five.rank`](../AlgorithmAnalysis/Advanced/Five.lean#L18)
+* [`AlgorithmAnalysis.Five.partition`](../AlgorithmAnalysis/Advanced/Five.lean#L23)
+* [`AlgorithmAnalysis.Five.group`](../AlgorithmAnalysis/Advanced/Five.lean#L32)
+* [`AlgorithmAnalysis.Five.groups`](../AlgorithmAnalysis/Advanced/Five.lean#L43)
+* [`AlgorithmAnalysis.Five.charge`](../AlgorithmAnalysis/Advanced/Five.lean#L56)
+* [`AlgorithmAnalysis.Five.complement`](../AlgorithmAnalysis/Advanced/Five.lean#L75)
+* [`AlgorithmAnalysis.Five.discard`](../AlgorithmAnalysis/Advanced/Five.lean#L82)
+* [`AlgorithmAnalysis.Five.budget`](../AlgorithmAnalysis/Advanced/Five.lean#L127)
+* [`AlgorithmAnalysis.Five.lift_left`](../AlgorithmAnalysis/Advanced/Five.lean#L135)
+* [`AlgorithmAnalysis.Five.lift_right`](../AlgorithmAnalysis/Advanced/Five.lean#L142)
+* [`AlgorithmAnalysis.Five.verified`](../AlgorithmAnalysis/Advanced/Five.lean#L154)
+* [`AlgorithmAnalysis.Five.terminate`](../AlgorithmAnalysis/Advanced/Five.lean#L176)
+
 ## [`AlgorithmAnalysis.Advanced.FlowChoice`](../AlgorithmAnalysis/Advanced/FlowChoice.lean)
 
 * [`AlgorithmAnalysis.Diamond.augment`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L39)
@@ -277,6 +304,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Karatsuba.correct`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L57)
 * [`AlgorithmAnalysis.Karatsuba.count`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L76)
 
+## [`AlgorithmAnalysis.Advanced.Kasai`](../AlgorithmAnalysis/Advanced/Kasai.lean)
+
+* [`AlgorithmAnalysis.Kasai.offset`](../AlgorithmAnalysis/Advanced/Kasai.lean#L22)
+* [`AlgorithmAnalysis.Kasai.interval`](../AlgorithmAnalysis/Advanced/Kasai.lean#L45)
+* [`AlgorithmAnalysis.Kasai.carry`](../AlgorithmAnalysis/Advanced/Kasai.lean#L66)
+* [`AlgorithmAnalysis.Kasai.amortized`](../AlgorithmAnalysis/Advanced/Kasai.lean#L96)
+* [`AlgorithmAnalysis.Kasai.linear`](../AlgorithmAnalysis/Advanced/Kasai.lean#L107)
+* [`AlgorithmAnalysis.Kasai.unary`](../AlgorithmAnalysis/Advanced/Kasai.lean#L112)
+* [`AlgorithmAnalysis.Kasai.quadratic`](../AlgorithmAnalysis/Advanced/Kasai.lean#L157)
+
 ## [`AlgorithmAnalysis.Advanced.Layered`](../AlgorithmAnalysis/Advanced/Layered.lean)
 
 * [`AlgorithmAnalysis.HopLimit.scan_spec`](../AlgorithmAnalysis/Advanced/Layered.lean#L23)
@@ -308,6 +345,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Multiway.union_bound`](../AlgorithmAnalysis/Advanced/Multiway.lean#L58)
 * [`AlgorithmAnalysis.Multiway.ratio`](../AlgorithmAnalysis/Advanced/Multiway.lean#L77)
 
+## [`AlgorithmAnalysis.Advanced.NutsBolts`](../AlgorithmAnalysis/Advanced/NutsBolts.lean)
+
+* [`AlgorithmAnalysis.NutsBolts.split`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L39)
+* [`AlgorithmAnalysis.NutsBolts.sizes`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L64)
+* [`AlgorithmAnalysis.NutsBolts.combine`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L75)
+* [`AlgorithmAnalysis.NutsBolts.exists_matching`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L82)
+* [`AlgorithmAnalysis.NutsBolts.correct`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L95)
+* [`AlgorithmAnalysis.NutsBolts.rank_lt`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L112)
+* [`AlgorithmAnalysis.NutsBolts.ranks`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L121)
+* [`AlgorithmAnalysis.NutsBolts.identity`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L150)
+* [`AlgorithmAnalysis.NutsBolts.exact`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L184)
+* [`AlgorithmAnalysis.NutsBolts.tail_bound`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L191)
+* [`AlgorithmAnalysis.NutsBolts.harmonic_bound`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L204)
+* [`AlgorithmAnalysis.NutsBolts.logarithmic`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L224)
+
 ## [`AlgorithmAnalysis.Advanced.Paging`](../AlgorithmAnalysis/Advanced/Paging.lean)
 
 * [`AlgorithmAnalysis.Paging.tick`](../AlgorithmAnalysis/Advanced/Paging.lean#L30)
@@ -334,6 +386,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.DFACompare.follows`](../AlgorithmAnalysis/Advanced/Product.lean#L118)
 * [`AlgorithmAnalysis.DFACompare.exists_trace`](../AlgorithmAnalysis/Advanced/Product.lean#L126)
 * [`AlgorithmAnalysis.DFACompare.distinguish`](../AlgorithmAnalysis/Advanced/Product.lean#L136)
+
+## [`AlgorithmAnalysis.Advanced.QueuePaths`](../AlgorithmAnalysis/Advanced/QueuePaths.lean)
+
+* [`AlgorithmAnalysis.QueuePaths.dag`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L38)
+* [`AlgorithmAnalysis.QueuePaths.fan_size`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L59)
+* [`AlgorithmAnalysis.QueuePaths.size`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L62)
+* [`AlgorithmAnalysis.QueuePaths.drain`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L93)
+* [`AlgorithmAnalysis.QueuePaths.spread`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L102)
+* [`AlgorithmAnalysis.QueuePaths.rounds`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L141)
+* [`AlgorithmAnalysis.QueuePaths.quadratic`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L194)
+* [`AlgorithmAnalysis.QueuePaths.unique`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L210)
+* [`AlgorithmAnalysis.QueuePaths.fan_mem`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L221)
+* [`AlgorithmAnalysis.QueuePaths.spine_mem`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L236)
+* [`AlgorithmAnalysis.QueuePaths.distinct`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L251)
+* [`AlgorithmAnalysis.QueuePaths.closed`](../AlgorithmAnalysis/Advanced/QueuePaths.lean#L263)
 
 ## [`AlgorithmAnalysis.Advanced.QuickMean`](../AlgorithmAnalysis/Advanced/QuickMean.lean)
 
@@ -365,6 +432,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.ListSchedule.jobs`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L49)
 * [`AlgorithmAnalysis.ListSchedule.guarantee`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L55)
 * [`AlgorithmAnalysis.ListSchedule.ratio`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L78)
+
+## [`AlgorithmAnalysis.Advanced.SetCover`](../AlgorithmAnalysis/Advanced/SetCover.lean)
+
+* [`AlgorithmAnalysis.SetCover.harmonic_gain`](../AlgorithmAnalysis/Advanced/SetCover.lean#L13)
+* [`AlgorithmAnalysis.SetCover.mono`](../AlgorithmAnalysis/Advanced/SetCover.lean#L25)
+* [`AlgorithmAnalysis.SetCover.logarithmic`](../AlgorithmAnalysis/Advanced/SetCover.lean#L28)
+* [`AlgorithmAnalysis.SetCover.drop`](../AlgorithmAnalysis/Advanced/SetCover.lean#L58)
+* [`AlgorithmAnalysis.SetCover.amortized`](../AlgorithmAnalysis/Advanced/SetCover.lean#L64)
+* [`AlgorithmAnalysis.SetCover.ratio`](../AlgorithmAnalysis/Advanced/SetCover.lean#L91)
+* [`AlgorithmAnalysis.SetCover.peel`](../AlgorithmAnalysis/Advanced/SetCover.lean#L107)
+* [`AlgorithmAnalysis.SetCover.tight`](../AlgorithmAnalysis/Advanced/SetCover.lean#L135)
 
 ## [`AlgorithmAnalysis.Advanced.Strassen`](../AlgorithmAnalysis/Advanced/Strassen.lean)
 

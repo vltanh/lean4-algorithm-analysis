@@ -8,8 +8,11 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **50 proved, 7 partial, 73 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **56 proved, 7 partial, 67 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
+* [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
+* [Kasai’s scan](AlgorithmAnalysis/Advanced/Kasai.lean) uses at most $2n$ character comparisons even when the output entries sum to $n(n-1)/2$.
+* [Exact nearest-neighbor search](AlgorithmAnalysis/Advanced/KDTree.lean) can visit every node of a perfect planar tree with distinct point coordinates under split-plane pruning.
 * A $k+1$ state NFA can require [exactly $2^k$ DFA states](AlgorithmAnalysis/Advanced/Determinization.lean). A single suffix distinguishes any two different histories.
 * The same [four-vertex network](AlgorithmAnalysis/Advanced/FlowChoice.lean) admits both two and $2U$ successful augmentations. Both counts are optimal at their respective extremes.
 * [Freivalds verification](AlgorithmAnalysis/Advanced/Freivalds.lean) works over arbitrary rings. Exactly $3rn^2$ scalar products suffice for false acceptance probability at most $2^{-r}$.
@@ -151,6 +154,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Approximation and verification](docs/algorithms.md#approximation-and-verification)** · [Polynomial identity testing](AlgorithmAnalysis/Advanced/Identity.lean#L18), [Value scaled knapsack](AlgorithmAnalysis/Advanced/ScaledPacking.lean#L103)
   * **[Terminal separation](docs/algorithms.md#terminal-separation)** · [Minimum isolating cuts](AlgorithmAnalysis/Advanced/Isolation.lean#L157), [Multiway cut partition](AlgorithmAnalysis/Advanced/Multiway.lean#L44)
   * **[Sampling and contraction](docs/algorithms.md#sampling-and-contraction)** · [Uniform reservoir](AlgorithmAnalysis/Advanced/Reservoir.lean#L16), [Random contraction](AlgorithmAnalysis/Advanced/Contraction.lean#L93), [Boruvka edge scans](AlgorithmAnalysis/Advanced/Boruvka.lean#L62), [Nearest neighbor by split planes](AlgorithmAnalysis/Advanced/KDTree.lean#L117), [LRU and optimal paging](AlgorithmAnalysis/Advanced/Paging.lean#L22)
+  * **[Sequence and packing bounds](docs/algorithms.md#sequence-and-packing-bounds)** · [Kasai longest common prefixes](AlgorithmAnalysis/Advanced/Kasai.lean#L87), [Weighted greedy set cover](AlgorithmAnalysis/Advanced/SetCover.lean#L47), [First fit decreasing](AlgorithmAnalysis/Advanced/FirstFit.lean#L18), [Nuts and bolts](AlgorithmAnalysis/Advanced/NutsBolts.lean#L144), [Groups of five](AlgorithmAnalysis/Advanced/Five.lean#L112), [FIFO relaxation on a positive DAG](AlgorithmAnalysis/Advanced/QueuePaths.lean#L79)
 
 ## Using the library
 
