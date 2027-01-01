@@ -1,4 +1,7 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Common substring problem (suffix-array approach):
+    url: https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html
+    entries: [Longest common substring]
   Paths and scheduling (section 4.4):
     url: https://algs4.cs.princeton.edu/44sp/
     entries: [Critical path method, Project makespan, DAG longest paths, Bellman–Ford]
@@ -60,6 +63,9 @@ Morin, Open Data Structures:
     url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
     entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal]
 Erickson, Algorithms:
+  Palindrome exercises (chapter 3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf#page=32
+    entries: [Longest palindromic subsequence, Shortest palindromic supersequence]
   Dynamic programming (chapter 3):
     url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
     entries: [Word segmentation, Longest increasing subsequence length, Levenshtein edit distance]
@@ -77,3 +83,7 @@ Goodrich and Tamassia, Stacks (lecture notes):
   Computing spans:
     url: https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5
     entries: [Stock spans]
+CSES, Problem Set:
+  Removal Game:
+    url: https://cses.fi/problemset/task/1097/
+    entries: [Removal game]

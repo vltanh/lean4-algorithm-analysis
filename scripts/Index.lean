@@ -163,11 +163,15 @@ import all AlgorithmAnalysis.DataStructures.SegmentTree
 import all AlgorithmAnalysis.DataStructures.Traversal
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
+import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
 import all AlgorithmAnalysis.DynamicProgramming.Grid
+import all AlgorithmAnalysis.DynamicProgramming.Intervals
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
+import all AlgorithmAnalysis.DynamicProgramming.Palindrome
 import all AlgorithmAnalysis.DynamicProgramming.Pascal
+import all AlgorithmAnalysis.DynamicProgramming.Removal
 import all AlgorithmAnalysis.DynamicProgramming.Rooms
 import all AlgorithmAnalysis.DynamicProgramming.Scheduling
 import all AlgorithmAnalysis.Graphs

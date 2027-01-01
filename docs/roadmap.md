@@ -7,6 +7,7 @@
 Choose a chapter to open a reading. The algorithm links open Lean definitions. These are topic matches. See the [catalog](algorithms.md) for the variant, hypotheses and proof, especially when the implementation differs from the book.
 
 * **Sedgewick and Wayne, Algorithms (4th ed.)**
+  * [Common substring problem (suffix-array approach)](https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html) · [Longest common substring](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L94)
   * [Paths and scheduling (section 4.4)](https://algs4.cs.princeton.edu/44sp/) · [Critical path method](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L156), [Project makespan](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L188), [DAG longest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L118), [Bellman–Ford](../AlgorithmAnalysis/Graphs/Paths/Certificates.lean#L110)
   * [Tries (section 5.2)](https://algs4.cs.princeton.edu/52trie/) · [Trie lookup](../AlgorithmAnalysis/DataStructures/Trie.lean#L52), [Trie insertion](../AlgorithmAnalysis/DataStructures/Trie.lean#L79), [Trie erasure](../AlgorithmAnalysis/DataStructures/Trie.lean#L80), [Longest stored prefix](../AlgorithmAnalysis/DataStructures/Trie.lean#L119)
   * [Substring search (section 5.3)](https://algs4.cs.princeton.edu/53substring/) · [Naive substring search](../AlgorithmAnalysis/Sequences/Substring.lean#L157), [Bad-character table](../AlgorithmAnalysis/Sequences/Substring.lean#L219), [Boyer–Moore with bad-character shifts](../AlgorithmAnalysis/Sequences/Substring.lean#L246), [Knuth–Morris–Pratt (KMP)](../AlgorithmAnalysis/Sequences/Pattern.lean#L59), [Rabin–Karp with verification](../AlgorithmAnalysis/Advanced/Convolution.lean#L82)
@@ -34,6 +35,7 @@ Choose a chapter to open a reading. The algorithm links open Lean definitions. T
   * [Binary trees (chapter 6)](https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html) · [Lookup](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L102), [Insertion](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L108), [Deletion](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L116), [Median rebuilding](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L42), [Preorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L60), [Inorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L61), [Postorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L62), [Level-order traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L160)
 
 * **Erickson, Algorithms**
+  * [Palindrome exercises (chapter 3)](https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf#page=32) · [Longest palindromic subsequence](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L226), [Shortest palindromic supersequence](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L227)
   * [Dynamic programming (chapter 3)](https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf) · [Word segmentation](../AlgorithmAnalysis/Advanced/Breaks.lean#L73), [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33), [Levenshtein edit distance](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L161)
 
 * **Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.)**
@@ -43,6 +45,9 @@ Choose a chapter to open a reading. The algorithm links open Lean definitions. T
 
 * **Goodrich and Tamassia, Stacks (lecture notes)**
   * [Computing spans](https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5) · [Stock spans](../AlgorithmAnalysis/Sequences/Neighbors.lean#L125)
+
+* **CSES, Problem Set**
+  * [Removal Game](https://cses.fi/problemset/task/1097/) · [Removal game](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L57)
 
 ## Questions
 

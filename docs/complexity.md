@@ -42,6 +42,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Sliding windows](#sliding-windows)
   * [Maximum subarray](#maximum-subarray)
   * [Subsequences and alignments](#subsequences-and-alignments)
+  * [Palindromes](#palindromes)
   * [Pattern matching](#pattern-matching)
   * [Suffix indexes](#suffix-indexes)
   * [Run length coding](#run-length-coding)
@@ -72,6 +73,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Covering and clustering](#covering-and-clustering)
   * [Monotone matrix search](#monotone-matrix-search)
   * [Linear optimization and separation](#linear-optimization-and-separation)
+  * [Optimal play](#optimal-play)
   * [Backtracking](#backtracking)
 * **[Arithmetic and transforms](#arithmetic-and-transforms)**
   * [Fibonacci numbers](#fibonacci-numbers)
@@ -514,10 +516,20 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | --- | --- | --- | --- | --- |
 | [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33) | Sharp maximum | $\sum_{j=1}^{k}L(j)+(n-k)L(k+1)$ | Tail probes with optimum length $k$. Repeating the last key of a strictly increasing prefix attains the bound. | [`Subsequence.lis_fixed`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L424)<br>[`Subsequence.repeat_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L503) |
 | [Longest common subsequence (LCS)](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L103) | Exact | $mn$ | Interior cells for sequences of lengths $m,n$. | [`Grid.lcs_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L117) |
+| [Longest common substring](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L94)<br>[`CommonSubstring.rule`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L87) | Exact | $nm$ | Cell combinations for input lengths $n,m$. | [`CommonSubstring.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L97) |
 | [Shortest common supersequence (SCS)](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L309) | Exact | $mn$ | Interior cells for sequences of lengths $m,n$. | [`Grid.scs_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L380) |
 | [Levenshtein edit distance](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L161) | Exact | $mn$ | Interior cells for sequences of lengths $m,n$. | [`Grid.edit_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L196) |
 | [Hirschberg LCS reconstruction](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L165)<br>[`Hirschberg.divide`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L103)<br>[`Hirschberg.rule`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L34)<br>[`Hirschberg.best`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L84) | Upper bound | $4mn$ | Interior cell evaluations and crossing comparisons on strings of lengths m and n. | [`Hirschberg.reconstruct`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L244) |
 | [Four Russians for LCS](../AlgorithmAnalysis/Advanced/Strip.lean#L154)<br>[`Strip.tile`](../AlgorithmAnalysis/Advanced/Strip.lean#L51)<br>[`Strip.make`](../AlgorithmAnalysis/Advanced/Strip.lean#L231)<br>[`Strip.consult`](../AlgorithmAnalysis/Advanced/Strip.lean#L241)<br>[`Strip.pack`](../AlgorithmAnalysis/Advanced/Strip.lean#L174)<br>[`Strip.blocks`](../AlgorithmAnalysis/Advanced/Strip.lean#L122) | Upper bound | $3n^2/t$ | Table construction cell updates plus lookups. Exactly ceil(m/t) times the second length lookups for first length m. Uses indexed packed words for states and a fixed alphabet. Packing the initial strings and reading the final differences take linear work. | [`Strip.tile_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L58)<br>[`Strip.pass_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L95)<br>[`Strip.blocks_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L130)<br>[`Strip.inverse`](../AlgorithmAnalysis/Advanced/Strip.lean#L199)<br>[`Strip.bounded`](../AlgorithmAnalysis/Advanced/Strip.lean#L188)<br>[`Strip.table_ok`](../AlgorithmAnalysis/Advanced/Strip.lean#L243)<br>[`Strip.build`](../AlgorithmAnalysis/Advanced/Strip.lean#L260)<br>[`Strip.exact`](../AlgorithmAnalysis/Advanced/Strip.lean#L157)<br>[`Strip.fast`](../AlgorithmAnalysis/Advanced/Strip.lean#L282) |
+
+### Palindromes
+
+[Specifications and assumptions](algorithms.md#palindromes)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Longest palindromic subsequence](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L226)<br>[`Palindrome.solve`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L224) | Exact | $\binom n2$ | Interval combinations. Expanding a witness is separate. | [`Palindrome.longest_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L233) |
+| [Shortest palindromic supersequence](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L227)<br>[`Palindrome.solve`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L224) | Exact | $\binom n2$ | Interval combinations. Expanding a witness is separate. | [`Palindrome.shortest_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L240) |
 
 ### Pattern matching
 
@@ -835,6 +847,14 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Primal and dual linear programming certificates](../AlgorithmAnalysis/Advanced/Duality.lean#L40) | Exact | $2mn+m+n$ | Scalar multiplications for a dense matrix with m rows and n columns. | [`LinearCertificate.weak`](../AlgorithmAnalysis/Advanced/Duality.lean#L24)<br>[`LinearCertificate.optimal`](../AlgorithmAnalysis/Advanced/Duality.lean#L56)<br>[`LinearCertificate.exact_cost`](../AlgorithmAnalysis/Advanced/Duality.lean#L50) |
 | [Central cut ellipsoids](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L193)<br>[`Ellipsoid.ball`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L46)<br>[`Ellipsoid.region`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L44)<br>[`Ellipsoid.update`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L110)<br>[`Ellipsoid.factor`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L71)<br>[`Ellipsoid.limit`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L222)<br>[`Ellipsoid.budget`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L248) | Upper bound | $1+\lfloor 2n(n+1)\log(R/r)\rfloor$ | Separation queries. The logarithm is natural. Coordinate changes, rational rounding and oracle internals are outside this iteration count. | [`Ellipsoid.enclosure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L173)<br>[`Ellipsoid.determinant`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L113)<br>[`Ellipsoid.contraction`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L117)<br>[`Ellipsoid.log_bound`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L82)<br>[`Ellipsoid.trace`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L200)<br>[`Ellipsoid.iterations`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L224)<br>[`Ellipsoid.failure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L237)<br>[`Ellipsoid.feasible`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L250) |
 
+### Optimal play
+
+[Specifications and assumptions](algorithms.md#optimal-play)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Removal game](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L57)<br>[`Removal.Guarantees`](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L16) | Exact | $\binom n2$ | Interval combinations with all entries taken. | [`Removal.score_spec`](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L59) |
+
 ### Backtracking
 
 [Specifications and assumptions](algorithms.md#backtracking) · [Questions and readings](roadmap.md#backtracking)
@@ -991,6 +1011,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Tables with earlier entries](../AlgorithmAnalysis/Core/History.lean#L17) | Exact | $\sum_{i=0}^{n-1} c_i$ | Charge when entry $i$ costs $c_i$ given the invariant for earlier entries. | [`Measured.fill_exact`](../AlgorithmAnalysis/Core/History.lean#L59) |
 | [Topological table](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L37) | Exact | $n+M$ | Vertex visits and predecessor reads. Charge the local combination rule separately. | [`Topological.evaluate_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L41) |
 | [Minimum feasible candidate](../AlgorithmAnalysis/Core/Minimize.lean#L25) | Exact | $n$ | Trials over $n$ alternatives, including failures. | [`Minimize.run_spec`](../AlgorithmAnalysis/Core/Minimize.lean#L93) |
+| [Interval dynamic programming](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L38)<br>[`Intervals.table`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L33) | Exact | $\binom n2$ | Combination calls, excluding empty and singleton initialization. | [`Intervals.Local.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L88) |
 | [Suffix grid](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L34) | Exact | $mn$ | Interior cells for input lengths $m,n$, given a local recurrence. | [`Grid.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L91) |
 | [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L26) | Upper bound | $L(n+1),\ cL(n+1)$ | Oracle calls and internal work for a monotone decision with per-call budget $c$. | [`Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L60) |
 

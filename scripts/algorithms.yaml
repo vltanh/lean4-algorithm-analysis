@@ -2296,6 +2296,16 @@ Sequences and strings:
         proof: Grid.lcs_spec
         highlight: LCS
         order: mn
+    Longest common substring:
+      code: CommonSubstring.solve
+      related: [CommonSubstring.rule]
+      proof: CommonSubstring.solve_spec
+      scope: Return a longest contiguous block shared by both inputs. Each suffix pair stores its common prefix and best block with cached lengths.
+      cost:
+        kind: exact
+        bound: 'nm'
+        unit: Cell combinations for input lengths $n,m$.
+        proof: CommonSubstring.solve_spec
     Shortest common supersequence (SCS):
       code: Grid.scs
       proof: [Grid.scs_spec, Grid.scs_lcs]
@@ -2364,6 +2374,27 @@ Sequences and strings:
       - Strip.pack
       - Strip.blocks
       target: 23
+  Palindromes:
+    Longest palindromic subsequence:
+      code: Palindrome.longestSubsequence
+      related: [Palindrome.solve]
+      proof: [Palindrome.longest_spec, Palindrome.edit_counts]
+      scope: Delete as few symbols as possible to obtain a palindrome. Return a longest witness, including the empty word on empty input.
+      cost:
+        kind: exact
+        bound: '\binom n2'
+        unit: Interval combinations. Expanding a witness is separate.
+        proof: Palindrome.longest_spec
+    Shortest palindromic supersequence:
+      code: Palindrome.shortestSupersequence
+      related: [Palindrome.solve]
+      proof: [Palindrome.shortest_spec, Palindrome.edit_counts]
+      scope: Insert as few symbols as possible to obtain a palindrome. A shared table computes both witnesses and the common edit count.
+      cost:
+        kind: exact
+        bound: '\binom n2'
+        unit: Interval combinations. Expanding a witness is separate.
+        proof: Palindrome.shortest_spec
   Pattern matching:
     Naive substring search:
       code: Substring.naive
@@ -4095,6 +4126,17 @@ Optimization and constraint solving:
       - Ellipsoid.limit
       - Ellipsoid.budget
       target: 103
+  Optimal play:
+    Removal game:
+      code: Removal.score
+      related: [Removal.Guarantees]
+      proof: Removal.score_spec
+      scope: Take the first or last remaining entry on each turn. The result is the largest total the first player can guarantee, including on signed inputs.
+      cost:
+        kind: exact
+        bound: '\binom n2'
+        unit: Interval combinations with all entries taken.
+        proof: Removal.score_spec
   Backtracking:
     Permutation search:
       code: Permute.Rule.solve
@@ -4869,6 +4911,16 @@ Reusable analysis:
         bound: n
         unit: Trials over $n$ alternatives, including failures.
         proof: Minimize.run_spec
+    Interval dynamic programming:
+      code: Intervals.solve
+      related: [Intervals.table]
+      proof: [Intervals.Local.solve_spec, Intervals.Local.table_spec]
+      scope: Combine the intervals obtained by dropping either or both endpoints. A local invariant supplies the specification on all intervals.
+      cost:
+        kind: exact
+        bound: '\binom n2'
+        unit: Combination calls, excluding empty and singleton initialization.
+        proof: Intervals.Local.solve_spec
     Suffix grid:
       code: Grid.solve
       proof: Grid.solve_spec

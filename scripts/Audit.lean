@@ -163,11 +163,15 @@ import all AlgorithmAnalysis.DataStructures.SegmentTree
 import all AlgorithmAnalysis.DataStructures.Traversal
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
+import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
 import all AlgorithmAnalysis.DynamicProgramming.Grid
+import all AlgorithmAnalysis.DynamicProgramming.Intervals
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
+import all AlgorithmAnalysis.DynamicProgramming.Palindrome
 import all AlgorithmAnalysis.DynamicProgramming.Pascal
+import all AlgorithmAnalysis.DynamicProgramming.Removal
 import all AlgorithmAnalysis.DynamicProgramming.Rooms
 import all AlgorithmAnalysis.DynamicProgramming.Scheduling
 import all AlgorithmAnalysis.Graphs
@@ -673,6 +677,13 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Topological.count_spec
 #print axioms AlgorithmAnalysis.Topological.criticalPath_spec
 #print axioms AlgorithmAnalysis.Topological.makespan_spec
+
+#print axioms AlgorithmAnalysis.CommonSubstring.solve_spec
+#print axioms AlgorithmAnalysis.Intervals.Local.solve_spec
+#print axioms AlgorithmAnalysis.Palindrome.longest_spec
+#print axioms AlgorithmAnalysis.Palindrome.shortest_spec
+#print axioms AlgorithmAnalysis.Palindrome.edit_counts
+#print axioms AlgorithmAnalysis.Removal.score_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

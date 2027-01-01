@@ -2432,6 +2432,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107)
 * [`AlgorithmAnalysis.Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144)
 
+## [`AlgorithmAnalysis.DynamicProgramming.CommonSubstring`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean)
+
+* [`AlgorithmAnalysis.CommonSubstring.Block.exactLength`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L19)
+* [`AlgorithmAnalysis.CommonSubstring.Best.merge`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L33)
+* [`AlgorithmAnalysis.CommonSubstring.Best.congr`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L48)
+* [`AlgorithmAnalysis.CommonSubstring.prefix_step`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L54)
+* [`AlgorithmAnalysis.CommonSubstring.common_cases`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L72)
+* [`AlgorithmAnalysis.CommonSubstring.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L97)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Cutting`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean)
 
 * [`AlgorithmAnalysis.Cutting.cell_spec`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L104)
@@ -2466,6 +2475,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Grid.Align.of_sublist`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L418)
 * [`AlgorithmAnalysis.Grid.edit_sublist_iff`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L429)
 * [`AlgorithmAnalysis.Grid.edit_lcs`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L444)
+
+## [`AlgorithmAnalysis.DynamicProgramming.Intervals`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean)
+
+* [`AlgorithmAnalysis.Intervals.Local.empty`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L47)
+* [`AlgorithmAnalysis.Intervals.Local.single`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L48)
+* [`AlgorithmAnalysis.Intervals.Local.combine`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L49)
+* [`AlgorithmAnalysis.Intervals.Line.answer`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L54)
+* [`AlgorithmAnalysis.Intervals.Local.extend_spec`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L62)
+* [`AlgorithmAnalysis.Intervals.Local.table_spec`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L78)
+* [`AlgorithmAnalysis.Intervals.Local.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean#L88)
 
 ## [`AlgorithmAnalysis.DynamicProgramming.MatrixChain`](../AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean)
 
@@ -2506,6 +2525,29 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Packing.balance_spec`](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L245)
 * [`AlgorithmAnalysis.Packing.partition_iff_balance`](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L270)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Palindrome`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean)
+
+* [`AlgorithmAnalysis.Palindrome.emit_eq`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L31)
+* [`AlgorithmAnalysis.Palindrome.text_pair`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L39)
+* [`AlgorithmAnalysis.Palindrome.palindrome`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L44)
+* [`AlgorithmAnalysis.Palindrome.Fits.sub`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L57)
+* [`AlgorithmAnalysis.Palindrome.Fits.sup`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L58)
+* [`AlgorithmAnalysis.Palindrome.Fits.deleted`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L59)
+* [`AlgorithmAnalysis.Palindrome.Fits.inserted`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L60)
+* [`AlgorithmAnalysis.Palindrome.Optimal.toFits`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L62)
+* [`AlgorithmAnalysis.Palindrome.Optimal.longest`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L63)
+* [`AlgorithmAnalysis.Palindrome.Optimal.shortest`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L64)
+* [`AlgorithmAnalysis.Palindrome.Fits.choose`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L83)
+* [`AlgorithmAnalysis.Palindrome.Fits.prepend`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L86)
+* [`AlgorithmAnalysis.Palindrome.Fits.append`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L93)
+* [`AlgorithmAnalysis.Palindrome.Fits.both`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L100)
+* [`AlgorithmAnalysis.Palindrome.chosen_cost`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L111)
+* [`AlgorithmAnalysis.Palindrome.rule_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L204)
+* [`AlgorithmAnalysis.Palindrome.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L229)
+* [`AlgorithmAnalysis.Palindrome.longest_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L233)
+* [`AlgorithmAnalysis.Palindrome.shortest_spec`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L240)
+* [`AlgorithmAnalysis.Palindrome.edit_counts`](../AlgorithmAnalysis/DynamicProgramming/Palindrome.lean#L247)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Pascal`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean)
 
 * [`AlgorithmAnalysis.Pascal.advance_spec`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L27)
@@ -2515,6 +2557,11 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Pascal.grid_spec`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L77)
 * [`AlgorithmAnalysis.Pascal.single_spec`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L94)
 * [`AlgorithmAnalysis.Pascal.savings`](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L104)
+
+## [`AlgorithmAnalysis.DynamicProgramming.Removal`](../AlgorithmAnalysis/DynamicProgramming/Removal.lean)
+
+* [`AlgorithmAnalysis.Removal.rule_spec`](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L39)
+* [`AlgorithmAnalysis.Removal.score_spec`](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L59)
 
 ## [`AlgorithmAnalysis.DynamicProgramming.Rooms`](../AlgorithmAnalysis/DynamicProgramming/Rooms.lean)
 
