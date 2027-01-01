@@ -1886,3 +1886,439 @@ Reusable analysis:
         bound: C(n+1),\ (n-1)a
         unit: Candidates in $n+1$ rounds and propagation steps for the specified coordinate.
         proof: [Profile.Network.peak_cost, Profile.Network.run_cost]
+
+Advanced algorithms:
+  Automata and reductions:
+    Binary suffix determinization:
+      code: LastBit.guess
+      proof: &id001
+      - LastBit.equivalent
+      - LastBit.sharp
+      scope: Testing the kth symbol from the right uses k+1 NFA states. Every equivalent DFA needs the displayed number of states, and the shift register attains it.
+      cost:
+        kind: minimum
+        bound: 2^k
+        unit: Deterministic states for k positive.
+        proof: *id001
+      related:
+      - LastBit.shift
+    DFA equivalence:
+      code: DFACompare.edges
+      proof: &id002
+      - DFACompare.short
+      - DFACompare.distinguish
+      scope: BFS labels characterize inequivalence and the proof supplies a distinguishing word shorter than the state product. The witness is existential.
+      cost:
+        kind: upper
+        bound: pq
+        unit: Product states for automata of sizes p and q.
+        proof: *id002
+    One tape simulation:
+      code: Tape.run
+      proof: &id003
+      - Tape.budget
+      - Tape.tight
+      scope: A deterministic transition reads and writes the current cell, then moves one cell or stays put. Moving right at every step attains the bound.
+      cost:
+        kind: sharp
+        bound: t+1
+        unit: Distinct visited cells in t transitions, including the initial head.
+        proof: *id003
+    Independent set from three literals:
+      code: Clauses.edge
+      proof: &id004
+      - Clauses.reduction
+      - Clauses.size
+      scope: One vertex per literal occurrence. The formula is satisfiable exactly when the graph admits m pairwise independent vertices.
+      cost:
+        kind: upper
+        bound: 3m+9\binom{m}{2}
+        unit: Edges for m clauses including the clause triangles.
+        proof: *id004
+    Vertex cover to subset sum:
+      code: CoverSum.pack
+      proof: &id005
+      - CoverSum.reduction
+      - CoverSum.subset
+      - CoverSum.output
+      scope: Nonnegative base digits count endpoints, slack and padding. The bound includes the target and leading zeros.
+      cost:
+        kind: exact
+        bound: (n+k+m+1)(m+1)
+        unit: Digits for n vertices, m edges and budget k.
+        proof: *id005
+      related:
+      - CoverSum.digits
+      - CoverSum.vertex
+    Three color clause gadget:
+      code: Clauses.gate
+      proof:
+      - Clauses.gate_iff
+      - Clauses.clause
+      - Clauses.color_reduction
+      scope: Two triangle gadgets per clause. Correctness uses normalized base and variable colors. The explicit output graph size remains open.
+      cost: correctness
+      related:
+      - Clauses.colorable
+    Three peg Hanoi:
+      code: Hanoi.potential
+      proof: &id006
+      - Hanoi.transfer
+      - Hanoi.optimal
+      scope: Arbitrary legal transfers between distinct full stacks. A potential proves the lower bound even if a large disk moves repeatedly.
+      cost:
+        kind: minimum
+        bound: 2^n-1
+        unit: Single disk moves for n disks.
+        proof: *id006
+  Decomposition and tables:
+    Karatsuba multiplication:
+      code: Karatsuba.mul
+      proof: &id007
+      - Karatsuba.halves
+      - Karatsuba.correct
+      - Karatsuba.count
+      scope: Difference form on naturals of at most $2^k$ bits. Total internal half-width is $3^k-2^k$. Bit-level implementation costs remain separate.
+      cost:
+        kind: exact
+        bound: 3^k
+        unit: Base products at recursion depth k.
+        proof: *id007
+    Recursive Fibonacci:
+      code: FibTable.naive
+      proof: &id008
+      - FibTable.naive_exact
+      scope: Both recursive calls are charged, including leaves.
+      cost:
+        kind: exact
+        bound: 2F_{n+1}-1
+        unit: Function invocations.
+        proof: *id008
+    Two entry Fibonacci table:
+      code: FibTable.tabulate
+      proof: &id009
+      - FibTable.tabulate_exact
+      scope: Compute the same number by keeping only two consecutive entries.
+      cost:
+        kind: exact
+        bound: \max(0,n-1)
+        unit: Integer additions.
+        proof: *id009
+    Word segmentation:
+      code: Breaks.dictionary
+      proof: &id010
+      - Breaks.cuts
+      - Breaks.segment
+      scope: One dictionary lookup per candidate interval. Failure means no valid partition exists.
+      cost:
+        kind: exact
+        bound: n(n+1)/2
+        unit: Dictionary calls on a string of length n.
+        proof: *id010
+      related:
+      - Breaks.table
+    Tree independent set:
+      code: TreePacking.solve
+      proof: &id011
+      - TreePacking.solve_exact
+      scope: Binary trees with signed weights. Both parent states have attainable optimal scores.
+      cost:
+        kind: exact
+        bound: n
+        unit: Score comparisons at n nonempty nodes.
+        proof: *id011
+    Line breaking:
+      code: Breaks.table
+      proof: &id012
+      - Breaks.cell_spec
+      - Breaks.exact
+      scope: One score and preceding break per reachable prefix. Arbitrary signed interval penalties and forbidden lines are allowed.
+      cost:
+        kind: exact
+        bound: n(n+1)/2
+        unit: Interval trials for n words.
+        proof: *id012
+    Radix two FFT:
+      code: RadixTwo.fft
+      proof: &id013
+      - RadixTwo.parity
+      - RadixTwo.correct
+      - RadixTwo.cost
+      scope: Evaluate at a grid with the stated square and opposite identities. Both outputs share a single butterfly.
+      cost:
+        kind: exact
+        bound: k2^k/2
+        unit: Butterflies for $2^k$ coefficients.
+        proof: *id013
+    Strassen multiplication:
+      code: Strassen.tower
+      proof: &id014
+      - Strassen.lift_exact
+      - Strassen.exact_count
+      scope: Recursively nest two-by-two block matrices over any ring.
+      cost:
+        kind: exact
+        bound: 7^k
+        unit: Scalar products at side length $2^k$.
+        proof: *id014
+      related:
+      - Strassen.step
+    Discrete Frechet distance:
+      code: Frechet.solve
+      proof: &id015
+      - Frechet.exact
+      scope: A threshold is met precisely when a monotone coupling exists. Arbitrary natural dissimilarities are allowed.
+      cost:
+        kind: exact
+        bound: mn
+        unit: Grid cells for two sequences of lengths m and n.
+        proof: *id015
+  Amortization and sharing:
+    Doubling arrays:
+      code: Doubling.run
+      proof: &id016
+      - Doubling.invariant
+      - Doubling.strict
+      - Doubling.full
+      - Doubling.spike
+      scope: Capacity starts at one. Copy count equals current capacity minus one. A full buffer incurs a linear spike.
+      cost:
+        kind: sharp
+        bound: 2n-3
+        unit: Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$.
+        proof: *id016
+    Binomial heap insertion:
+      code: RankCarry.build
+      proof: &id017
+      - RankCarry.pop_mass
+      - RankCarry.insert_exact
+      - RankCarry.build_exact
+      scope: Rank occupancy under consecutive insertions from empty. Payload comparisons outside linking are excluded.
+      cost:
+        kind: exact
+        bound: n-\operatorname{popcount}(n)
+        unit: Equal-rank links.
+        proof: *id017
+      related:
+      - RankCarry.insert
+    Persistent range products:
+      code: SegmentTree.set
+      proof: &id018
+      - SegmentTree.path_copy
+      - SegmentTree.versions
+      scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
+      cost:
+        kind: exact
+        bound: h+1
+        unit: Fresh nodes under structural sharing for $2^h$ leaves.
+        proof: *id018
+      related:
+      - SegmentTree.query
+  Finite sample bounds:
+    Freivalds verification:
+      code: Freivalds.test
+      proof: &id019
+      - Freivalds.test_spec
+      - Freivalds.complete
+      - Freivalds.sound
+      - Freivalds.cost
+      scope: All correct products pass. Uniform independent bit vectors give error at most $2^{-r}$ over any ring.
+      cost:
+        kind: exact
+        bound: 3rn^2
+        unit: Scalar products in three dense matrix-vector passes per trial.
+        proof: *id019
+    Bloom filter lookup:
+      code: Bloom.query
+      proof: &id020
+      - Bloom.correct
+      - Bloom.totals
+      - Bloom.mixture
+      scope: For m slots and x occupied, the false-positive fraction is $(x/m)^k$. Average the conditional expression over table seeds.
+      cost:
+        kind: exact
+        bound: \sum_{j=0}^{k-1}(x/m)^j
+        unit: Mean probes until a miss or the cap k.
+        proof: *id020
+    Chained lookup:
+      code: Hashing.probes
+      proof: &id021
+      - Hashing.budget
+      - Hashing.chaining
+      scope: Absent query against n keys under a uniform universal family with m buckets.
+      cost:
+        kind: upper
+        bound: 1+n/m
+        unit: Expected probes including the bucket access.
+        proof: *id021
+    First level of perfect hashing:
+      code: Hashing.slots
+      proof: &id022
+      - Hashing.fks
+      scope: Expected secondary slots for n keys in m buckets. A complete construction and retry analysis remain open.
+      cost:
+        kind: upper
+        bound: n(1+(n-1)/m)
+        unit: Mean sum of squared bucket sizes.
+        proof: *id022
+    Count Min sketch:
+      code: Hashing.estimate
+      proof: &id023
+      - Hashing.update
+      - Hashing.row
+      - Hashing.count_min
+      - Hashing.sketch
+      scope: The minimum never underestimates. Width at least $2a$ and r independent rows bound the chance of exceeding the other-key mass divided by a. The table has exactly r times the width counters.
+      cost:
+        kind: upper
+        bound: 2^{-r}
+        unit: Failure probability for a fixed key.
+        proof: *id023
+      related:
+      - Hashing.counters
+      - Hashing.add
+  Search and optimization:
+    Ford Fulkerson path choice:
+      code: Diamond.bottleneck
+      proof: &id024
+      - Diamond.augment
+      - Diamond.bound
+      - Diamond.alternating
+      - Diamond.extremes
+      scope: Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum. Irrational networks remain open.
+      cost:
+        kind: sharp
+        bound: 2U
+        unit: Successful augmentations on the four-vertex family.
+        proof: *id024
+      related:
+      - Diamond.send
+    Hop limited shortest walks:
+      code: HopLimit.solve
+      proof: &id025
+      - HopLimit.exact
+      - HopLimit.cost
+      scope: Synchronous layers handle signed weights, negative cycles and repeated arcs.
+      cost:
+        kind: exact
+        bound: k(V+E)
+        unit: Vertex and incoming adjacency visits for k rounds.
+        proof: *id025
+    Regular language constrained BFS:
+      code: ProductWalk.bfs
+      proof: &id026
+      - ProductWalk.answer
+      - ProductWalk.size
+      - ProductWalk.visits
+      scope: Product labels characterize admissible walks within any hop limit. Parallel entries count separately.
+      cost:
+        kind: upper
+        bound: qE
+        unit: Scanned adjacency entries for q automaton states.
+        proof: *id026
+    Primal dual LP certificates:
+      code: LinearCertificate.check
+      proof: &id027
+      - LinearCertificate.weak
+      - LinearCertificate.optimal
+      - LinearCertificate.exact_cost
+      scope: Feasible equal objectives imply optimality on both sides over ordered commutative rings.
+      cost:
+        kind: exact
+        bound: 2mn+m+n
+        unit: Scalar multiplications for a dense matrix with m rows and n columns.
+        proof: *id027
+    Weighted vertex cover rounding:
+      code: HalfCover.round
+      proof:
+      - HalfCover.cover
+      scope: Threshold one half covers every edge at no more than twice the feasible fractional cost for nonnegative weights.
+      cost: correctness
+    List scheduling:
+      code: ListSchedule.assign
+      proof:
+      - ListSchedule.jobs
+      - ListSchedule.guarantee
+      - ListSchedule.ratio
+      scope: Any least-loaded tie breaking on p identical machines gives the factor $2-1/p$ against every feasible assignment, in any job order.
+      cost: correctness
+  Selection and summaries:
+    Uniform pivot Quicksort:
+      code: PivotMean.mean
+      proof: &id028
+      - PivotMean.prefix_sum
+      - PivotMean.reflect
+      - PivotMean.exact
+      scope: Expected partition comparisons in the uniform-rank recursion for distinct keys. The fuel may be any number at least n.
+      cost:
+        kind: exact
+        bound: 2(n+1)H_n-4n
+        unit: Expected comparisons with one per nonpivot key.
+        proof: *id028
+    Subset sum by convolution:
+      code: SumProduct.trim
+      proof:
+      - SumProduct.merge
+      scope: Nonnegative inputs and exact natural coefficients. Truncating above the target preserves every attainable sum at or below it.
+      cost: correctness
+    Wildcard correlations:
+      code: Wildcard.score
+      proof:
+      - Wildcard.match_iff
+      scope: Three exact correlations characterize matches with zero as wildcard on either side. Fast batched convolution and its end-to-end complexity remain open.
+      cost: correctness
+    Rabin Karp verification:
+      code: Rolling.roll
+      proof: &id029
+      - Rolling.update
+      - Rolling.worst
+      - Rolling.sharp
+      scope: Four arithmetic operations with cached leading weight. All-equal texts and patterns attain the verification bound.
+      cost:
+        kind: sharp
+        bound: (n+1-m)m
+        unit: Symbol comparisons on hits for pattern length m.
+        proof: *id029
+      related:
+      - Rolling.work
+    Heavy light paths:
+      code: Heavy.lightCount
+      proof:
+      - Heavy.bound
+      - Heavy.sharp
+      - Heavy.query
+      - Heavy.path
+      - Heavy.chain_count
+      scope: The size inequality is sharp. Binary tree descent uses largest-child tie breaking. The combined query price assumes a separate bound per chain. General trees and interval extraction remain open.
+      cost: correctness
+    MinHash:
+      code: MinHash.collision
+      proof:
+      - MinHash.exchange
+      - MinHash.joint
+      - MinHash.jaccard
+      scope: One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty.
+      cost: correctness
+    Misra Gries:
+      code: MisraGries.run
+      proof: &id030
+      - MisraGries.invariant
+      - MisraGries.heavy
+      scope: All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state.
+      cost:
+        kind: upper
+        bound: k-1
+        unit: Live counters after every prefix, for positive k.
+        proof: *id030
+    Two table cuckoo lookup:
+      code: Cuckoo.find
+      proof: &id031
+      - Cuckoo.lookup
+      - Cuckoo.impossible
+      - Cuckoo.rebuild
+      scope: Three keys sharing a pair of slots cannot all be inserted, even with arbitrary table sizes. Every unsuccessful lookup attains the upper bound.
+      cost:
+        kind: sharp
+        bound: '2'
+        unit: Table probes.
+        proof: *id031

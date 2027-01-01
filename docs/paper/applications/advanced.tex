@@ -1,0 +1,154 @@
+\section{State counts and exact charges}\label{sec:advanced-algorithms}
+The following examples use the modules in \code{AlgorithmAnalysis.Advanced}.
+They illustrate three choices that affect the statement of a bound.
+A state can represent an entire history. A single operation can inherit
+work from earlier operations. An average can depend on the order of two
+random experiments. The results below formalize classical arguments.
+The public theorem index records the exact hypotheses. The two
+independent statement comparisons cover their listed results only.
+
+\subsection{What a deterministic state remembers}
+\begin{prop}\label{prop:advanced-suffix}
+For every $k\ge1$ there is a binary language accepted by an NFA on
+$k+1$ states whose smallest DFA has $2^k$ states.
+\end{prop}
+\begin{proof}
+Accept when the $k$th symbol from the right is one. One state can
+wait through every symbol. On seeing a one it can also enter a chain
+of $k$ states. Exactly $k-1$ further symbols lead to its last state,
+the only accepting state. A deterministic shift register keeps the
+last $k$ bits, initially zero. Induction on appending a symbol proves
+that its set bits are exactly the reachable chain states.
+
+Feed each of the $2^k$ binary histories to any equivalent DFA.
+Number positions from the right, beginning with zero. If histories
+differ at $i$, appending $k-1-i$ zeros exposes that bit in the test
+position. The two states reached before the suffix must differ.
+\end{proof}
+\src{LastBit.simulation, LastBit.readout, LastBit.lower, LastBit.sharp}
+
+Two deterministic machines with $p$ and $q$ states can instead be
+compared on a product with $pq$ states. A shortest distinguishing
+word visits distinct pairs along all its prefixes, including the empty
+prefix. Repetition would allow the intervening symbols to be removed.
+Thus a witness, if one exists, has length less than $pq$.
+More generally, replacing the first machine by a labeled multigraph
+with $E$ adjacency entries yields exactly $qE$ product entries. Each
+original entry has one successor for each automaton state. Lifting
+and projecting walks preserves length. The BFS ledger consequently
+bounds scanned entries by $qE$ and pops plus level changes by $1+2qE$
+from a single start. The witness theorem proves existence from labels.
+\src{ProductWalk.answer, ProductWalk.size, ProductWalk.visits,
+DFACompare.short, DFACompare.distinguish}
+
+\subsection{Three ways to count a table}
+The naive Fibonacci evaluator has $C_0=C_1=1$ and
+$C_{i+2}=1+C_i+C_{i+1}$, hence $C_i=2F_{i+1}-1$.
+Keeping two consecutive entries requires $\max(0,i-1)$ additions.
+In the prefix segmentation table, each reachable prefix stores a score
+and a preceding cut. Trying all $j$ earlier cuts for prefix $j$ gives
+$n(n+1)/2$ interval trials. An interval can be forbidden or have a
+signed price. Taking unit prices on dictionary words gives the fewest
+words and detects the absence of a segmentation.
+
+For discrete Fr\'echet distance a cell combines the local dissimilarity
+with the minimum of three possible continuation costs by taking their
+maximum. Empty paired tails have cost zero. A single empty tail has
+cost infinity. For every threshold, induction proves that the answer is
+at most that threshold exactly when the two sequences admit a monotone
+coupling staying within it. There are $mn$ interior combinations, even
+for dissimilarities that violate the triangle inequality.
+\src{FibTable.naive\_exact, FibTable.tabulate\_exact, Breaks.exact,
+Breaks.segment, Frechet.exact}
+
+\subsection{Spikes and sharing}
+Write $C$ for capacity after $n$ appends from capacity one. The number
+of old entries copied is $C-1$. A resize from $C$ to $2C$ adds $C$,
+preserving the identity. For $n\ge2$ the last resize occurred at or
+before $n$, so $C\le2(n-1)$. The bound $2n-3$ is attained when
+$n=2^j+1$. The final append then accounts for $2^j$ copies.
+
+For successive binomial heap insertions, each equal-rank link decreases
+the number of trees by one. Rank occupancy after $n$ insertions is the
+binary representation of $n$, giving $n-\operatorname{popcount}(n)$
+links. This argument concerns rank occupancy alone. In a persistent
+segment tree the charged event is a new constructor. Updating a leaf at
+depth $h$ needs $h+1$ constructors, retaining the sibling at each
+level. An interval query in each of the old and new versions costs at
+most $2\max(0,2h-1)$ monoid products in total.
+\src{Doubling.invariant, Doubling.spike, RankCarry.build\_exact,
+SegmentTree.path\_copy, SegmentTree.versions}
+
+\subsection{Two independent arithmetic checks}
+Over a ring, a two-by-two block product admits Strassen's seven
+subproducts. Expanding each output entry requires distributivity and
+additive cancellation, with no exchange of factors. Lifting the
+procedure through $k$ block levels verifies the full product with
+$7^k$ scalar multiplications. In radix-two polynomial evaluation the
+two recursive outputs feed a shared butterfly at each pair of opposite
+points. Squaring these points gives the grid for the two smaller calls.
+The number of butterflies satisfies $B_0=0$ and
+$B_{k+1}=2B_k+2^k$, hence $2B_k=k2^k$.
+\src{Strassen.lift\_exact, Strassen.exact\_count,
+RadixTwo.parity, RadixTwo.correct, RadixTwo.cost}
+
+\begin{prop}\label{prop:advanced-freivalds}
+For square matrices of order $n$ over any ring with identity, $r$
+independent uniform binary trials of Freivalds' test require $3rn^2$
+scalar multiplications in the dense model. A correct product always
+passes. A false product passes all trials with probability at most
+$2^{-r}$.
+\end{prop}
+\begin{proof}
+Test $A(Bx)=Cx$. Each of the three matrix-vector products uses all
+$n^2$ entries. For $D=AB-C\ne0$, choose a nonzero column $j$.
+Flipping bit $j$ is an involution of the sample space. If both partners
+passed, subtracting the equations in the order that yields $De_j$
+would give zero for column $j$. Thus the number of passing vectors is
+at most half the total. The passing tuples form a Cartesian power,
+so raising both counts to the $r$th power proves the assertion.
+\end{proof}
+\src{Trials.repeat\_exact, Trials.pair\_bound, Freivalds.cost,
+Freivalds.complete, Freivalds.sound}
+
+\subsection{The cost of a negative Bloom query}
+Fix a table with $x$ occupied slots out of $m>0$ and draw $k$
+independent uniform addresses for an absent key. A positive response
+requires $k$ hits. Probe $j+1$ is executed exactly when the first $j$
+addresses hit. Counting address tuples and then averaging over the
+independent table seed gives, for random occupied fraction $X$,
+\[
+ \Pr(\mathrm{positive})=\mathbb E[X^k],\qquad
+ \mathbb E[\mathrm{probes}]=\sum_{j=0}^{k-1}\mathbb E[X^j].
+\]
+For example, let the table be empty or full with equal probabilities.
+At $k=3$ these values are $1/2$ and $2$. Replacing occupancy by its
+mean inside each power would give $1/8$ and $7/4$.
+The Lean statements clear the common denominators, and also apply to
+zero probes.
+\src{Bloom.correct, Bloom.totals, Bloom.mixture}
+
+\subsection{Path choice and optimization}
+In a directed diamond with arcs $sa,sb,at,bt$ of capacity $U\ge1$
+and cross arc $ab$ of capacity one, both straight paths saturate in
+two augmentations. From equal outer flows $i<U$ and zero cross flow,
+the paths $sabt$ and $sbat$ successively use and cancel the cross arc.
+Each pushes one and the outer flows become $i+1$. Thus $2U$ steps
+are possible. Conservation and capacity give value at most $2U$, and
+each positive integral augmentation increases the value by at least
+one. No first path carries more than $U$. This proves both extrema
+over all choices of simple augmenting paths in this network.
+\src{Diamond.augment, Diamond.bound, Diamond.extremes}
+
+For a signed graph with $V$ vertices and $E$ incoming adjacency entries,
+the synchronous shortest-walk table retains the old label and tries
+every final arc. Induction on the layer number allows negative cycles
+because the number of arcs is bounded. Exactly $k(V+E)$ entries are
+charged over $k$ rounds. For a dense primal and dual LP certificate the
+analogous count is $2mn+m+n$ scalar multiplications. Expanding the
+bilinear form in both orders proves weak duality, so equality of feasible
+objectives certifies optimality. Finally, thresholding a fractional
+vertex cover at one half preserves every edge and at most doubles each
+nonnegative weighted contribution.
+\src{HopLimit.exact, HopLimit.cost, LinearCertificate.weak,
+LinearCertificate.optimal, LinearCertificate.exact\_cost, HalfCover.cover}

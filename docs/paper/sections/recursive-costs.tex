@@ -1,0 +1,36 @@
+\subsection{Two coordinates for a multiplication}
+\label{sec:karatsuba-costs}
+The difference form of Karatsuba multiplication illustrates why an
+implementation may expose several units before choosing a price.
+For inputs of at most $2^k$ bits, record a pair $(P_k,W_k)$.
+The first coordinate counts products at the leaves. The second sums
+the half-widths, in bits, of internal calls. A price $aP_k+bW_k$
+can therefore distinguish a change in the elementary multiplier from
+a change in the linear work per bit at a split.
+
+\begin{proposition}\label{prop:karatsuba-pair}
+For the full recursion with no early exits the pair is
+$(3^k,3^k-2^k)$. In particular every input at this width attains the
+same pair, so a single point suffices for its frontier.
+\end{proposition}
+
+\begin{proof}
+At depth parameter $k+1$, write $x=B x_1+x_0$ and
+$y=B y_1+y_0$ with $B=2^{2^k}$. Each half lies in $[0,B)$,
+as do $|x_1-x_0|$ and $|y_1-y_0|$. Thus three calls of parameter
+$k$ suffice even when a sum of two halves would need an extra bit.
+Restore the signs after the third multiplication. The middle coefficient
+is
+\[
+ x_1 y_1+x_0 y_0-(x_1-x_0)(y_1-y_0)=x_1y_0+x_0y_1 .
+\]
+The base pair is $(1,0)$ and the step sends $(P,W)$ to
+$(3P,3W+2^k)$. Induction gives the claimed pair.
+\end{proof}
+
+For example, at 1024 bits the pair is $(59049,58025)$. The second
+coordinate permits any fixed per-bit upper price justified by the
+underlying implementation. The proof does not assign a machine cost
+to Lean's integer multiplication, division or allocation.
+\src{\code{Karatsuba.halves}, \code{Karatsuba.correct} and
+\code{Karatsuba.count} in \code{AlgorithmAnalysis.Advanced.Karatsuba}.}

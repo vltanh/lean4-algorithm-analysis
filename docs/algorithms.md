@@ -59,6 +59,13 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Joint costs and alternatives](#joint-costs-and-alternatives)
   * [Scalar tests and price optimization](#scalar-tests-and-price-optimization)
   * [Finite transition systems](#finite-transition-systems)
+* **[Advanced algorithms](#advanced-algorithms)**
+  * [Automata and reductions](#automata-and-reductions)
+  * [Decomposition and tables](#decomposition-and-tables)
+  * [Amortization and sharing](#amortization-and-sharing)
+  * [Finite sample bounds](#finite-sample-bounds)
+  * [Search and optimization](#search-and-optimization)
+  * [Selection and summaries](#selection-and-summaries)
 
 ## Graph algorithms
 
@@ -568,3 +575,85 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Frontier iteration](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L186)<br>[`Profile.Network.step`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L133) | Compute exact finite maximal budgets at every state or report a failure of uniform boundedness. | [`Profile.Network.solve_some`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L196)<br>[`Profile.Network.solve_none`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L206)<br>[`Profile.Network.solve_bound`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L256) |
 | [Per-state classification](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L120) | Separate starts with exact bounded rows from those with an unbounded coordinate. Counts candidates and propagation steps. | [`Profile.Network.classify_spec`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L124)<br>[`Profile.Network.classify_cost`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L145)<br>[`Profile.Network.run_cost`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L224) |
 | [Per-coordinate peak](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L155) | Distinguish unreachable, unbounded and attained finite maxima for a specified coordinate. | [`Profile.Network.peak_spec`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L167)<br>[`Profile.Network.peak_cost`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L162)<br>[`Profile.Network.run_cost`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L224) |
+
+## Advanced algorithms
+
+### Automata and reductions
+
+[Complexity table](complexity.md#automata-and-reductions)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Binary suffix determinization](../AlgorithmAnalysis/Advanced/Determinization.lean#L14)<br>[`LastBit.shift`](../AlgorithmAnalysis/Advanced/Determinization.lean#L21) | Testing the kth symbol from the right uses k+1 NFA states. Every equivalent DFA needs the displayed number of states, and the shift register attains it. | [`LastBit.equivalent`](../AlgorithmAnalysis/Advanced/Determinization.lean#L44)<br>[`LastBit.sharp`](../AlgorithmAnalysis/Advanced/Determinization.lean#L88) |
+| [DFA equivalence](../AlgorithmAnalysis/Advanced/Product.lean#L116) | BFS labels characterize inequivalence and the proof supplies a distinguishing word shorter than the state product. The witness is existential. | [`DFACompare.short`](../AlgorithmAnalysis/Advanced/Product.lean#L98)<br>[`DFACompare.distinguish`](../AlgorithmAnalysis/Advanced/Product.lean#L136) |
+| [One tape simulation](../AlgorithmAnalysis/Advanced/Tape.lean#L29) | A deterministic transition reads and writes the current cell, then moves one cell or stays put. Moving right at every step attains the bound. | [`Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)<br>[`Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66) |
+| [Independent set from three literals](../AlgorithmAnalysis/Advanced/Clauses.lean#L19) | One vertex per literal occurrence. The formula is satisfiable exactly when the graph admits m pairwise independent vertices. | [`Clauses.reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L24)<br>[`Clauses.size`](../AlgorithmAnalysis/Advanced/Clauses.lean#L60) |
+| [Vertex cover to subset sum](../AlgorithmAnalysis/Advanced/CoverSum.lean#L14)<br>[`CoverSum.digits`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L47)<br>[`CoverSum.vertex`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L91) | Nonnegative base digits count endpoints, slack and padding. The bound includes the target and leading zeros. | [`CoverSum.reduction`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L53)<br>[`CoverSum.subset`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L109)<br>[`CoverSum.output`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L124) |
+| [Three color clause gadget](../AlgorithmAnalysis/Advanced/Clauses.lean#L77)<br>[`Clauses.colorable`](../AlgorithmAnalysis/Advanced/Clauses.lean#L95) | Two triangle gadgets per clause. Correctness uses normalized base and variable colors. The explicit output graph size remains open. | [`Clauses.gate_iff`](../AlgorithmAnalysis/Advanced/Clauses.lean#L80)<br>[`Clauses.clause`](../AlgorithmAnalysis/Advanced/Clauses.lean#L86)<br>[`Clauses.color_reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L100) |
+| [Three peg Hanoi](../AlgorithmAnalysis/Advanced/Hanoi.lean#L26) | Arbitrary legal transfers between distinct full stacks. A potential proves the lower bound even if a large disk moves repeatedly. | [`Hanoi.transfer`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L84)<br>[`Hanoi.optimal`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L97) |
+
+### Decomposition and tables
+
+[Complexity table](complexity.md#decomposition-and-tables)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Karatsuba multiplication](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L25) | Difference form on naturals of at most $2^k$ bits. Total internal half-width is $3^k-2^k$. Bit-level implementation costs remain separate. | [`Karatsuba.halves`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L39)<br>[`Karatsuba.correct`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L57)<br>[`Karatsuba.count`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L76) |
+| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14) | Both recursive calls are charged, including leaves. | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
+| [Two entry Fibonacci table](../AlgorithmAnalysis/Advanced/Tables.lean#L48) | Compute the same number by keeping only two consecutive entries. | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Word segmentation](../AlgorithmAnalysis/Advanced/Breaks.lean#L73)<br>[`Breaks.table`](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | One dictionary lookup per candidate interval. Failure means no valid partition exists. | [`Breaks.cuts`](../AlgorithmAnalysis/Advanced/Breaks.lean#L82)<br>[`Breaks.segment`](../AlgorithmAnalysis/Advanced/Breaks.lean#L76) |
+| [Tree independent set](../AlgorithmAnalysis/Advanced/Tables.lean#L80) | Binary trees with signed weights. Both parent states have attainable optimal scores. | [`TreePacking.solve_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L92) |
+| [Line breaking](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | One score and preceding break per reachable prefix. Arbitrary signed interval penalties and forbidden lines are allowed. | [`Breaks.cell_spec`](../AlgorithmAnalysis/Advanced/Breaks.lean#L30)<br>[`Breaks.exact`](../AlgorithmAnalysis/Advanced/Breaks.lean#L58) |
+| [Radix two FFT](../AlgorithmAnalysis/Advanced/Butterfly.lean#L33) | Evaluate at a grid with the stated square and opposite identities. Both outputs share a single butterfly. | [`RadixTwo.parity`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L15)<br>[`RadixTwo.correct`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L46)<br>[`RadixTwo.cost`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L65) |
+| [Strassen multiplication](../AlgorithmAnalysis/Advanced/Strassen.lean#L52)<br>[`Strassen.step`](../AlgorithmAnalysis/Advanced/Strassen.lean#L19) | Recursively nest two-by-two block matrices over any ring. | [`Strassen.lift_exact`](../AlgorithmAnalysis/Advanced/Strassen.lean#L34)<br>[`Strassen.exact_count`](../AlgorithmAnalysis/Advanced/Strassen.lean#L58) |
+| [Discrete Frechet distance](../AlgorithmAnalysis/Advanced/Frechet.lean#L26) | A threshold is met precisely when a monotone coupling exists. Arbitrary natural dissimilarities are allowed. | [`Frechet.exact`](../AlgorithmAnalysis/Advanced/Frechet.lean#L28) |
+
+### Amortization and sharing
+
+[Complexity table](complexity.md#amortization-and-sharing)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Doubling arrays](../AlgorithmAnalysis/Advanced/Amortized.lean#L14) | Capacity starts at one. Copy count equals current capacity minus one. A full buffer incurs a linear spike. | [`Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)<br>[`Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L36)<br>[`Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L40)<br>[`Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L50) |
+| [Binomial heap insertion](../AlgorithmAnalysis/Advanced/Amortized.lean#L107)<br>[`RankCarry.insert`](../AlgorithmAnalysis/Advanced/Amortized.lean#L65) | Rank occupancy under consecutive insertions from empty. Payload comparisons outside linking are excluded. | [`RankCarry.pop_mass`](../AlgorithmAnalysis/Advanced/Amortized.lean#L84)<br>[`RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)<br>[`RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111) |
+| [Persistent range products](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L47)<br>[`SegmentTree.query`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55) | An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries. | [`SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)<br>[`SegmentTree.versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40) |
+
+### Finite sample bounds
+
+[Complexity table](complexity.md#finite-sample-bounds)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Freivalds verification](../AlgorithmAnalysis/Advanced/Freivalds.lean#L87) | All correct products pass. Uniform independent bit vectors give error at most $2^{-r}$ over any ring. | [`Freivalds.test_spec`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L94)<br>[`Freivalds.complete`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L108)<br>[`Freivalds.sound`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L111)<br>[`Freivalds.cost`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L101) |
+| [Bloom filter lookup](../AlgorithmAnalysis/Advanced/Bloom.lean#L17) | For m slots and x occupied, the false-positive fraction is $(x/m)^k$. Average the conditional expression over table seeds. | [`Bloom.correct`](../AlgorithmAnalysis/Advanced/Bloom.lean#L25)<br>[`Bloom.totals`](../AlgorithmAnalysis/Advanced/Bloom.lean#L51)<br>[`Bloom.mixture`](../AlgorithmAnalysis/Advanced/Bloom.lean#L72) |
+| [Chained lookup](../AlgorithmAnalysis/Advanced/Hashing.lean#L33) | Absent query against n keys under a uniform universal family with m buckets. | [`Hashing.budget`](../AlgorithmAnalysis/Advanced/Hashing.lean#L23)<br>[`Hashing.chaining`](../AlgorithmAnalysis/Advanced/Hashing.lean#L36) |
+| [First level of perfect hashing](../AlgorithmAnalysis/Advanced/Hashing.lean#L52) | Expected secondary slots for n keys in m buckets. A complete construction and retry analysis remain open. | [`Hashing.fks`](../AlgorithmAnalysis/Advanced/Hashing.lean#L55) |
+| [Count Min sketch](../AlgorithmAnalysis/Advanced/Hashing.lean#L113)<br>[`Hashing.counters`](../AlgorithmAnalysis/Advanced/Hashing.lean#L93)<br>[`Hashing.add`](../AlgorithmAnalysis/Advanced/Hashing.lean#L96) | The minimum never underestimates. Width at least $2a$ and r independent rows bound the chance of exceeding the other-key mass divided by a. The table has exactly r times the width counters. | [`Hashing.update`](../AlgorithmAnalysis/Advanced/Hashing.lean#L100)<br>[`Hashing.row`](../AlgorithmAnalysis/Advanced/Hashing.lean#L119)<br>[`Hashing.count_min`](../AlgorithmAnalysis/Advanced/Hashing.lean#L67)<br>[`Hashing.sketch`](../AlgorithmAnalysis/Advanced/Hashing.lean#L127) |
+
+### Search and optimization
+
+[Complexity table](complexity.md#search-and-optimization)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Ford Fulkerson path choice](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L27)<br>[`Diamond.send`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L33) | Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum. Irrational networks remain open. | [`Diamond.augment`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L39)<br>[`Diamond.bound`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L49)<br>[`Diamond.alternating`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L59)<br>[`Diamond.extremes`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L68) |
+| [Hop limited shortest walks](../AlgorithmAnalysis/Advanced/Layered.lean#L44) | Synchronous layers handle signed weights, negative cycles and repeated arcs. | [`HopLimit.exact`](../AlgorithmAnalysis/Advanced/Layered.lean#L52)<br>[`HopLimit.cost`](../AlgorithmAnalysis/Advanced/Layered.lean#L83) |
+| [Regular language constrained BFS](../AlgorithmAnalysis/Advanced/Product.lean#L24) | Product labels characterize admissible walks within any hop limit. Parallel entries count separately. | [`ProductWalk.answer`](../AlgorithmAnalysis/Advanced/Product.lean#L49)<br>[`ProductWalk.size`](../AlgorithmAnalysis/Advanced/Product.lean#L64)<br>[`ProductWalk.visits`](../AlgorithmAnalysis/Advanced/Product.lean#L74) |
+| [Primal dual LP certificates](../AlgorithmAnalysis/Advanced/Duality.lean#L40) | Feasible equal objectives imply optimality on both sides over ordered commutative rings. | [`LinearCertificate.weak`](../AlgorithmAnalysis/Advanced/Duality.lean#L24)<br>[`LinearCertificate.optimal`](../AlgorithmAnalysis/Advanced/Duality.lean#L56)<br>[`LinearCertificate.exact_cost`](../AlgorithmAnalysis/Advanced/Duality.lean#L50) |
+| [Weighted vertex cover rounding](../AlgorithmAnalysis/Advanced/Duality.lean#L65) | Threshold one half covers every edge at no more than twice the feasible fractional cost for nonnegative weights. | [`HalfCover.cover`](../AlgorithmAnalysis/Advanced/Duality.lean#L67) |
+| [List scheduling](../AlgorithmAnalysis/Advanced/Scheduling.lean#L42) | Any least-loaded tie breaking on p identical machines gives the factor $2-1/p$ against every feasible assignment, in any job order. | [`ListSchedule.jobs`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L49)<br>[`ListSchedule.guarantee`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L55)<br>[`ListSchedule.ratio`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L78) |
+
+### Selection and summaries
+
+[Complexity table](complexity.md#selection-and-summaries)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Uniform pivot Quicksort](../AlgorithmAnalysis/Advanced/QuickMean.lean#L17) | Expected partition comparisons in the uniform-rank recursion for distinct keys. The fuel may be any number at least n. | [`PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)<br>[`PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)<br>[`PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45) |
+| [Subset sum by convolution](../AlgorithmAnalysis/Advanced/Convolution.lean#L23) | Nonnegative inputs and exact natural coefficients. Truncating above the target preserves every attainable sum at or below it. | [`SumProduct.merge`](../AlgorithmAnalysis/Advanced/Convolution.lean#L25) |
+| [Wildcard correlations](../AlgorithmAnalysis/Advanced/Convolution.lean#L52) | Three exact correlations characterize matches with zero as wildcard on either side. Fast batched convolution and its end-to-end complexity remain open. | [`Wildcard.match_iff`](../AlgorithmAnalysis/Advanced/Convolution.lean#L55) |
+| [Rabin Karp verification](../AlgorithmAnalysis/Advanced/Convolution.lean#L82)<br>[`Rolling.work`](../AlgorithmAnalysis/Advanced/Convolution.lean#L100) | Four arithmetic operations with cached leading weight. All-equal texts and patterns attain the verification bound. | [`Rolling.update`](../AlgorithmAnalysis/Advanced/Convolution.lean#L84)<br>[`Rolling.worst`](../AlgorithmAnalysis/Advanced/Convolution.lean#L105)<br>[`Rolling.sharp`](../AlgorithmAnalysis/Advanced/Convolution.lean#L120) |
+| [Heavy light paths](../AlgorithmAnalysis/Advanced/Heavy.lean#L68) | The size inequality is sharp. Binary tree descent uses largest-child tie breaking. The combined query price assumes a separate bound per chain. General trees and interval extraction remain open. | [`Heavy.bound`](../AlgorithmAnalysis/Advanced/Heavy.lean#L19)<br>[`Heavy.sharp`](../AlgorithmAnalysis/Advanced/Heavy.lean#L28)<br>[`Heavy.query`](../AlgorithmAnalysis/Advanced/Heavy.lean#L39)<br>[`Heavy.path`](../AlgorithmAnalysis/Advanced/Heavy.lean#L75)<br>[`Heavy.chain_count`](../AlgorithmAnalysis/Advanced/Heavy.lean#L90) |
+| [MinHash](../AlgorithmAnalysis/Advanced/MinHash.lean#L54) | One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty. | [`MinHash.exchange`](../AlgorithmAnalysis/Advanced/MinHash.lean#L35)<br>[`MinHash.joint`](../AlgorithmAnalysis/Advanced/MinHash.lean#L58)<br>[`MinHash.jaccard`](../AlgorithmAnalysis/Advanced/MinHash.lean#L86) |
+| [Misra Gries](../AlgorithmAnalysis/Advanced/Counters.lean#L29) | All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state. | [`MisraGries.invariant`](../AlgorithmAnalysis/Advanced/Counters.lean#L36)<br>[`MisraGries.heavy`](../AlgorithmAnalysis/Advanced/Counters.lean#L87) |
+| [Two table cuckoo lookup](../AlgorithmAnalysis/Advanced/TwoTables.lean#L19) | Three keys sharing a pair of slots cannot all be inserted, even with arbitrary table sizes. Every unsuccessful lookup attains the upper bound. | [`Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)<br>[`Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)<br>[`Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34) |

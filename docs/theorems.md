@@ -2,6 +2,216 @@
 
 Use the [analysis guide](analysis.md) for reusable rules and the [algorithm catalog](algorithms.md) to choose an algorithm. Each name below links to its declaration or structure field. Lean supplies the public theorem names and source locations.
 
+## [`AlgorithmAnalysis.Advanced.Amortized`](../AlgorithmAnalysis/Advanced/Amortized.lean)
+
+* [`AlgorithmAnalysis.Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)
+* [`AlgorithmAnalysis.Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L36)
+* [`AlgorithmAnalysis.Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L40)
+* [`AlgorithmAnalysis.Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L50)
+* [`AlgorithmAnalysis.RankCarry.pop_mass`](../AlgorithmAnalysis/Advanced/Amortized.lean#L84)
+* [`AlgorithmAnalysis.RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)
+* [`AlgorithmAnalysis.RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111)
+
+## [`AlgorithmAnalysis.Advanced.Bloom`](../AlgorithmAnalysis/Advanced/Bloom.lean)
+
+* [`AlgorithmAnalysis.Bloom.correct`](../AlgorithmAnalysis/Advanced/Bloom.lean#L25)
+* [`AlgorithmAnalysis.Bloom.recurrence`](../AlgorithmAnalysis/Advanced/Bloom.lean#L39)
+* [`AlgorithmAnalysis.Bloom.split_draws`](../AlgorithmAnalysis/Advanced/Bloom.lean#L45)
+* [`AlgorithmAnalysis.Bloom.totals`](../AlgorithmAnalysis/Advanced/Bloom.lean#L51)
+* [`AlgorithmAnalysis.Bloom.mixture`](../AlgorithmAnalysis/Advanced/Bloom.lean#L72)
+
+## [`AlgorithmAnalysis.Advanced.Breaks`](../AlgorithmAnalysis/Advanced/Breaks.lean)
+
+* [`AlgorithmAnalysis.Breaks.cell_spec`](../AlgorithmAnalysis/Advanced/Breaks.lean#L30)
+* [`AlgorithmAnalysis.Breaks.exact`](../AlgorithmAnalysis/Advanced/Breaks.lean#L58)
+* [`AlgorithmAnalysis.Breaks.segment`](../AlgorithmAnalysis/Advanced/Breaks.lean#L76)
+* [`AlgorithmAnalysis.Breaks.cuts`](../AlgorithmAnalysis/Advanced/Breaks.lean#L82)
+
+## [`AlgorithmAnalysis.Advanced.Butterfly`](../AlgorithmAnalysis/Advanced/Butterfly.lean)
+
+* [`AlgorithmAnalysis.RadixTwo.parity`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L15)
+* [`AlgorithmAnalysis.RadixTwo.Grid.square`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L27)
+* [`AlgorithmAnalysis.RadixTwo.Grid.opposite`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L28)
+* [`AlgorithmAnalysis.RadixTwo.correct`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L46)
+* [`AlgorithmAnalysis.RadixTwo.cost`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L65)
+
+## [`AlgorithmAnalysis.Advanced.Clauses`](../AlgorithmAnalysis/Advanced/Clauses.lean)
+
+* [`AlgorithmAnalysis.Clauses.reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L24)
+* [`AlgorithmAnalysis.Clauses.size`](../AlgorithmAnalysis/Advanced/Clauses.lean#L60)
+* [`AlgorithmAnalysis.Clauses.gate_iff`](../AlgorithmAnalysis/Advanced/Clauses.lean#L80)
+* [`AlgorithmAnalysis.Clauses.clause`](../AlgorithmAnalysis/Advanced/Clauses.lean#L86)
+* [`AlgorithmAnalysis.Clauses.color_reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L100)
+
+## [`AlgorithmAnalysis.Advanced.Convolution`](../AlgorithmAnalysis/Advanced/Convolution.lean)
+
+* [`AlgorithmAnalysis.SumProduct.merge`](../AlgorithmAnalysis/Advanced/Convolution.lean#L25)
+* [`AlgorithmAnalysis.Wildcard.match_iff`](../AlgorithmAnalysis/Advanced/Convolution.lean#L55)
+* [`AlgorithmAnalysis.Rolling.append`](../AlgorithmAnalysis/Advanced/Convolution.lean#L75)
+* [`AlgorithmAnalysis.Rolling.update`](../AlgorithmAnalysis/Advanced/Convolution.lean#L84)
+* [`AlgorithmAnalysis.Rolling.same`](../AlgorithmAnalysis/Advanced/Convolution.lean#L96)
+* [`AlgorithmAnalysis.Rolling.worst`](../AlgorithmAnalysis/Advanced/Convolution.lean#L105)
+* [`AlgorithmAnalysis.Rolling.sharp`](../AlgorithmAnalysis/Advanced/Convolution.lean#L120)
+
+## [`AlgorithmAnalysis.Advanced.Counters`](../AlgorithmAnalysis/Advanced/Counters.lean)
+
+* [`AlgorithmAnalysis.MisraGries.removed`](../AlgorithmAnalysis/Advanced/Counters.lean#L21)
+* [`AlgorithmAnalysis.MisraGries.invariant`](../AlgorithmAnalysis/Advanced/Counters.lean#L36)
+* [`AlgorithmAnalysis.MisraGries.heavy`](../AlgorithmAnalysis/Advanced/Counters.lean#L87)
+
+## [`AlgorithmAnalysis.Advanced.CoverSum`](../AlgorithmAnalysis/Advanced/CoverSum.lean)
+
+* [`AlgorithmAnalysis.CoverSum.unique`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L18)
+* [`AlgorithmAnalysis.CoverSum.additive`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L32)
+* [`AlgorithmAnalysis.CoverSum.reduction`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L53)
+* [`AlgorithmAnalysis.CoverSum.plus`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L99)
+* [`AlgorithmAnalysis.CoverSum.subset`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L109)
+* [`AlgorithmAnalysis.CoverSum.output`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L124)
+
+## [`AlgorithmAnalysis.Advanced.Determinization`](../AlgorithmAnalysis/Advanced/Determinization.lean)
+
+* [`AlgorithmAnalysis.LastBit.simulation`](../AlgorithmAnalysis/Advanced/Determinization.lean#L28)
+* [`AlgorithmAnalysis.LastBit.equivalent`](../AlgorithmAnalysis/Advanced/Determinization.lean#L44)
+* [`AlgorithmAnalysis.LastBit.history`](../AlgorithmAnalysis/Advanced/Determinization.lean#L51)
+* [`AlgorithmAnalysis.LastBit.readout`](../AlgorithmAnalysis/Advanced/Determinization.lean#L67)
+* [`AlgorithmAnalysis.LastBit.lower`](../AlgorithmAnalysis/Advanced/Determinization.lean#L74)
+* [`AlgorithmAnalysis.LastBit.sharp`](../AlgorithmAnalysis/Advanced/Determinization.lean#L88)
+
+## [`AlgorithmAnalysis.Advanced.Duality`](../AlgorithmAnalysis/Advanced/Duality.lean)
+
+* [`AlgorithmAnalysis.LinearCertificate.weak`](../AlgorithmAnalysis/Advanced/Duality.lean#L24)
+* [`AlgorithmAnalysis.LinearCertificate.exact_cost`](../AlgorithmAnalysis/Advanced/Duality.lean#L50)
+* [`AlgorithmAnalysis.LinearCertificate.optimal`](../AlgorithmAnalysis/Advanced/Duality.lean#L56)
+* [`AlgorithmAnalysis.HalfCover.cover`](../AlgorithmAnalysis/Advanced/Duality.lean#L67)
+
+## [`AlgorithmAnalysis.Advanced.FlowChoice`](../AlgorithmAnalysis/Advanced/FlowChoice.lean)
+
+* [`AlgorithmAnalysis.Diamond.augment`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L39)
+* [`AlgorithmAnalysis.Diamond.bound`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L49)
+* [`AlgorithmAnalysis.Diamond.alternating`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L59)
+* [`AlgorithmAnalysis.Diamond.extremes`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L68)
+
+## [`AlgorithmAnalysis.Advanced.Frechet`](../AlgorithmAnalysis/Advanced/Frechet.lean)
+
+* [`AlgorithmAnalysis.Frechet.exact`](../AlgorithmAnalysis/Advanced/Frechet.lean#L28)
+
+## [`AlgorithmAnalysis.Advanced.Freivalds`](../AlgorithmAnalysis/Advanced/Freivalds.lean)
+
+* [`AlgorithmAnalysis.Trials.repeat_exact`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L18)
+* [`AlgorithmAnalysis.Trials.amplify`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L30)
+* [`AlgorithmAnalysis.Trials.pair_bound`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L35)
+* [`AlgorithmAnalysis.Freivalds.flip_twice`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L56)
+* [`AlgorithmAnalysis.Freivalds.separated`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L61)
+* [`AlgorithmAnalysis.Freivalds.test_spec`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L94)
+* [`AlgorithmAnalysis.Freivalds.cost`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L101)
+* [`AlgorithmAnalysis.Freivalds.complete`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L108)
+* [`AlgorithmAnalysis.Freivalds.sound`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L111)
+
+## [`AlgorithmAnalysis.Advanced.Hanoi`](../AlgorithmAnalysis/Advanced/Hanoi.lean)
+
+* [`AlgorithmAnalysis.Hanoi.other`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L14)
+* [`AlgorithmAnalysis.Hanoi.symmetric`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L15)
+* [`AlgorithmAnalysis.Hanoi.stack`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L31)
+* [`AlgorithmAnalysis.Hanoi.progress`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L45)
+* [`AlgorithmAnalysis.Hanoi.transfer`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L84)
+* [`AlgorithmAnalysis.Hanoi.optimal`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L97)
+
+## [`AlgorithmAnalysis.Advanced.Hashing`](../AlgorithmAnalysis/Advanced/Hashing.lean)
+
+* [`AlgorithmAnalysis.Hashing.budget`](../AlgorithmAnalysis/Advanced/Hashing.lean#L23)
+* [`AlgorithmAnalysis.Hashing.chaining`](../AlgorithmAnalysis/Advanced/Hashing.lean#L36)
+* [`AlgorithmAnalysis.Hashing.fks`](../AlgorithmAnalysis/Advanced/Hashing.lean#L55)
+* [`AlgorithmAnalysis.Hashing.count_min`](../AlgorithmAnalysis/Advanced/Hashing.lean#L67)
+* [`AlgorithmAnalysis.Hashing.update`](../AlgorithmAnalysis/Advanced/Hashing.lean#L100)
+* [`AlgorithmAnalysis.Hashing.row`](../AlgorithmAnalysis/Advanced/Hashing.lean#L119)
+* [`AlgorithmAnalysis.Hashing.sketch`](../AlgorithmAnalysis/Advanced/Hashing.lean#L127)
+
+## [`AlgorithmAnalysis.Advanced.Heavy`](../AlgorithmAnalysis/Advanced/Heavy.lean)
+
+* [`AlgorithmAnalysis.Heavy.bound`](../AlgorithmAnalysis/Advanced/Heavy.lean#L19)
+* [`AlgorithmAnalysis.Heavy.sharp`](../AlgorithmAnalysis/Advanced/Heavy.lean#L28)
+* [`AlgorithmAnalysis.Heavy.query`](../AlgorithmAnalysis/Advanced/Heavy.lean#L39)
+* [`AlgorithmAnalysis.Heavy.positive`](../AlgorithmAnalysis/Advanced/Heavy.lean#L63)
+* [`AlgorithmAnalysis.Heavy.path`](../AlgorithmAnalysis/Advanced/Heavy.lean#L75)
+* [`AlgorithmAnalysis.Heavy.chain_count`](../AlgorithmAnalysis/Advanced/Heavy.lean#L90)
+
+## [`AlgorithmAnalysis.Advanced.Karatsuba`](../AlgorithmAnalysis/Advanced/Karatsuba.lean)
+
+* [`AlgorithmAnalysis.Karatsuba.signed`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L18)
+* [`AlgorithmAnalysis.Karatsuba.halves`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L39)
+* [`AlgorithmAnalysis.Karatsuba.correct`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L57)
+* [`AlgorithmAnalysis.Karatsuba.count`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L76)
+
+## [`AlgorithmAnalysis.Advanced.Layered`](../AlgorithmAnalysis/Advanced/Layered.lean)
+
+* [`AlgorithmAnalysis.HopLimit.scan_spec`](../AlgorithmAnalysis/Advanced/Layered.lean#L23)
+* [`AlgorithmAnalysis.HopLimit.exact`](../AlgorithmAnalysis/Advanced/Layered.lean#L52)
+* [`AlgorithmAnalysis.HopLimit.cost`](../AlgorithmAnalysis/Advanced/Layered.lean#L83)
+
+## [`AlgorithmAnalysis.Advanced.MinHash`](../AlgorithmAnalysis/Advanced/MinHash.lean)
+
+* [`AlgorithmAnalysis.MinHash.unique`](../AlgorithmAnalysis/Advanced/MinHash.lean#L18)
+* [`AlgorithmAnalysis.MinHash.swap_mem`](../AlgorithmAnalysis/Advanced/MinHash.lean#L27)
+* [`AlgorithmAnalysis.MinHash.exchange`](../AlgorithmAnalysis/Advanced/MinHash.lean#L35)
+* [`AlgorithmAnalysis.MinHash.joint`](../AlgorithmAnalysis/Advanced/MinHash.lean#L58)
+* [`AlgorithmAnalysis.MinHash.mass`](../AlgorithmAnalysis/Advanced/MinHash.lean#L69)
+* [`AlgorithmAnalysis.MinHash.jaccard`](../AlgorithmAnalysis/Advanced/MinHash.lean#L86)
+
+## [`AlgorithmAnalysis.Advanced.Persistence`](../AlgorithmAnalysis/Advanced/Persistence.lean)
+
+* [`AlgorithmAnalysis.SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)
+* [`AlgorithmAnalysis.SegmentTree.versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40)
+
+## [`AlgorithmAnalysis.Advanced.Product`](../AlgorithmAnalysis/Advanced/Product.lean)
+
+* [`AlgorithmAnalysis.ProductWalk.lift`](../AlgorithmAnalysis/Advanced/Product.lean#L26)
+* [`AlgorithmAnalysis.ProductWalk.project`](../AlgorithmAnalysis/Advanced/Product.lean#L36)
+* [`AlgorithmAnalysis.ProductWalk.answer`](../AlgorithmAnalysis/Advanced/Product.lean#L49)
+* [`AlgorithmAnalysis.ProductWalk.size`](../AlgorithmAnalysis/Advanced/Product.lean#L64)
+* [`AlgorithmAnalysis.ProductWalk.visits`](../AlgorithmAnalysis/Advanced/Product.lean#L74)
+* [`AlgorithmAnalysis.DFACompare.compress`](../AlgorithmAnalysis/Advanced/Product.lean#L91)
+* [`AlgorithmAnalysis.DFACompare.short`](../AlgorithmAnalysis/Advanced/Product.lean#L98)
+* [`AlgorithmAnalysis.DFACompare.follows`](../AlgorithmAnalysis/Advanced/Product.lean#L118)
+* [`AlgorithmAnalysis.DFACompare.exists_trace`](../AlgorithmAnalysis/Advanced/Product.lean#L126)
+* [`AlgorithmAnalysis.DFACompare.distinguish`](../AlgorithmAnalysis/Advanced/Product.lean#L136)
+
+## [`AlgorithmAnalysis.Advanced.QuickMean`](../AlgorithmAnalysis/Advanced/QuickMean.lean)
+
+* [`AlgorithmAnalysis.PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)
+* [`AlgorithmAnalysis.PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)
+* [`AlgorithmAnalysis.PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45)
+
+## [`AlgorithmAnalysis.Advanced.Scheduling`](../AlgorithmAnalysis/Advanced/Scheduling.lean)
+
+* [`AlgorithmAnalysis.ListSchedule.total`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L17)
+* [`AlgorithmAnalysis.ListSchedule.job_le`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L26)
+* [`AlgorithmAnalysis.ListSchedule.jobs`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L49)
+* [`AlgorithmAnalysis.ListSchedule.guarantee`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L55)
+* [`AlgorithmAnalysis.ListSchedule.ratio`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L78)
+
+## [`AlgorithmAnalysis.Advanced.Strassen`](../AlgorithmAnalysis/Advanced/Strassen.lean)
+
+* [`AlgorithmAnalysis.Strassen.lift_exact`](../AlgorithmAnalysis/Advanced/Strassen.lean#L34)
+* [`AlgorithmAnalysis.Strassen.exact_count`](../AlgorithmAnalysis/Advanced/Strassen.lean#L58)
+
+## [`AlgorithmAnalysis.Advanced.Tables`](../AlgorithmAnalysis/Advanced/Tables.lean)
+
+* [`AlgorithmAnalysis.FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22)
+* [`AlgorithmAnalysis.FibTable.pair_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L42)
+* [`AlgorithmAnalysis.FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52)
+* [`AlgorithmAnalysis.TreePacking.solve_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L92)
+
+## [`AlgorithmAnalysis.Advanced.Tape`](../AlgorithmAnalysis/Advanced/Tape.lean)
+
+* [`AlgorithmAnalysis.Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)
+* [`AlgorithmAnalysis.Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66)
+
+## [`AlgorithmAnalysis.Advanced.TwoTables`](../AlgorithmAnalysis/Advanced/TwoTables.lean)
+
+* [`AlgorithmAnalysis.Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)
+* [`AlgorithmAnalysis.Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)
+* [`AlgorithmAnalysis.Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34)
+
 ## [`AlgorithmAnalysis.Core.Assign`](../AlgorithmAnalysis/Core/Assign.lean)
 
 * [`AlgorithmAnalysis.Assign.budget_mono`](../AlgorithmAnalysis/Core/Assign.lean#L28)

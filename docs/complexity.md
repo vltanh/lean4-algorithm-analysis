@@ -57,6 +57,13 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Joint costs and alternatives](#joint-costs-and-alternatives)
   * [Scalar tests and price optimization](#scalar-tests-and-price-optimization)
   * [Finite transition systems](#finite-transition-systems)
+* **[Advanced algorithms](#advanced-algorithms)**
+  * [Automata and reductions](#automata-and-reductions)
+  * [Decomposition and tables](#decomposition-and-tables)
+  * [Amortization and sharing](#amortization-and-sharing)
+  * [Finite sample bounds](#finite-sample-bounds)
+  * [Search and optimization](#search-and-optimization)
+  * [Selection and summaries](#selection-and-summaries)
 
 ## Reading the bounds
 
@@ -581,3 +588,85 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Frontier iteration](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L186)<br>[`Profile.Network.step`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L133) | Upper bound | $(n+1)e+naw$ | Candidates on a system bounded by a box of middle rank size $w$, with $n$ states, $e$ exits and $a$ arcs. | [`Profile.Network.solve_bound`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L256) |
 | [Per-state classification](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L120) | Exact | $C(n+1),\ (n-1)a$ | Candidates in $n+1$ rounds and propagation steps on $n$ states and $a$ arcs, respectively. | [`Profile.Network.classify_cost`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L145)<br>[`Profile.Network.run_cost`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L224) |
 | [Per-coordinate peak](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L155) | Exact | $C(n+1),\ (n-1)a$ | Candidates in $n+1$ rounds and propagation steps for the specified coordinate. | [`Profile.Network.peak_cost`](../AlgorithmAnalysis/Profile/Systems/Queries.lean#L162)<br>[`Profile.Network.run_cost`](../AlgorithmAnalysis/Profile/Systems/Iteration.lean#L224) |
+
+## Advanced algorithms
+
+### Automata and reductions
+
+[Specifications and assumptions](algorithms.md#automata-and-reductions)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Binary suffix determinization](../AlgorithmAnalysis/Advanced/Determinization.lean#L14)<br>[`LastBit.shift`](../AlgorithmAnalysis/Advanced/Determinization.lean#L21) | Minimum | $2^k$ | Deterministic states for k positive. | [`LastBit.equivalent`](../AlgorithmAnalysis/Advanced/Determinization.lean#L44)<br>[`LastBit.sharp`](../AlgorithmAnalysis/Advanced/Determinization.lean#L88) |
+| [DFA equivalence](../AlgorithmAnalysis/Advanced/Product.lean#L116) | Upper bound | $pq$ | Product states for automata of sizes p and q. | [`DFACompare.short`](../AlgorithmAnalysis/Advanced/Product.lean#L98)<br>[`DFACompare.distinguish`](../AlgorithmAnalysis/Advanced/Product.lean#L136) |
+| [One tape simulation](../AlgorithmAnalysis/Advanced/Tape.lean#L29) | Sharp maximum | $t+1$ | Distinct visited cells in t transitions, including the initial head. | [`Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)<br>[`Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66) |
+| [Independent set from three literals](../AlgorithmAnalysis/Advanced/Clauses.lean#L19) | Upper bound | $3m+9\binom{m}{2}$ | Edges for m clauses including the clause triangles. | [`Clauses.reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L24)<br>[`Clauses.size`](../AlgorithmAnalysis/Advanced/Clauses.lean#L60) |
+| [Vertex cover to subset sum](../AlgorithmAnalysis/Advanced/CoverSum.lean#L14)<br>[`CoverSum.digits`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L47)<br>[`CoverSum.vertex`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L91) | Exact | $(n+k+m+1)(m+1)$ | Digits for n vertices, m edges and budget k. | [`CoverSum.reduction`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L53)<br>[`CoverSum.subset`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L109)<br>[`CoverSum.output`](../AlgorithmAnalysis/Advanced/CoverSum.lean#L124) |
+| [Three color clause gadget](../AlgorithmAnalysis/Advanced/Clauses.lean#L77)<br>[`Clauses.colorable`](../AlgorithmAnalysis/Advanced/Clauses.lean#L95) | Correctness only | n/a | Result specification | [`Clauses.gate_iff`](../AlgorithmAnalysis/Advanced/Clauses.lean#L80) |
+| [Three peg Hanoi](../AlgorithmAnalysis/Advanced/Hanoi.lean#L26) | Minimum | $2^n-1$ | Single disk moves for n disks. | [`Hanoi.transfer`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L84)<br>[`Hanoi.optimal`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L97) |
+
+### Decomposition and tables
+
+[Specifications and assumptions](algorithms.md#decomposition-and-tables)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Karatsuba multiplication](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L25) | Exact | $3^k$ | Base products at recursion depth k. | [`Karatsuba.halves`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L39)<br>[`Karatsuba.correct`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L57)<br>[`Karatsuba.count`](../AlgorithmAnalysis/Advanced/Karatsuba.lean#L76) |
+| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14) | Exact | $2F_{n+1}-1$ | Function invocations. | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
+| [Two entry Fibonacci table](../AlgorithmAnalysis/Advanced/Tables.lean#L48) | Exact | $\max(0,n-1)$ | Integer additions. | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Word segmentation](../AlgorithmAnalysis/Advanced/Breaks.lean#L73)<br>[`Breaks.table`](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | Exact | $n(n+1)/2$ | Dictionary calls on a string of length n. | [`Breaks.cuts`](../AlgorithmAnalysis/Advanced/Breaks.lean#L82)<br>[`Breaks.segment`](../AlgorithmAnalysis/Advanced/Breaks.lean#L76) |
+| [Tree independent set](../AlgorithmAnalysis/Advanced/Tables.lean#L80) | Exact | $n$ | Score comparisons at n nonempty nodes. | [`TreePacking.solve_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L92) |
+| [Line breaking](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | Exact | $n(n+1)/2$ | Interval trials for n words. | [`Breaks.cell_spec`](../AlgorithmAnalysis/Advanced/Breaks.lean#L30)<br>[`Breaks.exact`](../AlgorithmAnalysis/Advanced/Breaks.lean#L58) |
+| [Radix two FFT](../AlgorithmAnalysis/Advanced/Butterfly.lean#L33) | Exact | $k2^k/2$ | Butterflies for $2^k$ coefficients. | [`RadixTwo.parity`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L15)<br>[`RadixTwo.correct`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L46)<br>[`RadixTwo.cost`](../AlgorithmAnalysis/Advanced/Butterfly.lean#L65) |
+| [Strassen multiplication](../AlgorithmAnalysis/Advanced/Strassen.lean#L52)<br>[`Strassen.step`](../AlgorithmAnalysis/Advanced/Strassen.lean#L19) | Exact | $7^k$ | Scalar products at side length $2^k$. | [`Strassen.lift_exact`](../AlgorithmAnalysis/Advanced/Strassen.lean#L34)<br>[`Strassen.exact_count`](../AlgorithmAnalysis/Advanced/Strassen.lean#L58) |
+| [Discrete Frechet distance](../AlgorithmAnalysis/Advanced/Frechet.lean#L26) | Exact | $mn$ | Grid cells for two sequences of lengths m and n. | [`Frechet.exact`](../AlgorithmAnalysis/Advanced/Frechet.lean#L28) |
+
+### Amortization and sharing
+
+[Specifications and assumptions](algorithms.md#amortization-and-sharing)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Doubling arrays](../AlgorithmAnalysis/Advanced/Amortized.lean#L14) | Sharp maximum | $2n-3$ | Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$. | [`Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)<br>[`Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L36)<br>[`Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L40)<br>[`Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L50) |
+| [Binomial heap insertion](../AlgorithmAnalysis/Advanced/Amortized.lean#L107)<br>[`RankCarry.insert`](../AlgorithmAnalysis/Advanced/Amortized.lean#L65) | Exact | $n-\operatorname{popcount}(n)$ | Equal-rank links. | [`RankCarry.pop_mass`](../AlgorithmAnalysis/Advanced/Amortized.lean#L84)<br>[`RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)<br>[`RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111) |
+| [Persistent range products](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L47)<br>[`SegmentTree.query`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55) | Exact | $h+1$ | Fresh nodes under structural sharing for $2^h$ leaves. | [`SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)<br>[`SegmentTree.versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40) |
+
+### Finite sample bounds
+
+[Specifications and assumptions](algorithms.md#finite-sample-bounds)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Freivalds verification](../AlgorithmAnalysis/Advanced/Freivalds.lean#L87) | Exact | $3rn^2$ | Scalar products in three dense matrix-vector passes per trial. | [`Freivalds.test_spec`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L94)<br>[`Freivalds.complete`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L108)<br>[`Freivalds.sound`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L111)<br>[`Freivalds.cost`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L101) |
+| [Bloom filter lookup](../AlgorithmAnalysis/Advanced/Bloom.lean#L17) | Exact | $\sum_{j=0}^{k-1}(x/m)^j$ | Mean probes until a miss or the cap k. | [`Bloom.correct`](../AlgorithmAnalysis/Advanced/Bloom.lean#L25)<br>[`Bloom.totals`](../AlgorithmAnalysis/Advanced/Bloom.lean#L51)<br>[`Bloom.mixture`](../AlgorithmAnalysis/Advanced/Bloom.lean#L72) |
+| [Chained lookup](../AlgorithmAnalysis/Advanced/Hashing.lean#L33) | Upper bound | $1+n/m$ | Expected probes including the bucket access. | [`Hashing.budget`](../AlgorithmAnalysis/Advanced/Hashing.lean#L23)<br>[`Hashing.chaining`](../AlgorithmAnalysis/Advanced/Hashing.lean#L36) |
+| [First level of perfect hashing](../AlgorithmAnalysis/Advanced/Hashing.lean#L52) | Upper bound | $n(1+(n-1)/m)$ | Mean sum of squared bucket sizes. | [`Hashing.fks`](../AlgorithmAnalysis/Advanced/Hashing.lean#L55) |
+| [Count Min sketch](../AlgorithmAnalysis/Advanced/Hashing.lean#L113)<br>[`Hashing.counters`](../AlgorithmAnalysis/Advanced/Hashing.lean#L93)<br>[`Hashing.add`](../AlgorithmAnalysis/Advanced/Hashing.lean#L96) | Upper bound | $2^{-r}$ | Failure probability for a fixed key. | [`Hashing.update`](../AlgorithmAnalysis/Advanced/Hashing.lean#L100)<br>[`Hashing.row`](../AlgorithmAnalysis/Advanced/Hashing.lean#L119)<br>[`Hashing.count_min`](../AlgorithmAnalysis/Advanced/Hashing.lean#L67)<br>[`Hashing.sketch`](../AlgorithmAnalysis/Advanced/Hashing.lean#L127) |
+
+### Search and optimization
+
+[Specifications and assumptions](algorithms.md#search-and-optimization)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Ford Fulkerson path choice](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L27)<br>[`Diamond.send`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L33) | Sharp maximum | $2U$ | Successful augmentations on the four-vertex family. | [`Diamond.augment`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L39)<br>[`Diamond.bound`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L49)<br>[`Diamond.alternating`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L59)<br>[`Diamond.extremes`](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L68) |
+| [Hop limited shortest walks](../AlgorithmAnalysis/Advanced/Layered.lean#L44) | Exact | $k(V+E)$ | Vertex and incoming adjacency visits for k rounds. | [`HopLimit.exact`](../AlgorithmAnalysis/Advanced/Layered.lean#L52)<br>[`HopLimit.cost`](../AlgorithmAnalysis/Advanced/Layered.lean#L83) |
+| [Regular language constrained BFS](../AlgorithmAnalysis/Advanced/Product.lean#L24) | Upper bound | $qE$ | Scanned adjacency entries for q automaton states. | [`ProductWalk.answer`](../AlgorithmAnalysis/Advanced/Product.lean#L49)<br>[`ProductWalk.size`](../AlgorithmAnalysis/Advanced/Product.lean#L64)<br>[`ProductWalk.visits`](../AlgorithmAnalysis/Advanced/Product.lean#L74) |
+| [Primal dual LP certificates](../AlgorithmAnalysis/Advanced/Duality.lean#L40) | Exact | $2mn+m+n$ | Scalar multiplications for a dense matrix with m rows and n columns. | [`LinearCertificate.weak`](../AlgorithmAnalysis/Advanced/Duality.lean#L24)<br>[`LinearCertificate.optimal`](../AlgorithmAnalysis/Advanced/Duality.lean#L56)<br>[`LinearCertificate.exact_cost`](../AlgorithmAnalysis/Advanced/Duality.lean#L50) |
+| [Weighted vertex cover rounding](../AlgorithmAnalysis/Advanced/Duality.lean#L65) | Correctness only | n/a | Result specification | [`HalfCover.cover`](../AlgorithmAnalysis/Advanced/Duality.lean#L67) |
+| [List scheduling](../AlgorithmAnalysis/Advanced/Scheduling.lean#L42) | Correctness only | n/a | Result specification | [`ListSchedule.jobs`](../AlgorithmAnalysis/Advanced/Scheduling.lean#L49) |
+
+### Selection and summaries
+
+[Specifications and assumptions](algorithms.md#selection-and-summaries)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Uniform pivot Quicksort](../AlgorithmAnalysis/Advanced/QuickMean.lean#L17) | Exact | $2(n+1)H_n-4n$ | Expected comparisons with one per nonpivot key. | [`PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)<br>[`PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)<br>[`PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45) |
+| [Subset sum by convolution](../AlgorithmAnalysis/Advanced/Convolution.lean#L23) | Correctness only | n/a | Result specification | [`SumProduct.merge`](../AlgorithmAnalysis/Advanced/Convolution.lean#L25) |
+| [Wildcard correlations](../AlgorithmAnalysis/Advanced/Convolution.lean#L52) | Correctness only | n/a | Result specification | [`Wildcard.match_iff`](../AlgorithmAnalysis/Advanced/Convolution.lean#L55) |
+| [Rabin Karp verification](../AlgorithmAnalysis/Advanced/Convolution.lean#L82)<br>[`Rolling.work`](../AlgorithmAnalysis/Advanced/Convolution.lean#L100) | Sharp maximum | $(n+1-m)m$ | Symbol comparisons on hits for pattern length m. | [`Rolling.update`](../AlgorithmAnalysis/Advanced/Convolution.lean#L84)<br>[`Rolling.worst`](../AlgorithmAnalysis/Advanced/Convolution.lean#L105)<br>[`Rolling.sharp`](../AlgorithmAnalysis/Advanced/Convolution.lean#L120) |
+| [Heavy light paths](../AlgorithmAnalysis/Advanced/Heavy.lean#L68) | Correctness only | n/a | Result specification | [`Heavy.bound`](../AlgorithmAnalysis/Advanced/Heavy.lean#L19) |
+| [MinHash](../AlgorithmAnalysis/Advanced/MinHash.lean#L54) | Correctness only | n/a | Result specification | [`MinHash.exchange`](../AlgorithmAnalysis/Advanced/MinHash.lean#L35) |
+| [Misra Gries](../AlgorithmAnalysis/Advanced/Counters.lean#L29) | Upper bound | $k-1$ | Live counters after every prefix, for positive k. | [`MisraGries.invariant`](../AlgorithmAnalysis/Advanced/Counters.lean#L36)<br>[`MisraGries.heavy`](../AlgorithmAnalysis/Advanced/Counters.lean#L87) |
+| [Two table cuckoo lookup](../AlgorithmAnalysis/Advanced/TwoTables.lean#L19) | Sharp maximum | $2$ | Table probes. | [`Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)<br>[`Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)<br>[`Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34) |

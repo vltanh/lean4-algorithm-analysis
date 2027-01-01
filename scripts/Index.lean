@@ -1,6 +1,34 @@
 module
 public meta import Lean
 import all AlgorithmAnalysis
+import all AlgorithmAnalysis.Advanced
+import all AlgorithmAnalysis.Advanced.Amortized
+import all AlgorithmAnalysis.Advanced.Bloom
+import all AlgorithmAnalysis.Advanced.Breaks
+import all AlgorithmAnalysis.Advanced.Butterfly
+import all AlgorithmAnalysis.Advanced.Clauses
+import all AlgorithmAnalysis.Advanced.Convolution
+import all AlgorithmAnalysis.Advanced.Counters
+import all AlgorithmAnalysis.Advanced.CoverSum
+import all AlgorithmAnalysis.Advanced.Determinization
+import all AlgorithmAnalysis.Advanced.Duality
+import all AlgorithmAnalysis.Advanced.FlowChoice
+import all AlgorithmAnalysis.Advanced.Frechet
+import all AlgorithmAnalysis.Advanced.Freivalds
+import all AlgorithmAnalysis.Advanced.Hanoi
+import all AlgorithmAnalysis.Advanced.Hashing
+import all AlgorithmAnalysis.Advanced.Heavy
+import all AlgorithmAnalysis.Advanced.Karatsuba
+import all AlgorithmAnalysis.Advanced.Layered
+import all AlgorithmAnalysis.Advanced.MinHash
+import all AlgorithmAnalysis.Advanced.Persistence
+import all AlgorithmAnalysis.Advanced.Product
+import all AlgorithmAnalysis.Advanced.QuickMean
+import all AlgorithmAnalysis.Advanced.Scheduling
+import all AlgorithmAnalysis.Advanced.Strassen
+import all AlgorithmAnalysis.Advanced.Tables
+import all AlgorithmAnalysis.Advanced.Tape
+import all AlgorithmAnalysis.Advanced.TwoTables
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Choice
