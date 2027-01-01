@@ -7,10 +7,10 @@ Sedgewick and Wayne, Algorithms (4th ed.):
     entries: [FIFO queue from two stacks]
   Elementary sorting (section 2.1):
     url: https://algs4.cs.princeton.edu/21elementary/
-    entries: [Selection sort, Insertion sort]
+    entries: [Selection sort, Insertion sort, Shellsort]
   Quicksort and selection (section 2.3):
     url: https://algs4.cs.princeton.edu/23quicksort/
-    entries: [First-pivot quicksort, Randomized quicksort, First-pivot Quickselect]
+    entries: [First-pivot quicksort, Randomized quicksort, First-pivot Quickselect, Dutch national flag partition, Three-way quicksort]
   Searching (chapter 3):
     url: https://algs4.cs.princeton.edu/30searching/
     entries: [Lookup, Red–black tree updates, Separate chaining, Linear probing and graveyard hashing]
@@ -51,7 +51,7 @@ Erickson, Algorithms:
 Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
   Sorting and selection (chapters 7 to 9):
     url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
-    entries: [Randomized quicksort, LSD radix sort, Median of medians]
+    entries: [Randomized quicksort, LSD radix sort, Median of medians, Counting sort, Bucket sort]
   Dynamic programming (chapter 14):
     url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
     entries: [Rod cutting, Matrix-chain multiplication order, Longest common subsequence (LCS), Optimal binary search tree]

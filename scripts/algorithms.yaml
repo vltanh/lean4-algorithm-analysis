@@ -1854,6 +1854,19 @@ Search and ordering:
         proof: [Ordering.insertion_spec, Ordering.insertion_decreasing]
         highlight: Insertion sort
         order: n^2
+    Shellsort:
+      code: ShellSort.sort
+      related: [ShellSort.sortWith, ShellSort.pass]
+      proof: [ShellSort.pass_spec, ShellSort.sortWith_spec, ShellSort.sort_spec]
+      scope: A pass orders each residue class. For preliminary positive gaps $G$, the budget is $B+\sum_{g\in G}\lfloor B/g\rfloor$ with $B=\binom n2$. A final insertion pass orders the list.
+      cost:
+        kind: upper
+        bound: 'n(n-1)'
+        unit: Key comparisons for halving gaps, excluding list traversal.
+        proof: ShellSort.sort_spec
+        highlight: 'Shellsort'
+        order: 'n^2'
+        summary: 'Key comparisons for halving gaps.'
     Selection sort:
       code: Ordering.selectionSort
       proof: [Ordering.selectionSort_spec, Ordering.passes_agree]
@@ -1896,6 +1909,26 @@ Search and ordering:
         proof: [Ordering.quickSort_spec, Ordering.quickSort_increasing]
         highlight: First-pivot quicksort
         order: n^2
+    Dutch national flag partition:
+      code: Flag.partition
+      related: [Flag.scan]
+      proof: [Flag.partition_spec, Flag.pieces]
+      scope: Swap array cells to group keys below, equal to and above a pivot. Return both boundaries and a permutation of the input.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Three-way key classifications.
+        proof: Flag.partition_spec
+    Three-way quicksort:
+      code: Flag.quickSort
+      related: [Flag.rule]
+      proof: [Flag.quickSort_spec, Flag.uniform]
+      scope: Use the first key as pivot and partition the tail. Recurse on the strict sides. A nonempty uniform input takes exactly $n-1$ classifications.
+      cost:
+        kind: upper
+        bound: '\binom n2'
+        unit: Key classifications, excluding list and array conversions.
+        proof: Flag.quickSort_spec
     Randomized quicksort:
       code: PivotMean.mean
       proof: &id013
@@ -1953,7 +1986,7 @@ Search and ordering:
       - NutsBolts.nuts
       - NutsBolts.bolts
       target: 15
-  Sorting by digits:
+  Sorting by distribution and digits:
     Stable bucket distribution:
       code: Radix.distribute
       proof: Radix.distribute_spec
@@ -1963,6 +1996,29 @@ Search and ordering:
         bound: n+r
         unit: Insertions and visits to $r$ buckets.
         proof: Radix.distribute_spec
+    Counting sort:
+      code: Distribution.countingSort
+      related: [Distribution.histogram]
+      proof: [Distribution.histogram_spec, Distribution.countingSort_spec]
+      scope: Tally finite keys in a vector of length $r$ and emit them in order with their multiplicities.
+      cost:
+        kind: exact
+        bound: '2(n+r)'
+        unit: Counter initializations, increments, counter inspections and emitted keys.
+        proof: Distribution.countingSort_spec
+        highlight: 'Counting sort'
+        order: 'n+r'
+        summary: 'Counter operations and output keys over $r$ possible keys.'
+    Bucket sort:
+      code: Distribution.bucketSort
+      related: [Distribution.gather]
+      proof: [Distribution.gather_spec, Distribution.bucketSort_spec]
+      scope: Scatter by a monotone bucket map, insertion-sort each bucket and concatenate in bucket order.
+      cost:
+        kind: upper
+        bound: 'n+r+\sum_i\binom{n_i}{2}'
+        unit: Scatter events, bucket visits and key comparisons. Bucket $i$ contains $n_i$ items. Indexing and concatenation are separate.
+        proof: Distribution.bucketSort_spec
     LSD radix sort:
       code: Radix.sort
       proof: [Radix.pass_spec, Radix.sort_spec, Radix.Stable.eq_mergeSort]

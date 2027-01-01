@@ -4392,6 +4392,30 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Huffman.TwoQueue.encode_spec`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L421)
 * [`AlgorithmAnalysis.Huffman.TwoQueue.agrees`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L428)
 
+## [`AlgorithmAnalysis.Sequences.Distribution`](../AlgorithmAnalysis/Sequences/Distribution.lean)
+
+* [`AlgorithmAnalysis.Distribution.histogram_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L25)
+* [`AlgorithmAnalysis.Distribution.emit_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L47)
+* [`AlgorithmAnalysis.Distribution.countingSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L59)
+* [`AlgorithmAnalysis.Distribution.gather_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L90)
+* [`AlgorithmAnalysis.Distribution.bucketSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L116)
+
+## [`AlgorithmAnalysis.Sequences.Flag`](../AlgorithmAnalysis/Sequences/Flag.lean)
+
+* [`AlgorithmAnalysis.Flag.Zones.left`](../AlgorithmAnalysis/Sequences/Flag.lean#L26)
+* [`AlgorithmAnalysis.Flag.Zones.right`](../AlgorithmAnalysis/Sequences/Flag.lean#L27)
+* [`AlgorithmAnalysis.Flag.Zones.low`](../AlgorithmAnalysis/Sequences/Flag.lean#L28)
+* [`AlgorithmAnalysis.Flag.Zones.same`](../AlgorithmAnalysis/Sequences/Flag.lean#L29)
+* [`AlgorithmAnalysis.Flag.Zones.high`](../AlgorithmAnalysis/Sequences/Flag.lean#L30)
+* [`AlgorithmAnalysis.Flag.Zones.putLow`](../AlgorithmAnalysis/Sequences/Flag.lean#L49)
+* [`AlgorithmAnalysis.Flag.Zones.putHigh`](../AlgorithmAnalysis/Sequences/Flag.lean#L73)
+* [`AlgorithmAnalysis.Flag.Zones.putEqual`](../AlgorithmAnalysis/Sequences/Flag.lean#L92)
+* [`AlgorithmAnalysis.Flag.scan_spec`](../AlgorithmAnalysis/Sequences/Flag.lean#L105)
+* [`AlgorithmAnalysis.Flag.partition_spec`](../AlgorithmAnalysis/Sequences/Flag.lean#L127)
+* [`AlgorithmAnalysis.Flag.pieces`](../AlgorithmAnalysis/Sequences/Flag.lean#L136)
+* [`AlgorithmAnalysis.Flag.quickSort_spec`](../AlgorithmAnalysis/Sequences/Flag.lean#L182)
+* [`AlgorithmAnalysis.Flag.uniform`](../AlgorithmAnalysis/Sequences/Flag.lean#L220)
+
 ## [`AlgorithmAnalysis.Sequences.Frequency`](../AlgorithmAnalysis/Sequences/Frequency.lean)
 
 * [`AlgorithmAnalysis.Frequency.scan_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L27)
@@ -4525,6 +4549,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Ordering.median_spec`](../AlgorithmAnalysis/Sequences/Selection.lean#L142)
 * [`AlgorithmAnalysis.Ordering.extrema_spec`](../AlgorithmAnalysis/Sequences/Selection.lean#L204)
 * [`AlgorithmAnalysis.Ordering.extrema_select`](../AlgorithmAnalysis/Sequences/Selection.lean#L225)
+
+## [`AlgorithmAnalysis.Sequences.ShellSort`](../AlgorithmAnalysis/Sequences/ShellSort.lean)
+
+* [`AlgorithmAnalysis.ShellSort.Gapped.drop`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L23)
+* [`AlgorithmAnalysis.ShellSort.Gapped.cons`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L29)
+* [`AlgorithmAnalysis.ShellSort.Insertion.perm`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L56)
+* [`AlgorithmAnalysis.ShellSort.Insertion.sorted`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L57)
+* [`AlgorithmAnalysis.ShellSort.Insertion.head`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L58)
+* [`AlgorithmAnalysis.ShellSort.Insertion.skip`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L59)
+* [`AlgorithmAnalysis.ShellSort.Insertion.bill`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L60)
+* [`AlgorithmAnalysis.ShellSort.insert_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L109)
+* [`AlgorithmAnalysis.ShellSort.pass_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L142)
+* [`AlgorithmAnalysis.ShellSort.sortWith_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L170)
+* [`AlgorithmAnalysis.ShellSort.halving_budget`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L185)
+* [`AlgorithmAnalysis.ShellSort.sort_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L206)
 
 ## [`AlgorithmAnalysis.Sequences.Subsequence`](../AlgorithmAnalysis/Sequences/Subsequence.lean)
 

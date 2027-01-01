@@ -33,7 +33,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Finding a boundary](#finding-a-boundary)
   * [Batch frequencies](#batch-frequencies)
   * [Sorting by comparison](#sorting-by-comparison)
-  * [Sorting by digits](#sorting-by-digits)
+  * [Sorting by distribution and digits](#sorting-by-distribution-and-digits)
   * [Selection and extrema](#selection-and-extrema)
 * **[Sequences and strings](#sequences-and-strings)**
   * [Sums in sorted sequences](#sums-in-sorted-sequences)
@@ -415,22 +415,27 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Insertion sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L27) | Sharp maximum | $n(n-1)/2$ | Key comparisons. Strictly decreasing input attains the bound. | [`Ordering.insertion_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L117)<br>[`Ordering.insertion_decreasing`](../AlgorithmAnalysis/Sequences/Ordering.lean#L283) |
+| [Shellsort](../AlgorithmAnalysis/Sequences/ShellSort.lean#L204)<br>[`ShellSort.sortWith`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L162)<br>[`ShellSort.pass`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L138) | Upper bound | $n(n-1)$ | Key comparisons for halving gaps, excluding list traversal. | [`ShellSort.sort_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L206) |
 | [Selection sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L502) | Exact | $n(n-1)/2$ | Key comparisons across all passes. | [`Ordering.selectionSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L505) |
 | [Bubble sort](../AlgorithmAnalysis/Sequences/Ordering.lean#L503) | Exact | $n(n-1)/2$ | Key comparisons across all passes. | [`Ordering.bubbleSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L509) |
 | [Mergesort](../AlgorithmAnalysis/Sequences/Ordering.lean#L43)<br>[`Ordering.merge`](../AlgorithmAnalysis/Sequences/Ordering.lean#L31) | Upper bound | $T(n)$ | Key comparisons across merges. | [`Ordering.mergeSort_comparisons`](../AlgorithmAnalysis/Sequences/Ordering.lean#L378) |
 | [First-pivot quicksort](../AlgorithmAnalysis/Sequences/Ordering.lean#L78)<br>[`Ordering.partition`](../AlgorithmAnalysis/Sequences/Ordering.lean#L45) | Sharp maximum | $n(n-1)/2$ | Key comparisons with the first pivot. Nondecreasing input attains the bound. | [`Ordering.quickSort_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L201)<br>[`Ordering.quickSort_increasing`](../AlgorithmAnalysis/Sequences/Ordering.lean#L305) |
+| [Dutch national flag partition](../AlgorithmAnalysis/Sequences/Flag.lean#L41)<br>[`Flag.scan`](../AlgorithmAnalysis/Sequences/Flag.lean#L32) | Exact | $n$ | Three-way key classifications. | [`Flag.partition_spec`](../AlgorithmAnalysis/Sequences/Flag.lean#L127) |
+| [Three-way quicksort](../AlgorithmAnalysis/Sequences/Flag.lean#L180)<br>[`Flag.rule`](../AlgorithmAnalysis/Sequences/Flag.lean#L170) | Upper bound | $\binom n2$ | Key classifications, excluding list and array conversions. | [`Flag.quickSort_spec`](../AlgorithmAnalysis/Sequences/Flag.lean#L182) |
 | [Randomized quicksort](../AlgorithmAnalysis/Advanced/QuickMean.lean#L17) | Exact | $2(n+1)H_n-4n$ | Expected comparisons with one per nonpivot key. | [`PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)<br>[`PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)<br>[`PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45) |
 | [Leftist heapsort](../AlgorithmAnalysis/Sequences/HeapSort.lean#L13)<br>[`Leftist.Heap.load`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L57)<br>[`Leftist.Heap.drain`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L59) | Upper bound | $3n\ell(n+1)$ | Key comparisons to build and drain the heap. | [`Leftist.Heap.sort_bound`](../AlgorithmAnalysis/Sequences/HeapSort.lean#L15) |
 | [Inversion counting by merge](../AlgorithmAnalysis/Advanced/Inversions.lean#L97) | Upper bound | $n\lceil\log_2 n\rceil$ | Key comparisons in merging. | [`InversionCount.spec`](../AlgorithmAnalysis/Advanced/Inversions.lean#L55)<br>[`InversionCount.correct`](../AlgorithmAnalysis/Advanced/Inversions.lean#L99)<br>[`InversionCount.decreasing`](../AlgorithmAnalysis/Advanced/Inversions.lean#L130) |
 | [Nuts and bolts](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L144)<br>[`NutsBolts.nuts`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L16)<br>[`NutsBolts.bolts`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L18) | Exact | $4(n+1)H_n-7n$ | Expected cross comparisons on n matched pairs. | [`NutsBolts.split`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L39)<br>[`NutsBolts.exists_matching`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L82)<br>[`NutsBolts.correct`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L95)<br>[`NutsBolts.ranks`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L121)<br>[`NutsBolts.identity`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L150)<br>[`NutsBolts.exact`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L184)<br>[`NutsBolts.harmonic_bound`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L204)<br>[`NutsBolts.logarithmic`](../AlgorithmAnalysis/Advanced/NutsBolts.lean#L224) |
 
-### Sorting by digits
+### Sorting by distribution and digits
 
-[Specifications and assumptions](algorithms.md#sorting-by-digits)
+[Specifications and assumptions](algorithms.md#sorting-by-distribution-and-digits)
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Stable bucket distribution](../AlgorithmAnalysis/Sequences/Radix.lean#L28) | Exact | $n+r$ | Insertions and visits to $r$ buckets. | [`Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L112) |
+| [Counting sort](../AlgorithmAnalysis/Sequences/Distribution.lean#L56)<br>[`Distribution.histogram`](../AlgorithmAnalysis/Sequences/Distribution.lean#L20) | Exact | $2(n+r)$ | Counter initializations, increments, counter inspections and emitted keys. | [`Distribution.countingSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L59) |
+| [Bucket sort](../AlgorithmAnalysis/Sequences/Distribution.lean#L113)<br>[`Distribution.gather`](../AlgorithmAnalysis/Sequences/Distribution.lean#L81) | Upper bound | $n+r+\sum_i\binom{n_i}{2}$ | Scatter events, bucket visits and key comparisons. Bucket $i$ contains $n_i$ items. Indexing and concatenation are separate. | [`Distribution.bucketSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L116) |
 | [LSD radix sort](../AlgorithmAnalysis/Sequences/Radix.lean#L244) | Exact | $i(n+r)$ | Insertions and bucket visits for $i$ digits in base $r>0$. | [`Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L266) |
 
 ### Selection and extrema
