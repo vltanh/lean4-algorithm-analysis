@@ -1,83 +1,64 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Stacks and queues (section 1.3):
+    url: https://algs4.cs.princeton.edu/13stacks/
+    entries: [FIFO queue from two stacks, Balanced delimiters, Postfix evaluation]
+  Analysis of algorithms (section 1.4):
+    url: https://algs4.cs.princeton.edu/14analysis/
+    entries: [Two-pointer pair sum, 3SUM by fixing the first key]
   Union-find (section 1.5):
     url: https://algs4.cs.princeton.edu/15uf/
     entries: [Quick-find connectivity, Quick-find unions, Find, Union by size, Path compression, Union by size with full path compression]
+  Elementary sorting (section 2.1):
+    url: https://algs4.cs.princeton.edu/21elementary/
+    entries: [Selection sort, Insertion sort, Shellsort]
+  Mergesort (section 2.2):
+    url: https://algs4.cs.princeton.edu/22mergesort/
+    entries: [Mergesort, Inversion counting by merge]
+  Quicksort and selection (section 2.3):
+    url: https://algs4.cs.princeton.edu/23quicksort/
+    entries: [First-pivot quicksort, Randomized quicksort, First-pivot Quickselect, Dutch national flag partition, Three-way quicksort]
   Priority queues (section 2.4):
     url: https://algs4.cs.princeton.edu/24pq/
     entries: [Array heapsort, Floyd heap construction in an array, Binary heap insertion, Binary heap extract-min, Bottom-up heap construction]
-  Common substring problem (suffix-array approach):
-    url: https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html
-    entries: [Longest common substring]
+  Binary search trees (section 3.2):
+    url: https://algs4.cs.princeton.edu/32bst/
+    entries: [Lookup, Insertion, Deletion]
+  Balanced search trees (section 3.3):
+    url: https://algs4.cs.princeton.edu/33balanced/
+    entries: [Red–black tree updates]
+  Hash tables (section 3.4):
+    url: https://algs4.cs.princeton.edu/34hash/
+    entries: [Separate chaining, Linear probing and graveyard hashing]
+  Undirected graphs (section 4.1):
+    url: https://algs4.cs.princeton.edu/41graph/
+    entries: [Depth-first search (DFS), Breadth-first search (BFS), Connected components, Bipartite coloring]
+  Directed graphs (section 4.2):
+    url: https://algs4.cs.princeton.edu/42digraph/
+    entries: [DFS topological sort, Kosaraju SCC, Transitive closure]
+  Minimum spanning trees (section 4.3):
+    url: https://algs4.cs.princeton.edu/43mst/
+    entries: [Prim, Kruskal, Kruskal with union by size]
   Paths and scheduling (section 4.4):
     url: https://algs4.cs.princeton.edu/44sp/
-    entries: [Critical path method, Project makespan, DAG longest paths, Bellman–Ford]
+    entries: [Critical path method, Project makespan, DAG shortest paths, DAG longest paths, Bellman–Ford, Dijkstra with a hollow heap]
+  String sorts (section 5.1):
+    url: https://algs4.cs.princeton.edu/51radix/
+    entries: [LSD radix sort]
   Tries (section 5.2):
     url: https://algs4.cs.princeton.edu/52trie/
     entries: [Trie lookup, Trie insertion, Trie erasure, Longest stored prefix]
   Substring search (section 5.3):
     url: https://algs4.cs.princeton.edu/53substring/
     entries: [Naive substring search, Bad-character table, Boyer–Moore with bad-character shifts, Knuth–Morris–Pratt (KMP), Rabin–Karp with verification]
+  Regular expressions (section 5.4):
+    url: https://algs4.cs.princeton.edu/54regexp/
+    entries: [Regular expression simulation]
   Data compression (section 5.5):
     url: https://algs4.cs.princeton.edu/55compression/
-    entries: [Run-length encoding, Run-length decoding]
-  Analysis of algorithms (section 1.4):
-    url: https://algs4.cs.princeton.edu/14analysis/
-    entries: [Two-pointer pair sum, 3SUM by fixing the first key]
-  Stacks and queues (section 1.3):
-    url: https://algs4.cs.princeton.edu/13stacks/
-    entries: [FIFO queue from two stacks, Balanced delimiters, Postfix evaluation]
-  Elementary sorting (section 2.1):
-    url: https://algs4.cs.princeton.edu/21elementary/
-    entries: [Selection sort, Insertion sort, Shellsort]
-  Quicksort and selection (section 2.3):
-    url: https://algs4.cs.princeton.edu/23quicksort/
-    entries: [First-pivot quicksort, Randomized quicksort, First-pivot Quickselect, Dutch national flag partition, Three-way quicksort]
-  Searching (chapter 3):
-    url: https://algs4.cs.princeton.edu/30searching/
-    entries: [Lookup, Red–black tree updates, Separate chaining, Linear probing and graveyard hashing]
-  String algorithms (chapter 5):
-    url: https://algs4.cs.princeton.edu/50strings/
-    entries: [LSD radix sort, Knuth–Morris–Pratt (KMP), Rabin–Karp with verification, Huffman by linear selection]
-Kleinberg and Tardos, Algorithm Design:
-  Greedy algorithms (chapter 4):
-    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
-    entries: [Earliest finish first, Earliest due date, Prim, Kruskal, Interval partitioning]
-  Dynamic programming (chapter 6):
-    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
-    entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]
-Laaksonen, Competitive Programmer’s Handbook:
-  Paths in a grid (section 7.3):
-    url: https://cses.fi/book/book.pdf#page=81
-    entries: [Maximum reward grid path]
-  Paths in acyclic graphs (chapter 16):
-    url: https://cses.fi/book/book.pdf#page=162
-    entries: [Path counting in a DAG, DAG shortest paths, DAG longest paths]
-  Sequence scans (chapter 8):
-    url: https://cses.fi/book/book.pdf#page=87
-    entries: [Two-pointer pair sum, Nearest smaller on the left, Sliding window minimum, Sliding window maximum]
-  Optimization on sequences (chapters 2 and 7):
-    url: https://cses.fi/book/book.pdf#page=3
-    entries: [Kadane with an empty segment, Coin change, Longest increasing subsequence length, Levenshtein edit distance]
-  Range queries (chapter 9):
-    url: https://cses.fi/book/book.pdf#page=93
-    entries: [Segment tree construction, Point update, Range query, Prefix sums, Static range sum, Difference array range addition, Difference array recovery, Fenwick tree construction, Fenwick range sum, Fenwick point addition, Fenwick range addition, Fenwick point query]
-  Graph search and paths (chapters 12 and 13):
-    url: https://cses.fi/book/book.pdf#page=5
-    entries: [Depth-first search (DFS), Breadth-first search (BFS), Bellman–Ford, Dijkstra with a hollow heap, Floyd–Warshall closure]
-  Orders and tree queries (chapters 16 to 18):
-    url: https://cses.fi/book/book.pdf#page=5
-    entries: [Kahn with an indegree queue, Kosaraju SCC, 2-SAT, Binary lifting, Lowest common ancestor (LCA)]
-Morin, Open Data Structures:
-  Binary trees (chapter 6):
-    url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
-    entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal]
-Erickson, Algorithms:
-  Palindrome exercises (chapter 3):
-    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf#page=32
-    entries: [Longest palindromic subsequence, Shortest palindromic supersequence]
-  Dynamic programming (chapter 3):
-    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
-    entries: [Word segmentation, Longest increasing subsequence length, Levenshtein edit distance]
+    entries: [Run-length encoding, Run-length decoding, Huffman by linear selection, Huffman with two queues, Prefix code decoding]
+  Common substring problem (suffix-array approach):
+    url: https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html
+    entries: [Longest common substring]
 Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
   Heapsort (chapter 6):
     url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
@@ -91,6 +72,181 @@ Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
   Greedy algorithms (chapter 15):
     url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
     entries: [Earliest finish first, Huffman with two queues]
+Kleinberg and Tardos, Algorithm Design:
+  Greedy algorithms (chapter 4):
+    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
+    entries: [Earliest finish first, Earliest due date, Prim, Kruskal, Interval partitioning]
+  Dynamic programming (chapter 6):
+    url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
+    entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]
+Laaksonen, Competitive Programmer’s Handbook:
+  Maximum subarray (section 2.4):
+    url: https://cses.fi/book/book.pdf#page=31
+    entries: [Kadane with an empty segment]
+  Binary search (section 3.3):
+    url: https://cses.fi/book/book.pdf#page=41
+    entries: [Binary search, Lower bound, Upper bound]
+  Permutation generation (section 5.2):
+    url: https://cses.fi/book/book.pdf#page=59
+    entries: [Permutation search]
+  Backtracking (section 5.3):
+    url: https://cses.fi/book/book.pdf#page=60
+    entries: [N-queens]
+  Scheduling (section 6.2):
+    url: https://cses.fi/book/book.pdf#page=68
+    entries: [Earliest finish first]
+  Coin change (section 7.1):
+    url: https://cses.fi/book/book.pdf#page=75
+    entries: [Coin change]
+  Increasing subsequences (section 7.2):
+    url: https://cses.fi/book/book.pdf#page=80
+    entries: [Longest increasing subsequence length]
+  Paths in a grid (section 7.3):
+    url: https://cses.fi/book/book.pdf#page=81
+    entries: [Maximum reward grid path]
+  Knapsack problems (section 7.4):
+    url: https://cses.fi/book/book.pdf#page=82
+    entries: [Subset sum, 0/1 knapsack]
+  Edit distance (section 7.5):
+    url: https://cses.fi/book/book.pdf#page=84
+    entries: [Levenshtein edit distance]
+  Two pointers (section 8.1):
+    url: https://cses.fi/book/book.pdf#page=87
+    entries: [Two-pointer pair sum, 3SUM by fixing the first key]
+  Nearest smaller elements (section 8.2):
+    url: https://cses.fi/book/book.pdf#page=89
+    entries: [Nearest smaller on the left]
+  Sliding window minimum (section 8.3):
+    url: https://cses.fi/book/book.pdf#page=91
+    entries: [Sliding window minimum, Sliding window maximum, Sliding window aggregation]
+  Static queries (section 9.1):
+    url: https://cses.fi/book/book.pdf#page=94
+    entries: [Prefix sums, Static range sum, Static range minima and Euler tour LCA]
+  Binary indexed trees (section 9.2):
+    url: https://cses.fi/book/book.pdf#page=96
+    entries: [Fenwick tree construction, Fenwick range sum, Fenwick point addition]
+  Segment trees (section 9.3):
+    url: https://cses.fi/book/book.pdf#page=99
+    entries: [Segment tree construction, Point update, Range query]
+  Range updates (section 9.4):
+    url: https://cses.fi/book/book.pdf#page=103
+    entries: [Difference array range addition, Difference array recovery, Fenwick range addition, Fenwick point query]
+  Depth-first search (section 12.1):
+    url: https://cses.fi/book/book.pdf#page=127
+    entries: [Depth-first search (DFS)]
+  Breadth-first search (section 12.2):
+    url: https://cses.fi/book/book.pdf#page=129
+    entries: [Breadth-first search (BFS), Shortest path by reverse BFS]
+  Signed paths (section 13.1):
+    url: https://cses.fi/book/book.pdf#page=133
+    entries: [Bellman–Ford]
+  Nonnegative paths (section 13.2):
+    url: https://cses.fi/book/book.pdf#page=136
+    entries: [Dijkstra with a hollow heap]
+  All-pairs paths (section 13.3):
+    url: https://cses.fi/book/book.pdf#page=139
+    entries: [Floyd–Warshall closure]
+  Disjoint sets (section 15.2):
+    url: https://cses.fi/book/book.pdf#page=155
+    entries: [Find, Union by size, Path compression]
+  Topological sorting (section 16.1):
+    url: https://cses.fi/book/book.pdf#page=159
+    entries: [DFS topological sort, Kahn with an indegree queue]
+  Paths in acyclic graphs (section 16.2):
+    url: https://cses.fi/book/book.pdf#page=161
+    entries: [Path counting in a DAG, DAG shortest paths, DAG longest paths]
+  Successor queries (section 16.3):
+    url: https://cses.fi/book/book.pdf#page=164
+    entries: [Binary lifting]
+  Cycle detection (section 16.4):
+    url: https://cses.fi/book/book.pdf#page=165
+    entries: [Floyd cycle finding]
+  Strong connectivity (section 17.1):
+    url: https://cses.fi/book/book.pdf#page=168
+    entries: [Kosaraju SCC]
+  Satisfiability (chapter 17):
+    url: https://cses.fi/book/book.pdf#page=170
+    entries: [2-SAT, Indexed 2-SAT]
+  Ancestor queries (section 18.1):
+    url: https://cses.fi/book/book.pdf#page=173
+    entries: [Ancestor queries]
+  Lowest common ancestor (section 18.3):
+    url: https://cses.fi/book/book.pdf#page=177
+    entries: [Lowest common ancestor (LCA)]
+  Eulerian paths (section 19.1):
+    url: https://cses.fi/book/book.pdf#page=183
+    entries: [Hierholzer Euler trail]
+  Hamiltonian paths (section 19.2):
+    url: https://cses.fi/book/book.pdf#page=187
+    entries: [Hamiltonian path, Hamiltonian cycle]
+  Tries (section 26.2):
+    url: https://cses.fi/book/book.pdf#page=254
+    entries: [Trie lookup, Trie insertion]
+Morin, Open Data Structures:
+  Array-based lists (chapter 2):
+    url: https://opendatastructures.org/newhtml/ods/latex/arrays.html
+    entries: [Dynamic array doubling]
+  Skip lists (chapter 4):
+    url: https://opendatastructures.org/newhtml/ods/latex/skiplists.html
+    entries: [Capped skip lists]
+  Hash tables (chapter 5):
+    url: https://opendatastructures.org/newhtml/ods/latex/hashing.html
+    entries: [Separate chaining, Linear probing and graveyard hashing]
+  Binary trees (chapter 6):
+    url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
+    entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal]
+  Random binary search trees (chapter 7):
+    url: https://opendatastructures.org/newhtml/ods/latex/rbs.html
+    entries: [Treap insertion]
+  Scapegoat trees (chapter 8):
+    url: https://opendatastructures.org/newhtml/ods/latex/scapegoat.html
+    entries: [Eager scapegoat rebuilding]
+  Red–black trees (chapter 9):
+    url: https://opendatastructures.org/newhtml/ods/latex/redblack.html
+    entries: [Red–black tree updates]
+  Heaps (chapter 10):
+    url: https://opendatastructures.org/newhtml/ods/latex/heaps.html
+    entries: [Binary heap insertion, Binary heap extract-min, Array heapsort]
+  Integer data structures (chapter 13):
+    url: https://opendatastructures.org/newhtml/ods/latex/integers.html
+    entries: [X-fast and sampled Y-fast tries]
+  External memory searching (chapter 14):
+    url: https://opendatastructures.org/newhtml/ods/latex/btree.html
+    entries: [B-tree lookup]
+Erickson, Algorithms:
+  Recursive moves (section 1.3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf#page=4
+    entries: [Tower of Hanoi]
+  Backtracking (section 2.1):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/02-backtracking.pdf#page=2
+    entries: [N-queens, Finite domain search]
+  Dynamic programming (chapter 3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
+    entries: [Word segmentation, Longest increasing subsequence length, Levenshtein edit distance]
+  Palindrome exercises (chapter 3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf#page=32
+    entries: [Longest palindromic subsequence, Shortest palindromic supersequence]
+  Scheduling (section 4.2):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/04-greedy.pdf#page=3
+    entries: [Earliest finish first]
+  Strong components (section 6.6):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/06-dfs.pdf#page=14
+    entries: [Kosaraju SCC, Tarjan SCC in one pass]
+  Forest growth (section 7.3):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/07-mst.pdf#page=5
+    entries: [Borůvka edge scans]
+  Shortest paths (chapter 8):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/08-sssp.pdf#page=14
+    entries: [Dijkstra with a hollow heap, Dijkstra with a target]
+  Augmenting paths (chapter 10):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/10-maxflow.pdf#page=14
+    entries: [Edmonds–Karp, Edmonds–Karp on indexed arcs, Shortest residual augmentation]
+  Matching by flows (chapter 11):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/11-maxflowapps.pdf#page=4
+    entries: [Bipartite matching and minimum cover, Hopcroft–Karp phases]
+  Reductions (section 12.7):
+    url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf#page=13
+    entries: [3-SAT to independent set]
 Goodrich and Tamassia, Stacks (lecture notes):
   Computing spans:
     url: https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5

@@ -149,10 +149,13 @@ def render(locations):
     for book, readings in books.items():
         authors = book.rsplit(", ", 1)[0]
         for chapter, spec in readings.items():
-            url = spec["url"]
-            if not url.startswith("https://") or not spec["entries"]:
+            if set(spec) != {"url", "entries"}:
+                raise ValueError(f"Expected a URL and algorithm list in {book}: {chapter}")
+            url, labels = spec["url"], spec["entries"]
+            if (not re.fullmatch(r"https://[^\s()]+", url) or not isinstance(labels, list)
+                    or not labels or len(labels) != len(set(labels))):
                 raise ValueError(f"Invalid reading in {book}: {chapter}")
-            for label in spec["entries"]:
+            for label in labels:
                 chapters.setdefault(label, []).append(f"[{authors}, {chapter}]({url})")
     overview = [
         OVERVIEW, "",
@@ -274,13 +277,17 @@ def render(locations):
     unknown = set(chapters) - sources.keys()
     if unknown:
         raise ValueError(f"Unknown algorithms in textbook readings: {sorted(unknown)}")
-    readings = []
+    readings, authors_list = [], []
     for book, sections in books.items():
-        readings.append(f"* **{book}**")
+        authors, title = book.rsplit(", ", 1)
+        ref = anchor(authors.replace(",", ""))
+        authors_list.append(f"[{authors}](#{ref})")
+        readings.extend([f"### {authors}", "", f"*{title}*", ""])
         for chapter, spec in sections.items():
             links = ", ".join(sources[k] for k in spec["entries"])
-            readings.append(f"  * [{chapter}]({spec['url']}) · {links}")
+            readings.append(f"* [{chapter}]({spec['url']}) · {links}")
         readings.append("")
+    readings[:0] = [" · ".join(authors_list), ""]
 
     catalog = [
         "# Algorithms by problem", "",
@@ -332,7 +339,13 @@ def roadmap(targets, readings):
         re.M,
     )
     questions = {}
-    for question, number, status in pattern.findall(source):
+    for line in source.splitlines():
+        if not re.match(r"^\|\s*\d+", line):
+            continue
+        row = pattern.fullmatch(line)
+        if row is None:
+            raise ValueError(f"Malformed course question: {line[:70]}")
+        question, number, status = row.groups()
         if int(number) in questions:
             raise ValueError(f"Duplicate question {number}")
         questions[int(number)] = (question, status)
@@ -351,9 +364,11 @@ def roadmap(targets, readings):
         "[Catalog](algorithms.md) · [Complexity results](complexity.md) · "
         "[Textbooks](#textbooks) · [Questions](#questions) · [Course key](#course-key)", "",
         "## Textbooks", "",
-        "Choose a chapter to open a reading. The algorithm links open Lean definitions. "
-        "These are topic matches. See the [catalog](algorithms.md) for the variant, "
-        "hypotheses and proof, especially when the implementation differs from the book.",
+        "Each chapter links to the book, its companion site or course material. "
+        "Each algorithm links to a Lean definition. The [catalog](algorithms.md) states "
+        "the exact variant and hypotheses. For example, the sliding minimum uses a "
+        "[queue of aggregates](algorithms.md#sliding-windows) and the handbook uses "
+        "a monotone queue. Check the [cost unit](complexity.md) before comparing bounds.",
         "", *readings, "## Questions", "",
         " · ".join(f"[{area}](#{anchor(area)})" for area in groups), "",
         "Each number identifies a question. The model describes the claim proved in Lean. "
@@ -362,11 +377,11 @@ def roadmap(targets, readings):
         "conclusion. The letters identify [course readings](#course-key).", "",
     ]
     for area, problems in groups.items():
-        lines += [f"## {area}", ""]
+        lines += [f"### {area}", ""]
         for problem, rows in problems.items():
             ref = anchor(problem)
             lines += [
-                f"### {problem}", "",
+                f"#### {problem}", "",
                 f"[Algorithms and proofs](algorithms.md#{ref}) · [Complexity](complexity.md#{ref})",
                 "", "| ID | Problem and reading | Question and model | Status and proof |",
                 "| ---: | --- | --- | --- |", *rows, "",
