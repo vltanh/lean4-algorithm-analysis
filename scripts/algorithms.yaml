@@ -2475,6 +2475,7 @@ Sequences and strings:
         unit: Symbol comparisons for a pattern of length $m$. Binary patterns suffice.
         proof: [Pattern.build_bound, Pattern.build_sharp]
     Knuth–Morris–Pratt (KMP):
+      example: TextSearch
       code: Pattern.kmp
       proof: [Pattern.kmp_iff, Pattern.kmp_worst_le, Pattern.kmp_worst_attained]
       scope: All occurrence endpoints including overlaps. Sharp joint preprocessing and scan bound for each length pair over alphabets of size at least three.
@@ -2486,6 +2487,40 @@ Sequences and strings:
         highlight: KMP
         summary: Symbol comparisons including preprocessing.
         order: m+n
+    Z-algorithm:
+      example: TextSearch
+      code: ZAlgorithm.build
+      related: [ZAlgorithm.step]
+      proof: [ZAlgorithm.build_spec, ZAlgorithm.sharp]
+      scope: Longest prefix match at every positive offset, with zero at the origin. A repeated symbol followed by a different one attains the bound.
+      cost:
+        kind: sharp
+        bound: '\max(0,2n-3)'
+        unit: Symbol comparisons for length $n$. Sharp for $n\ge 2$ on an alphabet with distinct symbols.
+        proof: [ZAlgorithm.build_spec, ZAlgorithm.sharp]
+        highlight: 'Z-algorithm'
+        order: 'n'
+        summary: 'Symbol comparisons for all prefix matches.'
+    Z pattern search:
+      example: TextSearch
+      code: ZAlgorithm.occurrences
+      proof: [ZAlgorithm.occurrences_spec, ZAlgorithm.agrees_kmp]
+      scope: Report all matching starts in increasing order without a sentinel. Adding the pattern length converts them to the exclusive endpoints returned by KMP.
+      cost:
+        kind: upper
+        bound: '\max(0,2(m+n)-3)'
+        unit: Symbol comparisons on the concatenated pattern of length $m$ and text of length $n$. Excludes concatenation and integer tests.
+        proof: ZAlgorithm.occurrences_spec
+    String periods:
+      example: TextSearch
+      code: ZAlgorithm.periods
+      proof: ZAlgorithm.periods_spec
+      scope: List every positive shift at most the string length that matches to the end. A final partial copy is allowed.
+      cost:
+        kind: upper
+        bound: '\max(0,2n-3)'
+        unit: Symbol comparisons. Excludes filtering the length table.
+        proof: ZAlgorithm.periods_spec
     Rabin–Karp with verification:
       code: Rolling.roll
       proof: &id037

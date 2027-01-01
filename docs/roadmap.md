@@ -110,6 +110,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Greatest common divisors (section 21.1)](https://cses.fi/book/book.pdf#page=210) · [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
 * [Exponentiation (section 21.2)](https://cses.fi/book/book.pdf#page=212) · [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)
 * [Tries (section 26.2)](https://cses.fi/book/book.pdf#page=254) · [Trie lookup](../AlgorithmAnalysis/DataStructures/Trie.lean#L52), [Trie insertion](../AlgorithmAnalysis/DataStructures/Trie.lean#L79)
+* [Prefix matches (section 26.4)](https://cses.fi/book/book.pdf#page=257) · [Z-algorithm](../AlgorithmAnalysis/Sequences/ZAlgorithm.lean#L204), [Z pattern search](../AlgorithmAnalysis/Sequences/ZAlgorithm.lean#L228), [String periods](../AlgorithmAnalysis/Sequences/ZAlgorithm.lean#L291)
 
 ### Morin
 

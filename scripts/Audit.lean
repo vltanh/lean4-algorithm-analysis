@@ -358,6 +358,7 @@ import all AlgorithmAnalysis.Sequences.Subsequence
 import all AlgorithmAnalysis.Sequences.Substring
 import all AlgorithmAnalysis.Sequences.TwoPointers
 import all AlgorithmAnalysis.Sequences.Windows
+import all AlgorithmAnalysis.Sequences.ZAlgorithm
 import all Palomar.Applications.Solution
 import all Palomar.Solution
 
@@ -723,6 +724,12 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Power.compare
 #print axioms AlgorithmAnalysis.Power.single_bit
 #print axioms AlgorithmAnalysis.Power.all_bits
+
+#print axioms AlgorithmAnalysis.ZAlgorithm.build_spec
+#print axioms AlgorithmAnalysis.ZAlgorithm.sharp
+#print axioms AlgorithmAnalysis.ZAlgorithm.occurrences_spec
+#print axioms AlgorithmAnalysis.ZAlgorithm.agrees_kmp
+#print axioms AlgorithmAnalysis.ZAlgorithm.periods_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

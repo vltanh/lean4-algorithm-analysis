@@ -152,6 +152,8 @@ lake env lean examples/Strings.lean
 
 With `car` and `cart` in a [trie](TextSearch.lean), an exact lookup for `carton` fails. A longest-prefix query selects `cart`, or `car` if `cart` is erased. For a match anywhere in a text, `naive` and `boyerMoore` return the same first offset. Searching for `cat` in `hello world` takes 9 and 3 comparisons respectively. Building the bad-character table separately costs 259 writes for the byte alphabet. A match in `πcat` starts at byte 2.
 
+To report overlapping matches, search for `aba` in `ababa`. Z returns starts `[0,2]` and KMP returns exclusive ends `[3,5]`. The [conversion theorem](../AlgorithmAnalysis/Sequences/ZAlgorithm.lean) adds the pattern length to a start. The same Z table for `ababa` identifies the periods `[2,4,5]`. A period need not divide the word length.
+
 When a common block must be contiguous, `ABCD` and `ABxCD` can share `AB` or `CD`. Permitting gaps recovers `ABCD`. Both [tables](Strings.lean) evaluate 20 interior cells. Their combination rules differ. The palindrome example uses one interval table to compute witnesses for both insertion and deletion.
 
 ## Choose a scheduling objective

@@ -19,5 +19,6 @@ public import AlgorithmAnalysis.Sequences.Subsequence
 public import AlgorithmAnalysis.Sequences.Substring
 public import AlgorithmAnalysis.Sequences.TwoPointers
 public import AlgorithmAnalysis.Sequences.Windows
+public import AlgorithmAnalysis.Sequences.ZAlgorithm
 
 /-! Search, sorting, selection, sequence comparisons, strings and coding. -/

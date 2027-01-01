@@ -330,3 +330,8 @@
 'AlgorithmAnalysis.Power.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Power.single_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.Power.all_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.ZAlgorithm.build_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.ZAlgorithm.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.ZAlgorithm.occurrences_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.ZAlgorithm.agrees_kmp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.ZAlgorithm.periods_spec' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -358,6 +358,7 @@ import all AlgorithmAnalysis.Sequences.Subsequence
 import all AlgorithmAnalysis.Sequences.Substring
 import all AlgorithmAnalysis.Sequences.TwoPointers
 import all AlgorithmAnalysis.Sequences.Windows
+import all AlgorithmAnalysis.Sequences.ZAlgorithm
 import all Palomar.Applications.Solution
 import all Palomar.Solution
 

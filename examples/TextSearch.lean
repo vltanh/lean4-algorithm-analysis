@@ -1,8 +1,8 @@
 module
 public import AlgorithmAnalysis.DataStructures.Trie
-public import AlgorithmAnalysis.Sequences.Substring
+public import AlgorithmAnalysis.Sequences.ZAlgorithm
 public meta import AlgorithmAnalysis.DataStructures.Trie
-public meta import AlgorithmAnalysis.Sequences.Substring
+public meta import AlgorithmAnalysis.Sequences.ZAlgorithm
 
 /-! # Dictionary keys, prefixes and occurrences
 
@@ -57,5 +57,23 @@ theorem agree {r : ℕ} (p t : Array (Fin r)) :
     exact Nat.le_antisymm
       (Nat.le_of_not_gt fun h => a.2.2 _ b.1 h b.2.1)
       (Nat.le_of_not_gt fun h => b.2.2 _ a.1 h a.2.1)
+
+/- For overlapping occurrences, Z reports starts and KMP reports the
+positions immediately after the matches. -/
+def p := (bytes "aba").toArray
+def t := (bytes "ababa").toArray
+
+#eval ZAlgorithm.build t
+#eval ZAlgorithm.occurrences p t
+#eval Pattern.kmp p.toList t.toList
+#eval ZAlgorithm.periods t
+#guard (ZAlgorithm.build t).value == #[0, 0, 3, 0, 1]
+#guard (ZAlgorithm.occurrences p t).value == [0, 2]
+#guard (Pattern.kmp p.toList t.toList).value == [3, 5]
+#guard (ZAlgorithm.periods t).value == [2, 4, 5]
+
+example (i : ℕ) : i ∈ (ZAlgorithm.occurrences p t).value ↔
+    i + p.size ∈ (Pattern.kmp p.toList t.toList).value :=
+  ZAlgorithm.agrees_kmp p t i
 
 end TextSearch
