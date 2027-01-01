@@ -3793,3 +3793,47 @@ Advanced algorithms:
       - Steiner.eligible
       - Steiner.raise
       - Steiner.merge
+  Lowlinks:
+    One pass strong components:
+      code: Tarjan.run
+      proof: &id094
+      - Tarjan.start
+      - Tarjan.combine
+      - Tarjan.scanned
+      - Tarjan.finish
+      - Tarjan.returned
+      - Tarjan.all_roots
+      - Tarjan.tarjan
+      scope: The active stack consists of unlabelled discoveries ordered by discovery number. At a root the full suffix is popped. An edge into a completed component is ignored. Labels agree exactly on mutually reachable pairs, allowing loops and repeated entries.
+      cost:
+        kind: exact
+        bound: 3n+m
+        unit: One outer test, push and pop per vertex and one examination per adjacency entry. Sets describe membership flags and popped suffixes.
+        proof: *id094
+      related:
+      - Tarjan.visit
+      - Tarjan.row
+      - Tarjan.push
+      - Tarjan.pop
+  Unit networks:
+    Hopcroft and Karp:
+      code: UnitNetwork.bound
+      proof: &id095
+      - UnitNetwork.traffic
+      - UnitNetwork.gap
+      - UnitNetwork.phase
+      - UnitNetwork.phases
+      - UnitNetwork.hk
+      - UnitNetwork.board
+      - UnitNetwork.matching
+      - PathPhases.layout
+      - PathPhases.adjacent
+      - PathPhases.two_orders
+      scope: Integral bipartite matching with unit source and sink arcs. Each blocking phase costs at most 4M+8N+1 search events. The path proof uses domino tilings and arbitrary maximal initial families. For 4k² vertices the two choices require zero and k further unique-shortest phases.
+      cost:
+        kind: upper
+        bound: (4\lfloor\sqrt N\rfloor+3)(9N+5M+1)
+        unit: Layer and search events for N network vertices and M directed support entries, with both directions stored. Building from a dense board adds a scan of the board.
+        proof: *id095
+      related:
+      - UnitNetwork.pos

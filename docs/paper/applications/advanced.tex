@@ -1293,3 +1293,56 @@ comparison cost. Induction yields the factor two, also for zero
 weights and tied growth events.
 \src{Steiner.internal, Steiner.degree, Steiner.approx,
 Steiner.guarantee, Steiner.paths}
+
+\subsection{One pass for strong components}
+For an adjacency list with $n$ vertices and $m$ entries, the Tarjan
+search charges $3n+m$ events. The outer loop tests each vertex once.
+The first visit assigns a discovery number and pushes the vertex.
+A component root pops a whole suffix. The proof represents a stack
+by discovery numbers on seen vertices that have no final label.
+The low value returned from a call either closes a suffix or gives
+a path to an older live vertex. In the latter case the return
+invariant keeps a witness for each pending vertex. Completed vertices
+form a forward-closed set, so a later edge into that set cannot
+lower a live vertex's number. When a suffix closes, its members
+reach the root and the root reaches them. No previously closed
+vertex can join them. At the end the stack is empty and label
+equality is equivalent to mutual reachability. Charging one event
+to each adjacency entry permits loops and repeated entries.
+\src{Tarjan.scanned, Tarjan.finish, Tarjan.tarjan}
+
+\subsection{A square-root bound and the effect of the first matching}
+In the bipartite network with $N$ vertices, each internal vertex
+has total incoming or outgoing capacity one. Conservation bounds
+the sum of positive flow entries by $2N$, including the source.
+For any two feasible skew flows $f,g$, write $d$ for the residual
+distance from the source under $f$, capped at $N$. If $g_{ij}>f_{ij}$,
+then $d_j-d_i\le 1$. Reversing the indices handles a negative
+difference. Summing over ordered pairs and using conservation gives
+\[
+  2d_t(\operatorname{val}g-\operatorname{val}f)
+  = \sum_{i,j}(g_{ij}-f_{ij})(d_j-d_i) \le 8N .
+\]
+A blocking phase raises distance strictly. Once distance reaches
+$2(\lfloor\sqrt N\rfloor+1)$, the remaining integral gain is
+less than $2(\lfloor\sqrt N\rfloor+1)$. The same inequality bounds
+the total length of successful searches within one phase. There are
+at most $4\lfloor\sqrt N\rfloor+2$ successful phases and at most
+$4M+8N+1$ search events per phase, where $M$ counts the directed
+support entries. Layer construction is charged separately, including
+the unsuccessful final test. These bounds use adjacency lists.
+Reading a dense board first costs one scan of its cells.
+
+On a path with $4k^2$ vertices, choose the first maximal matching
+to leave positions $i(i+2)$ exposed for $0\le i<2k$. Consecutive
+positions differ by $2i+3$, so each intervening open interval tiles
+with matched pairs. A greedy first phase can take these pairs by
+visiting their left endpoints first and preferring the assigned
+neighbor. On a path the only augmenting intervals join consecutive
+exposed vertices. The leftmost one is uniquely shortest. Flipping
+it removes two exposed positions, leaving the remaining gaps intact.
+Thus $k$ more phases are necessary. Taking the consecutive perfect
+pairing first requires none. The path proof works with maximal
+tilings and consecutive gaps, independently of the network encoding.
+\src{UnitNetwork.gap, UnitNetwork.phase, UnitNetwork.matching,
+PathPhases.two\_orders}

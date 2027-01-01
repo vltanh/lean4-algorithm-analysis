@@ -72,6 +72,7 @@ import all AlgorithmAnalysis.Advanced.Multiway
 import all AlgorithmAnalysis.Advanced.NutsBolts
 import all AlgorithmAnalysis.Advanced.Ordered
 import all AlgorithmAnalysis.Advanced.Paging
+import all AlgorithmAnalysis.Advanced.PathPhases
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.PivotCube
@@ -102,9 +103,11 @@ import all AlgorithmAnalysis.Advanced.Strip
 import all AlgorithmAnalysis.Advanced.SuffixIndex
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape
+import all AlgorithmAnalysis.Advanced.Tarjan
 import all AlgorithmAnalysis.Advanced.Treap
 import all AlgorithmAnalysis.Advanced.TreeSpace
 import all AlgorithmAnalysis.Advanced.TwoTables
+import all AlgorithmAnalysis.Advanced.UnitNetwork
 import all AlgorithmAnalysis.Advanced.Universe
 import all AlgorithmAnalysis.Advanced.Weights
 import all AlgorithmAnalysis.Core

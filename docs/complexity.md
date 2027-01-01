@@ -78,6 +78,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Resampling](#resampling)
   * [Weighted matching](#weighted-matching)
   * [Primal dual network design](#primal-dual-network-design)
+  * [Lowlinks](#lowlinks)
+  * [Unit networks](#unit-networks)
 
 ## Reading the bounds
 
@@ -855,3 +857,19 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Simultaneous growth for Steiner forest](../AlgorithmAnalysis/Advanced/Steiner.lean#L338)<br>[`Steiner.grow`](../AlgorithmAnalysis/Advanced/Steiner.lean#L235)<br>[`Steiner.eligible`](../AlgorithmAnalysis/Advanced/Steiner.lean#L228)<br>[`Steiner.raise`](../AlgorithmAnalysis/Advanced/Steiner.lean#L232)<br>[`Steiner.merge`](../AlgorithmAnalysis/Advanced/Steiner.lean#L34) | Correctness only | n/a | Result specification | [`Steiner.contract`](../AlgorithmAnalysis/Advanced/Steiner.lean#L62) |
+
+### Lowlinks
+
+[Specifications and assumptions](algorithms.md#lowlinks)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [One pass strong components](../AlgorithmAnalysis/Advanced/Tarjan.lean#L338)<br>[`Tarjan.visit`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L255)<br>[`Tarjan.row`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L223)<br>[`Tarjan.push`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L83)<br>[`Tarjan.pop`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L107) | Exact | $3n+m$ | One outer test, push and pop per vertex and one examination per adjacency entry. Sets describe membership flags and popped suffixes. | [`Tarjan.start`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L86)<br>[`Tarjan.combine`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L172)<br>[`Tarjan.scanned`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L232)<br>[`Tarjan.finish`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L110)<br>[`Tarjan.returned`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L264)<br>[`Tarjan.all_roots`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L310)<br>[`Tarjan.tarjan`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L340) |
+
+### Unit networks
+
+[Specifications and assumptions](algorithms.md#unit-networks)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Hopcroft and Karp](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)<br>[`UnitNetwork.pos`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L20) | Upper bound | $(4\lfloor\sqrt N\rfloor+3)(9N+5M+1)$ | Layer and search events for N network vertices and M directed support entries, with both directions stored. Building from a dense board adds a scan of the board. | [`UnitNetwork.traffic`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L36)<br>[`UnitNetwork.gap`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L72)<br>[`UnitNetwork.phase`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L121)<br>[`UnitNetwork.phases`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L146)<br>[`UnitNetwork.hk`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L163)<br>[`UnitNetwork.board`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L180)<br>[`UnitNetwork.matching`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L198)<br>[`PathPhases.layout`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L29)<br>[`PathPhases.adjacent`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L45)<br>[`PathPhases.two_orders`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L101) |

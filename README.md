@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **107 proved, 0 partial, 23 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **109 proved, 0 partial, 21 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -172,6 +172,8 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Resampling](docs/algorithms.md#resampling)** · [Moser–Tardos on a finite product space](AlgorithmAnalysis/Advanced/Resample.lean#L293), [Floyd–Rivest sampled median](AlgorithmAnalysis/Advanced/SampleSelect.lean#L168)
   * **[Weighted matching](docs/algorithms.md#weighted-matching)** · [Dense Hungarian search](AlgorithmAnalysis/Advanced/Assignment.lean#L313)
   * **[Primal dual network design](docs/algorithms.md#primal-dual-network-design)** · [Simultaneous growth for Steiner forest](AlgorithmAnalysis/Advanced/Steiner.lean#L338)
+  * **[Lowlinks](docs/algorithms.md#lowlinks)** · [One pass strong components](AlgorithmAnalysis/Advanced/Tarjan.lean#L338)
+  * **[Unit networks](docs/algorithms.md#unit-networks)** · [Hopcroft and Karp](AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)
 
 ## Using the library
 

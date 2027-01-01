@@ -80,6 +80,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Resampling](#resampling)
   * [Weighted matching](#weighted-matching)
   * [Primal dual network design](#primal-dual-network-design)
+  * [Lowlinks](#lowlinks)
+  * [Unit networks](#unit-networks)
 
 ## Graph algorithms
 
@@ -842,3 +844,19 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | Algorithm and source | Correctness and cost | Proof or certificate |
 | --- | --- | --- |
 | [Simultaneous growth for Steiner forest](../AlgorithmAnalysis/Advanced/Steiner.lean#L338)<br>[`Steiner.grow`](../AlgorithmAnalysis/Advanced/Steiner.lean#L235)<br>[`Steiner.eligible`](../AlgorithmAnalysis/Advanced/Steiner.lean#L228)<br>[`Steiner.raise`](../AlgorithmAnalysis/Advanced/Steiner.lean#L232)<br>[`Steiner.merge`](../AlgorithmAnalysis/Advanced/Steiner.lean#L34) | Nonnegative real edge weights on a finite undirected network with any feasible set of demand pairs. Contract a minimum price-to-rate edge and prune in reverse order. Each contraction decreases the class count. Every demanded pair is connected, removing any selected edge disconnects its endpoints, and cost is at most twice that of any feasible comparator. The cut tests are mathematical specifications. | [`Steiner.contract`](../AlgorithmAnalysis/Advanced/Steiner.lean#L62)<br>[`Steiner.acyclic`](../AlgorithmAnalysis/Advanced/Steiner.lean#L47)<br>[`Steiner.internal`](../AlgorithmAnalysis/Advanced/Steiner.lean#L95)<br>[`Steiner.sparse`](../AlgorithmAnalysis/Advanced/Steiner.lean#L126)<br>[`Steiner.doubleCount`](../AlgorithmAnalysis/Advanced/Steiner.lean#L158)<br>[`Steiner.degree`](../AlgorithmAnalysis/Advanced/Steiner.lean#L196)<br>[`Steiner.fewer`](../AlgorithmAnalysis/Advanced/Steiner.lean#L248)<br>[`Steiner.residual`](../AlgorithmAnalysis/Advanced/Steiner.lean#L277)<br>[`Steiner.approx`](../AlgorithmAnalysis/Advanced/Steiner.lean#L291)<br>[`Steiner.guarantee`](../AlgorithmAnalysis/Advanced/Steiner.lean#L340)<br>[`Steiner.connects`](../AlgorithmAnalysis/Advanced/Steiner.lean#L350)<br>[`Steiner.paths`](../AlgorithmAnalysis/Advanced/Steiner.lean#L374) |
+
+### Lowlinks
+
+[Complexity table](complexity.md#lowlinks)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [One pass strong components](../AlgorithmAnalysis/Advanced/Tarjan.lean#L338)<br>[`Tarjan.visit`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L255)<br>[`Tarjan.row`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L223)<br>[`Tarjan.push`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L83)<br>[`Tarjan.pop`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L107) | The active stack consists of unlabelled discoveries ordered by discovery number. At a root the full suffix is popped. An edge into a completed component is ignored. Labels agree exactly on mutually reachable pairs, allowing loops and repeated entries. | [`Tarjan.start`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L86)<br>[`Tarjan.combine`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L172)<br>[`Tarjan.scanned`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L232)<br>[`Tarjan.finish`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L110)<br>[`Tarjan.returned`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L264)<br>[`Tarjan.all_roots`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L310)<br>[`Tarjan.tarjan`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L340) |
+
+### Unit networks
+
+[Complexity table](complexity.md#unit-networks)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Hopcroft and Karp](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)<br>[`UnitNetwork.pos`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L20) | Integral bipartite matching with unit source and sink arcs. Each blocking phase costs at most 4M+8N+1 search events. The path proof uses domino tilings and arbitrary maximal initial families. For 4k² vertices the two choices require zero and k further unique-shortest phases. | [`UnitNetwork.traffic`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L36)<br>[`UnitNetwork.gap`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L72)<br>[`UnitNetwork.phase`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L121)<br>[`UnitNetwork.phases`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L146)<br>[`UnitNetwork.hk`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L163)<br>[`UnitNetwork.board`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L180)<br>[`UnitNetwork.matching`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L198)<br>[`PathPhases.layout`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L29)<br>[`PathPhases.adjacent`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L45)<br>[`PathPhases.two_orders`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L101) |
