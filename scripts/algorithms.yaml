@@ -1888,7 +1888,7 @@ Reusable analysis:
         proof: [Profile.Network.peak_cost, Profile.Network.run_cost]
 
 Advanced algorithms:
-  Automata and reductions:
+  Finite automata and formal languages:
     Binary suffix determinization:
       code: LastBit.guess
       proof: &id001
@@ -1902,6 +1902,7 @@ Advanced algorithms:
         proof: *id001
       related:
       - LastBit.shift
+      target: 1
     DFA equivalence:
       code: DFACompare.edges
       proof: &id002
@@ -1913,9 +1914,47 @@ Advanced algorithms:
         bound: pq
         unit: Product states for automata of sizes p and q.
         proof: *id002
+      target: 2
+    Regular expression simulation:
+      code: Regex.simulate
+      proof: &id003
+      - Regex.count
+      - Regex.degree
+      - Regex.closed
+      - Regex.push
+      - Regex.pull
+      - Regex.language
+      - Regex.pool_size
+      - Regex.search
+      - Regex.simulation
+      - Regex.compilation
+      scope: The continuation automaton for an expression of size r has r+1 state entries and at most 2r arcs. Each state at each input offset is expanded at most once even with nullable stars.
+      cost:
+        kind: upper
+        bound: 3(r+1)(n+1)+1
+        unit: Worklist pops for an input of length n, including pops of previously marked states.
+        proof: *id003
+      related:
+      - Regex.states
+      - Regex.next
+      - Regex.explore
+      target: 3
+    CYK chart:
+      code: CYK.chart
+      proof: &id004
+      - CYK.cell_ok
+      - CYK.exact
+      - CYK.storage
+      scope: With the terminal relation supplied, a padded rectangular chart holds $vn^2$ Boolean cells. It recognizes nonempty spans by the CNF derivation relation.
+      cost:
+        kind: exact
+        bound: n\binom{n}{2}g_2
+        unit: Split tests for $g_2$ binary rules.
+        proof: *id004
+      target: 4
     One tape simulation:
       code: Tape.run
-      proof: &id003
+      proof: &id005
       - Tape.budget
       - Tape.tight
       scope: A deterministic transition reads and writes the current cell, then moves one cell or stays put. Moving right at every step attains the bound.
@@ -1923,10 +1962,12 @@ Advanced algorithms:
         kind: sharp
         bound: t+1
         unit: Distinct visited cells in t transitions, including the initial head.
-        proof: *id003
+        proof: *id005
+      target: 5
+  Graph reductions and Boolean formulas:
     Independent set from three literals:
       code: Clauses.edge
-      proof: &id004
+      proof: &id006
       - Clauses.reduction
       - Clauses.size
       scope: One vertex per literal occurrence. The formula is satisfiable exactly when the graph admits m pairwise independent vertices.
@@ -1934,10 +1975,11 @@ Advanced algorithms:
         kind: upper
         bound: 3m+9\binom{m}{2}
         unit: Edges for m clauses including the clause triangles.
-        proof: *id004
+        proof: *id006
+      target: 6
     Vertex cover to subset sum:
       code: CoverSum.pack
-      proof: &id005
+      proof: &id007
       - CoverSum.reduction
       - CoverSum.subset
       - CoverSum.output
@@ -1946,13 +1988,14 @@ Advanced algorithms:
         kind: exact
         bound: (n+k+m+1)(m+1)
         unit: Digits for n vertices, m edges and budget k.
-        proof: *id005
+        proof: *id007
       related:
       - CoverSum.digits
       - CoverSum.vertex
+      target: 7
     Three colors from three literals:
       code: ClauseGraph.graph
-      proof: &id006
+      proof: &id008
       - ClauseGraph.size
       - ClauseGraph.normalize
       - ClauseGraph.sound
@@ -1963,10 +2006,156 @@ Advanced algorithms:
         kind: exact
         bound: 3+3n+10m
         unit: Edge entries for n variables and m clauses.
-        proof: *id006
+        proof: *id008
+      target: 8
+    Indexed binary clauses:
+      code: ImplicationIndex.solve
+      proof: &id009
+      - ImplicationIndex.entries
+      - ImplicationIndex.size
+      - ImplicationIndex.two
+      - ImplicationIndex.mem
+      - ImplicationIndex.paths
+      - ImplicationIndex.index
+      - ImplicationIndex.keys_eq
+      - ImplicationIndex.answer
+      - ImplicationIndex.linear
+      scope: Load both graph orientations from clauses with duplicates and stamp the reverse finishing order once. Return a satisfying assignment or a literal in the same component as its complement.
+      cost:
+        kind: upper
+        bound: 23n+13m
+        unit: Reserved indexed work for n variables and m clauses including clause and arc operations, both traversals, component keys, conflict checks and output.
+        proof: *id009
+      related:
+      - ImplicationIndex.load
+      - ImplicationIndex.keys
+      - ImplicationIndex.charge
+      target: 124
+  Ordering and selection bounds:
+    Groups of five:
+      code: Five.work
+      proof: &id010
+      - Five.rank
+      - Five.group
+      - Five.groups
+      - Five.charge
+      - Five.discard
+      - Five.budget
+      - Five.lift_left
+      - Five.lift_right
+      - Five.verified
+      - Five.terminate
+      scope: Distinct keys, disjoint complete groups, all-pairs comparison in each group and on inputs of size at most 60. Every valid rank admits a run and every run is correct.
+      cost:
+        kind: upper
+        bound: 30n-3
+        unit: Worst-case comparisons for nonempty inputs in this implementation of median of medians.
+        proof: *id010
+      related:
+      - Five.left
+      - Five.right
+      target: 11
+    Floyd–Rivest sampled median:
+      code: SampleSelect.median
+      proof: &id011
+      - SampleSelect.sound
+      - SampleSelect.choose
+      - SampleSelect.fast
+      - SampleSelect.covariance
+      - SampleSelect.variance
+      - SampleSelect.rare
+      - SampleSelect.high_probability
+      - SampleSelect.expected
+      - SampleSelect.independent
+      - SampleSelect.diverges
+      - SampleSelect.finite
+      scope: Distinct keys. Use n independent uniform draws in q buckets and keep one bucket. More generally the same bound holds with the stated marginal and pairwise upper bounds. Use two sample ranks around the target and fall back to deterministic five-group selection. With q maximal such that 2q⁴ ≤ n and q ≥ 16, failure of the sharper 1.5n+364n/q bound has probability at most 4/q.
+      cost:
+        kind: upper
+        bound: 3n/2+732n/q
+        unit: Expected key comparisons, including both sample selections and any fallback. Always at most 92n. Sampling, rank arithmetic and memory accesses are separate.
+        proof: *id011
+      related:
+      - SampleSelect.sample
+      - SampleSelect.finish
+      - SampleSelect.retain
+      - SampleSelect.scale
+      target: 12
+    Uniform Quickselect tails:
+      code: QuickTail.law
+      proof: &id012
+      - QuickTail.next
+      - QuickTail.shrink
+      - QuickTail.expected
+      - QuickTail.floor_law
+      - QuickTail.streak
+      - QuickTail.median
+      - QuickLimit.splitQ
+      - QuickLimit.smoothing
+      - QuickLimit.compare_prob
+      - QuickLimit.uniform_tail
+      - QuickLimit.positive_limit
+      scope: For every integer C at least zero and n at least 4j with j=3C+1, the median takes more than Cn comparisons with probability at least (4j) to the power −j. The normalized median tails converge uniformly over all nonnegative real thresholds. The limiting probability for real C is positive with the same bound using the ceiling of C.
+      cost:
+        kind: upper
+        bound: 4n
+        unit: Expected comparisons on distinct keys for every rank under independent uniform pivot choices.
+        proof: *id012
+      related:
+      - QuickTail.child
+      - QuickTail.tail
+      target: 13
+    Uniform pivot Quicksort:
+      code: PivotMean.mean
+      proof: &id013
+      - PivotMean.prefix_sum
+      - PivotMean.reflect
+      - PivotMean.exact
+      scope: Expected partition comparisons in the uniform-rank recursion for distinct keys. The fuel may be any number at least n.
+      cost:
+        kind: exact
+        bound: 2(n+1)H_n-4n
+        unit: Expected comparisons with one per nonpivot key.
+        proof: *id013
+      target: 14
+    Nuts and bolts:
+      code: NutsBolts.expected
+      proof: &id014
+      - NutsBolts.split
+      - NutsBolts.exists_matching
+      - NutsBolts.correct
+      - NutsBolts.ranks
+      - NutsBolts.identity
+      - NutsBolts.exact
+      - NutsBolts.harmonic_bound
+      - NutsBolts.logarithmic
+      scope: Cross comparisons with distinct hidden sizes. The rank bijection turns a uniformly chosen nut into a uniform split. Each three-way test is shared between the partition buckets.
+      cost:
+        kind: exact
+        bound: 4(n+1)H_n-7n
+        unit: Expected cross comparisons on n matched pairs.
+        proof: *id014
+      related:
+      - NutsBolts.nuts
+      - NutsBolts.bolts
+      target: 15
+    Merge inversion count:
+      code: InversionCount.count
+      proof: &id015
+      - InversionCount.spec
+      - InversionCount.correct
+      - InversionCount.decreasing
+      scope: Strict inversions counted even with repeated keys. A descending input has every possible inversion.
+      cost:
+        kind: upper
+        bound: n\lceil\log_2 n\rceil
+        unit: Key comparisons in merging.
+        proof: *id015
+      target: 16
+  Counting recursive calls and moves:
     Three peg Hanoi:
       code: Hanoi.potential
-      proof: &id007
+      proof: &id016
       - Hanoi.transfer
       - Hanoi.optimal
       scope: Arbitrary legal transfers between distinct full stacks. A potential proves the lower bound even if a large disk moves repeatedly.
@@ -1974,11 +2163,220 @@ Advanced algorithms:
         kind: minimum
         bound: 2^n-1
         unit: Single disk moves for n disks.
-        proof: *id007
-  Decomposition and tables:
+        proof: *id016
+      target: 9
+    Recursive Fibonacci:
+      code: FibTable.naive
+      proof: &id017
+      - FibTable.naive_exact
+      scope: Both recursive calls are charged, including leaves.
+      cost:
+        kind: exact
+        bound: 2F_{n+1}-1
+        unit: Function invocations.
+        proof: *id017
+      target: 17
+    Two entry Fibonacci table:
+      code: FibTable.tabulate
+      proof: &id018
+      - FibTable.tabulate_exact
+      scope: Compute the same number by keeping only two consecutive entries.
+      cost:
+        kind: exact
+        bound: \max(0,n-1)
+        unit: Integer additions.
+        proof: *id018
+      target: 17
+  Dynamic programming on strings and trees:
+    Word segmentation:
+      code: Breaks.dictionary
+      proof: &id019
+      - Breaks.cuts
+      - Breaks.segment
+      scope: One dictionary lookup per candidate interval. Failure means no valid partition exists.
+      cost:
+        kind: exact
+        bound: n(n+1)/2
+        unit: Dictionary calls on a string of length n.
+        proof: *id019
+      related:
+      - Breaks.table
+      target: 18
+    Tree independent set:
+      code: TreePacking.solve
+      proof: &id020
+      - TreePacking.solve_exact
+      scope: Binary trees with signed weights. Both parent states have attainable optimal scores.
+      cost:
+        kind: exact
+        bound: n
+        unit: Score comparisons at n nonempty nodes.
+        proof: *id020
+      target: 19
+    Line breaking:
+      code: Breaks.table
+      proof: &id021
+      - Breaks.cell_spec
+      - Breaks.exact
+      scope: One score and preceding break per reachable prefix. Arbitrary signed interval penalties and forbidden lines are allowed.
+      cost:
+        kind: exact
+        bound: n(n+1)/2
+        unit: Interval trials for n words.
+        proof: *id021
+      target: 20
+    Optimal binary search tree:
+      code: Knuth.narrowed
+      proof: &id022
+      - Knuth.rule
+      - Knuth.split
+      - Knuth.quadrangle
+      - Knuth.right
+      - Knuth.left
+      - Knuth.bounds
+      - Knuth.optimal
+      - Knuth.telescope
+      - Knuth.quadratic
+      scope: Nonnegative rational search weights and leftmost ties. The restricted interval returns the same root as a full scan on every subproblem.
+      cost:
+        kind: upper
+        bound: (3n^2-3n+2)/2
+        unit: Candidate roots in a table of all intervals, including n singleton trials.
+        proof: *id022
+      related:
+      - Knuth.trials
+      - Knuth.build
+      target: 21
+    Hirschberg reconstruction:
+      code: Hirschberg.solveLCS
+      proof: &id023
+      - Grid.table_spec
+      - Hirschberg.scores
+      - Hirschberg.lookup
+      - Hirschberg.argmax
+      - Hirschberg.crossing
+      - Hirschberg.combine
+      - Hirschberg.area
+      - Hirschberg.reconstruct
+      scope: Return an actual longest common subsequence. With indexed subranges, sequential recursion and rolling buffers, peak score storage is at most 3(n+1) slots, with at most 1+ceil(log₂ m) recursive frames for positive m. This excludes inputs, output and the runtime stack of a particular row implementation.
+      cost:
+        kind: upper
+        bound: 4mn
+        unit: Interior cell evaluations and crossing comparisons on strings of lengths m and n.
+        proof: *id023
+      related:
+      - Hirschberg.divide
+      - Hirschberg.rule
+      - Hirschberg.best
+      target: 22
+    Four Russians for LCS:
+      code: Strip.lcs
+      proof: &id024
+      - Strip.tile_spec
+      - Strip.pass_spec
+      - Strip.blocks_spec
+      - Strip.inverse
+      - Strip.bounded
+      - Strip.table_ok
+      - Strip.build
+      - Strip.exact
+      - Strip.fast
+      scope: For an alphabet of size σ let B=2σ+1 and t=floor(log base B of n)−1 positive. Encode strips of up to t letters with vertical score differences and one incoming horizontal pair. For both lengths at most n, a shared table has at most n slots.
+      cost:
+        kind: upper
+        bound: 3n^2/t
+        unit: Table construction cell updates plus lookups. Exactly ceil(m/t) times the second length lookups for first length m. Uses indexed packed words for states and a fixed alphabet. Packing the initial strings and reading the final differences take linear work.
+        proof: *id024
+      related:
+      - Strip.tile
+      - Strip.make
+      - Strip.consult
+      - Strip.pack
+      - Strip.blocks
+      target: 23
+  Structured search and subset tables:
+    Maximum perimeter in convex order:
+      code: Polygon.perimeter
+      proof: &id025
+      - Polygon.quadrangle
+      - Polygon.monotone
+      - Polygon.span
+      - Polygon.step
+      - Polygon.optimal
+      - Polygon.maximum
+      - Polygon.budget
+      - Polygon.all_starts
+      scope: The vertices are given in cyclic order, with intersecting diagonals for every quadrilateral. Triangle inequalities give the needed four-point inequality. With k+2 selected vertices, k counts interior vertices in the increasing chain before closing. Invalid predecessors have infinite cost.
+      cost:
+        kind: upper
+        bound: (11k+1)n^2
+        unit: Transition evaluations across all starting vertices and closing trials with shared stages. A fixed starting vertex uses at most 11nk transition reads before closure.
+        proof: *id025
+      related:
+      - Polygon.entry
+      - Polygon.stage
+      - Polygon.tests
+      target: 24
+    SMAWK row minima:
+      code: Smawk.solve
+      proof: &id026
+      - Smawk.insert
+      - Smawk.reduce
+      - Smawk.eliminated
+      - Smawk.adjacent
+      - Smawk.sweep
+      - Smawk.interpolate
+      - Smawk.linear
+      - Smawk.leftmost
+      scope: An r-row totally monotone matrix over c positive ordered columns. Ties go left. A stack comparison reads both entries. Interpolation tabulates each window entry once. Row answers are shared at the next level.
+      cost:
+        kind: upper
+        bound: 4c+7r
+        unit: Oracle reads. Each implicit entry incurs its own evaluation cost. This excludes set and list bookkeeping.
+        proof: *id026
+      related:
+      - Smawk.thin
+      - Smawk.push
+      - Smawk.join
+      - Smawk.window
+      - Smawk.reads
+      target: 25
+    Subset sum by convolution:
+      code: SumProduct.trim
+      proof:
+      - SumProduct.merge
+      scope: Nonnegative inputs and exact natural coefficients. Truncating above the target preserves every attainable sum at or below it.
+      cost: correctness
+      target: 26
+    Held Karp tour:
+      code: HeldKarp.solve
+      proof: &id027
+      - HeldKarp.possible
+      - HeldKarp.cell_spec
+      - HeldKarp.build_spec
+      - HeldKarp.exact
+      scope: Return a minimizing tour with signed directed weights on a complete graph. Excludes mask sorting, lookup and route copying.
+      cost:
+        kind: upper
+        bound: n^2 2^{n-1}
+        unit: Successor trials for n cities including the fixed home.
+        proof: *id027
+      target: 27
+    Discrete Frechet distance:
+      code: Frechet.solve
+      proof: &id028
+      - Frechet.exact
+      scope: A threshold is met precisely when a monotone coupling exists. Arbitrary natural dissimilarities are allowed.
+      cost:
+        kind: exact
+        bound: mn
+        unit: Grid cells for two sequences of lengths m and n.
+        proof: *id028
+      target: 98
+  Fast products and transforms:
     Karatsuba multiplication:
       code: Karatsuba.mul
-      proof: &id008
+      proof: &id029
       - Karatsuba.halves
       - Karatsuba.correct
       - Karatsuba.count
@@ -1987,10 +2385,11 @@ Advanced algorithms:
         kind: exact
         bound: 3^k
         unit: Base products at recursion depth k.
-        proof: *id008
+        proof: *id029
+      target: 10
     Karatsuba bit cells:
       code: BinaryProduct.product
-      proof: &id009
+      proof: &id030
       - BinaryProduct.carry
       - BinaryProduct.scan
       - BinaryProduct.decode
@@ -2002,69 +2401,16 @@ Advanced algorithms:
         kind: exact
         bound: (23\cdot3^k-20\cdot2^k-1)/2
         unit: Fixed-size bit cells including one-bit products, multiplexers, ripple steps and sign combinations.
-        proof: *id009
+        proof: *id030
       related:
       - BinaryProduct.digit
       - BinaryProduct.ripple
       - BinaryProduct.gap
       - BinaryProduct.join
-    Recursive Fibonacci:
-      code: FibTable.naive
-      proof: &id010
-      - FibTable.naive_exact
-      scope: Both recursive calls are charged, including leaves.
-      cost:
-        kind: exact
-        bound: 2F_{n+1}-1
-        unit: Function invocations.
-        proof: *id010
-    Two entry Fibonacci table:
-      code: FibTable.tabulate
-      proof: &id011
-      - FibTable.tabulate_exact
-      scope: Compute the same number by keeping only two consecutive entries.
-      cost:
-        kind: exact
-        bound: \max(0,n-1)
-        unit: Integer additions.
-        proof: *id011
-    Word segmentation:
-      code: Breaks.dictionary
-      proof: &id012
-      - Breaks.cuts
-      - Breaks.segment
-      scope: One dictionary lookup per candidate interval. Failure means no valid partition exists.
-      cost:
-        kind: exact
-        bound: n(n+1)/2
-        unit: Dictionary calls on a string of length n.
-        proof: *id012
-      related:
-      - Breaks.table
-    Tree independent set:
-      code: TreePacking.solve
-      proof: &id013
-      - TreePacking.solve_exact
-      scope: Binary trees with signed weights. Both parent states have attainable optimal scores.
-      cost:
-        kind: exact
-        bound: n
-        unit: Score comparisons at n nonempty nodes.
-        proof: *id013
-    Line breaking:
-      code: Breaks.table
-      proof: &id014
-      - Breaks.cell_spec
-      - Breaks.exact
-      scope: One score and preceding break per reachable prefix. Arbitrary signed interval penalties and forbidden lines are allowed.
-      cost:
-        kind: exact
-        bound: n(n+1)/2
-        unit: Interval trials for n words.
-        proof: *id014
+      target: 10
     Radix two FFT:
       code: RadixTwo.fft
-      proof: &id015
+      proof: &id031
       - RadixTwo.parity
       - RadixTwo.correct
       - RadixTwo.cost
@@ -2073,10 +2419,11 @@ Advanced algorithms:
         kind: exact
         bound: k2^k/2
         unit: Butterflies for $2^k$ coefficients.
-        proof: *id015
+        proof: *id031
+      target: 29
     Strassen multiplication:
       code: Strassen.tower
-      proof: &id016
+      proof: &id032
       - Strassen.lift_exact
       - Strassen.exact_count
       scope: Recursively nest two-by-two block matrices over any ring.
@@ -2084,64 +2431,13 @@ Advanced algorithms:
         kind: exact
         bound: 7^k
         unit: Scalar products at side length $2^k$.
-        proof: *id016
+        proof: *id032
       related:
       - Strassen.step
-    Discrete Frechet distance:
-      code: Frechet.solve
-      proof: &id017
-      - Frechet.exact
-      scope: A threshold is met precisely when a monotone coupling exists. Arbitrary natural dissimilarities are allowed.
-      cost:
-        kind: exact
-        bound: mn
-        unit: Grid cells for two sequences of lengths m and n.
-        proof: *id017
-  Amortization and sharing:
-    Doubling arrays:
-      code: Doubling.run
-      proof: &id018
-      - Doubling.invariant
-      - Doubling.strict
-      - Doubling.full
-      - Doubling.spike
-      scope: Capacity starts at one. Copy count equals current capacity minus one. A full buffer incurs a linear spike.
-      cost:
-        kind: sharp
-        bound: 2n-3
-        unit: Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$.
-        proof: *id018
-    Binomial heap insertion:
-      code: RankCarry.build
-      proof: &id019
-      - RankCarry.pop_mass
-      - RankCarry.insert_exact
-      - RankCarry.build_exact
-      scope: Rank occupancy under consecutive insertions from empty. Payload comparisons outside linking are excluded.
-      cost:
-        kind: exact
-        bound: n-\operatorname{popcount}(n)
-        unit: Equal-rank links.
-        proof: *id019
-      related:
-      - RankCarry.insert
-    Persistent range products:
-      code: SegmentTree.set
-      proof: &id020
-      - SegmentTree.path_copy
-      - SegmentTree.versions
-      scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
-      cost:
-        kind: exact
-        bound: h+1
-        unit: Fresh nodes under structural sharing for $2^h$ leaves.
-        proof: *id020
-      related:
-      - SegmentTree.query
-  Finite sample bounds:
+      target: 31
     Freivalds verification:
       code: Freivalds.test
-      proof: &id021
+      proof: &id033
       - Freivalds.test_spec
       - Freivalds.complete
       - Freivalds.sound
@@ -2151,163 +2447,64 @@ Advanced algorithms:
         kind: exact
         bound: 3rn^2
         unit: Scalar products in three dense matrix-vector passes per trial.
-        proof: *id021
-    Bloom filter lookup:
-      code: Bloom.query
-      proof: &id022
-      - Bloom.correct
-      - Bloom.totals
-      - Bloom.mixture
-      scope: For m slots and x occupied, the false-positive fraction is $(x/m)^k$. Average the conditional expression over table seeds.
-      cost:
-        kind: exact
-        bound: \sum_{j=0}^{k-1}(x/m)^j
-        unit: Mean probes until a miss or the cap k.
-        proof: *id022
-    Chained lookup:
-      code: Hashing.probes
-      proof: &id023
-      - Hashing.budget
-      - Hashing.chaining
-      scope: Absent query against n keys under a uniform universal family with m buckets.
+        proof: *id033
+      target: 32
+    Polynomial identity testing:
+      code: IdentityTest.passes
+      proof: &id034
+      - IdentityTest.complete
+      - IdentityTest.transcripts
+      - IdentityTest.sound
+      scope: Mathlib supplies the one-trial Schwartz–Zippel bound. The independent transcript proof applies over integral domains. Use a nonempty sample set of size q and difference degree d.
       cost:
         kind: upper
-        bound: 1+n/m
-        unit: Expected probes including the bucket access.
-        proof: *id023
-    Two level perfect hashing:
-      code: PerfectHash.lookup
-      proof: &id024
-      - PerfectHash.collisions
-      - PerfectHash.energy
-      - PerfectHash.first
-      - PerfectHash.second
-      - PerfectHash.retry
-      - PerfectHash.accept
-      - PerfectHash.construct
-      - PerfectHash.expected
-      - PerfectHash.address
-      - PerfectHash.realize
-      - PerfectHash.space
-      - Hashing.fks
-      scope: Independent universal seeds, n headers and twice the squared bucket size in slots. At most $7n$ records in total and at most two reads per lookup. A trial charges slot initialization and key insertion.
+        bound: (d/q)^r
+        unit: False acceptance probability for r independent trials.
+        proof: *id034
+      target: 33
+    Miller Rabin:
+      code: Primality.round
+      proof: &id035
+      - Primality.after
+      - Primality.prime_round
+      - Primality.disjoint_levels
+      - Primality.half
+      - Primality.crt
+      - Primality.three
+      - Primality.two
+      - Primality.repeated
+      - Primality.composite
+      - Primality.quarter
+      - Primality.independent
+      - Primality.powering
+      - Primality.sequence
+      - Primality.implements
+      - Primality.arithmetic
+      - Primality.bit_budget
+      scope: Odd n greater than two and n−1=d·2^s for odd d. The strong test accepts every nonzero base for a prime. For a composite at most one quarter of all nonzero residues pass. Independent uniform draws give error at most 4 to the power minus r. The analysis excludes generation of the random bases.
       cost:
         kind: upper
-        bound: 18n
-        unit: Expected construction units. The bound holds uniformly over accepted first seeds for the secondary cost.
-        proof: *id024
+        bound: 2r\lfloor\log_2 n\rfloor
+        unit: Modular products with binary powering. With b bits per residue the double-and-add model also gives at most 13r(b+1)^3 bit positions processed, charging three passes per reduced addition.
+        proof: *id035
       related:
-      - PerfectHash.construction
-      - PerfectHash.cells
-    Count Min sketch:
-      code: Hashing.estimate
-      proof: &id025
-      - Hashing.update
-      - Hashing.row
-      - Hashing.count_min
-      - Hashing.sketch
-      scope: The minimum never underestimates. Width at least $2a$ and r independent rows bound the chance of exceeding the other-key mass divided by a. The table has exactly r times the width counters.
-      cost:
-        kind: upper
-        bound: 2^{-r}
-        unit: Failure probability for a fixed key.
-        proof: *id025
-      related:
-      - Hashing.counters
-      - Hashing.add
-  Search and optimization:
-    Ford Fulkerson path choice:
-      code: Diamond.bottleneck
-      proof: &id026
-      - Diamond.augment
-      - Diamond.bound
-      - Diamond.alternating
-      - Diamond.extremes
-      scope: Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum.
-      cost:
-        kind: sharp
-        bound: 2U
-        unit: Successful augmentations on the four-vertex family.
-        proof: *id026
-      related:
-      - Diamond.send
-    Hop limited shortest walks:
-      code: HopLimit.solve
-      proof: &id027
-      - HopLimit.exact
-      - HopLimit.cost
-      scope: Synchronous layers handle signed weights, negative cycles and repeated arcs.
-      cost:
-        kind: exact
-        bound: k(V+E)
-        unit: Vertex and incoming adjacency visits for k rounds.
-        proof: *id027
-    Regular language constrained BFS:
-      code: ProductWalk.bfs
-      proof: &id028
-      - ProductWalk.answer
-      - ProductWalk.size
-      - ProductWalk.visits
-      scope: Product labels characterize admissible walks within any hop limit. Parallel entries count separately.
-      cost:
-        kind: upper
-        bound: qE
-        unit: Scanned adjacency entries for q automaton states.
-        proof: *id028
-    Primal dual LP certificates:
-      code: LinearCertificate.check
-      proof: &id029
-      - LinearCertificate.weak
-      - LinearCertificate.optimal
-      - LinearCertificate.exact_cost
-      scope: Feasible equal objectives imply optimality on both sides over ordered commutative rings.
-      cost:
-        kind: exact
-        bound: 2mn+m+n
-        unit: Scalar multiplications for a dense matrix with m rows and n columns.
-        proof: *id029
-    Weighted vertex cover rounding:
-      code: HalfCover.round
-      proof:
-      - HalfCover.cover
-      scope: Threshold one half covers every edge at no more than twice the feasible fractional cost for nonnegative weights.
-      cost: correctness
-    List scheduling:
-      code: ListSchedule.assign
-      proof:
-      - ListSchedule.jobs
-      - ListSchedule.guarantee
-      - ListSchedule.ratio
-      scope: Any least-loaded tie breaking on p identical machines gives the factor $2-1/p$ against every feasible assignment, in any job order.
-      cost: correctness
-  Selection and summaries:
-    Uniform pivot Quicksort:
-      code: PivotMean.mean
-      proof: &id030
-      - PivotMean.prefix_sum
-      - PivotMean.reflect
-      - PivotMean.exact
-      scope: Expected partition comparisons in the uniform-rank recursion for distinct keys. The fuel may be any number at least n.
-      cost:
-        kind: exact
-        bound: 2(n+1)H_n-4n
-        unit: Expected comparisons with one per nonpivot key.
-        proof: *id030
-    Subset sum by convolution:
-      code: SumProduct.trim
-      proof:
-      - SumProduct.merge
-      scope: Nonnegative inputs and exact natural coefficients. Truncating above the target preserves every attainable sum at or below it.
-      cost: correctness
+      - Primality.power
+      - Primality.squares
+      - Primality.products
+      - Primality.probability
+      - Primality.bits
+      target: 130
+  Searching text and indexing suffixes:
     Wildcard correlations:
       code: Wildcard.score
       proof:
       - Wildcard.match_iff
       scope: Three exact correlations characterize matches with zero as wildcard on either side.
       cost: correctness
+      target: 30
     Batched wildcard FFT:
       code: FastWildcard.allBlocks
-      proof: &id031
+      proof: &id036
       - FastWildcard.grid
       - FastWildcard.reverse_grid
       - FastWildcard.orthogonal
@@ -2324,15 +2521,16 @@ Advanced algorithms:
         kind: upper
         bound: 118n(1+\lceil\log_2 m\rceil)
         unit: Field operations and zero tests for all valid offsets with positive pattern length m and text length n, including padding to the next transform size.
-        proof: *id031
+        proof: *id036
       related:
       - FastWildcard.corr
       - FastWildcard.batch
       - FastWildcard.block
       - FastWildcard.depth
+      target: 30
     Rabin Karp verification:
       code: Rolling.roll
-      proof: &id032
+      proof: &id037
       - Rolling.update
       - Rolling.worst
       - Rolling.sharp
@@ -2341,154 +2539,40 @@ Advanced algorithms:
         kind: sharp
         bound: (n+1-m)m
         unit: Symbol comparisons on hits for pattern length m.
-        proof: *id032
+        proof: *id037
       related:
       - Rolling.work
-    Heavy light decomposition:
-      code: ChainQueries.solve
-      proof: &id033
-      - ChainQueries.layout
-      - ChainQueries.extract
-      - ChainQueries.ranges
-      - ChainQueries.path_product
-      - ChainQueries.two_sides
-      - Heavy.bound
-      - Heavy.sharp
-      - Heavy.chain_count
-      scope: Given the heavy-first numbering and head, parent and size arrays, head jumps extract the intervals on each side of the common ancestor. Each side returns its ordered product.
-      cost:
-        kind: upper
-        bound: 2(2h+1)\lfloor\log_2(n+1)\rfloor
-        unit: Segment tree products including fragment joins over the two ancestor paths in a height h index. The common ancestor is counted in each side.
-        proof: *id033
-      related:
-      - ChainQueries.pieces
-      - ChainQueries.evaluate
-    MinHash:
-      code: MinHash.collision
-      proof:
-      - MinHash.exchange
-      - MinHash.joint
-      - MinHash.jaccard
-      scope: One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty.
-      cost: correctness
-    Misra Gries:
-      code: MisraGries.run
-      proof: &id034
-      - MisraGries.invariant
-      - MisraGries.heavy
-      scope: All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state.
-      cost:
-        kind: upper
-        bound: k-1
-        unit: Live counters after every prefix, for positive k.
-        proof: *id034
-    Two table cuckoo lookup:
-      code: Cuckoo.find
-      proof: &id035
-      - Cuckoo.lookup
-      - Cuckoo.impossible
-      - Cuckoo.rebuild
-      scope: Three keys sharing a pair of slots cannot all be inserted, even with arbitrary table sizes. Every unsuccessful lookup attains the upper bound.
-      cost:
-        kind: sharp
-        bound: '2'
-        unit: Table probes.
-        proof: *id035
-  Parsing and optimization:
-    CYK chart:
-      code: CYK.chart
-      proof: &id036
-      - CYK.cell_ok
-      - CYK.exact
-      - CYK.storage
-      scope: With the terminal relation supplied, a padded rectangular chart holds $vn^2$ Boolean cells. It recognizes nonempty spans by the CNF derivation relation.
-      cost:
-        kind: exact
-        bound: n\binom{n}{2}g_2
-        unit: Split tests for $g_2$ binary rules.
-        proof: *id036
-    Merge inversion count:
-      code: InversionCount.count
-      proof: &id037
-      - InversionCount.spec
-      - InversionCount.correct
-      - InversionCount.decreasing
-      scope: Strict inversions counted even with repeated keys. A descending input has every possible inversion.
-      cost:
-        kind: upper
-        bound: n\lceil\log_2 n\rceil
-        unit: Key comparisons in merging.
-        proof: *id037
-    Held Karp tour:
-      code: HeldKarp.solve
+      target: 34
+    Failure links and shared outputs:
+      code: Aho.scan
       proof: &id038
-      - HeldKarp.possible
-      - HeldKarp.cell_spec
-      - HeldKarp.build_spec
-      - HeldKarp.exact
-      scope: Return a minimizing tour with signed directed weights on a complete graph. Excludes mask sorting, lookup and route copying.
+      - Aho.trie_size
+      - Aho.best
+      - Aho.transition
+      - Aho.reports
+      - Aho.row
+      - Aho.built
+      - Aho.setup
+      - Aho.cost
+      - Aho.probes
+      - Aho.positions
+      - Aho.search
+      - Aho.linear
+      scope: State identifiers denote trie spellings. Build by depth with constant-time child probes and shared output tails. At most (σ+2)(1+L) fields are filled for alphabet size σ and total pattern length L. Duplicate patterns count once, including the empty pattern at each boundary.
       cost:
         kind: upper
-        bound: n^2 2^{n-1}
-        unit: Successor trials for n cities including the fixed home.
+        bound: 3n+1+z
+        unit: Sparse scanning uses at most 2n child probes, n+1 boundary visits and z reports. Insertion also visits every pattern record, including empty records.
         proof: *id038
-    Earliest due date:
-      code: DueDates.schedule
-      proof:
-      - DueDates.necessary
-      - DueDates.sufficient
-      - DueDates.optimal
-      scope: On one machine with all jobs available, the sorted schedule meets every maximum lateness bound feasible in any permutation, even a negative one.
-      cost: correctness
-    Array heap construction:
-      code: HeapBuild.back
-      proof: &id039
-      - HeapBuild.path
-      - HeapBuild.account
-      - HeapBuild.bottom_up
-      - HeapBuild.ascend
-      - HeapBuild.run
-      - HeapBuild.repeated
-      - HeapPaths.floyd
-      - HeapPaths.log_cost
-      scope: Bottom-up sifting is linear. Inserting n through 1 maintains min-heap order and performs the sum of binary floor logarithms in upward exchanges.
-      cost:
-        kind: upper
-        bound: n-\operatorname{popcount}(n)
-        unit: Downward edges in bottom-up construction.
-        proof: *id039
       related:
-      - HeapBuild.sift
-      - HeapBuild.descending
-      - HeapBuild.up
-    Farthest first centers:
-      code: Centers.run
-      proof: &id040
-      - Centers.far
-      - Centers.run_spec
-      - Centers.approximation
-      scope: Factor two against any k-center cover. The first center and ties are arbitrary. Distance evaluations are cached across steps.
-      cost:
-        kind: exact
-        bound: nk
-        unit: Distance evaluations on n clients with k positive.
-        proof: *id040
-    Weighted Max Cut:
-      code: MaxCut.greedy
-      proof: &id041
-      - MaxCut.expectation
-      - MaxCut.guarantee
-      scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
-      cost:
-        kind: exact
-        bound: 2E
-        unit: Neighbor inspections in the two scans for each vertex.
-        proof: *id041
-  Storage and matching:
+      - Aho.fill
+      - Aho.table
+      - Aho.go
+      - Aho.work
+      target: 35
     Compact suffix tree:
       code: SuffixSpace.walk
-      proof: &id042
+      proof: &id039
       - SuffixSpace.compact
       - SuffixSpace.storage
       - SuffixSpace.separate
@@ -2500,12 +2584,88 @@ Advanced algorithms:
         kind: upper
         bound: 2n-1
         unit: Nodes for n nonempty suffixes spelling n(n+1)/2 characters.
-        proof: *id042
+        proof: *id039
       related:
       - SuffixSpace.readEdge
       - SuffixSpace.radix
       - SuffixSpace.nodes
       - SuffixSpace.leaves
+      target: 36
+    Skew suffix arrays:
+      code: Difference.dc
+      proof: &id040
+      - Difference.groups
+      - Difference.triples
+      - Difference.location
+      - Difference.transfer
+      - Difference.rank_lt
+      - Difference.sampled
+      - Difference.invert
+      - Difference.cross
+      - Difference.merge_eq
+      - Difference.lists
+      - Difference.shrink
+      - Difference.suffixes
+      - Difference.linear
+      - Difference.dc3
+      scope: Positive keys below B with zero padding. Each track reserves a terminal zero triple. Lexicographic order is strict at the first unequal position. The merge inspects at most two symbols then a sampled suffix rank. Sorted arrays and equal-key names are represented extensionally.
+      cost:
+        kind: upper
+        bound: 576n+6B
+        unit: Radix scatter and bucket visits plus a budget of five linear passes per level and cubic direct work below length 25. This assumes word addressing and linear scans for inverse and triple names.
+        proof: *id040
+      related:
+      - Difference.finish
+      - Difference.code
+      - Difference.reduce
+      - Difference.raw
+      - Difference.budget
+      target: 37
+    Kasai longest common prefixes:
+      code: Kasai.scan
+      proof: &id041
+      - Kasai.offset
+      - Kasai.interval
+      - Kasai.carry
+      - Kasai.amortized
+      - Kasai.linear
+      - Kasai.quadratic
+      scope: Predecessor access through the inverse suffix array, with the empty suffix as sentinel. Repeating one symbol gives a sum of n(n−1)/2 adjacent prefix lengths.
+      cost:
+        kind: upper
+        bound: 2n
+        unit: Character comparisons over all n suffixes, using offsets into indexed text.
+        proof: *id041
+      related:
+      - Kasai.lcp
+      - Kasai.tests
+      target: 38
+  Balanced trees and ordered dictionaries:
+    AVL rotations under mixed edits:
+      code: AVL.erase
+      proof: &id042
+      - AVL.repair
+      - AVL.charge
+      - AVL.total
+      - AVL.all_deleted
+      - AVL.offset
+      - AVL.valid
+      - AVL.logs
+      - AVL.cycle
+      - AVL.again
+      - AVL.repeated
+      scope: For every deletion-only run the bank of unequal-height nodes and twice the height telescope. In contrast, for every k some tree with k ≤ floor(log₂ n) ≤ 2k supports arbitrarily many pairs, each deleting a rank for exactly k rotations then restoring it without rotations. The construction follows Amani, Lai and Tarjan.
+      cost:
+        kind: upper
+        bound: 3n-2h
+        unit: Rotations to delete all nodes from an AVL tree of initial height h, in any order.
+        proof: *id042
+      related:
+      - AVL.fix
+      - AVL.bank
+      - AVL.put
+      - AVL.perfect
+      target: 41
     Bottom up red black trees:
       code: RedBlack.add
       proof: &id043
@@ -2530,6 +2690,7 @@ Advanced algorithms:
       - RedBlack.atBlack
       - RedBlack.blackFix
       - RedBlack.raiseDebt
+      target: 42
     B tree lookup:
       code: BlockTree.search
       proof: &id044
@@ -2542,624 +2703,10 @@ Advanced algorithms:
         bound: 2+\lfloor\log_B n\rfloor
         unit: Block reads for n records, B at least two.
         proof: *id044
-    Gale Shapley proposals:
-      code: Deferred.holds
-      proof: &id045
-      - Deferred.invariant
-      - Deferred.before_last
-      - Deferred.proposals
-      - Deferred.terminate
-      - Deferred.proposer_optimal
-      scope: Every sequential run respects the bound. Under strict complete preferences it extends to a stable assignment optimal for every proposer.
-      cost:
-        kind: upper
-        bound: n^2-n+1
-        unit: Distinct proposals for n participants on each side.
-        proof: *id045
-      related:
-      - Deferred.free
-  Approximation and verification:
-    Polynomial identity testing:
-      code: IdentityTest.passes
-      proof: &id046
-      - IdentityTest.complete
-      - IdentityTest.transcripts
-      - IdentityTest.sound
-      scope: Mathlib supplies the one-trial Schwartz–Zippel bound. The independent transcript proof applies over integral domains. Use a nonempty sample set of size q and difference degree d.
-      cost:
-        kind: upper
-        bound: (d/q)^r
-        unit: False acceptance probability for r independent trials.
-        proof: *id046
-    Value scaled knapsack:
-      code: ProfitScaling.solve
-      proof: &id047
-      - ProfitScaling.inverse_exact
-      - ProfitScaling.rounding
-      - ProfitScaling.approximation
-      scope: After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d.
-      cost:
-        kind: upper
-        bound: n(n^2d+1)
-        unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
-        proof: *id047
-  Terminal separation:
-    Minimum isolating cuts:
-      code: Isolation.separate
-      proof: &id048
-      - Isolation.codes
-      - Isolation.submodular
-      - Isolation.symmetric
-      - Isolation.disjoint
-      - Isolation.localize
-      - Isolation.optimal
-      - Isolation.batch
-      - Isolation.calls
-      scope: Query a minimum cut for each terminal code bit and one cut on the disjoint union of restricted copies. The proof assumes exact constrained cut oracles. It counts calls only, with no size bound on the last network.
-      cost:
-        kind: upper
-        bound: \lceil\log_2 k\rceil+1
-        unit: Minimum cut queries in the oracle reduction.
-        proof: *id048
-      related:
-      - Isolation.region
-      - Isolation.cut
-    Multiway cut partition:
-      code: Multiway.partition
-      proof:
-      - Multiway.twice
-      - Multiway.feasible
-      - Multiway.union_bound
-      - Multiway.ratio
-      scope: Drop a most expensive minimum isolating cut. Overlap is allowed. The returned partition costs at most $2-2/k$ times any feasible partition for k at least two.
-      cost: correctness
-  Sampling and contraction:
-    Uniform reservoir:
-      code: Reservoir.step
-      proof: &id049
-      - Reservoir.stored
-      - Reservoir.reverse_step
-      - Reservoir.uniform
-      - Reservoir.normalization
-      - Reservoir.probability
-      scope: The reservoir contains k stream indices after initialization. Each k-subset after d further arrivals has exactly d! random histories.
-      cost:
-        kind: exact
-        bound: k
-        unit: Stored indices, excluding the stream counter and a random draw.
-        proof: *id049
-      related:
-      - Reservoir.ways
-      - Reservoir.histories
-    Random contraction:
-      code: Contraction.survival
-      proof:
-      - Contraction.shrink
-      - Contraction.safe
-      - Contraction.degree_sum
-      - Contraction.edges
-      - Contraction.karger
-      - Contraction.initial
-      scope: With n vertices and a positive minimum cut, a uniform contraction trial preserves any fixed minimum cut with probability at least 2/(n(n−1)). Parallel edges have separate indices.
-      cost: correctness
-      related:
-      - Contraction.live
-      - Contraction.merge
-    Boruvka edge scans:
-      code: Boruvka.budget
-      proof: &id050
-      - Boruvka.half
-      - Boruvka.cost
-      - Boruvka.scans
-      - Boruvka.total
-      scope: Every active component chooses another component and contracts its chosen edge. At most twice the original number of active components are visited over the run. Label maintenance is charged separately.
-      cost:
-        kind: upper
-        bound: m\lfloor\log_2 n\rfloor
-        unit: Edge inspections, with at most m entries per round and n initially active components.
-        proof: *id050
-    Nearest neighbor by split planes:
-      code: KDTree.query
-      proof: &id051
-      - KDTree.unit
-      - KDTree.inside
-      - KDTree.distinct
-      - KDTree.interval
-      - KDTree.balanced
-      - KDTree.visit
-      - KDTree.worst
-      scope: At the origin every median split is too close to prune. The points have distinct coordinates and lie on the rational unit circle. This concerns split-plane pruning.
-      cost:
-        kind: exact
-        bound: 2^h-1
-        unit: Point distances for a perfect tree of height h.
-        proof: *id051
-      related:
-      - KDTree.build
-    LRU and optimal paging:
-      code: Paging.faults
-      proof: &id052
-      - Paging.tick
-      - Paging.capacity
-      - Paging.resident
-      - Paging.extend
-      - Paging.compare
-      - Paging.competitive
-      scope: Timestamp LRU against every demand-paging schedule with a common capacity. If p pages are shared at the front of the recency order and the comparator starts with b pages, the additive term is b−p. It vanishes for empty caches.
-      cost:
-        kind: upper
-        bound: km+b-p
-        unit: LRU misses against a schedule with m misses and capacity k.
-        proof: *id052
-      related:
-      - Paging.touch
-      - Paging.cache
-  Sequence and packing bounds:
-    Kasai longest common prefixes:
-      code: Kasai.scan
-      proof: &id053
-      - Kasai.offset
-      - Kasai.interval
-      - Kasai.carry
-      - Kasai.amortized
-      - Kasai.linear
-      - Kasai.quadratic
-      scope: Predecessor access through the inverse suffix array, with the empty suffix as sentinel. Repeating one symbol gives a sum of n(n−1)/2 adjacent prefix lengths.
-      cost:
-        kind: upper
-        bound: 2n
-        unit: Character comparisons over all n suffixes, using offsets into indexed text.
-        proof: *id053
-      related:
-      - Kasai.lcp
-      - Kasai.tests
-    Weighted greedy set cover:
-      code: SetCover.potential
-      proof:
-      - SetCover.harmonic_gain
-      - SetCover.logarithmic
-      - SetCover.amortized
-      - SetCover.ratio
-      - SetCover.peel
-      - SetCover.tight
-      scope: Any comparison cover of maximum set size d gives an H_d bound. A single universal set and d singletons attain the harmonic ratio with adversarial ties.
-      cost: correctness
-      related:
-      - SetCover.family
-    First fit decreasing:
-      code: FirstFit.pack
-      proof:
-      - FirstFit.insert_ok
-      - FirstFit.feasible
-      - FirstFit.opens
-      - FirstFit.per_bin
-      - FirstFit.crowded
-      - FirstFit.dense
-      - FirstFit.approximation
-      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
-      cost: correctness
-      related:
-      - FirstFit.place
-      - FirstFit.price
-    Nuts and bolts:
-      code: NutsBolts.expected
-      proof: &id054
-      - NutsBolts.split
-      - NutsBolts.exists_matching
-      - NutsBolts.correct
-      - NutsBolts.ranks
-      - NutsBolts.identity
-      - NutsBolts.exact
-      - NutsBolts.harmonic_bound
-      - NutsBolts.logarithmic
-      scope: Cross comparisons with distinct hidden sizes. The rank bijection turns a uniformly chosen nut into a uniform split. Each three-way test is shared between the partition buckets.
-      cost:
-        kind: exact
-        bound: 4(n+1)H_n-7n
-        unit: Expected cross comparisons on n matched pairs.
-        proof: *id054
-      related:
-      - NutsBolts.nuts
-      - NutsBolts.bolts
-    Groups of five:
-      code: Five.work
-      proof: &id055
-      - Five.rank
-      - Five.group
-      - Five.groups
-      - Five.charge
-      - Five.discard
-      - Five.budget
-      - Five.lift_left
-      - Five.lift_right
-      - Five.verified
-      - Five.terminate
-      scope: Distinct keys, disjoint complete groups, all-pairs comparison in each group and on inputs of size at most 60. Every valid rank admits a run and every run is correct.
-      cost:
-        kind: upper
-        bound: 30n-3
-        unit: Worst-case comparisons for nonempty inputs in this implementation of median of medians.
-        proof: *id055
-      related:
-      - Five.left
-      - Five.right
-    FIFO relaxation on a positive DAG:
-      code: QueuePaths.relax
-      proof: &id056
-      - QueuePaths.dag
-      - QueuePaths.distinct
-      - QueuePaths.closed
-      - QueuePaths.size
-      - QueuePaths.rounds
-      - QueuePaths.quadratic
-      - QueuePaths.unique
-      scope: A descending chain repeatedly improves one hub and all its leaves. Each walk of the queue has the same count.
-      cost:
-        kind: exact
-        bound: r^2+3r+1
-        unit: Arc scans on 2r+2 vertices and 3r+1 positive arcs.
-        proof: *id056
-      related:
-      - QueuePaths.graph
-      - QueuePaths.initial
-  Automaton simulation:
-    Regular expression simulation:
-      code: Regex.simulate
-      proof: &id057
-      - Regex.count
-      - Regex.degree
-      - Regex.closed
-      - Regex.push
-      - Regex.pull
-      - Regex.language
-      - Regex.pool_size
-      - Regex.search
-      - Regex.simulation
-      - Regex.compilation
-      scope: The continuation automaton for an expression of size r has r+1 state entries and at most 2r arcs. Each state at each input offset is expanded at most once even with nullable stars.
-      cost:
-        kind: upper
-        bound: 3(r+1)(n+1)+1
-        unit: Worklist pops for an input of length n, including pops of previously marked states.
-        proof: *id057
-      related:
-      - Regex.states
-      - Regex.next
-      - Regex.explore
-    Dense van Emde Boas predecessor:
-      code: Universe.search
-      proof: &id058
-      - Universe.square
-      - Universe.cutoff
-      - Universe.from_cluster
-      - Universe.from_summary
-      - Universe.correct
-      - Universe.linear
-      - Universe.cost
-      scope: For U equal to two raised to a power of two, every query in the universe follows exactly one recursive call at each level. The full arrays use at most 6(U−1)−5 words.
-      cost:
-        kind: exact
-        bound: 1+\log_2\log_2 U
-        unit: Index records visited in a static predecessor query.
-        proof: *id058
-      related:
-      - Universe.build
-      - Universe.space
-    Optimal binary search tree:
-      code: Knuth.narrowed
-      proof: &id059
-      - Knuth.rule
-      - Knuth.split
-      - Knuth.quadrangle
-      - Knuth.right
-      - Knuth.left
-      - Knuth.bounds
-      - Knuth.optimal
-      - Knuth.telescope
-      - Knuth.quadratic
-      scope: Nonnegative rational search weights and leftmost ties. The restricted interval returns the same root as a full scan on every subproblem.
-      cost:
-        kind: upper
-        bound: (3n^2-3n+2)/2
-        unit: Candidate roots in a table of all intervals, including n singleton trials.
-        proof: *id059
-      related:
-      - Knuth.trials
-      - Knuth.build
-    Exponential weights:
-      code: Weights.loss
-      proof:
-      - Weights.envelope
-      - Weights.step
-      - Weights.regret
-      - Weights.bounded
-      - Weights.tuned
-      scope: Full-information losses in the unit interval. The bound retains the cumulative second moment before specializing the learning rate to the number of rounds. The chosen rate gives regret at most the square root of twice the horizon times the natural logarithm of the number of experts.
-      cost: correctness
-      related:
-      - Weights.update
-      - Weights.rate
-    Randomized MAX SAT rounding:
-      code: Rounding.expected
-      proof:
-      - Rounding.total
-      - Rounding.identity
-      - Rounding.chord
-      - Rounding.guarantee
-      - Rounding.mix
-      - Rounding.weighted
-      - Rounding.exists_assignment
-      scope: Independent rounding gives at least 1−1/e of the fractional objective for normalized clauses. Mixing it equally with a fair assignment gives 3/4, with no independence requirement between clauses.
-      cost: correctness
-      related:
-      - Rounding.mass
-      - Rounding.sat
-    Shifting unit squares:
-      code: Shifts.survivors
-      proof: &id060
-      - Shifts.apart
-      - Shifts.small
-      - Shifts.once
-      - Shifts.average
-      - Shifts.candidates
-      - Shifts.local_best
-      - Shifts.fixed
-      - Shifts.approximation
-      scope: Try k diagonal grid shifts for axis-parallel unit squares with disjoint interiors. A single output retains at least (k−2)/k of any packing. Each cell needs only subsets of size at most k squared.
-      cost:
-        kind: upper
-        bound: (k^2+1)(m+1)^{k^2}
-        unit: Candidate subsets per occupied cell containing m points for each shift.
-        proof: *id060
-      related:
-      - Shifts.choices
-      - Shifts.part
-    Irrational Ford Fulkerson:
-      code: InfiniteFlow.run
-      proof:
-      - InfiniteFlow.irr
-      - InfiniteFlow.initial
-      - InfiniteFlow.invariant
-      - InfiniteFlow.bottleneck
-      - InfiniteFlow.legal
-      - InfiniteFlow.optimum_witness
-      - InfiniteFlow.optimum
-      - InfiniteFlow.suboptimal
-      - InfiniteFlow.core_limit
-      - InfiniteFlow.converge
-      scope: All arc flows converge on an eight-vertex network. The limit is feasible and has value below three while maximum flow is thirty. Every selected path pushes a positive bottleneck.
-      cost: correctness
-      related:
-      - InfiniteFlow.send
-      - InfiniteFlow.bottle
-    Queued Kahn sorting:
-      code: Indegree.solve
-      proof: &id061
-      - Indegree.counts
-      - Indegree.release_spec
-      - Indegree.zero
-      - Indegree.run
-      - Indegree.linear
-      scope: A zero count enqueues a source exactly once. The emitted order and blocked remainder meet the same specification as source scanning, including repeated arcs.
-      cost:
-        kind: upper
-        bound: 4V+2E
-        unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
-        proof: *id061
-      related:
-      - Indegree.release
-      - Indegree.inc
-      - Indegree.drain
-    Shortest residual augmentation:
-      code: Augment.selected
-      proof:
-      - Augment.compute
-      - Augment.shortest
-      - Augment.path
-      - Augment.minimum
-      - Augment.augmentation
-      scope: The predecessor path of the proved shortest flow program has minimum residual length. Its true bottleneck is attained, is positive and equals the increase in source divergence.
-      cost: correctness
-      related:
-      - Augment.increaseBy
-      - Augment.applyPath
-    Indexed Edmonds Karp:
-      code: SparseFlow.work
-      proof: &id062
-      - SparseFlow.supported
-      - SparseFlow.live_eq
-      - SparseFlow.parent_eq
-      - SparseFlow.entries
-      - SparseFlow.arcs_le
-      - SparseFlow.pass_le
-      - SparseFlow.meter_le
-      - SparseFlow.adaptive
-      - SparseFlow.active_bound
-      scope: Loopless nonnegative integer capacities with both directions of each supported pair indexed, constant time label, capacity and reverse access. The adaptive bound also uses the cut value and initial potential. Input conversion is excluded.
-      cost:
-        kind: upper
-        bound: 55VE^2
-        unit: Vertex sweeps, arc scans, BFS queue events, reached arcs and path passes for V at most 2E with E oriented support entries.
-        proof: *id062
-      related:
-      - SparseFlow.row
-      - SparseFlow.live
-      - SparseFlow.parent
-      - SparseFlow.pass
-      - SparseFlow.meter
-    Exact alias sampling:
-      code: Alias.prepare
-      proof: &id063
-      - Alias.split_hits
-      - Alias.fill_spec
-      - Alias.partition_spec
-      - Alias.scale_spec
-      - Alias.exact_mass
-      - Alias.lookup
-      - Alias.distribution
-      - Alias.linear
-      scope: Nonnegative integer weights of positive total B, repeated labels allowed. One uniform column and one independent threshold in [0,B) give one table access and one comparison per sample. Drawing random bits and integer bit complexity are separate.
-      cost:
-        kind: upper
-        bound: 6n-1
-        unit: Sum, scaling, partition, column emissions, residual insertions and array conversion on n input entries for n positive, allowing zero weights.
-        proof: *id063
-      related:
-      - Alias.partition
-      - Alias.fill
-      - Alias.build
-      - Alias.pick
-      - Alias.draw
-      - Alias.work
-    Uniform Quickselect tails:
-      code: QuickTail.law
-      proof: &id064
-      - QuickTail.next
-      - QuickTail.shrink
-      - QuickTail.expected
-      - QuickTail.floor_law
-      - QuickTail.streak
-      - QuickTail.median
-      scope: For every integer C at least zero and n at least 4j with j=3C+1, the median takes more than Cn comparisons with probability at least (4j) to the power −j. This positive lower limit is uniform in n. Convergence to an exact limiting law is separate.
-      cost:
-        kind: upper
-        bound: 4n
-        unit: Expected comparisons on distinct keys for every rank under independent uniform pivot choices.
-        proof: *id064
-      related:
-      - QuickTail.child
-      - QuickTail.tail
-    Indexed binary clauses:
-      code: ImplicationIndex.solve
-      proof: &id065
-      - ImplicationIndex.entries
-      - ImplicationIndex.size
-      - ImplicationIndex.two
-      - ImplicationIndex.mem
-      - ImplicationIndex.paths
-      - ImplicationIndex.index
-      - ImplicationIndex.keys_eq
-      - ImplicationIndex.answer
-      - ImplicationIndex.linear
-      scope: Load both graph orientations from clauses with duplicates and stamp the reverse finishing order once. Return a satisfying assignment or a literal in the same component as its complement.
-      cost:
-        kind: upper
-        bound: 23n+13m
-        unit: Reserved indexed work for n variables and m clauses including clause and arc operations, both traversals, component keys, conflict checks and output.
-        proof: *id065
-      related:
-      - ImplicationIndex.load
-      - ImplicationIndex.keys
-      - ImplicationIndex.charge
-    Doubling a metric spanning tree:
-      code: MetricTours.doubleTree
-      proof:
-      - MetricTours.tree_bound
-      - MetricTours.first
-      - MetricTours.last
-      - MetricTours.cut
-      - MetricTours.shorten
-      - MetricTours.splice
-      - MetricTours.circuit
-      - MetricTours.twice
-      scope: Given a minimum tree in growth order, splice one out-and-back detour per edge. The resulting closed walk uses twice the number of tree edges. Shortcutting yields a tour costing at most twice any competing tour.
-      cost: correctness
-      related:
-      - MetricTours.detour
-      - MetricTours.doubled
-      - MetricTours.shortcut
-    Christofides tour guarantee:
-      code: MetricTours.shortcut
-      proof:
-      - MetricTours.cycle_cut
-      - MetricTours.degree_sum
-      - MetricTours.exact_pairs
-      - MetricTours.alternating
-      - MetricTours.matching_bound
-      - MetricTours.half
-      - MetricTours.weight
-      - MetricTours.christofides
-      scope: For any minimum spanning tree, minimum weight perfect matching on its odd vertices and Euler circuit certificate for the combined multigraph, the resulting tour costs at most three halves of any competing tour. Matching and circuit construction time are separate.
-      cost: correctness
-      related:
-      - MetricTours.odd
-      - MetricTours.pairs
-      - MetricTours.MinimumMatching
-      - MetricTours.Circuit
-    Klee Minty simplex path:
-      code: PivotCube.vertices
-      proof: &id066
-      - PivotCube.box
-      - PivotCube.positive
-      - PivotCube.moved
-      - PivotCube.segment
-      - PivotCube.complement
-      - PivotCube.terminal
-      - PivotCube.dantzig
-      - PivotCube.gain
-      - PivotCube.run
-      - PivotCube.exponential
-      scope: Triangular rational dictionaries with powers of five on the right. Dantzig selects a largest positive reduced coefficient. The walk from the all-zero basis has distinct vertices, ends with no improving edge and takes one fewer pivot than vertices.
-      cost:
-        kind: exact
-        bound: 2^d
-        unit: Distinct bases on the full path in dimension d, excluding arithmetic bit costs.
-        proof: *id066
-      related:
-      - PivotCube.value
-      - PivotCube.pick
-      - PivotCube.left
-      - PivotCube.trace
-    Fractional cascading:
-      code: Cascade.query
-      proof: &id067
-      - Cascade.half
-      - Cascade.gap
-      - Cascade.below
-      - Cascade.bridge
-      - Cascade.adjust
-      - Cascade.links
-      - Cascade.all_ranks
-      - Cascade.binary
-      - Cascade.space
-      - Cascade.storage
-      - Cascade.search
-      scope: Return all strict lower-bound ranks with duplicate keys. Augmented arrays contain at most twice the input size. Key and link data use at most 6N+2k words, at most 8N for nonempty catalogs. Preprocessing time is separate.
-      cost:
-        kind: upper
-        bound: \lceil\log_2(N+1)\rceil+\max(0,k-1)
-        unit: Key comparisons for k catalogs with N entries in total.
-        proof: *id067
-      related:
-      - Cascade.build
-      - Cascade.follow
-      - Cascade.level
-      - Cascade.link
-      - Cascade.words
-    Path and cycle decomposition:
-      code: FlowPieces.reconstruct
-      proof: &id068
-      - FlowPieces.suffix
-      - FlowPieces.balance
-      - FlowPieces.extend
-      - FlowPieces.find
-      - FlowPieces.divergence
-      - FlowPieces.remove
-      - FlowPieces.lift
-      - FlowPieces.decompose
-      scope: Every nonnegative rational flow on a finite network with no source inflow or sink outflow decomposes exactly into positive multiples of simple paths and cycles. Removing a full bottleneck strictly shrinks support.
-      cost:
-        kind: upper
-        bound: E
-        unit: Terms for E initially positive arcs. Their total encoded arc count is at most V times the number of terms.
-        proof: *id068
-      related:
-      - FlowPieces.part
-      - FlowPieces.support
-      - FlowPieces.length
+      target: 43
     Treap insertion:
       code: Treap.promote
-      proof: &id069
+      proof: &id045
       - Treap.exists_path
       - Treap.prune
       - Treap.account
@@ -3171,82 +2718,40 @@ Advanced algorithms:
         kind: exact
         bound: 2-1/(L+1)-1/(R+1)
         unit: Mean rotations for insertion of a fixed new key under a uniform random permutation of all priorities.
-        proof: *id069
+        proof: *id045
       related:
       - Treap.records
       - Treap.both
       - Treap.mean
-    Capped skip lists:
-      code: Skip.law
-      proof: &id070
-      - Skip.realize
-      - Skip.affine
-      - Skip.moves
-      - Skip.links
-      - Skip.disjoint
-      - Skip.worst
-      - Skip.capped
-      scope: Independent fair promotions with one sentinel per level. At cap k the expected forward slot count is (2−2^(−k))n+k+1. A search across i predecessors may take i+k moves when all promotions fail.
+      target: 44
+    Ascending scans by bottom up splaying:
+      code: Sequential.rotations
+      proof: &id046
+      - Sequential.sharp
+      - Sequential.complete
+      - Sequential.activate
+      - Sequential.pair
+      - Sequential.bottom
+      - Sequential.peel
+      - Sequential.access
+      - Sequential.work
+      - Sequential.telescoping
+      - Sequential.sequential
+      scope: Single rotations on binary search tree shapes with implicit inorder ranks. Each step accesses the least unvisited key with bottom-up zig-zig steps and a final zig or zig-zag. The first access omits the sentinel. A chain takes n−1 rotations for its first access. The proof uses doubled Kakimura and Terai credits.
       cost:
         kind: upper
-        bound: 2\lceil\log_2 n\rceil+1
-        unit: Expected horizontal and vertical moves at the ceiling-log cap, with at most 3n+1 expected forward slots including sentinels.
-        proof: *id070
+        bound: \lfloor 11n/2\rfloor-1
+        unit: Rotations for a complete ascending scan from any nonempty n-node shape.
+        proof: *id046
       related:
-      - Skip.row
-      - Skip.toss
-      - Skip.run
-      - Skip.fair
-    Floyd Warshall loop orders:
-      code: LoopOrder.pass
-      proof: &id071
-      - LoopOrder.span
-      - LoopOrder.locate
-      - LoopOrder.sound
-      - LoopOrder.ikj
-      - LoopOrder.ijk
-      - LoopOrder.exact
-      - LoopOrder.release_pass
-      - LoopOrder.two_needed
-      - LoopOrder.three_needed
-      scope: For nonempty signed graphs without negative cycles, two IKJ passes and three IJK passes suffice. Directed unit paths on four and seven vertices respectively still have an unreachable pair one pass earlier. Both witnesses are checked in the kernel.
-      cost:
-        kind: exact
-        bound: n^3
-        unit: In-place cell relaxations per complete pass in the specified loop order.
-        proof: *id071
-      related:
-      - LoopOrder.state
-      - LoopOrder.update
-      - LoopOrder.twice
-      - LoopOrder.thrice
-    A star with reopening:
-      code: Reopening.graph
-      proof: &id072
-      - Reopening.optimal
-      - Reopening.admissible
-      - Reopening.normalize
-      - Reopening.expand
-      - Reopening.size
-      - Reopening.count
-      - Reopening.exponential
-      - Reopening.inconsistent
-      - Reopening.scale
-      scope: Positive arc weights on a DAG with 2n+2 vertices and 3n+1 arcs. For every positive rational tolerance, common scaling puts the admissible heuristic within tolerance at every vertex. Strict priority wins and strict improvements force reopening.
-      cost:
-        kind: exact
-        bound: 3\cdot2^n-2
-        unit: Non-goal expansions before the goal is selected with its optimal label.
-        proof: *id072
-      related:
-      - Reopening.initial
-      - Reopening.key
-      - Reopening.h
-      - Reopening.delay
-      - Reopening.work
+      - Sequential.red
+      - Sequential.black
+      - Sequential.depth
+      - Sequential.chain
+      target: 45
     Eager scapegoat rebuilding:
       code: Rebuild.edit
-      proof: &id073
+      proof: &id047
       - Rebuild.funded
       - Rebuild.balanced
       - Rebuild.height_bound
@@ -3261,391 +2766,76 @@ Advanced algorithms:
         kind: amortized
         bound: 21\lceil\log_2(n+1)\rceil+1
         unit: Node visits, inorder entries and new median nodes per insertion or deletion on n keys under the stated indexed cost model.
-        proof: *id073
+        proof: *id047
       related:
       - Rebuild.fix
       - Rebuild.pop
       - Rebuild.potential
       - Rebuild.bank
-    Generic push and relabel:
-      code: Discharge.start
-      proof: &id074
-      - Discharge.init
-      - Discharge.sealed_cut
-      - Discharge.low
-      - Discharge.relabel
-      - Discharge.send_valid
-      - Discharge.terminal
-      - Discharge.cursor
-      - Discharge.progress
-      - Discharge.account
-      - Discharge.bounds
-      - Discharge.finish
-      scope: Arbitrary live vertices and any legal height increase. The run produces a maximum flow and a minimum cut. E counts oriented supported pairs, n counts vertices. Current arcs stay skipped until their tail is relabelled.
+      target: 46
+    Capped skip lists:
+      code: Skip.law
+      proof: &id048
+      - Skip.realize
+      - Skip.affine
+      - Skip.moves
+      - Skip.links
+      - Skip.disjoint
+      - Skip.worst
+      - Skip.capped
+      scope: Independent fair promotions with one sentinel per level. At cap k the expected forward slot count is (2−2^(−k))n+k+1. A search across i predecessors may take i+k moves when all promotions fail.
       cost:
         kind: upper
-        bound: (2n+1)(8n+1)E
-        unit: Pushes plus degree scans at relabels, excluding an initial E slots and O(n+E) setup. This uses cached excess, an active list and current arcs.
-        proof: *id074
+        bound: 2\lceil\log_2 n\rceil+1
+        unit: Expected horizontal and vertical moves at the ceiling-log cap, with at most 3n+1 expected forward slots including sentinels.
+        proof: *id048
       related:
-      - Discharge.raiseTo
-      - Discharge.sendTo
-      - Discharge.degree
-      - Discharge.bank
-      - Discharge.potential
-      - Discharge.budget
-    All pairs cut values:
-      code: CutValues.allPairs
-      proof: &id075
-      - CutValues.submod
-      - CutValues.optimum
-      - CutValues.uncross
-      - CutValues.crossing
-      - CutValues.split_spec
-      - CutValues.construction
-      - CutValues.all_pairs
-      scope: A recursive cut-value tree on a nonempty symmetric integral network. Every path minimum equals the corresponding minimum cut value. This construction makes no claim about the vertex partition obtained by deleting the edge.
+      - Skip.row
+      - Skip.toss
+      - Skip.run
+      - Skip.fair
+      target: 47
+  Heap construction and updates:
+    Array heap construction:
+      code: HeapBuild.back
+      proof: &id049
+      - HeapBuild.path
+      - HeapBuild.account
+      - HeapBuild.bottom_up
+      - HeapBuild.ascend
+      - HeapBuild.run
+      - HeapBuild.repeated
+      - HeapPaths.floyd
+      - HeapPaths.log_cost
+      scope: Bottom-up sifting is linear. Inserting n through 1 maintains min-heap order and performs the sum of binary floor logarithms in upward exchanges.
+      cost:
+        kind: upper
+        bound: n-\operatorname{popcount}(n)
+        unit: Downward edges in bottom-up construction.
+        proof: *id049
+      related:
+      - HeapBuild.sift
+      - HeapBuild.descending
+      - HeapBuild.up
+      target: 40
+    Binomial heap insertion:
+      code: RankCarry.build
+      proof: &id050
+      - RankCarry.pop_mass
+      - RankCarry.insert_exact
+      - RankCarry.build_exact
+      scope: Rank occupancy under consecutive insertions from empty. Payload comparisons outside linking are excluded.
       cost:
         kind: exact
-        bound: n-1
-        unit: Verified Edmonds–Karp calls and tree links, with at most (n−1)(n−2) additional partition probes. Each link weight is read from a cut sum.
-        proof: *id075
+        bound: n-\operatorname{popcount}(n)
+        unit: Equal-rank links.
+        proof: *id050
       related:
-      - CutValues.build
-      - CutValues.links
-      - CutValues.query
-    Distinct count by bottom k:
-      code: Bottom.predict
-      proof: &id076
-      - Bottom.size
-      - Bottom.update
-      - Bottom.stream
-      - Bottom.threshold
-      - Bottom.exact_small
-      - Bottom.derivative
-      - Bottom.normal
-      - Bottom.mean
-      - Bottom.second
-      - Bottom.variance
-      scope: The scan retains the k least distinct hashes. Below k it reports the exact count. For N ≥ k ≥ 3 distinct inputs under independent continuous uniform hashing, the estimator is unbiased with relative variance (N−k+1) divided by N(k−2). The density proof starts from independent threshold trials.
-      cost:
-        kind: exact
-        bound: \min(k,N)
-        unit: Hash values retained after processing a prefix with N distinct hashes.
-        proof: *id076
-      related:
-      - Bottom.scan
-      - Bottom.keep
-      - Bottom.estimate
-      - Bottom.tail
-      - Bottom.density
-    Dinic with current arcs:
-      code: Blocking.work
-      proof: &id077
-      - Blocking.preserve
-      - Blocking.search
-      - Blocking.possible
-      - Blocking.progress
-      - Blocking.block_exists
-      - Blocking.blocking
-      - Blocking.tied
-      - Blocking.increase
-      - Blocking.complete
-      - Blocking.dinic
-      scope: Arbitrary reverse adjacency order. A failed descent permanently retires its incoming arc in the level graph. Each successful DFS saturates at least one live level arc, and sink distance strictly increases after a blocking phase. E counts oriented supported pairs.
-      cost:
-        kind: upper
-        bound: n(n+E)+(n-1)((2n+4)E+1)
-        unit: At most n−1 successful phases. DFS descent, return and stopping events plus n+E per adjacency BFS including the final cut search.
-        proof: *id077
-      related:
-      - Blocking.openEdges
-      - Blocking.perPhase
-    Hirschberg reconstruction:
-      code: Hirschberg.solveLCS
-      proof: &id078
-      - Grid.table_spec
-      - Hirschberg.scores
-      - Hirschberg.lookup
-      - Hirschberg.argmax
-      - Hirschberg.crossing
-      - Hirschberg.combine
-      - Hirschberg.area
-      - Hirschberg.reconstruct
-      scope: Return an actual longest common subsequence. With indexed subranges, sequential recursion and rolling buffers, peak score storage is at most 3(n+1) slots, with at most 1+ceil(log₂ m) recursive frames for positive m. This excludes inputs, output and the runtime stack of a particular row implementation.
-      cost:
-        kind: upper
-        bound: 4mn
-        unit: Interior cell evaluations and crossing comparisons on strings of lengths m and n.
-        proof: *id078
-      related:
-      - Hirschberg.divide
-      - Hirschberg.rule
-      - Hirschberg.best
-    Hyperplane rounding:
-      code: Hyperplane.project
-      proof:
-      - Hyperplane.numeric
-      - Hyperplane.tangent
-      - Hyperplane.ratio
-      - Hyperplane.ceiling
-      - Hyperplane.split
-      - Hyperplane.signs
-      - Hyperplane.angle
-      - Hyperplane.embedding
-      - Hyperplane.rounding
-      - Hyperplane.guarantee
-      scope: One shared projection. Assuming uniform projected angle in each edge plane, the expected cut weight is at least 0.87856720578 times any cut value less additive relaxation error inside the factor. The edgewise constant is strictly below 0.87856720579. Sampling and solver work are separate.
-      cost: correctness
-      related:
-      - Hyperplane.weight
-      - Hyperplane.objective
-      - Hyperplane.relaxation
-      - Hyperplane.UniformPlane
-    Central cut ellipsoids:
-      code: Ellipsoid.run
-      proof: &id079
-      - Ellipsoid.enclosure
-      - Ellipsoid.determinant
-      - Ellipsoid.contraction
-      - Ellipsoid.log_bound
-      - Ellipsoid.trace
-      - Ellipsoid.iterations
-      - Ellipsoid.failure
-      - Ellipsoid.feasible
-      scope: Exact real arithmetic in positive dimension n. The oracle supplies an adapted frame of the same ellipsoid with the feasible part on the retained side. Assume an enclosing ball of radius R and a contained ball of radius r. Includes bisection in dimension one.
-      cost:
-        kind: upper
-        bound: 1+\lfloor 2n(n+1)\log(R/r)\rfloor
-        unit: Separation queries. The logarithm is natural. Coordinate changes, rational rounding and oracle internals are outside this iteration count.
-        proof: *id079
-      related:
-      - Ellipsoid.ball
-      - Ellipsoid.region
-      - Ellipsoid.update
-      - Ellipsoid.factor
-      - Ellipsoid.limit
-      - Ellipsoid.budget
-    Random sign projection:
-      code: Projection.project
-      proof: &id080
-      - Projection.difference
-      - Projection.length
-      - Projection.two
-      - Projection.shrink
-      - Projection.row
-      - Projection.matrix
-      - Projection.fixed
-      - Projection.simultaneous
-      - Projection.jl
-      scope: All signs are independently fair, the same matrix acts on all points, and coincident points are allowed. The failure probability for n points is at most n(n−1) exp(−kε²/8). The dimension below suffices for failure probability at most δ when n≥2, 0<ε≤1 and 0<δ<1.
-      cost:
-        kind: upper
-        bound: \max(1,\lceil 8\log(n(n-1)/\delta)/\varepsilon^2\rceil)
-        unit: Sufficient output dimension k. A dense application uses k length-d dot products and k normalizations per d-dimensional point.
-        proof: *id080
-      related:
-      - Projection.law
-      - Projection.error
-      - Projection.dimension
-      - Projection.failure
-    Randomized incremental linear optimization:
-      code: Incremental.solve
-      proof: &id081
-      - Incremental.segment
-      - Incremental.force
-      - Incremental.drop
-      - Incremental.optimal
-      - Incremental.independent
-      - Incremental.extreme
-      - Incremental.expected
-      - Incremental.select
-      - Incremental.lp
-      scope: Feasible halfspaces on a compact convex fixed domain. Break objective ties lexicographically by coordinates. A base oracle minimizes on the domain with at most d forced equalities. Helly bounds the number of violating deletions by the dimension of the current face.
-      cost:
-        kind: upper
-        bound: n C_d,\quad C_0=1,\quad C_{d+1}=1+(d+1)C_d
-        unit: Expected variable constraint tests under uniform deletion and fresh recursive choices. Fixed-dimensional base minimizations and sampling are separate.
-        proof: *id081
-      related:
-      - Incremental.tests
-      - Incremental.rank
-      - Incremental.coefficient
-      - Incremental.linear
-      - Incremental.linearBase
-    Minimum enclosing disk:
-      code: Disk.answer
-      proof: &id082
-      - Disk.pack_eq
-      - Disk.contains
-      - Disk.identity
-      - Disk.strict
-      - Disk.bounded
-      - Disk.base_min
-      - Disk.small
-      - Disk.enclosing
-      scope: One anchor is a permanent containment constraint. Lift a disk to two center coordinates and squared radius minus squared center norm. The primitive solves the anchor with at most three forced boundary points. The optimum exists and is unique, including collinear and repeated inputs. Primitive selection uses classical choice.
-      cost:
-        kind: upper
-        bound: 16(n-1)
-        unit: Expected containment tests for n positive inputs, with uniform deletion. A binary recursion uses at most one more base call than internal tests.
-        proof: *id082
-      related:
-      - Disk.disks
-      - Disk.plane
-      - Disk.radius2
-      - Disk.primitive
-    AVL rotations under mixed edits:
-      code: AVL.erase
-      proof: &id083
-      - AVL.repair
-      - AVL.charge
-      - AVL.total
-      - AVL.all_deleted
-      - AVL.offset
-      - AVL.valid
-      - AVL.logs
-      - AVL.cycle
-      - AVL.again
-      - AVL.repeated
-      scope: For every deletion-only run the bank of unequal-height nodes and twice the height telescope. In contrast, for every k some tree with k ≤ floor(log₂ n) ≤ 2k supports arbitrarily many pairs, each deleting a rank for exactly k rotations then restoring it without rotations. The construction follows Amani, Lai and Tarjan.
-      cost:
-        kind: upper
-        bound: 3n-2h
-        unit: Rotations to delete all nodes from an AVL tree of initial height h, in any order.
-        proof: *id083
-      related:
-      - AVL.fix
-      - AVL.bank
-      - AVL.put
-      - AVL.perfect
-    Failure links and shared outputs:
-      code: Aho.scan
-      proof: &id084
-      - Aho.trie_size
-      - Aho.best
-      - Aho.transition
-      - Aho.reports
-      - Aho.row
-      - Aho.built
-      - Aho.setup
-      - Aho.cost
-      - Aho.probes
-      - Aho.positions
-      - Aho.search
-      - Aho.linear
-      scope: State identifiers denote trie spellings. Build by depth with constant-time child probes and shared output tails. At most (σ+2)(1+L) fields are filled for alphabet size σ and total pattern length L. Duplicate patterns count once, including the empty pattern at each boundary.
-      cost:
-        kind: upper
-        bound: 3n+1+z
-        unit: Sparse scanning uses at most 2n child probes, n+1 boundary visits and z reports. Insertion also visits every pattern record, including empty records.
-        proof: *id084
-      related:
-      - Aho.fill
-      - Aho.table
-      - Aho.go
-      - Aho.work
-  Ordered shortest paths:
-    Johnson with a tournament priority queue:
-      code: Ordered.ordered
-      proof: &id085
-      - Ordered.winner
-      - Ordered.smallest
-      - Ordered.replacement
-      - Ordered.settled
-      - Ordered.padded
-      - Ordered.single
-      - Ordered.reduced
-      - Ordered.matrix
-      - Ordered.exact
-      - Ordered.success
-      - Ordered.negative
-      scope: Signed arc costs. Each active vertex has a slot, even with infinite distance. A successful potential check gives the Floyd matrix. Failure is equivalent to a negative closed walk. Every relaxation resets a leaf, including an unchanged one.
-      cost:
-        kind: exact
-        bound: n(2^h-1+(n+m)h)
-        unit: Tournament combines on success for h = ceil(log₂ n), including n builds, n² deletions and nm arc updates. Add (n−1)m potential relaxations and m feasibility checks, also on rejection, when no tournament runs. Adjacency lists and indexed array accesses are assumed.
-        proof: *id085
-      related:
-      - Ordered.oneRow
-      - Ordered.solve
-      - Ordered.send
-      - Ordered.pop
-      - Ordered.write
-  Monotone matrix search:
-    SMAWK row minima:
-      code: Smawk.solve
-      proof: &id086
-      - Smawk.insert
-      - Smawk.reduce
-      - Smawk.eliminated
-      - Smawk.adjacent
-      - Smawk.sweep
-      - Smawk.interpolate
-      - Smawk.linear
-      - Smawk.leftmost
-      scope: An r-row totally monotone matrix over c positive ordered columns. Ties go left. A stack comparison reads both entries. Interpolation tabulates each window entry once. Row answers are shared at the next level.
-      cost:
-        kind: upper
-        bound: 4c+7r
-        unit: Oracle reads. Each implicit entry incurs its own evaluation cost. This excludes set and list bookkeeping.
-        proof: *id086
-      related:
-      - Smawk.thin
-      - Smawk.push
-      - Smawk.join
-      - Smawk.window
-      - Smawk.reads
-    Maximum perimeter in convex order:
-      code: Polygon.perimeter
-      proof: &id087
-      - Polygon.quadrangle
-      - Polygon.monotone
-      - Polygon.span
-      - Polygon.step
-      - Polygon.optimal
-      - Polygon.maximum
-      - Polygon.budget
-      - Polygon.all_starts
-      scope: The vertices are given in cyclic order, with intersecting diagonals for every quadrilateral. Triangle inequalities give the needed four-point inequality. With k+2 selected vertices, k counts interior vertices in the increasing chain before closing. Invalid predecessors have infinite cost.
-      cost:
-        kind: upper
-        bound: (11k+1)n^2
-        unit: Transition evaluations across all starting vertices and closing trials with shared stages. A fixed starting vertex uses at most 11nk transition reads before closure.
-        proof: *id087
-      related:
-      - Polygon.entry
-      - Polygon.stage
-      - Polygon.tests
-  Packed difference tables:
-    Four Russians for LCS:
-      code: Strip.lcs
-      proof: &id088
-      - Strip.tile_spec
-      - Strip.pass_spec
-      - Strip.blocks_spec
-      - Strip.inverse
-      - Strip.bounded
-      - Strip.table_ok
-      - Strip.build
-      - Strip.exact
-      - Strip.fast
-      scope: For an alphabet of size σ let B=2σ+1 and t=floor(log base B of n)−1 positive. Encode strips of up to t letters with vertical score differences and one incoming horizontal pair. For both lengths at most n, a shared table has at most n slots.
-      cost:
-        kind: upper
-        bound: 3n^2/t
-        unit: Table construction cell updates plus lookups. Exactly ceil(m/t) times the second length lookups for first length m. Uses indexed packed words for states and a fixed alphabet. Packing the initial strings and reading the final differences take linear work.
-        proof: *id088
-      related:
-      - Strip.tile
-      - Strip.make
-      - Strip.consult
-      - Strip.pack
-      - Strip.blocks
-  Heap maintenance:
+      - RankCarry.insert
+      target: 48
     Marked Fibonacci heap roots:
       code: FibHeap.delete
-      proof: &id089
+      proof: &id051
       - FibHeap.weight
       - FibHeap.growth
       - FibHeap.degree
@@ -3666,206 +2856,68 @@ Advanced algorithms:
         kind: amortized
         bound: 10\lfloor\log_2 n\rfloor+6
         unit: Delete-min removal, promotions, initial root visits, links and degree slots at size n. The lists specify ranks and splices. Access by rank and known edge handle is assumed.
-        proof: *id089
+        proof: *id051
       related:
       - FibHeap.place
       - FibHeap.consolidate
       - FibHeap.rank
       - FibHeap.marks
       - FibHeap.bank
-    Full compression across mixed operations:
-      code: Compression.run
-      proof: &id090
-      - Compression.grows
-      - Compression.threshold
-      - Compression.gain
-      - Compression.walk
-      - Compression.paid
-      - Compression.merge
-      - Compression.join_spec
-      - Compression.stream
-      - Compression.total
-      scope: Union by current component size on n elements, with every compressed table passed to the next operation. Includes representative queries and unions, including redundant pairs. The final representatives induce exactly the connectivity relation of the union edges. The inverse parameter is the least positive a with A(a,1) above 1+floor(log₂ n).
+      target: 49
+    Deferred links in pairing heaps:
+      code: Pairing.pop
+      proof: &id052
+      - Pairing.least
+      - Pairing.link
+      - Pairing.link_order
+      - Pairing.first
+      - Pairing.second
+      - Pairing.sorted
+      - Pairing.counted
+      - Pairing.deletion
+      - Pairing.splice
+      - Pairing.remains
+      - Pairing.decrease
+      - Pairing.meld
+      - Pairing.amortized
+      - Pairing.moves
+      - Pairing.deferred
+      - Pairing.rank_drop
+      - Pairing.threshold
+      - Pairing.transfer
+      - Pairing.insufficient
+      scope: Standard left-to-right pairs, right-to-left assembly and known cut handles. Precisely k one-link decreases can raise the next deletion from zero links to k. The independent Xu–Tarjan v1 audit checks a rank-drop inequality, threshold counting, final transfer and the missing implication. The announced tight log-log bound is deferred in v1 and is not claimed here.
       cost:
-        kind: upper
-        bound: 2n\alpha(n)+(6\alpha(n)+5)m
-        unit: Parent reads and writes for m commands. A lookup alone pays 2α(n)+2 amortized. Size fields and initialization are separate.
-        proof: *id090
+        kind: amortized
+        bound: 4\lfloor\log_2 n\rfloor
+        unit: Delete-min links with n remaining nodes and log of zero taken as zero. A nonroot decrease on a subtree of size s costs one immediate link and has charge 1+2(floor(log n)−floor(log s)), with n the number of nonroot nodes. A meld charges two more using the smaller input size for s and the combined size minus one for n. Mixed traces retain both endpoint potentials.
+        proof: *id052
       related:
-      - Compression.join
-      - Compression.lookup
-      - Compression.alpha
-      - Compression.A
-      - Compression.bank
-  Resampling:
-    Moser–Tardos on a finite product space:
-      code: Resample.draws
-      proof: &id091
-      - Resample.expand
-      - Resample.prefix_bound
-      - Resample.average
-      - Resample.pay
-      - Resample.expected
-      - Resample.total
-      - Resample.unlimited
-      - Resample.independent
-      - Resample.resampling
-      - Resample.local_lemma
-      - Resample.moser_tardos
-      scope: Independent finite variables with arbitrary marginal laws. At a state pick any violated event by a fixed state-dependent rule and redraw its scope. For each event i require its probability times the product of 1+uⱼ over its closed neighborhood to be at most uᵢ, where all uᵢ are nonnegative.
+      - Pairing.pairs
+      - Pairing.assemble
+      - Pairing.lower
+      - Pairing.fee
+      - Pairing.credit
+      - Pairing.accounts
+      target: 50
+  Dynamic arrays and range queries:
+    Doubling arrays:
+      code: Doubling.run
+      proof: &id053
+      - Doubling.invariant
+      - Doubling.strict
+      - Doubling.full
+      - Doubling.spike
+      scope: Capacity starts at one. Copy count equals current capacity minus one. A full buffer incurs a linear spike.
       cost:
-        kind: upper
-        bound: \sum_i u_i
-        unit: Expected total resamplings as the supremum of truncated expectations. Each event has expected count at most its own witness. Excludes event detection and the internal cost of a redraw.
-        proof: *id091
-      related:
-      - Resample.process
-      - Resample.series
-      - Resample.chance
-      - Resample.near
-    Floyd–Rivest sampled median:
-      code: SampleSelect.median
-      proof: &id092
-      - SampleSelect.sound
-      - SampleSelect.choose
-      - SampleSelect.fast
-      - SampleSelect.covariance
-      - SampleSelect.variance
-      - SampleSelect.rare
-      - SampleSelect.high_probability
-      - SampleSelect.expected
-      - SampleSelect.independent
-      - SampleSelect.diverges
-      - SampleSelect.finite
-      scope: Distinct keys. Use n independent uniform draws in q buckets and keep one bucket. More generally the same bound holds with the stated marginal and pairwise upper bounds. Use two sample ranks around the target and fall back to deterministic five-group selection. With q maximal such that 2q⁴ ≤ n and q ≥ 16, failure of the sharper 1.5n+364n/q bound has probability at most 4/q.
-      cost:
-        kind: upper
-        bound: 3n/2+732n/q
-        unit: Expected key comparisons, including both sample selections and any fallback. Always at most 92n. Sampling, rank arithmetic and memory accesses are separate.
-        proof: *id092
-      related:
-      - SampleSelect.sample
-      - SampleSelect.finish
-      - SampleSelect.retain
-      - SampleSelect.scale
-  Weighted matching:
-    Dense Hungarian search:
-      code: Hungarian.solve
-      proof: &id093
-      - Hungarian.begin_ok
-      - Hungarian.raise
-      - Hungarian.extended
-      - Hungarian.augment
-      - Hungarian.search
-      - Hungarian.phases
-      - Hungarian.cubic
-      scope: Signed square matrix. A shared predecessor list represents each alternating path. Every unreached row stores a column attaining its slack minimum. The selected row minimizes these cached slacks. Dual feasibility and tightness of the enlarged matching yield global optimality. This is a separate functional implementation.
-      cost:
-        kind: upper
-        bound: n^2(n+1)/2
-        unit: Entries per dense scan type over all rounds. Each round uses a constant number of such scans. At most n(n+1)/2 path writes. Initial row minima and free-column initialization add quadratic work.
-        proof: *id093
-      related:
-      - Hungarian.grow
-      - Hungarian.seek
-      - Hungarian.improve
-      - Hungarian.install
-  Primal dual network design:
-    Simultaneous growth for Steiner forest:
-      code: Steiner.solve
-      proof:
-      - Steiner.contract
-      - Steiner.acyclic
-      - Steiner.internal
-      - Steiner.sparse
-      - Steiner.doubleCount
-      - Steiner.degree
-      - Steiner.fewer
-      - Steiner.residual
-      - Steiner.approx
-      - Steiner.guarantee
-      - Steiner.connects
-      - Steiner.paths
-      scope: Nonnegative real edge weights on a finite undirected network with any feasible set of demand pairs. Contract a minimum price-to-rate edge and prune in reverse order. Each contraction decreases the class count. Every demanded pair is connected, removing any selected edge disconnects its endpoints, and cost is at most twice that of any feasible comparator. The cut tests are mathematical specifications.
-      cost: correctness
-      related:
-      - Steiner.grow
-      - Steiner.eligible
-      - Steiner.raise
-      - Steiner.merge
-  Lowlinks:
-    One pass strong components:
-      code: Tarjan.run
-      proof: &id094
-      - Tarjan.start
-      - Tarjan.combine
-      - Tarjan.scanned
-      - Tarjan.finish
-      - Tarjan.returned
-      - Tarjan.all_roots
-      - Tarjan.tarjan
-      scope: The active stack consists of unlabelled discoveries ordered by discovery number. At a root the full suffix is popped. An edge into a completed component is ignored. Labels agree exactly on mutually reachable pairs, allowing loops and repeated entries.
-      cost:
-        kind: exact
-        bound: 3n+m
-        unit: One outer test, push and pop per vertex and one examination per adjacency entry. Sets describe membership flags and popped suffixes.
-        proof: *id094
-      related:
-      - Tarjan.visit
-      - Tarjan.row
-      - Tarjan.push
-      - Tarjan.pop
-  Unit networks:
-    Hopcroft and Karp:
-      code: UnitNetwork.bound
-      proof: &id095
-      - UnitNetwork.traffic
-      - UnitNetwork.gap
-      - UnitNetwork.phase
-      - UnitNetwork.phases
-      - UnitNetwork.hk
-      - UnitNetwork.board
-      - UnitNetwork.matching
-      - PathPhases.layout
-      - PathPhases.adjacent
-      - PathPhases.two_orders
-      scope: Integral bipartite matching with unit source and sink arcs. Each blocking phase costs at most 4M+8N+1 search events. The path proof uses domino tilings and arbitrary maximal initial families. For 4k² vertices the two choices require zero and k further unique-shortest phases.
-      cost:
-        kind: upper
-        bound: (4\lfloor\sqrt N\rfloor+3)(9N+5M+1)
-        unit: Layer and search events for N network vertices and M directed support entries, with both directions stored. Building from a dense board adds a scan of the board.
-        proof: *id095
-      related:
-      - UnitNetwork.pos
-  Sequential splaying:
-    Ascending scans by bottom up splaying:
-      code: Sequential.rotations
-      proof: &id096
-      - Sequential.sharp
-      - Sequential.complete
-      - Sequential.activate
-      - Sequential.pair
-      - Sequential.bottom
-      - Sequential.peel
-      - Sequential.access
-      - Sequential.work
-      - Sequential.telescoping
-      - Sequential.sequential
-      scope: Single rotations on binary search tree shapes with implicit inorder ranks. Each step accesses the least unvisited key with bottom-up zig-zig steps and a final zig or zig-zag. The first access omits the sentinel. A chain takes n−1 rotations for its first access. The proof uses doubled Kakimura and Terai credits.
-      cost:
-        kind: upper
-        bound: \lfloor 11n/2\rfloor-1
-        unit: Rotations for a complete ascending scan from any nonempty n-node shape.
-        proof: *id096
-      related:
-      - Sequential.red
-      - Sequential.black
-      - Sequential.depth
-      - Sequential.chain
-  Static range minima:
+        kind: sharp
+        bound: 2n-3
+        unit: Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$.
+        proof: *id053
+      target: 39
     Monotone masks and Euler minima:
       code: StaticMin.query
-      proof: &id097
+      proof: &id054
       - StaticMin.build
       - StaticMin.suffix
       - StaticMin.bit
@@ -3883,7 +2935,7 @@ Advanced algorithms:
         kind: upper
         bound: 9n+1
         unit: Preprocessing budget in stack events and table entries for n positive. At most thirteen cached table and key probes per query. This counts mathematical memoization, excluding tour construction and the final vertex translation.
-        proof: *id097
+        proof: *id054
       related:
       - StaticMin.stack
       - StaticMin.mask
@@ -3892,146 +2944,130 @@ Advanced algorithms:
       - StaticMin.table
       - StaticMin.probes
       - StaticMin.budget
-  Integer predecessors:
-    Prefix dictionaries and sampled blocks:
-      code: FastTrie.yfast
-      proof: &id098
-      - FastTrie.search
-      - FastTrie.coarser
-      - FastTrie.compare
-      - FastTrie.longest
-      - FastTrie.regular
-      - FastTrie.small
-      - FastTrie.gap
-      - FastTrie.predecessor
-      scope: Static sorted keys of w bits, one sampled index per complete w-key block. Every sample outcome works. With constant expected prefix dictionary lookup this gives expected log w time. At most 3n key and prefix records suffice. No dynamic update bound is assumed.
-      cost:
-        kind: upper
-        bound: \lfloor\log_2 w\rfloor+\lfloor\log_2(2w)\rfloor+3
-        unit: Prefix probes plus sorted array key reads for a predecessor rank query.
-        proof: *id098
-      related:
-      - FastTrie.xfast
-      - FastTrie.sample
-      - FastTrie.hit
-      - FastTrie.payload
-      - FastTrie.seek
-    Wildcard fusion nodes:
-      code: Fusion.rank
-      proof: &id099
-      - Fusion.width
-      - Fusion.leaf
-      - Fusion.closest
-      - Fusion.interval
-      - Fusion.side
-      - Fusion.route
-      - Fusion.packed
-      - Fusion.fits
-      - Fusion.fan_bound
-      - Fusion.tuning
-      - Fusion.subarray
-      - Fusion.fusion
-      scope: Sorted w-bit keys with w at least 16 and word-sized indices. Static cached sketches use parallel bit extraction, broadcast by multiplication, shifts, XOR, masks, addition, first and last set bit and integer field indexing. The packed guard theorem proves simultaneous masked equality. The cost counts node visits under these constant-time operations.
-      cost:
-        kind: upper
-        bound: 8(\lfloor\log_w n\rfloor+1)+1
-        unit: Fusion node visits including the final leaf. Construction time is outside the bound.
-        proof: *id099
-      related:
-      - Fusion.node
-      - Fusion.descend
-      - Fusion.degree
-      - Fusion.positions
-      - Fusion.pack
-      - Fusion.field
-  Succinct indexes:
-    Rank and select with two directory levels:
-      code: Succinct.rank
-      proof: &id100
-      - Succinct.threshold
-      - Succinct.found
-      - Succinct.part
-      - Succinct.narrow
-      - Succinct.ranking
-      - Succinct.selection
-      - Succinct.disjoint
-      - Succinct.fields
-      - Succinct.tune
-      - Succinct.overhead_bound
-      - Succinct.sublinear
-      scope: A rank query uses two cached prefixes and a shared table on short slices. A select query uses absolute positions for long large groups, relative positions for long small groups and a shared table otherwise. Bit extraction and packed addressing are unit-cost. The bit budget includes both tables and all directories.
-      cost:
-        kind: upper
-        bound: n+600n/t
-        unit: Bits for both structures together when t is at least two and 2^(2t^4) ≤ n < 2^(32t^4). The excess is o(n). Both cached queries use a constant number of directory and table probes.
-        proof: *id100
-      related:
-      - Succinct.select
-      - Succinct.count
-      - Succinct.pos
-      - Succinct.slice
-      - Succinct.overhead
-  Difference covers:
-    Skew suffix arrays:
-      code: Difference.dc
-      proof: &id101
-      - Difference.groups
-      - Difference.triples
-      - Difference.location
-      - Difference.transfer
-      - Difference.rank_lt
-      - Difference.sampled
-      - Difference.invert
-      - Difference.cross
-      - Difference.merge_eq
-      - Difference.lists
-      - Difference.shrink
-      - Difference.suffixes
-      - Difference.linear
-      - Difference.dc3
-      scope: Positive keys below B with zero padding. Each track reserves a terminal zero triple. Lexicographic order is strict at the first unequal position. The merge inspects at most two symbols then a sampled suffix rank. Sorted arrays and equal-key names are represented extensionally.
-      cost:
-        kind: upper
-        bound: 576n+6B
-        unit: Radix scatter and bucket visits plus a budget of five linear passes per level and cubic direct work below length 25. This assumes word addressing and linear scans for inverse and triple names.
-        proof: *id101
-      related:
-      - Difference.finish
-      - Difference.code
-      - Difference.reduce
-      - Difference.raw
-      - Difference.budget
-  Undirected lowlinks:
-    Bridges articulation points and blocks:
-      code: CutsDFS.low
-      proof: &id102
-      - CutsDFS.crossing
-      - CutsDFS.escape
-      - CutsDFS.bridge
-      - CutsDFS.other
-      - CutsDFS.root
-      - CutsDFS.nonroot
-      - CutsDFS.connected
-      - CutsDFS.block_label
-      - CutsDFS.edge_view
-      - CutsDFS.postorder
-      - CutsDFS.scans
-      - CutsDFS.report
-      scope: Componentwise on a supplied DFS tree of a simple undirected graph. Rows own downward tree edges and upward non-tree edges. Postorder computes low values and a downward pass labels every edge by its deeper endpoint. Blocks are characterized by surviving endpoint connectivity under each vertex deletion.
+      target: 52
+    Persistent range products:
+      code: SegmentTree.set
+      proof: &id055
+      - SegmentTree.path_copy
+      - SegmentTree.versions
+      scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
       cost:
         kind: exact
-        bound: 2n+5m
-        unit: Two vertex events, two adjacency examinations per edge, one minimum contribution and one push and pop per undirected edge when retaining an edge stack.
-        proof: *id102
+        bound: h+1
+        unit: Fresh nodes under structural sharing for $2^h$ leaves.
+        proof: *id055
       related:
-      - CutsDFS.compute
-      - CutsDFS.label
-      - CutsDFS.view
-      - CutsDFS.cost
-  Euler tour forests:
+      - SegmentTree.query
+      target: 53
+    Fractional cascading:
+      code: Cascade.query
+      proof: &id056
+      - Cascade.half
+      - Cascade.gap
+      - Cascade.below
+      - Cascade.bridge
+      - Cascade.adjust
+      - Cascade.links
+      - Cascade.all_ranks
+      - Cascade.binary
+      - Cascade.space
+      - Cascade.storage
+      - Cascade.search
+      scope: Return all strict lower-bound ranks with duplicate keys. Augmented arrays contain at most twice the input size. Key and link data use at most 6N+2k words, at most 8N for nonempty catalogs. Preprocessing time is separate.
+      cost:
+        kind: upper
+        bound: \lceil\log_2(N+1)\rceil+\max(0,k-1)
+        unit: Key comparisons for k catalogs with N entries in total.
+        proof: *id056
+      related:
+      - Cascade.build
+      - Cascade.follow
+      - Cascade.level
+      - Cascade.link
+      - Cascade.words
+      target: 61
+  Disjoint sets and dynamic forests:
+    Full compression across mixed operations:
+      code: Compression.run
+      proof: &id057
+      - Compression.grows
+      - Compression.threshold
+      - Compression.gain
+      - Compression.walk
+      - Compression.paid
+      - Compression.merge
+      - Compression.join_spec
+      - Compression.stream
+      - Compression.total
+      scope: Union by current component size on n elements, with every compressed table passed to the next operation. Includes representative queries and unions, including redundant pairs. The final representatives induce exactly the connectivity relation of the union edges. The inverse parameter is the least positive a with A(a,1) above 1+floor(log₂ n).
+      cost:
+        kind: upper
+        bound: 2n\alpha(n)+(6\alpha(n)+5)m
+        unit: Parent reads and writes for m commands. A lookup alone pays 2α(n)+2 amortized. Size fields and initialization are separate.
+        proof: *id057
+      related:
+      - Compression.join
+      - Compression.lookup
+      - Compression.alpha
+      - Compression.A
+      - Compression.bank
+      target: 51
+    Heavy light decomposition:
+      code: ChainQueries.solve
+      proof: &id058
+      - ChainQueries.layout
+      - ChainQueries.extract
+      - ChainQueries.ranges
+      - ChainQueries.path_product
+      - ChainQueries.two_sides
+      - Heavy.bound
+      - Heavy.sharp
+      - Heavy.chain_count
+      scope: Given the heavy-first numbering and head, parent and size arrays, head jumps extract the intervals on each side of the common ancestor. Each side returns its ordered product.
+      cost:
+        kind: upper
+        bound: 2(2h+1)\lfloor\log_2(n+1)\rfloor
+        unit: Segment tree products including fragment joins over the two ancestor paths in a height h index. The common ancestor is counted in each side.
+        proof: *id058
+      related:
+      - ChainQueries.pieces
+      - ChainQueries.evaluate
+      target: 54
+    Link cut trees by bottom up splaying:
+      code: DynamicPath.splay
+      proof: &id059
+      - DynamicPath.apart
+      - DynamicPath.pair
+      - DynamicPath.access
+      - DynamicPath.conserve
+      - DynamicPath.representation
+      - DynamicPath.route_correct
+      - DynamicPath.splice_step
+      - DynamicPath.expose_cost
+      - DynamicPath.query
+      - DynamicPath.reroot
+      - DynamicPath.link_path
+      - DynamicPath.cut_path
+      - DynamicPath.ready
+      - DynamicPath.one
+      - DynamicPath.amortized
+      scope: Weighted preferred paths with stable handles, known path-parent pointers and cached monoid products. A splice preserves all represented arcs, exchanges virtual mass and exposes the requested root path. Reversal changes the root. Link uses distinct trees and cut a non-root endpoint. Heap memory and handle allocation are abstract.
+      cost:
+        kind: amortized
+        bound: 10\lfloor\log_2 n\rfloor+5
+        unit: Per expose, endpoint splay, lazy reversal, root join or split in rotations and constant path edits. Each link, cut or path operation uses a constant number of these primitives. Mixed traces include initial and final potentials.
+        proof: *id059
+      related:
+      - DynamicPath.expose
+      - DynamicPath.splice
+      - DynamicPath.link
+      - DynamicPath.cut
+      - DynamicPath.aggregate
+      - DynamicPath.reverse
+      target: 55
     Balanced dynamic Euler tours:
       code: EulerTrees.link
-      proof: &id103
+      proof: &id060
       - EulerTrees.singleton
       - EulerTrees.atHandle
       - EulerTrees.reroot
@@ -4049,14 +3085,918 @@ Advanced algorithms:
         kind: upper
         bound: 5\lfloor\log_2 N\rfloor
         unit: Level charges for one split at a known handle in a sequence of N leaves. A join costs one plus the height difference. Each dynamic operation uses a constant number of these primitives.
-        proof: *id103
+        proof: *id060
       related:
       - EulerTrees.Mark
       - EulerTrees.Apart
-  Nearest pairs:
+      target: 56
+  Integer keys and succinct indexes:
+    Dense van Emde Boas predecessor:
+      code: Universe.search
+      proof: &id061
+      - Universe.square
+      - Universe.cutoff
+      - Universe.from_cluster
+      - Universe.from_summary
+      - Universe.correct
+      - Universe.linear
+      - Universe.cost
+      scope: For U equal to two raised to a power of two, every query in the universe follows exactly one recursive call at each level. The full arrays use at most 6(U−1)−5 words.
+      cost:
+        kind: exact
+        bound: 1+\log_2\log_2 U
+        unit: Index records visited in a static predecessor query.
+        proof: *id061
+      related:
+      - Universe.build
+      - Universe.space
+      target: 57
+    Prefix dictionaries and sampled blocks:
+      code: FastTrie.yfast
+      proof: &id062
+      - FastTrie.search
+      - FastTrie.coarser
+      - FastTrie.compare
+      - FastTrie.longest
+      - FastTrie.regular
+      - FastTrie.small
+      - FastTrie.gap
+      - FastTrie.predecessor
+      scope: Static sorted keys of w bits, one sampled index per complete w-key block. Every sample outcome works. With constant expected prefix dictionary lookup this gives expected log w time. At most 3n key and prefix records suffice. No dynamic update bound is assumed.
+      cost:
+        kind: upper
+        bound: \lfloor\log_2 w\rfloor+\lfloor\log_2(2w)\rfloor+3
+        unit: Prefix probes plus sorted array key reads for a predecessor rank query.
+        proof: *id062
+      related:
+      - FastTrie.xfast
+      - FastTrie.sample
+      - FastTrie.hit
+      - FastTrie.payload
+      - FastTrie.seek
+      target: 58
+    Wildcard fusion nodes:
+      code: Fusion.rank
+      proof: &id063
+      - Fusion.width
+      - Fusion.leaf
+      - Fusion.closest
+      - Fusion.interval
+      - Fusion.side
+      - Fusion.route
+      - Fusion.packed
+      - Fusion.fits
+      - Fusion.fan_bound
+      - Fusion.tuning
+      - Fusion.subarray
+      - Fusion.fusion
+      scope: Sorted w-bit keys with w at least 16 and word-sized indices. Static cached sketches use parallel bit extraction, broadcast by multiplication, shifts, XOR, masks, addition, first and last set bit and integer field indexing. The packed guard theorem proves simultaneous masked equality. The cost counts node visits under these constant-time operations.
+      cost:
+        kind: upper
+        bound: 8(\lfloor\log_w n\rfloor+1)+1
+        unit: Fusion node visits including the final leaf. Construction time is outside the bound.
+        proof: *id063
+      related:
+      - Fusion.node
+      - Fusion.descend
+      - Fusion.degree
+      - Fusion.positions
+      - Fusion.pack
+      - Fusion.field
+      target: 59
+    Rank and select with two directory levels:
+      code: Succinct.rank
+      proof: &id064
+      - Succinct.threshold
+      - Succinct.found
+      - Succinct.part
+      - Succinct.narrow
+      - Succinct.ranking
+      - Succinct.selection
+      - Succinct.disjoint
+      - Succinct.fields
+      - Succinct.tune
+      - Succinct.overhead_bound
+      - Succinct.sublinear
+      scope: A rank query uses two cached prefixes and a shared table on short slices. A select query uses absolute positions for long large groups, relative positions for long small groups and a shared table otherwise. Bit extraction and packed addressing are unit-cost. The bit budget includes both tables and all directories.
+      cost:
+        kind: upper
+        bound: n+600n/t
+        unit: Bits for both structures together when t is at least two and 2^(2t^4) ≤ n < 2^(32t^4). The excess is o(n). Both cached queries use a constant number of directory and table probes.
+        proof: *id064
+      related:
+      - Succinct.select
+      - Succinct.count
+      - Succinct.pos
+      - Succinct.slice
+      - Succinct.overhead
+      target: 60
+  Hash tables and balanced allocations:
+    Bloom filter lookup:
+      code: Bloom.query
+      proof: &id065
+      - Bloom.correct
+      - Bloom.totals
+      - Bloom.mixture
+      scope: For m slots and x occupied, the false-positive fraction is $(x/m)^k$. Average the conditional expression over table seeds.
+      cost:
+        kind: exact
+        bound: \sum_{j=0}^{k-1}(x/m)^j
+        unit: Mean probes until a miss or the cap k.
+        proof: *id065
+      target: 62
+    Chained lookup:
+      code: Hashing.probes
+      proof: &id066
+      - Hashing.budget
+      - Hashing.chaining
+      scope: Absent query against n keys under a uniform universal family with m buckets.
+      cost:
+        kind: upper
+        bound: 1+n/m
+        unit: Expected probes including the bucket access.
+        proof: *id066
+      target: 63
+    Two level perfect hashing:
+      code: PerfectHash.lookup
+      proof: &id067
+      - PerfectHash.collisions
+      - PerfectHash.energy
+      - PerfectHash.first
+      - PerfectHash.second
+      - PerfectHash.retry
+      - PerfectHash.accept
+      - PerfectHash.construct
+      - PerfectHash.expected
+      - PerfectHash.address
+      - PerfectHash.realize
+      - PerfectHash.space
+      - Hashing.fks
+      scope: Independent universal seeds, n headers and twice the squared bucket size in slots. At most $7n$ records in total and at most two reads per lookup. A trial charges slot initialization and key insertion.
+      cost:
+        kind: upper
+        bound: 18n
+        unit: Expected construction units. The bound holds uniformly over accepted first seeds for the secondary cost.
+        proof: *id067
+      related:
+      - PerfectHash.construction
+      - PerfectHash.cells
+      target: 64
+    Two table cuckoo lookup:
+      code: Cuckoo.find
+      proof: &id068
+      - Cuckoo.lookup
+      - Cuckoo.impossible
+      - Cuckoo.rebuild
+      scope: Three keys sharing a pair of slots cannot all be inserted, even with arbitrary table sizes. Every unsuccessful lookup attains the upper bound.
+      cost:
+        kind: sharp
+        bound: '2'
+        unit: Table probes.
+        proof: *id068
+      target: 65
+    Ordinary probing and graveyard hashing:
+      code: Probing.reflect
+      proof: &id069
+      - Probing.expansion
+      - Probing.backlog
+      - Probing.slot
+      - Probing.drift
+      - Probing.energy
+      - Probing.duration
+      - Probing.classical_cost
+      - Probing.capacity
+      - Probing.block_bound
+      - Probing.graveyard
+      - Probing.domination
+      - Probing.ordered_bound
+      - Probing.rebuild
+      scope: Stationary random-hashing model with finite second moments and fresh arrivals. The ordinary one-slot queue at load 1−1/x has exact mean insertion probes (1+x²)/2. For graveyard insertion the block model uses primitive markers every 2x slots, the ordered scan accounting invariant and Poisson window moments. It does not assert a finite-table coupling or the original paper's tail estimates.
+      cost:
+        kind: upper
+        bound: 12x-1/2
+        unit: Expected ordered insertion scan units before rebuilding. A linear rebuild of c units per slot every n/(4x) operations costs another 4cx per operation.
+        proof: *id069
+      related:
+      - Probing.step
+      - Probing.reads
+      - Probing.dense
+      - Probing.inspected
+      - Probing.scan
+      - Probing.claims
+      target: 66
+    Maximum load with one or two probes:
+      code: Choices.high
+      proof: &id070
+      - Choices.conserved
+      - Choices.step
+      - Choices.moments
+      - Choices.tail
+      - Choices.lower_hit
+      - Choices.lower_max
+      - Choices.single
+      - Choices.double
+      - Choices.upper
+      - Choices.two_max
+      - Choices.one_max
+      - Choices.mean_and_cost
+      scope: After n placements, the mean is one. The lighter bin is represented by its load rank. Fixed threshold intervals use the pairwise moments of uniform draws. One-choice upper tails use independent placements. Explicit finite upper and lower failure bounds give order log n over log log n versus log log n with high probability, with threshold choices given in the paper.
+      cost:
+        kind: exact
+        bound: cn
+        unit: Bin probes for c choices per placement. The maximum-load bounds concern the same n placements.
+        proof: *id070
+      related:
+      - Choices.frac
+      - Choices.barrier
+      - Choices.ceiling
+      - Choices.probes
+      target: 67
+  Sampling and stream summaries:
+    MinHash:
+      code: MinHash.collision
+      proof: &id071
+      - MinHash.exchange
+      - MinHash.joint
+      - MinHash.jaccard
+      scope: One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty.
+      cost:
+        kind: probability
+        bound: \#(A\cap B)/\#(A\cup B)
+        unit: Exact collision probability for nonempty sets with one shared uniform permutation.
+        proof: *id071
+      target: 68
+    Distinct count by bottom k:
+      code: Bottom.predict
+      proof: &id072
+      - Bottom.size
+      - Bottom.update
+      - Bottom.stream
+      - Bottom.threshold
+      - Bottom.exact_small
+      - Bottom.derivative
+      - Bottom.normal
+      - Bottom.mean
+      - Bottom.second
+      - Bottom.variance
+      scope: The scan retains the k least distinct hashes. Below k it reports the exact count. For N ≥ k ≥ 3 distinct inputs under independent continuous uniform hashing, the estimator is unbiased with relative variance (N−k+1) divided by N(k−2). The density proof starts from independent threshold trials.
+      cost:
+        kind: exact
+        bound: \min(k,N)
+        unit: Hash values retained after processing a prefix with N distinct hashes.
+        proof: *id072
+      related:
+      - Bottom.scan
+      - Bottom.keep
+      - Bottom.estimate
+      - Bottom.tail
+      - Bottom.density
+      target: 69
+    Count Min sketch:
+      code: Hashing.estimate
+      proof: &id073
+      - Hashing.update
+      - Hashing.row
+      - Hashing.count_min
+      - Hashing.sketch
+      scope: The minimum never underestimates. Width at least $2a$ and r independent rows bound the chance of exceeding the other-key mass divided by a. The table has exactly r times the width counters.
+      cost:
+        kind: upper
+        bound: 2^{-r}
+        unit: Failure probability for a fixed key.
+        proof: *id073
+      related:
+      - Hashing.counters
+      - Hashing.add
+      target: 70
+    Misra Gries:
+      code: MisraGries.run
+      proof: &id074
+      - MisraGries.invariant
+      - MisraGries.heavy
+      scope: All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state.
+      cost:
+        kind: upper
+        bound: k-1
+        unit: Live counters after every prefix, for positive k.
+        proof: *id074
+      target: 71
+    Uniform reservoir:
+      code: Reservoir.step
+      proof: &id075
+      - Reservoir.stored
+      - Reservoir.reverse_step
+      - Reservoir.uniform
+      - Reservoir.normalization
+      - Reservoir.probability
+      scope: The reservoir contains k stream indices after initialization. Each k-subset after d further arrivals has exactly d! random histories.
+      cost:
+        kind: exact
+        bound: k
+        unit: Stored indices, excluding the stream counter and a random draw.
+        proof: *id075
+      related:
+      - Reservoir.ways
+      - Reservoir.histories
+      target: 72
+    Exact alias sampling:
+      code: Alias.prepare
+      proof: &id076
+      - Alias.split_hits
+      - Alias.fill_spec
+      - Alias.partition_spec
+      - Alias.scale_spec
+      - Alias.exact_mass
+      - Alias.lookup
+      - Alias.distribution
+      - Alias.linear
+      scope: Nonnegative integer weights of positive total B, repeated labels allowed. One uniform column and one independent threshold in [0,B) give one table access and one comparison per sample. Drawing random bits and integer bit complexity are separate.
+      cost:
+        kind: upper
+        bound: 6n-1
+        unit: Sum, scaling, partition, column emissions, residual insertions and array conversion on n input entries for n positive, allowing zero weights.
+        proof: *id076
+      related:
+      - Alias.partition
+      - Alias.fill
+      - Alias.build
+      - Alias.pick
+      - Alias.draw
+      - Alias.work
+      target: 73
+  Flow algorithms and augmenting paths:
+    Ford Fulkerson path choice:
+      code: Diamond.bottleneck
+      proof: &id077
+      - Diamond.augment
+      - Diamond.bound
+      - Diamond.alternating
+      - Diamond.extremes
+      scope: Outer capacities U and one unit cross arc. Two augmentations suffice, and alternating residual paths attain the maximum.
+      cost:
+        kind: sharp
+        bound: 2U
+        unit: Successful augmentations on the four-vertex family.
+        proof: *id077
+      related:
+      - Diamond.send
+      target: 74
+    Irrational Ford Fulkerson:
+      code: InfiniteFlow.run
+      proof: &id078
+      - InfiniteFlow.irr
+      - InfiniteFlow.initial
+      - InfiniteFlow.invariant
+      - InfiniteFlow.bottleneck
+      - InfiniteFlow.legal
+      - InfiniteFlow.optimum_witness
+      - InfiniteFlow.optimum
+      - InfiniteFlow.suboptimal
+      - InfiniteFlow.core_limit
+      - InfiniteFlow.converge
+      scope: All arc flows converge on an eight-vertex network. The limit is feasible and has value below three while maximum flow is thirty. Every selected path pushes a positive bottleneck.
+      cost:
+        kind: limit
+        bound: F_\infty<3,\ \mathrm{OPT}=30
+        unit: Eight vertices. Every path is a legal augmentation.
+        proof: *id078
+      related:
+      - InfiniteFlow.send
+      - InfiniteFlow.bottle
+      target: 74
+    Indexed Edmonds Karp:
+      code: SparseFlow.work
+      proof: &id079
+      - SparseFlow.supported
+      - SparseFlow.live_eq
+      - SparseFlow.parent_eq
+      - SparseFlow.entries
+      - SparseFlow.arcs_le
+      - SparseFlow.pass_le
+      - SparseFlow.meter_le
+      - SparseFlow.adaptive
+      - SparseFlow.active_bound
+      scope: Loopless nonnegative integer capacities with both directions of each supported pair indexed, constant time label, capacity and reverse access. The adaptive bound also uses the cut value and initial potential. Input conversion is excluded.
+      cost:
+        kind: upper
+        bound: 55VE^2
+        unit: Vertex sweeps, arc scans, BFS queue events, reached arcs and path passes for V at most 2E with E oriented support entries.
+        proof: *id079
+      related:
+      - SparseFlow.row
+      - SparseFlow.live
+      - SparseFlow.parent
+      - SparseFlow.pass
+      - SparseFlow.meter
+      target: 75
+    Dinic with current arcs:
+      code: Blocking.work
+      proof: &id080
+      - Blocking.preserve
+      - Blocking.search
+      - Blocking.possible
+      - Blocking.progress
+      - Blocking.block_exists
+      - Blocking.blocking
+      - Blocking.tied
+      - Blocking.increase
+      - Blocking.complete
+      - Blocking.dinic
+      scope: Arbitrary reverse adjacency order. A failed descent permanently retires its incoming arc in the level graph. Each successful DFS saturates at least one live level arc, and sink distance strictly increases after a blocking phase. E counts oriented supported pairs.
+      cost:
+        kind: upper
+        bound: n(n+E)+(n-1)((2n+4)E+1)
+        unit: At most n−1 successful phases. DFS descent, return and stopping events plus n+E per adjacency BFS including the final cut search.
+        proof: *id080
+      related:
+      - Blocking.openEdges
+      - Blocking.perPhase
+      target: 78
+    Generic push and relabel:
+      code: Discharge.start
+      proof: &id081
+      - Discharge.init
+      - Discharge.sealed_cut
+      - Discharge.low
+      - Discharge.relabel
+      - Discharge.send_valid
+      - Discharge.terminal
+      - Discharge.cursor
+      - Discharge.progress
+      - Discharge.account
+      - Discharge.bounds
+      - Discharge.finish
+      scope: Arbitrary live vertices and any legal height increase. The run produces a maximum flow and a minimum cut. E counts oriented supported pairs, n counts vertices. Current arcs stay skipped until their tail is relabelled.
+      cost:
+        kind: upper
+        bound: (2n+1)(8n+1)E
+        unit: Pushes plus degree scans at relabels, excluding an initial E slots and O(n+E) setup. This uses cached excess, an active list and current arcs.
+        proof: *id081
+      related:
+      - Discharge.raiseTo
+      - Discharge.sendTo
+      - Discharge.degree
+      - Discharge.bank
+      - Discharge.potential
+      - Discharge.budget
+      target: 79
+    Path and cycle decomposition:
+      code: FlowPieces.reconstruct
+      proof: &id082
+      - FlowPieces.suffix
+      - FlowPieces.balance
+      - FlowPieces.extend
+      - FlowPieces.find
+      - FlowPieces.divergence
+      - FlowPieces.remove
+      - FlowPieces.lift
+      - FlowPieces.decompose
+      scope: Every nonnegative rational flow on a finite network with no source inflow or sink outflow decomposes exactly into positive multiples of simple paths and cycles. Removing a full bottleneck strictly shrinks support.
+      cost:
+        kind: upper
+        bound: E
+        unit: Terms for E initially positive arcs. Their total encoded arc count is at most V times the number of terms.
+        proof: *id082
+      related:
+      - FlowPieces.part
+      - FlowPieces.support
+      - FlowPieces.length
+      target: 89
+    Shortest residual augmentation:
+      code: Augment.selected
+      proof:
+      - Augment.compute
+      - Augment.shortest
+      - Augment.path
+      - Augment.minimum
+      - Augment.augmentation
+      scope: The predecessor path of the proved shortest flow program has minimum residual length. Its true bottleneck is attained, is positive and equals the increase in source divergence.
+      cost: correctness
+      related:
+      - Augment.increaseBy
+      - Augment.applyPath
+      target: 121
+  Matching and preferences:
+    Hopcroft and Karp:
+      code: UnitNetwork.bound
+      proof: &id083
+      - UnitNetwork.traffic
+      - UnitNetwork.gap
+      - UnitNetwork.phase
+      - UnitNetwork.phases
+      - UnitNetwork.hk
+      - UnitNetwork.board
+      - UnitNetwork.matching
+      - PathPhases.layout
+      - PathPhases.adjacent
+      - PathPhases.two_orders
+      scope: Integral bipartite matching with unit source and sink arcs. Each blocking phase costs at most 4M+8N+1 search events. The path proof uses domino tilings and arbitrary maximal initial families. For 4k² vertices the two choices require zero and k further unique-shortest phases.
+      cost:
+        kind: upper
+        bound: (4\lfloor\sqrt N\rfloor+3)(9N+5M+1)
+        unit: Layer and search events for N network vertices and M directed support entries, with both directions stored. Building from a dense board adds a scan of the board.
+        proof: *id083
+      related:
+      - UnitNetwork.pos
+      target: 76
+    Dense Hungarian search:
+      code: Hungarian.solve
+      proof: &id084
+      - Hungarian.begin_ok
+      - Hungarian.raise
+      - Hungarian.extended
+      - Hungarian.augment
+      - Hungarian.search
+      - Hungarian.phases
+      - Hungarian.cubic
+      scope: Signed square matrix. A shared predecessor list represents each alternating path. Every unreached row stores a column attaining its slack minimum. The selected row minimizes these cached slacks. Dual feasibility and tightness of the enlarged matching yield global optimality. This is a separate functional implementation.
+      cost:
+        kind: upper
+        bound: n^2(n+1)/2
+        unit: Entries per dense scan type over all rounds. Each round uses a constant number of such scans. At most n(n+1)/2 path writes. Initial row minima and free-column initialization add quadratic work.
+        proof: *id084
+      related:
+      - Hungarian.grow
+      - Hungarian.seek
+      - Hungarian.improve
+      - Hungarian.install
+      target: 77
+    Edmonds search by shrinking even ears:
+      code: Blossom.phase
+      proof: &id085
+      - Blossom.parity
+      - Blossom.close
+      - Blossom.extend
+      - Blossom.expose
+      - Blossom.augment
+      - Blossom.peel
+      - Blossom.shrink
+      - Blossom.balance
+      - Blossom.dual
+      - Blossom.optimal
+      - Blossom.explore
+      - Blossom.complete
+      - Blossom.solve
+      - Blossom.edmonds
+      scope: Undirected loopless edges on a finite vertex set. A matching is a disjoint union of pairs and holes. Alternating forests of factor-critical blocks grow or absorb an even ear, with an inductive expansion for each exposed choice. Exhaustion certifies optimality by counting odd intersections. The proof constructs a relational run from any matching.
+      cost:
+        kind: upper
+        bound: (\lfloor n/2\rfloor+1)(n+1)m
+        unit: Adjacency entries examined if the list of m entries is scanned anew at each stage, including the last unsuccessful search. At most n grows and contractions combined per phase. Representation and matching reconstruction work are separate.
+        proof: *id085
+      related:
+      - Blossom.factor
+      - Blossom.outer
+      - Blossom.inner
+      - Blossom.closed
+      - Blossom.scans
+      target: 123
+    Gale Shapley proposals:
+      code: Deferred.holds
+      proof: &id086
+      - Deferred.invariant
+      - Deferred.before_last
+      - Deferred.proposals
+      - Deferred.terminate
+      - Deferred.proposer_optimal
+      scope: Every sequential run respects the bound. Under strict complete preferences it extends to a stable assignment optimal for every proposer.
+      cost:
+        kind: upper
+        bound: n^2-n+1
+        unit: Distinct proposals for n participants on each side.
+        proof: *id086
+      related:
+      - Deferred.free
+      target: 129
+  Graph structure and constrained routes:
+    One pass strong components:
+      code: Tarjan.run
+      proof: &id087
+      - Tarjan.start
+      - Tarjan.combine
+      - Tarjan.scanned
+      - Tarjan.finish
+      - Tarjan.returned
+      - Tarjan.all_roots
+      - Tarjan.tarjan
+      scope: The active stack consists of unlabelled discoveries ordered by discovery number. At a root the full suffix is popped. An edge into a completed component is ignored. Labels agree exactly on mutually reachable pairs, allowing loops and repeated entries.
+      cost:
+        kind: exact
+        bound: 3n+m
+        unit: One outer test, push and pop per vertex and one examination per adjacency entry. Sets describe membership flags and popped suffixes.
+        proof: *id087
+      related:
+      - Tarjan.visit
+      - Tarjan.row
+      - Tarjan.push
+      - Tarjan.pop
+      target: 80
+    Queued Kahn sorting:
+      code: Indegree.solve
+      proof: &id088
+      - Indegree.counts
+      - Indegree.release_spec
+      - Indegree.zero
+      - Indegree.run
+      - Indegree.linear
+      scope: A zero count enqueues a source exactly once. The emitted order and blocked remainder meet the same specification as source scanning, including repeated arcs.
+      cost:
+        kind: upper
+        bound: 4V+2E
+        unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
+        proof: *id088
+      related:
+      - Indegree.release
+      - Indegree.inc
+      - Indegree.drain
+      target: 81
+    Hop limited shortest walks:
+      code: HopLimit.solve
+      proof: &id089
+      - HopLimit.exact
+      - HopLimit.cost
+      scope: Synchronous layers handle signed weights, negative cycles and repeated arcs.
+      cost:
+        kind: exact
+        bound: k(V+E)
+        unit: Vertex and incoming adjacency visits for k rounds.
+        proof: *id089
+      target: 82
+    Bridges articulation points and blocks:
+      code: CutsDFS.low
+      proof: &id090
+      - CutsDFS.crossing
+      - CutsDFS.escape
+      - CutsDFS.bridge
+      - CutsDFS.other
+      - CutsDFS.root
+      - CutsDFS.nonroot
+      - CutsDFS.connected
+      - CutsDFS.block_label
+      - CutsDFS.edge_view
+      - CutsDFS.postorder
+      - CutsDFS.scans
+      - CutsDFS.report
+      scope: Componentwise on a supplied DFS tree of a simple undirected graph. Rows own downward tree edges and upward non-tree edges. Postorder computes low values and a downward pass labels every edge by its deeper endpoint. Blocks are characterized by surviving endpoint connectivity under each vertex deletion.
+      cost:
+        kind: exact
+        bound: 2n+5m
+        unit: Two vertex events, two adjacency examinations per edge, one minimum contribution and one push and pop per undirected edge when retaining an edge stack.
+        proof: *id090
+      related:
+      - CutsDFS.compute
+      - CutsDFS.label
+      - CutsDFS.view
+      - CutsDFS.cost
+      target: 119
+    Regular language constrained BFS:
+      code: ProductWalk.bfs
+      proof: &id091
+      - ProductWalk.answer
+      - ProductWalk.size
+      - ProductWalk.visits
+      scope: Product labels characterize admissible walks within any hop limit. Parallel entries count separately.
+      cost:
+        kind: upper
+        bound: qE
+        unit: Scanned adjacency entries for q automaton states.
+        proof: *id091
+      target: 125
+  Shortest path bounds and counterexamples:
+    FIFO relaxation on a positive DAG:
+      code: QueuePaths.relax
+      proof: &id092
+      - QueuePaths.dag
+      - QueuePaths.distinct
+      - QueuePaths.closed
+      - QueuePaths.size
+      - QueuePaths.rounds
+      - QueuePaths.quadratic
+      - QueuePaths.unique
+      scope: A descending chain repeatedly improves one hub and all its leaves. Each walk of the queue has the same count.
+      cost:
+        kind: exact
+        bound: r^2+3r+1
+        unit: Arc scans on 2r+2 vertices and 3r+1 positive arcs.
+        proof: *id092
+      related:
+      - QueuePaths.graph
+      - QueuePaths.initial
+      target: 83
+    A star with reopening:
+      code: Reopening.graph
+      proof: &id093
+      - Reopening.optimal
+      - Reopening.admissible
+      - Reopening.normalize
+      - Reopening.expand
+      - Reopening.size
+      - Reopening.count
+      - Reopening.exponential
+      - Reopening.inconsistent
+      - Reopening.scale
+      scope: Positive arc weights on a DAG with 2n+2 vertices and 3n+1 arcs. For every positive rational tolerance, common scaling puts the admissible heuristic within tolerance at every vertex. Strict priority wins and strict improvements force reopening.
+      cost:
+        kind: exact
+        bound: 3\cdot2^n-2
+        unit: Non-goal expansions before the goal is selected with its optimal label.
+        proof: *id093
+      related:
+      - Reopening.initial
+      - Reopening.key
+      - Reopening.h
+      - Reopening.delay
+      - Reopening.work
+      target: 84
+    Floyd Warshall loop orders:
+      code: LoopOrder.pass
+      proof: &id094
+      - LoopOrder.span
+      - LoopOrder.locate
+      - LoopOrder.sound
+      - LoopOrder.ikj
+      - LoopOrder.ijk
+      - LoopOrder.exact
+      - LoopOrder.release_pass
+      - LoopOrder.two_needed
+      - LoopOrder.three_needed
+      scope: For nonempty signed graphs without negative cycles, two IKJ passes and three IJK passes suffice. Directed unit paths on four and seven vertices respectively still have an unreachable pair one pass earlier. Both witnesses are checked in the kernel.
+      cost:
+        kind: exact
+        bound: n^3
+        unit: In-place cell relaxations per complete pass in the specified loop order.
+        proof: *id094
+      related:
+      - LoopOrder.state
+      - LoopOrder.update
+      - LoopOrder.twice
+      - LoopOrder.thrice
+      target: 85
+    Scaling shortest paths with randomized separators:
+      code: ScalePaths.scales
+      proof: &id095
+      - ScalePaths.simple
+      - ScalePaths.phase
+      - ScalePaths.base_phase
+      - ScalePaths.bellman
+      - ScalePaths.improvements
+      - ScalePaths.scale
+      - ScalePaths.shorter
+      - ScalePaths.fix
+      - ScalePaths.crossings
+      - ScalePaths.layer
+      - ScalePaths.repeated
+      - ScalePaths.smaller
+      - ScalePaths.reduction
+      - ScalePaths.all_scales
+      - ScalePaths.width
+      - ScalePaths.bit_range
+      - ScalePaths.prepared
+      - ScalePaths.shortest
+      scope: No negative closed walk. Integral arc weights, weak-diameter separator oracle with topological component numbers and per-edge marginal bound K, and nonnegative closure with H work per vertex batch. C accounts for separation and ordering. The charges concern the reduction, with fixed outdegree for logarithmic H. Final nonnegative SSSP is separate.
+      cost:
+        kind: upper
+        bound: r(2nH+(1+\lfloor\log_2 n\rfloor)(C+n(2K+2)H))
+        unit: Expected work over r binary scales. With K logarithmic squared, H logarithmic, C near-linear and polynomial weights the reduction is near-linear. Phase labels are mathematical minima, with only strict improvements charged after initialization.
+        proof: *id095
+      related:
+      - ScalePaths.finish
+      - ScalePaths.patch
+      - ScalePaths.expense
+      - ScalePaths.changes
+      target: 91
+    Johnson with a tournament priority queue:
+      code: Ordered.ordered
+      proof: &id096
+      - Ordered.winner
+      - Ordered.smallest
+      - Ordered.replacement
+      - Ordered.settled
+      - Ordered.padded
+      - Ordered.single
+      - Ordered.reduced
+      - Ordered.matrix
+      - Ordered.exact
+      - Ordered.success
+      - Ordered.negative
+      scope: Signed arc costs. Each active vertex has a slot, even with infinite distance. A successful potential check gives the Floyd matrix. Failure is equivalent to a negative closed walk. Every relaxation resets a leaf, including an unchanged one.
+      cost:
+        kind: exact
+        bound: n(2^h-1+(n+m)h)
+        unit: Tournament combines on success for h = ceil(log₂ n), including n builds, n² deletions and nm arc updates. Add (n−1)m potential relaxations and m feasibility checks, also on rejection, when no tournament runs. Adjacency lists and indexed array accesses are assumed.
+        proof: *id096
+      related:
+      - Ordered.oneRow
+      - Ordered.solve
+      - Ordered.send
+      - Ordered.pop
+      - Ordered.write
+      target: 120
+  Spanning forests and cut values:
+    Boruvka edge scans:
+      code: Boruvka.budget
+      proof: &id097
+      - Boruvka.half
+      - Boruvka.cost
+      - Boruvka.scans
+      - Boruvka.total
+      scope: Every active component chooses another component and contracts its chosen edge. At most twice the original number of active components are visited over the run. Label maintenance is charged separately.
+      cost:
+        kind: upper
+        bound: m\lfloor\log_2 n\rfloor
+        unit: Edge inspections, with at most m entries per round and n initially active components.
+        proof: *id097
+      target: 86
+    Karger Klein Tarjan:
+      code: SampleForest.solve
+      proof: &id098
+      - SampleForest.filter
+      - SampleForest.contract
+      - SampleForest.scan_order
+      - SampleForest.size
+      - SampleForest.sampling
+      - SampleForest.quarter
+      - SampleForest.recursive_step
+      - SampleForest.correct
+      - SampleForest.linear
+      - SampleForest.full
+      scope: With a fixed total tie order, every sample schedule yields the Kruskal forest. Sampling with probability p gives p times the expected number of light edges at most the remaining forest size. The work recurrence takes a linear-time forest filtering primitive as given and uses independent half samples.
+      cost:
+        kind: upper
+        bound: 2m+4n
+        unit: Expected edge and forest-size units across the recursion, up to a fixed cost per unit for contraction, sampling and linear filtering. The input indexing denotes priority order and never charges a sort.
+        proof: *id098
+      related:
+      - SampleForest.picks
+      - SampleForest.keep
+      - SampleForest.draw
+      - SampleForest.work
+      target: 87
+    Random contraction:
+      code: Contraction.survival
+      proof: &id099
+      - Contraction.shrink
+      - Contraction.safe
+      - Contraction.degree_sum
+      - Contraction.edges
+      - Contraction.karger
+      - Contraction.initial
+      scope: With n vertices and a positive minimum cut, a uniform contraction trial preserves any fixed minimum cut with probability at least 2/(n(n−1)). Parallel edges have separate indices.
+      cost:
+        kind: probability
+        bound: \ge 2/(n(n-1))
+        unit: One trial, for each fixed global minimum cut of positive value.
+        proof: *id099
+      related:
+      - Contraction.live
+      - Contraction.merge
+      target: 88
+    Minimum isolating cuts:
+      code: Isolation.separate
+      proof: &id100
+      - Isolation.codes
+      - Isolation.submodular
+      - Isolation.symmetric
+      - Isolation.disjoint
+      - Isolation.localize
+      - Isolation.optimal
+      - Isolation.batch
+      - Isolation.calls
+      scope: Query a minimum cut for each terminal code bit and one cut on the disjoint union of restricted copies. The proof assumes exact constrained cut oracles. It counts calls only, with no size bound on the last network.
+      cost:
+        kind: upper
+        bound: \lceil\log_2 k\rceil+1
+        unit: Minimum cut queries in the oracle reduction.
+        proof: *id100
+      related:
+      - Isolation.region
+      - Isolation.cut
+      target: 90
+    All pairs cut values:
+      code: CutValues.allPairs
+      proof: &id101
+      - CutValues.submod
+      - CutValues.optimum
+      - CutValues.uncross
+      - CutValues.crossing
+      - CutValues.split_spec
+      - CutValues.construction
+      - CutValues.all_pairs
+      scope: A recursive cut-value tree on a nonempty symmetric integral network. Every path minimum equals the corresponding minimum cut value. This construction makes no claim about the vertex partition obtained by deleting the edge.
+      cost:
+        kind: exact
+        bound: n-1
+        unit: Verified Edmonds–Karp calls and tree links, with at most (n−1)(n−2) additional partition probes. Each link weight is read from a cut sum.
+        proof: *id101
+      related:
+      - CutValues.build
+      - CutValues.links
+      - CutValues.query
+      target: 122
+  Planar geometry and spatial search:
     Closest pair by merging and grid rebuilding:
       code: Closest.divide
-      proof: &id104
+      proof: &id102
       - Closest.nearby
       - Closest.packing
       - Closest.chosen
@@ -4073,37 +4013,81 @@ Advanced algorithms:
         kind: upper
         bound: 31n(1+\lfloor\log_2 n\rfloor)
         unit: Strip and merge budget excluding initial sort. Random insertion uses at most 53n expected cell probes, distance tests and insertions including rebuilds, with constant expected hash work per operation.
-        proof: *id104
+        proof: *id102
       related:
       - Closest.grid
       - Closest.window
       - Closest.expected
-  Sampled spanning forests:
-    Karger Klein Tarjan:
-      code: SampleForest.solve
-      proof: &id105
-      - SampleForest.filter
-      - SampleForest.contract
-      - SampleForest.scan_order
-      - SampleForest.size
-      - SampleForest.sampling
-      - SampleForest.quarter
-      - SampleForest.recursive_step
-      - SampleForest.correct
-      - SampleForest.linear
-      - SampleForest.full
-      scope: With a fixed total tie order, every sample schedule yields the Kruskal forest. Sampling with probability p gives p times the expected number of light edges at most the remaining forest size. The work recurrence takes a linear-time forest filtering primitive as given and uses independent half samples.
+      target: 92
+    Minimum enclosing disk:
+      code: Disk.answer
+      proof: &id103
+      - Disk.pack_eq
+      - Disk.contains
+      - Disk.identity
+      - Disk.strict
+      - Disk.bounded
+      - Disk.base_min
+      - Disk.small
+      - Disk.enclosing
+      scope: One anchor is a permanent containment constraint. Lift a disk to two center coordinates and squared radius minus squared center norm. The primitive solves the anchor with at most three forced boundary points. The optimum exists and is unique, including collinear and repeated inputs. Primitive selection uses classical choice.
       cost:
         kind: upper
-        bound: 2m+4n
-        unit: Expected edge and forest-size units across the recursion, up to a fixed cost per unit for contraction, sampling and linear filtering. The input indexing denotes priority order and never charges a sort.
+        bound: 16(n-1)
+        unit: Expected containment tests for n positive inputs, with uniform deletion. A binary recursion uses at most one more base call than internal tests.
+        proof: *id103
+      related:
+      - Disk.disks
+      - Disk.plane
+      - Disk.radius2
+      - Disk.primitive
+      target: 93
+    Jarvis Graham and Chan:
+      code: PlanarHull.nextSlope
+      proof: &id104
+      - PlanarHull.stack
+      - PlanarHull.popping
+      - PlanarHull.graham
+      - PlanarHull.jarvis
+      - PlanarHull.partition
+      - PlanarHull.halve
+      - PlanarHull.tangent
+      - PlanarHull.compress
+      - PlanarHull.trial_cost
+      - PlanarHull.geometric
+      - PlanarHull.chan
+      scope: One chain at a time, distinct abscissae and no three collinear sites after deduplication and a generic change of axes. The Graham-style monotone scan preserves every supporting line. Jarvis finds the next slope. Chan compresses each sorted group to at most one candidate by binary search. Array slices and comparisons are constant-time primitives.
+      cost:
+        kind: upper
+        bound: 36n(1+\lfloor\log_2 h\rfloor)
+        unit: Per chain including group sorting budgets and all failed guesses for h steps. Jarvis scans n sites per step. Graham uses at most 2n turn tests beyond sorting.
+        proof: *id104
+      related:
+      - PlanarHull.scan
+      - PlanarHull.binary
+      - PlanarHull.candidates
+      - PlanarHull.trial
+      - PlanarHull.attempts
+      target: 94
+    Nearest neighbor by split planes:
+      code: KDTree.query
+      proof: &id105
+      - KDTree.unit
+      - KDTree.inside
+      - KDTree.distinct
+      - KDTree.interval
+      - KDTree.balanced
+      - KDTree.visit
+      - KDTree.worst
+      scope: At the origin every median split is too close to prune. The points have distinct coordinates and lie on the rational unit circle. This concerns split-plane pruning.
+      cost:
+        kind: exact
+        bound: 2^h-1
+        unit: Point distances for a perfect tree of height h.
         proof: *id105
       related:
-      - SampleForest.picks
-      - SampleForest.keep
-      - SampleForest.draw
-      - SampleForest.work
-  Segment events:
+      - KDTree.build
+      target: 95
     Segment intersections by vertical sweep:
       code: Sweep.queued
       proof: &id106
@@ -4126,7 +4110,7 @@ Advanced algorithms:
       - Sweep.edges
       - Sweep.edits
       - Sweep.work
-  Incremental triangulation:
+      target: 96
     Delaunay conflict lists:
       code: Delaunay.active
       proof: &id107
@@ -4156,221 +4140,10 @@ Advanced algorithms:
       - Delaunay.expected
       - Delaunay.blend
       - Delaunay.candidates
-  Supporting lines:
-    Jarvis Graham and Chan:
-      code: PlanarHull.nextSlope
-      proof: &id108
-      - PlanarHull.stack
-      - PlanarHull.popping
-      - PlanarHull.graham
-      - PlanarHull.jarvis
-      - PlanarHull.partition
-      - PlanarHull.halve
-      - PlanarHull.tangent
-      - PlanarHull.compress
-      - PlanarHull.trial_cost
-      - PlanarHull.geometric
-      - PlanarHull.chan
-      scope: One chain at a time, distinct abscissae and no three collinear sites after deduplication and a generic change of axes. The Graham-style monotone scan preserves every supporting line. Jarvis finds the next slope. Chan compresses each sorted group to at most one candidate by binary search. Array slices and comparisons are constant-time primitives.
-      cost:
-        kind: upper
-        bound: 36n(1+\lfloor\log_2 h\rfloor)
-        unit: Per chain including group sorting budgets and all failed guesses for h steps. Jarvis scans n sites per step. Graham uses at most 2n turn tests beyond sorting.
-        proof: *id108
-      related:
-      - PlanarHull.scan
-      - PlanarHull.binary
-      - PlanarHull.candidates
-      - PlanarHull.trial
-      - PlanarHull.attempts
-  Strong probable prime testing:
-    Miller Rabin:
-      code: Primality.round
-      proof: &id109
-      - Primality.after
-      - Primality.prime_round
-      - Primality.disjoint_levels
-      - Primality.half
-      - Primality.crt
-      - Primality.three
-      - Primality.two
-      - Primality.repeated
-      - Primality.composite
-      - Primality.quarter
-      - Primality.independent
-      - Primality.powering
-      - Primality.sequence
-      - Primality.implements
-      - Primality.arithmetic
-      - Primality.bit_budget
-      scope: Odd n greater than two and n−1=d·2^s for odd d. The strong test accepts every nonzero base for a prime. For a composite at most one quarter of all nonzero residues pass. Independent uniform draws give error at most 4 to the power minus r. The analysis excludes generation of the random bases.
-      cost:
-        kind: upper
-        bound: 2r\lfloor\log_2 n\rfloor
-        unit: Modular products with binary powering. With b bits per residue the double-and-add model also gives at most 13r(b+1)^3 bit positions processed, charging three passes per reduced addition.
-        proof: *id109
-      related:
-      - Primality.power
-      - Primality.squares
-      - Primality.products
-      - Primality.probability
-      - Primality.bits
-  Balanced allocations:
-    Maximum load with one or two probes:
-      code: Choices.high
-      proof: &id110
-      - Choices.conserved
-      - Choices.step
-      - Choices.moments
-      - Choices.tail
-      - Choices.lower_hit
-      - Choices.lower_max
-      - Choices.single
-      - Choices.double
-      - Choices.upper
-      - Choices.two_max
-      - Choices.one_max
-      - Choices.mean_and_cost
-      scope: After n placements, the mean is one. The lighter bin is represented by its load rank. Fixed threshold intervals use the pairwise moments of uniform draws. One-choice upper tails use independent placements. Explicit finite upper and lower failure bounds give order log n over log log n versus log log n with high probability, with threshold choices given in the paper.
-      cost:
-        kind: exact
-        bound: cn
-        unit: Bin probes for c choices per placement. The maximum-load bounds concern the same n placements.
-        proof: *id110
-      related:
-      - Choices.frac
-      - Choices.barrier
-      - Choices.ceiling
-      - Choices.probes
-  High load hashing:
-    Ordinary probing and graveyard hashing:
-      code: Probing.reflect
-      proof: &id111
-      - Probing.expansion
-      - Probing.backlog
-      - Probing.slot
-      - Probing.drift
-      - Probing.energy
-      - Probing.duration
-      - Probing.classical_cost
-      - Probing.capacity
-      - Probing.block_bound
-      - Probing.graveyard
-      - Probing.domination
-      - Probing.ordered_bound
-      - Probing.rebuild
-      scope: Stationary random-hashing model with finite second moments and fresh arrivals. The ordinary one-slot queue at load 1−1/x has exact mean insertion probes (1+x²)/2. For graveyard insertion the block model uses primitive markers every 2x slots, the ordered scan accounting invariant and Poisson window moments. It does not assert a finite-table coupling or the original paper's tail estimates.
-      cost:
-        kind: upper
-        bound: 12x-1/2
-        unit: Expected ordered insertion scan units before rebuilding. A linear rebuild of c units per slot every n/(4x) operations costs another 4cx per operation.
-        proof: *id111
-      related:
-      - Probing.step
-      - Probing.reads
-      - Probing.dense
-      - Probing.inspected
-      - Probing.scan
-      - Probing.claims
-  General matching:
-    Edmonds search by shrinking even ears:
-      code: Blossom.phase
-      proof: &id112
-      - Blossom.parity
-      - Blossom.close
-      - Blossom.extend
-      - Blossom.expose
-      - Blossom.augment
-      - Blossom.peel
-      - Blossom.shrink
-      - Blossom.balance
-      - Blossom.dual
-      - Blossom.optimal
-      - Blossom.explore
-      - Blossom.complete
-      - Blossom.solve
-      - Blossom.edmonds
-      scope: Undirected loopless edges on a finite vertex set. A matching is a disjoint union of pairs and holes. Alternating forests of factor-critical blocks grow or absorb an even ear, with an inductive expansion for each exposed choice. Exhaustion certifies optimality by counting odd intersections. The proof constructs a relational run from any matching.
-      cost:
-        kind: upper
-        bound: (\lfloor n/2\rfloor+1)(n+1)m
-        unit: Adjacency entries examined if the list of m entries is scanned anew at each stage, including the last unsuccessful search. At most n grows and contractions combined per phase. Representation and matching reconstruction work are separate.
-        proof: *id112
-      related:
-      - Blossom.factor
-      - Blossom.outer
-      - Blossom.inner
-      - Blossom.closed
-      - Blossom.scans
-  Preferred paths:
-    Link cut trees by bottom up splaying:
-      code: DynamicPath.splay
-      proof: &id113
-      - DynamicPath.apart
-      - DynamicPath.pair
-      - DynamicPath.access
-      - DynamicPath.conserve
-      - DynamicPath.representation
-      - DynamicPath.route_correct
-      - DynamicPath.splice_step
-      - DynamicPath.expose_cost
-      - DynamicPath.query
-      - DynamicPath.reroot
-      - DynamicPath.link_path
-      - DynamicPath.cut_path
-      - DynamicPath.ready
-      - DynamicPath.one
-      - DynamicPath.amortized
-      scope: Weighted preferred paths with stable handles, known path-parent pointers and cached monoid products. A splice preserves all represented arcs, exchanges virtual mass and exposes the requested root path. Reversal changes the root. Link uses distinct trees and cut a non-root endpoint. Heap memory and handle allocation are abstract.
-      cost:
-        kind: amortized
-        bound: 10\lfloor\log_2 n\rfloor+5
-        unit: Per expose, endpoint splay, lazy reversal, root join or split in rotations and constant path edits. Each link, cut or path operation uses a constant number of these primitives. Mixed traces include initial and final potentials.
-        proof: *id113
-      related:
-      - DynamicPath.expose
-      - DynamicPath.splice
-      - DynamicPath.link
-      - DynamicPath.cut
-      - DynamicPath.aggregate
-      - DynamicPath.reverse
-  Negative lengths:
-    Scaling shortest paths with randomized separators:
-      code: ScalePaths.scales
-      proof: &id114
-      - ScalePaths.simple
-      - ScalePaths.phase
-      - ScalePaths.base_phase
-      - ScalePaths.bellman
-      - ScalePaths.improvements
-      - ScalePaths.scale
-      - ScalePaths.shorter
-      - ScalePaths.fix
-      - ScalePaths.crossings
-      - ScalePaths.layer
-      - ScalePaths.repeated
-      - ScalePaths.smaller
-      - ScalePaths.reduction
-      - ScalePaths.all_scales
-      - ScalePaths.width
-      - ScalePaths.bit_range
-      - ScalePaths.prepared
-      - ScalePaths.shortest
-      scope: No negative closed walk. Integral arc weights, weak-diameter separator oracle with topological component numbers and per-edge marginal bound K, and nonnegative closure with H work per vertex batch. C accounts for separation and ordering. The charges concern the reduction, with fixed outdegree for logarithmic H. Final nonnegative SSSP is separate.
-      cost:
-        kind: upper
-        bound: r(2nH+(1+\lfloor\log_2 n\rfloor)(C+n(2K+2)H))
-        unit: Expected work over r binary scales. With K logarithmic squared, H logarithmic, C near-linear and polynomial weights the reduction is near-linear. Phase labels are mathematical minima, with only strict improvements charged after initialization.
-        proof: *id114
-      related:
-      - ScalePaths.finish
-      - ScalePaths.patch
-      - ScalePaths.expense
-      - ScalePaths.changes
-  Geodesics in a sleeve:
+      target: 97
     Euclidean funnel through a triangle corridor:
       code: Funnel.build
-      proof: &id115
+      proof: &id108
       - Funnel.interpolate
       - Funnel.aim
       - Funnel.supported
@@ -4386,45 +4159,452 @@ Advanced algorithms:
         kind: upper
         bound: 14m+3
         unit: For m portals, charges for two-ended wedge scans, pushes, pops, apex advances, final fan lookup and reconstruction of turns with persistent back pointers.
-        proof: *id115
+        proof: *id108
       related:
       - Funnel.answer
       - Funnel.sleeve
       - Funnel.budget
       - Funnel.turnOK
-  Standard two pass pairing heaps:
-    Deferred links in pairing heaps:
-      code: Pairing.pop
-      proof: &id116
-      - Pairing.least
-      - Pairing.link
-      - Pairing.link_order
-      - Pairing.first
-      - Pairing.second
-      - Pairing.sorted
-      - Pairing.counted
-      - Pairing.deletion
-      - Pairing.splice
-      - Pairing.remains
-      - Pairing.decrease
-      - Pairing.meld
-      - Pairing.amortized
-      - Pairing.moves
-      - Pairing.deferred
-      - Pairing.rank_drop
-      - Pairing.threshold
-      - Pairing.transfer
-      - Pairing.insufficient
-      scope: Standard left-to-right pairs, right-to-left assembly and known cut handles. Precisely k one-link decreases can raise the next deletion from zero links to k. The independent Xu–Tarjan v1 audit checks a rank-drop inequality, threshold counting, final transfer and the missing implication. The announced tight log-log bound is deferred in v1 and is not claimed here.
+      target: 99
+  Linear optimization and separation:
+    Randomized incremental linear optimization:
+      code: Incremental.solve
+      proof: &id109
+      - Incremental.segment
+      - Incremental.force
+      - Incremental.drop
+      - Incremental.optimal
+      - Incremental.independent
+      - Incremental.extreme
+      - Incremental.expected
+      - Incremental.select
+      - Incremental.lp
+      scope: Feasible halfspaces on a compact convex fixed domain. Break objective ties lexicographically by coordinates. A base oracle minimizes on the domain with at most d forced equalities. Helly bounds the number of violating deletions by the dimension of the current face.
       cost:
-        kind: amortized
-        bound: 4\lfloor\log_2 n\rfloor
-        unit: Delete-min links with n remaining nodes and log of zero taken as zero. A nonroot decrease on a subtree of size s costs one immediate link and has charge 1+2(floor(log n)−floor(log s)), with n the number of nonroot nodes. A meld charges two more using the smaller input size for s and the combined size minus one for n. Mixed traces retain both endpoint potentials.
+        kind: upper
+        bound: n C_d,\quad C_0=1,\quad C_{d+1}=1+(d+1)C_d
+        unit: Expected variable constraint tests under uniform deletion and fresh recursive choices. Fixed-dimensional base minimizations and sampling are separate.
+        proof: *id109
+      related:
+      - Incremental.tests
+      - Incremental.rank
+      - Incremental.coefficient
+      - Incremental.linear
+      - Incremental.linearBase
+      target: 100
+    Klee Minty simplex path:
+      code: PivotCube.vertices
+      proof: &id110
+      - PivotCube.box
+      - PivotCube.positive
+      - PivotCube.moved
+      - PivotCube.segment
+      - PivotCube.complement
+      - PivotCube.terminal
+      - PivotCube.dantzig
+      - PivotCube.gain
+      - PivotCube.run
+      - PivotCube.exponential
+      scope: Triangular rational dictionaries with powers of five on the right. Dantzig selects a largest positive reduced coefficient. The walk from the all-zero basis has distinct vertices, ends with no improving edge and takes one fewer pivot than vertices.
+      cost:
+        kind: exact
+        bound: 2^d
+        unit: Distinct bases on the full path in dimension d, excluding arithmetic bit costs.
+        proof: *id110
+      related:
+      - PivotCube.value
+      - PivotCube.pick
+      - PivotCube.left
+      - PivotCube.trace
+      target: 101
+    Primal dual LP certificates:
+      code: LinearCertificate.check
+      proof: &id111
+      - LinearCertificate.weak
+      - LinearCertificate.optimal
+      - LinearCertificate.exact_cost
+      scope: Feasible equal objectives imply optimality on both sides over ordered commutative rings.
+      cost:
+        kind: exact
+        bound: 2mn+m+n
+        unit: Scalar multiplications for a dense matrix with m rows and n columns.
+        proof: *id111
+      target: 102
+    Central cut ellipsoids:
+      code: Ellipsoid.run
+      proof: &id112
+      - Ellipsoid.enclosure
+      - Ellipsoid.determinant
+      - Ellipsoid.contraction
+      - Ellipsoid.log_bound
+      - Ellipsoid.trace
+      - Ellipsoid.iterations
+      - Ellipsoid.failure
+      - Ellipsoid.feasible
+      scope: Exact real arithmetic in positive dimension n. The oracle supplies an adapted frame of the same ellipsoid with the feasible part on the retained side. Assume an enclosing ball of radius R and a contained ball of radius r. Includes bisection in dimension one.
+      cost:
+        kind: upper
+        bound: 1+\lfloor 2n(n+1)\log(R/r)\rfloor
+        unit: Separation queries. The logarithm is natural. Coordinate changes, rational rounding and oracle internals are outside this iteration count.
+        proof: *id112
+      related:
+      - Ellipsoid.ball
+      - Ellipsoid.region
+      - Ellipsoid.update
+      - Ellipsoid.factor
+      - Ellipsoid.limit
+      - Ellipsoid.budget
+      target: 103
+  Approximate covering and packing:
+    Weighted greedy set cover:
+      code: SetCover.potential
+      proof: &id113
+      - SetCover.harmonic_gain
+      - SetCover.logarithmic
+      - SetCover.amortized
+      - SetCover.ratio
+      - SetCover.peel
+      - SetCover.tight
+      scope: Any comparison cover of maximum set size d gives an H_d bound. A single universal set and d singletons attain the harmonic ratio with adversarial ties.
+      cost:
+        kind: quality
+        bound: H_d
+        unit: Maximum set size d. The ratio is attained under adversarial tie breaking.
+        proof: *id113
+      related:
+      - SetCover.family
+      target: 104
+    Value scaled knapsack:
+      code: ProfitScaling.solve
+      proof: &id114
+      - ProfitScaling.inverse_exact
+      - ProfitScaling.rounding
+      - ProfitScaling.approximation
+      scope: After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d.
+      cost:
+        kind: upper
+        bound: n(n^2d+1)
+        unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
+        proof: *id114
+      target: 105
+    Weighted vertex cover rounding:
+      code: HalfCover.round
+      proof: &id115
+      - HalfCover.cover
+      scope: Threshold one half covers every edge at no more than twice the feasible fractional cost for nonnegative weights.
+      cost:
+        kind: quality
+        bound: '2'
+        unit: Upper ratio against the fractional vertex cover objective.
+        proof: *id115
+      target: 106
+    Shifting unit squares:
+      code: Shifts.survivors
+      proof: &id116
+      - Shifts.apart
+      - Shifts.small
+      - Shifts.once
+      - Shifts.average
+      - Shifts.candidates
+      - Shifts.local_best
+      - Shifts.fixed
+      - Shifts.approximation
+      scope: Try k diagonal grid shifts for axis-parallel unit squares with disjoint interiors. A single output retains at least (k−2)/k of any packing. Each cell needs only subsets of size at most k squared.
+      cost:
+        kind: upper
+        bound: (k^2+1)(m+1)^{k^2}
+        unit: Candidate subsets per occupied cell containing m points for each shift.
         proof: *id116
       related:
-      - Pairing.pairs
-      - Pairing.assemble
-      - Pairing.lower
-      - Pairing.fee
-      - Pairing.credit
-      - Pairing.accounts
+      - Shifts.choices
+      - Shifts.part
+      target: 115
+    First fit decreasing:
+      code: FirstFit.pack
+      proof: &id117
+      - FirstFit.insert_ok
+      - FirstFit.feasible
+      - FirstFit.opens
+      - FirstFit.per_bin
+      - FirstFit.crowded
+      - FirstFit.dense
+      - FirstFit.approximation
+      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
+      cost:
+        kind: quality
+        bound: \lceil 3\,\mathrm{OPT}/2\rceil
+        unit: Upper bound on bins used with integral sizes and one common capacity.
+        proof: *id117
+      related:
+      - FirstFit.place
+      - FirstFit.price
+      target: 127
+  Metric tours and network design:
+    Doubling a metric spanning tree:
+      code: MetricTours.doubleTree
+      proof: &id118
+      - MetricTours.tree_bound
+      - MetricTours.first
+      - MetricTours.last
+      - MetricTours.cut
+      - MetricTours.shorten
+      - MetricTours.splice
+      - MetricTours.circuit
+      - MetricTours.twice
+      scope: Given a minimum tree in growth order, splice one out-and-back detour per edge. The resulting closed walk uses twice the number of tree edges. Shortcutting yields a tour costing at most twice any competing tour.
+      cost:
+        kind: quality
+        bound: '2'
+        unit: Upper tour ratio from a supplied minimum spanning tree in a metric.
+        proof: *id118
+      related:
+      - MetricTours.detour
+      - MetricTours.doubled
+      - MetricTours.shortcut
+      target: 107
+    Christofides tour guarantee:
+      code: MetricTours.shortcut
+      proof: &id119
+      - MetricTours.cycle_cut
+      - MetricTours.degree_sum
+      - MetricTours.exact_pairs
+      - MetricTours.alternating
+      - MetricTours.matching_bound
+      - MetricTours.half
+      - MetricTours.weight
+      - MetricTours.christofides
+      scope: For any minimum spanning tree, minimum weight perfect matching on its odd vertices and Euler circuit certificate for the combined multigraph, the resulting tour costs at most three halves of any competing tour. Matching and circuit construction time are separate.
+      cost:
+        kind: quality
+        bound: 3/2
+        unit: Upper tour ratio given a minimum tree, minimum matching on its odd vertices and an Euler circuit.
+        proof: *id119
+      related:
+      - MetricTours.odd
+      - MetricTours.pairs
+      - MetricTours.MinimumMatching
+      - MetricTours.Circuit
+      target: 108
+    Farthest first centers:
+      code: Centers.run
+      proof: &id120
+      - Centers.far
+      - Centers.run_spec
+      - Centers.approximation
+      scope: Factor two against any k-center cover. The first center and ties are arbitrary. Distance evaluations are cached across steps.
+      cost:
+        kind: exact
+        bound: nk
+        unit: Distance evaluations on n clients with k positive.
+        proof: *id120
+      target: 109
+    Multiway cut partition:
+      code: Multiway.partition
+      proof: &id121
+      - Multiway.twice
+      - Multiway.feasible
+      - Multiway.union_bound
+      - Multiway.ratio
+      scope: Drop a most expensive minimum isolating cut. Overlap is allowed. The returned partition costs at most $2-2/k$ times any feasible partition for k at least two.
+      cost:
+        kind: quality
+        bound: 2-2/k
+        unit: Upper cost ratio for k terminals using minimum isolating cuts.
+        proof: *id121
+      target: 114
+    Simultaneous growth for Steiner forest:
+      code: Steiner.solve
+      proof: &id122
+      - Steiner.contract
+      - Steiner.acyclic
+      - Steiner.internal
+      - Steiner.sparse
+      - Steiner.doubleCount
+      - Steiner.degree
+      - Steiner.fewer
+      - Steiner.residual
+      - Steiner.approx
+      - Steiner.guarantee
+      - Steiner.connects
+      - Steiner.paths
+      scope: Nonnegative real edge weights on a finite undirected network with any feasible set of demand pairs. Contract a minimum price-to-rate edge and prune in reverse order. Each contraction decreases the class count. Every demanded pair is connected, removing any selected edge disconnects its endpoints, and cost is at most twice that of any feasible comparator. The cut tests are mathematical specifications.
+      cost:
+        kind: quality
+        bound: '2'
+        unit: Upper forest cost ratio for feasible demand pairs with nonnegative weights.
+        proof: *id122
+      related:
+      - Steiner.grow
+      - Steiner.eligible
+      - Steiner.raise
+      - Steiner.merge
+      target: 128
+  Conditional expectation and rounding:
+    Weighted Max Cut:
+      code: MaxCut.greedy
+      proof: &id123
+      - MaxCut.expectation
+      - MaxCut.guarantee
+      scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
+      cost:
+        kind: exact
+        bound: 2E
+        unit: Neighbor inspections in the two scans for each vertex.
+        proof: *id123
+      target: 111
+    Randomized MAX SAT rounding:
+      code: Rounding.expected
+      proof: &id124
+      - Rounding.total
+      - Rounding.identity
+      - Rounding.chord
+      - Rounding.guarantee
+      - Rounding.mix
+      - Rounding.weighted
+      - Rounding.exists_assignment
+      scope: Independent rounding gives at least 1−1/e of the fractional objective for normalized clauses. Mixing it equally with a fair assignment gives 3/4, with no independence requirement between clauses.
+      cost:
+        kind: quality
+        bound: \ge 3/4
+        unit: Expected fraction of the fractional objective for the equal mixture of independent rounding and a fair assignment.
+        proof: *id124
+      related:
+      - Rounding.mass
+      - Rounding.sat
+      target: 112
+    Hyperplane rounding:
+      code: Hyperplane.project
+      proof: &id125
+      - Hyperplane.numeric
+      - Hyperplane.tangent
+      - Hyperplane.ratio
+      - Hyperplane.ceiling
+      - Hyperplane.split
+      - Hyperplane.signs
+      - Hyperplane.angle
+      - Hyperplane.embedding
+      - Hyperplane.rounding
+      - Hyperplane.guarantee
+      scope: One shared projection. Assuming uniform projected angle in each edge plane, the expected cut weight is at least 0.87856720578 times any cut value less additive relaxation error inside the factor. The edgewise constant is strictly below 0.87856720579. Sampling and solver work are separate.
+      cost:
+        kind: quality
+        bound: \ge 0.87856720578
+        unit: Expected ratio with an exact optimum and uniform angular projection. The theorem also retains additive relaxation error.
+        proof: *id125
+      related:
+      - Hyperplane.weight
+      - Hyperplane.objective
+      - Hyperplane.relaxation
+      - Hyperplane.UniformPlane
+      target: 113
+  Scheduling and online decisions:
+    Earliest due date:
+      code: DueDates.schedule
+      proof:
+      - DueDates.necessary
+      - DueDates.sufficient
+      - DueDates.optimal
+      scope: On one machine with all jobs available, the sorted schedule meets every maximum lateness bound feasible in any permutation, even a negative one.
+      cost: correctness
+      target: 28
+    List scheduling:
+      code: ListSchedule.assign
+      proof: &id126
+      - ListSchedule.jobs
+      - ListSchedule.guarantee
+      - ListSchedule.ratio
+      scope: Any least-loaded tie breaking on p identical machines gives the factor $2-1/p$ against every feasible assignment, in any job order.
+      cost:
+        kind: quality
+        bound: 2-1/p
+        unit: Upper makespan ratio on p identical machines in arbitrary job order.
+        proof: *id126
+      target: 110
+    Exponential weights:
+      code: Weights.loss
+      proof: &id127
+      - Weights.envelope
+      - Weights.step
+      - Weights.regret
+      - Weights.bounded
+      - Weights.tuned
+      scope: Full-information losses in the unit interval. The bound retains the cumulative second moment before specializing the learning rate to the number of rounds. The chosen rate gives regret at most the square root of twice the horizon times the natural logarithm of the number of experts.
+      cost:
+        kind: regret
+        bound: \sqrt{2T\ln N}
+        unit: Upper bound on regret in T rounds for N experts with losses in the unit interval.
+        proof: *id127
+      related:
+      - Weights.update
+      - Weights.rate
+      target: 116
+    LRU and optimal paging:
+      code: Paging.faults
+      proof: &id128
+      - Paging.tick
+      - Paging.capacity
+      - Paging.resident
+      - Paging.extend
+      - Paging.compare
+      - Paging.competitive
+      scope: Timestamp LRU against every demand-paging schedule with a common capacity. If p pages are shared at the front of the recency order and the comparator starts with b pages, the additive term is b−p. It vanishes for empty caches.
+      cost:
+        kind: upper
+        bound: km+b-p
+        unit: LRU misses against a schedule with m misses and capacity k.
+        proof: *id128
+      related:
+      - Paging.touch
+      - Paging.cache
+      target: 126
+  Random projections and resampling:
+    Random sign projection:
+      code: Projection.project
+      proof: &id129
+      - Projection.difference
+      - Projection.length
+      - Projection.two
+      - Projection.shrink
+      - Projection.row
+      - Projection.matrix
+      - Projection.fixed
+      - Projection.simultaneous
+      - Projection.jl
+      scope: All signs are independently fair, the same matrix acts on all points, and coincident points are allowed. The failure probability for n points is at most n(n−1) exp(−kε²/8). The dimension below suffices for failure probability at most δ when n≥2, 0<ε≤1 and 0<δ<1.
+      cost:
+        kind: upper
+        bound: \max(1,\lceil 8\log(n(n-1)/\delta)/\varepsilon^2\rceil)
+        unit: Sufficient output dimension k. A dense application uses k length-d dot products and k normalizations per d-dimensional point.
+        proof: *id129
+      related:
+      - Projection.law
+      - Projection.error
+      - Projection.dimension
+      - Projection.failure
+      target: 117
+    Moser–Tardos on a finite product space:
+      code: Resample.draws
+      proof: &id130
+      - Resample.expand
+      - Resample.prefix_bound
+      - Resample.average
+      - Resample.pay
+      - Resample.expected
+      - Resample.total
+      - Resample.unlimited
+      - Resample.independent
+      - Resample.resampling
+      - Resample.local_lemma
+      - Resample.moser_tardos
+      scope: Independent finite variables with arbitrary marginal laws. At a state pick any violated event by a fixed state-dependent rule and redraw its scope. For each event i require its probability times the product of 1+uⱼ over its closed neighborhood to be at most uᵢ, where all uᵢ are nonnegative.
+      cost:
+        kind: upper
+        bound: \sum_i u_i
+        unit: Expected total resamplings as the supremum of truncated expectations. Each event has expected count at most its own witness. Excludes event detection and the internal cost of a redraw.
+        proof: *id130
+      related:
+      - Resample.process
+      - Resample.series
+      - Resample.chance
+      - Resample.near
+      target: 118

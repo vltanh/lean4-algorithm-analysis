@@ -4,6 +4,10 @@ Use [Joint costs of algorithms. Scalar tests and local certificates](main.pdf) f
 
 For a first experiment, run the [budget example](../../examples/Budgets.lean). The [library guide](../analysis.md) explains how to choose a cost model. The [catalog](../algorithms.md) pairs each algorithm with its source and proofs. The [complexity tables](../complexity.md) list the formulas and cost units by problem.
 
+## Advanced algorithms
+
+The [roadmap](../roadmap.md) links all 130 questions to Lean proofs and records each model. The papers develop selected arguments. The [main article](sections/recursive-costs.tex) includes the two-pass pairing heap potential, recursive products and path reconstruction in a corridor. The [companion](applications/advanced.tex) covers the uniform limit of median selection tails, graph algorithm counterexamples, randomized bounds and the separate pairing heap audit. The independent Palomar statements cover the results named in their two alignment files.
+
 ## Joint costs of algorithms
 
 Start with [the read and write example](sections/introduction.tex). It shows why checking every linear price can still accept an infeasible resource plan.

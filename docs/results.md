@@ -2,6 +2,7 @@
 
 [Algorithms by problem](algorithms.md) · [Complexity tables](complexity.md) · [Analysis guide](analysis.md) · [Theorems by module](theorems.md) · [AMS paper](paper/main.pdf) · [Applications](paper/supporting_results.pdf) · [Prior work](prior-work.md)
 
+* [Advanced algorithms](roadmap.md) links all six phases to their hypotheses and Lean statements. See the [subject index](algorithms.md#advanced-algorithms) for definitions and the [performance tables](complexity.md#advanced-algorithms) for costs and quality guarantees.
 * [General theory](#joint-costs-and-scalar-tests) covers execution budgets, prices, [finite systems](#certifying-successful-executions) and [rules for proving costs](#proving-a-cost-bound).
 * [Graph algorithms](#reachability-and-distances) cover [dependencies and connectivity](#dependencies-and-connectivity), [weighted paths](#weighted-paths), [spanning forests and cuts](#spanning-forests-and-cuts), [flow](#terminal-flow-and-cuts), [matching](#matching-and-covering) and [logic and trails](#coloring-logic-and-trails).
 * [Sequences](#search-sorting-and-selection), [segments and strings](#strings-and-subsequences), [data structures](#data-structures-and-coding) and [optimization](#dynamic-programming-and-constraint-solving) illustrate comparisons, storage access, table cells and search tests.

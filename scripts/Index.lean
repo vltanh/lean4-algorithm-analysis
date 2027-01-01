@@ -95,6 +95,7 @@ import all AlgorithmAnalysis.Advanced.Probing
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.Projection
 import all AlgorithmAnalysis.Advanced.QueuePaths
+import all AlgorithmAnalysis.Advanced.QuickLimit
 import all AlgorithmAnalysis.Advanced.QuickMean
 import all AlgorithmAnalysis.Advanced.QuickTail
 import all AlgorithmAnalysis.Advanced.Rebuild

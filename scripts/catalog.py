@@ -17,6 +17,10 @@ KINDS = {
     "amortized": "Amortized bound",
     "growth": "Order bound",
     "minimum": "Minimum",
+    "probability": "Probability",
+    "quality": "Approximation",
+    "limit": "Limiting value",
+    "regret": "Regret",
 }
 
 
@@ -79,6 +83,8 @@ def notation(link):
         "conditions. **Amortized** includes the change in potential.",
         "* **Minimum** counts the smallest sufficient family of tests. "
         "A repair bound counts restored edges. These quantities measure the output.",
+        "* **Approximation**, **regret**, **probability** and **limiting value** describe "
+        "the quality or distribution of a result. Their units are given in the same row.",
         "* **† Checked** proves a statement "
         "about a certificate or a wrapper. A fallback may run a different algorithm.",
         "* **‡ Upstream** links the RAM program to a [pinned graph proof](verification.md) "
@@ -133,6 +139,7 @@ def render(locations):
         display = label or f"`{short}`"
         return f"[{display}]({base}{source})"
 
+    targets = {}
     overview = [
         OVERVIEW, "",
         "The [full tables](docs/complexity.md) give formulas, assumptions and proof links "
@@ -164,12 +171,17 @@ def render(locations):
                      "| Algorithm and source | Correctness and cost | Proof or certificate |",
                      "| --- | --- | --- |"]
             costs += [f"### {problem}", "", f"[Specifications and assumptions](algorithms.md#{ref})", "",
-                      "| Algorithm and source | Result | Count | Unit and scope | Lean evidence |",
+                      "| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |",
                       "| --- | --- | --- | --- | --- |"]
             links = []
             for label, entry in algorithms.items():
                 allowed = {"code", "proof", "scope", "checked", "upstream", "related",
                            "alternative", "cost"}
+                if area == "Advanced algorithms":
+                    allowed.add("target")
+                    target = entry.get("target")
+                    if type(target) is not int or not 1 <= target <= 130:
+                        raise ValueError(f"Missing or invalid roadmap number for {label}")
                 if set(entry) - allowed:
                     raise ValueError(f"Unknown catalog field for {label}")
                 code = entry["code"]
@@ -185,6 +197,11 @@ def render(locations):
                     raise ValueError(f"Missing proof reference for {label}")
                 cost_proofs = validate_cost(entry, label)
                 refs = [link(name, "theorem") for name in dict.fromkeys(proofs + cost_proofs)]
+                if area == "Advanced algorithms":
+                    scopes, evidence = targets.setdefault(target, ([], []))
+                    scopes.append(scope)
+                    for theorem in dict.fromkeys(proofs + cost_proofs):
+                        evidence.append(link(theorem, "theorem", "`" + theorem.split(".")[-1] + "`"))
                 if checked:
                     refs.append("Checked by " + link(checked, "definition"))
                 if upstream:
@@ -256,17 +273,48 @@ def render(locations):
         "[Using a bound in Lean](analysis.md)", "",
         "## Contents", "", *contents, "", *notation(link), *costs,
     ]
-    return "\n".join(overview + [""] + brief) + "\n", "\n".join(catalog), "\n".join(complexity)
+    return "\n".join(overview + [""] + brief) + "\n", "\n".join(catalog), "\n".join(complexity), targets
+
+
+def roadmap(targets):
+    """Preserve research questions, phases and readings while refreshing scopes and citations."""
+    source = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
+    pattern = re.compile(
+        r"^(\| (\d+) \| [^|\n]+ \| [^|\n]+?)"
+        r"(?:<br><br>\*\*Model\.\*\* [^|\n]+)? \| \*\*(Proved|Partial|Open)\*\* [^|\n]*\|$",
+        re.M,
+    )
+    found = []
+
+    def refresh(match):
+        question, number, status = match.groups()
+        n = int(number)
+        found.append(n)
+        if status == "Open":
+            if n in targets:
+                raise ValueError(f"Open roadmap row {n} has catalog proofs")
+            return match[0]
+        if n not in targets:
+            raise ValueError(f"No catalog entry for roadmap row {n}")
+        scopes, refs = targets[n]
+        return (f"{question}<br><br>**Model.** {' '.join(scopes)} | "
+                f"**{status}** {' '.join(refs)} |")
+
+    result = pattern.sub(refresh, source)
+    if sorted(found) != list(range(1, 131)):
+        raise ValueError("Expected the 130 numbered roadmap questions exactly once")
+    return result
 
 
 def synchronize(locations, write):
-    brief, catalog, complexity = render(locations)
+    brief, catalog, complexity, targets = render(locations)
     readme = ROOT / "README.md"
     current = readme.read_text(encoding="utf-8")
     start = current.index(OVERVIEW + "\n")
     end = current.index(HEADING + "\n", start)
     stop = current.index("\n## ", end + len(HEADING))
-    for path, expected in ((ROOT / "docs/algorithms.md", catalog),
+    for path, expected in ((ROOT / "docs/roadmap.md", roadmap(targets)),
+                           (ROOT / "docs/algorithms.md", catalog),
                            (ROOT / "docs/complexity.md", complexity),
                            (readme, current[:start] + brief + current[stop:])):
         if write:

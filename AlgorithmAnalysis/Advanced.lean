@@ -92,6 +92,7 @@ public import AlgorithmAnalysis.Advanced.Probing
 public import AlgorithmAnalysis.Advanced.Product
 public import AlgorithmAnalysis.Advanced.Projection
 public import AlgorithmAnalysis.Advanced.QueuePaths
+public import AlgorithmAnalysis.Advanced.QuickLimit
 public import AlgorithmAnalysis.Advanced.QuickMean
 public import AlgorithmAnalysis.Advanced.QuickTail
 public import AlgorithmAnalysis.Advanced.Rebuild
