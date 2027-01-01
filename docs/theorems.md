@@ -2580,6 +2580,24 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Cutting.rod_spec`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L172)
 * [`AlgorithmAnalysis.Cutting.rod_none`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L184)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Fractional`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean)
+
+* [`AlgorithmAnalysis.Fractional.per_item`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L50)
+* [`AlgorithmAnalysis.Fractional.upper`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L56)
+* [`AlgorithmAnalysis.Fractional.Certified.optimal`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L72)
+* [`AlgorithmAnalysis.Fractional.scan_cost`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L87)
+* [`AlgorithmAnalysis.Fractional.scan_zero`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L92)
+* [`AlgorithmAnalysis.Fractional.price_bound`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L104)
+* [`AlgorithmAnalysis.Fractional.scan_spec`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L114)
+* [`AlgorithmAnalysis.Fractional.decode_encode`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L162)
+* [`AlgorithmAnalysis.Fractional.order_spec`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L168)
+* [`AlgorithmAnalysis.Fractional.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L183)
+* [`AlgorithmAnalysis.Fractional.items_valid`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L201)
+* [`AlgorithmAnalysis.Fractional.whole_fits`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L209)
+* [`AlgorithmAnalysis.Fractional.whole_gain`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L219)
+* [`AlgorithmAnalysis.Fractional.bounds_sublist`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L227)
+* [`AlgorithmAnalysis.Fractional.bounds_pack`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L240)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Grid`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean)
 
 * [`AlgorithmAnalysis.Grid.table_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L70)

@@ -34,6 +34,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
 | Can a larger exponent need less work? | [Arithmetic](Arithmetic.lean) | Compare a power of two with its predecessor. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
+| Can I split the last item? | [Boxes and bulk goods](Knapsack.lean) | Compare whole boxes with a fractional packing and check the value certified by the marginal price. |
 | How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
 | Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
 

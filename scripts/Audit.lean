@@ -177,6 +177,7 @@ import all AlgorithmAnalysis.DynamicProgramming
 import all AlgorithmAnalysis.DynamicProgramming.Change
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
+import all AlgorithmAnalysis.DynamicProgramming.Fractional
 import all AlgorithmAnalysis.DynamicProgramming.Grid
 import all AlgorithmAnalysis.DynamicProgramming.GridPaths
 import all AlgorithmAnalysis.DynamicProgramming.Intervals

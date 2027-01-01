@@ -4194,6 +4194,7 @@ Optimization and constraint solving:
         order: n^3
   Packing and partition:
     "0/1 knapsack":
+      example: Knapsack
       code: Packing.pack
       proof: [Packing.pack_spec, Packing.pack_perm]
       scope: Maximum profit and an attaining sublist at capacity $c$. Exactly $n(c+1)$ cells, including zero-weight choices.
@@ -4204,6 +4205,29 @@ Optimization and constraint solving:
         proof: Packing.pack_spec
         highlight: 0/1 knapsack
         order: n(c+1)
+    Fractional knapsack in decreasing rate order:
+      code: Fractional.scan
+      example: Knapsack
+      proof: [Fractional.scan_spec, Fractional.Certified.optimal]
+      scope: Nonnegative rational weights, unit values and capacity. Take what fits from each item. The marginal price gives an upper bound attained by this packing.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Item visits including zero loads. Prices are already sorted in nonincreasing order.
+        proof: Fractional.scan_cost
+    Fractional knapsack with sorting:
+      code: Fractional.solve
+      related: [Fractional.order, Fractional.ceiling, Fractional.item]
+      example: Knapsack
+      proof: [Fractional.solve_spec, Fractional.Certified.optimal, Fractional.bounds_pack]
+      scope: Sort arbitrary nonnegative rational offers by unit value, then fill a nonnegative capacity. For positive integer weights the optimum bounds the profit of the 0/1 solver.
+      cost:
+        kind: upper
+        bound: 'T(n)+n'
+        unit: Mergesort key comparisons plus item visits. Forming rates, rational arithmetic and copying are separate.
+        proof: [Fractional.order_spec, Fractional.scan_cost, Fractional.solve_spec]
+        highlight: Fractional knapsack
+        order: 'n\log(n+1)'
     Subset sum:
       code: Packing.subsetSum
       proof: Packing.subsetSum_spec

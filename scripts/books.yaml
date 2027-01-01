@@ -83,7 +83,7 @@ Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
     entries: [Rod cutting, Matrix-chain multiplication order, Longest common subsequence (LCS), Optimal binary search tree]
   Greedy choices (chapter 15):
     url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
-    entries: [Earliest finish first, Huffman with two queues, LRU and optimal paging]
+    entries: [Earliest finish first, Fractional knapsack in decreasing rate order, Fractional knapsack with sorting, Huffman with two queues, LRU and optimal paging]
   Amortization (chapter 16):
     url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
     entries: [Binary counter, Dynamic array doubling]
