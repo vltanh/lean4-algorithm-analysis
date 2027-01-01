@@ -4302,3 +4302,35 @@ Advanced algorithms:
       - Blossom.inner
       - Blossom.closed
       - Blossom.scans
+  Preferred paths:
+    Link cut trees by bottom up splaying:
+      code: DynamicPath.splay
+      proof: &id113
+      - DynamicPath.apart
+      - DynamicPath.pair
+      - DynamicPath.access
+      - DynamicPath.conserve
+      - DynamicPath.representation
+      - DynamicPath.route_correct
+      - DynamicPath.splice_step
+      - DynamicPath.expose_cost
+      - DynamicPath.query
+      - DynamicPath.reroot
+      - DynamicPath.link_path
+      - DynamicPath.cut_path
+      - DynamicPath.ready
+      - DynamicPath.one
+      - DynamicPath.amortized
+      scope: Weighted preferred paths with stable handles, known path-parent pointers and cached monoid products. A splice preserves all represented arcs, exchanges virtual mass and exposes the requested root path. Reversal changes the root. Link uses distinct trees and cut a non-root endpoint. Heap memory and handle allocation are abstract.
+      cost:
+        kind: amortized
+        bound: 10\lfloor\log_2 n\rfloor+5
+        unit: Per expose, endpoint splay, lazy reversal, root join or split in rotations and constant path edits. Each link, cut or path operation uses a constant number of these primitives. Mixed traces include initial and final potentials.
+        proof: *id113
+      related:
+      - DynamicPath.expose
+      - DynamicPath.splice
+      - DynamicPath.link
+      - DynamicPath.cut
+      - DynamicPath.aggregate
+      - DynamicPath.reverse

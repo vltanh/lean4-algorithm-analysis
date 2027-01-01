@@ -38,6 +38,7 @@ public import AlgorithmAnalysis.Advanced.Discharge
 public import AlgorithmAnalysis.Advanced.Disk
 public import AlgorithmAnalysis.Advanced.Duality
 public import AlgorithmAnalysis.Advanced.DueDates
+public import AlgorithmAnalysis.Advanced.DynamicPath
 public import AlgorithmAnalysis.Advanced.Ellipsoid
 public import AlgorithmAnalysis.Advanced.EulerTrees
 public import AlgorithmAnalysis.Advanced.FastTrie

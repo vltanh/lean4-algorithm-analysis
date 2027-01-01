@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **126 proved, 0 partial, 4 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **127 proved, 0 partial, 3 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -192,6 +192,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Balanced allocations](docs/algorithms.md#balanced-allocations)** · [Maximum load with one or two probes](AlgorithmAnalysis/Advanced/Choices.lean#L120)
   * **[High load hashing](docs/algorithms.md#high-load-hashing)** · [Ordinary probing and graveyard hashing](AlgorithmAnalysis/Advanced/Probing.lean#L19)
   * **[General matching](docs/algorithms.md#general-matching)** · [Edmonds search by shrinking even ears](AlgorithmAnalysis/Advanced/Blossom.lean#L568)
+  * **[Preferred paths](docs/algorithms.md#preferred-paths)** · [Link cut trees by bottom up splaying](AlgorithmAnalysis/Advanced/DynamicPath.lean#L147)
 
 ## Using the library
 

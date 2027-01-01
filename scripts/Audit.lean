@@ -41,6 +41,7 @@ import all AlgorithmAnalysis.Advanced.Discharge
 import all AlgorithmAnalysis.Advanced.Disk
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
+import all AlgorithmAnalysis.Advanced.DynamicPath
 import all AlgorithmAnalysis.Advanced.Ellipsoid
 import all AlgorithmAnalysis.Advanced.EulerTrees
 import all AlgorithmAnalysis.Advanced.FastTrie

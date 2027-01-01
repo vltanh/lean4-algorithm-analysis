@@ -1718,3 +1718,38 @@ the last failure. The relational construction allows a complete
 scan of $m$ adjacency entries at each stage, for at most
 $(\lfloor n/2\rfloor+1)(n+1)m$ entries. It leaves data structure
 costs for representatives and matching reconstruction separate.
+
+\subsection{Exposing a path across many auxiliary trees}
+A vertex carries weight one plus the sizes of its virtual children.
+Each auxiliary search tree lists its preferred path in order from
+root to leaf. Let $r$ be the floor of the binary logarithm of
+auxiliary subtree mass. Use twice the sum of ranks plus two per
+vertex whose preferred suffix weighs at most its own weight.
+This includes the bottom vertex. The latter count on one path is
+at most the top rank plus one, since moving past each such vertex
+toward the root at least doubles the nonempty suffix mass.
+
+For two disjoint nonempty subtrees the sum of their ranks is at
+most twice the enclosing rank minus one. Applying this to a
+double rotation pays for both rotations, up to six times the
+accessed vertex's rank increase. A final single rotation adds at
+most one. The zipper proof preserves inorder and mass.
+
+Expose proceeds from the target toward the root. At a splayed
+vertex, exchange the old preferred suffix for the path $B$ just
+exposed. Transfer the difference of their masses to the virtual
+weight. The theorem \texttt{DynamicPath.representation} checks
+that the solid and virtual arcs together are unchanged. Only the
+vertex at the splice can change its extra two credits. If $B$
+weighs more than half the entire auxiliary tree, those credits
+are released. Otherwise the rank increases by at least one for
+nonempty $B$. This pays for the splice and the possible single
+rotation. Summing leaves at most $10\lfloor\log_2 n\rfloor+4$
+amortized rotations and splices for an entire expose.
+
+The model uses stable handles and path-parent pointers. Reversal
+is lazy with both directions of the monoid product cached.
+Endpoint splaying, linking two distinct trees, cutting above a
+non-root endpoint and rerooting each have the same logarithmic
+order. For $k$ primitives the mixed trace satisfies
+$W+\Phi_{\rm end}\le\Phi_{\rm start}+k(10\lfloor\log_2 n\rfloor+5)$.
