@@ -81,6 +81,7 @@ public import AlgorithmAnalysis.Advanced.Rebuild
 public import AlgorithmAnalysis.Advanced.RedBlack
 public import AlgorithmAnalysis.Advanced.Regex
 public import AlgorithmAnalysis.Advanced.Reopening
+public import AlgorithmAnalysis.Advanced.Resample
 public import AlgorithmAnalysis.Advanced.Reservoir
 public import AlgorithmAnalysis.Advanced.Rounding
 public import AlgorithmAnalysis.Advanced.ScaledPacking

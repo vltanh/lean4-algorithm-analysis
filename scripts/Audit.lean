@@ -84,6 +84,7 @@ import all AlgorithmAnalysis.Advanced.Rebuild
 import all AlgorithmAnalysis.Advanced.RedBlack
 import all AlgorithmAnalysis.Advanced.Regex
 import all AlgorithmAnalysis.Advanced.Reopening
+import all AlgorithmAnalysis.Advanced.Resample
 import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.ScaledPacking

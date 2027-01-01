@@ -1199,3 +1199,49 @@ parent accesses. Each subsequent operation reads the table with
 all previous shortcuts installed.
 \src{Compression.gain, Compression.walk, Compression.merge,
 Compression.stream, Compression.total}
+
+\subsection{Counting resamplings with commuting operators}
+Here is the Moser--Tardos bound in a finite product space with
+arbitrary marginal distributions. Write $K_i f$ for zero outside
+bad event $i$ and otherwise for the expectation of $f$ after
+redrawing the variables of $i$. Write $N_i$ for its closed
+neighborhood and $E$ for product expectation. Swapping the
+coordinates of $i$ between two independent assignments proves
+$E K_i f=p_i E f$, with $p_i$ the violation probability.
+The operators for disjoint events commute.
+
+For clarity, let $H_d(S,f)$ denote the sum for resampling traces of
+length less than $d$ whose maximal events belong to $S$. The Lean
+definition works directly by recursion. Set $H_0=0$ and
+$H_{d+1}(\varnothing,f)=f$. For any $i\in S$ use
+\[
+ H_{d+1}(S,f)=H_{d+1}(S\setminus\{i\},f)
+       +H_d(S\cup N_i,K_i f).
+\]
+Expanding twice shows that the choice of $i$ is immaterial.
+For neighbors the second terms exchange positions. For
+nonneighbors their common term agrees by commutation.
+If $u_i\ge0$ and $p_i\prod_{j\in N_i}(1+u_j)\le u_i$,
+induction bounds $E H_d(S,f)$ by $E(f)\prod_{i\in S}(1+u_i)$
+for nonnegative $f$.
+
+To justify the count, let $G_d(S,f)$ use the same recurrence with
+the entire neighborhood of a fixed $b$ removed throughout. The
+prefix inequality is
+\[
+ K_b H_d(S,f)+G_{d+1}(S,f)
+ \le H_{d+1}(S,f)+{\bf1}_{b\notin S}G_d(S,K_b f).
+\]
+If $b\in S$, expand first at $b$. The two restricted sums in the
+induction cancel since adding $N_b$ changes neither restricted
+set. Otherwise expand at any $i\in S$. A neighbor of $b$ creates
+no restricted term, and a nonneighbor commutes past $b$.
+Taking $S=\{i\}$ and $f=1$ shows that each legal resampling of
+$i$ pays one unit from its potential. For other choices use
+$K_b1\le1$ and monotonicity of the restricted sums. Thus the
+expected number of resamplings of $i$ is at most $u_i$ at every
+horizon, and the supremum of the expected totals is bounded by
+$\sum_i u_i$. The choice rule may depend on the assignment.
+Finding a violated event is a separate cost.
+\src{Resample.expand, Resample.prefix\_bound, Resample.average,
+Resample.resampling, Resample.moser\_tardos}

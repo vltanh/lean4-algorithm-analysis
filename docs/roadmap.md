@@ -1,6 +1,6 @@
 # Advanced algorithms roadmap
 
-**103 proved, 0 partial, 27 open.** The original numbers identify the same 130 targets across all six phases.
+**104 proved, 0 partial, 26 open.** The original numbers identify the same 130 targets across all six phases.
 
 A **proved** row has a Lean result for the stated model. **Partial** rows name a narrower result and identify the gap. **Open** means the proposed guarantee is still missing, even when the library already has an implementation or a certificate checker. The [catalog](algorithms.md#advanced-algorithms) describes the event units. Course links indicate related readings and may cover only part of a target.
 
@@ -8,7 +8,7 @@ A **proved** row has a Lean result for the stated model. **Partial** rows name a
 | --- | ---: | ---: | ---: |
 | 1. [Classical algorithms and data structures](#classical-algorithms-and-data-structures) | 20 | 0 | 0 |
 | 2. [Dynamic programming](#dynamic-programming) | 13 | 0 | 0 |
-| 3. [Randomization and streaming](#randomization-and-streaming) | 19 | 0 | 6 |
+| 3. [Randomization and streaming](#randomization-and-streaming) | 20 | 0 | 5 |
 | 4. [Algebra and geometry](#algebra-and-geometry) | 8 | 0 | 6 |
 | 5. [Advanced data structures](#advanced-data-structures) | 11 | 0 | 10 |
 | 6. [Graph algorithms and optimization](#graph-algorithms-and-optimization) | 32 | 0 | 5 |
@@ -83,7 +83,7 @@ A **proved** row has a Lean result for the stated model. **Partial** rows name a
 | 87 | [Karger–Klein–Tarjan MST](https://courses.grainger.illinois.edu/cs598csc/fa2024/Notes/lec-fast-mst.pdf) [R](https://courses.grainger.illinois.edu/cs574/fa2026/lectures/) [I](https://courses.grainger.illinois.edu/cs598csc/fa2024/) | Find a minimum spanning forest in O(V+E) expected time with a linear-time forest verification and filtering routine. | **Open**  |
 | 88 | Karger contraction [R](https://courses.grainger.illinois.edu/cs574/fa2026/lectures/) | One trial preserves a fixed global minimum cut with probability at least 2/(n(n−1)) in a connected undirected multigraph. | **Proved** [`shrink`](../AlgorithmAnalysis/Advanced/Contraction.lean#L23) [`safe`](../AlgorithmAnalysis/Advanced/Contraction.lean#L44) [`degree_sum`](../AlgorithmAnalysis/Advanced/Contraction.lean#L55) [`edges`](../AlgorithmAnalysis/Advanced/Contraction.lean#L79) [`karger`](../AlgorithmAnalysis/Advanced/Contraction.lean#L99) [`initial`](../AlgorithmAnalysis/Advanced/Contraction.lean#L133) |
 | 117 | Johnson–Lindenstrauss projection [R](https://courses.grainger.illinois.edu/cs574/fa2026/lectures/) | A random map to O(ε⁻² log(n/δ)) coordinates preserves pairwise squared distances within 1±ε with probability at least 1−δ. | **Proved** [`difference`](../AlgorithmAnalysis/Advanced/Projection.lean#L124) [`length`](../AlgorithmAnalysis/Advanced/Projection.lean#L129) [`two`](../AlgorithmAnalysis/Advanced/Projection.lean#L72) [`shrink`](../AlgorithmAnalysis/Advanced/Projection.lean#L84) [`row`](../AlgorithmAnalysis/Advanced/Projection.lean#L99) [`matrix`](../AlgorithmAnalysis/Advanced/Projection.lean#L141) [`fixed`](../AlgorithmAnalysis/Advanced/Projection.lean#L179) [`simultaneous`](../AlgorithmAnalysis/Advanced/Projection.lean#L261) [`jl`](../AlgorithmAnalysis/Advanced/Projection.lean#L277) |
-| 118 | Moser–Tardos resampling [R](https://courses.grainger.illinois.edu/cs574/fa2026/lectures/) | An explicit local-lemma witness bounds the expected resamplings of bad events even if an individual run can be long. | **Open**  |
+| 118 | Moser–Tardos resampling [R](https://courses.grainger.illinois.edu/cs574/fa2026/lectures/) | An explicit local-lemma witness bounds the expected resamplings of bad events even if an individual run can be long. | **Proved** [`expand`](../AlgorithmAnalysis/Advanced/Resample.lean#L54) [`prefix_bound`](../AlgorithmAnalysis/Advanced/Resample.lean#L149) [`average`](../AlgorithmAnalysis/Advanced/Resample.lean#L231) [`pay`](../AlgorithmAnalysis/Advanced/Resample.lean#L272) [`expected`](../AlgorithmAnalysis/Advanced/Resample.lean#L316) [`total`](../AlgorithmAnalysis/Advanced/Resample.lean#L322) [`unlimited`](../AlgorithmAnalysis/Advanced/Resample.lean#L327) [`independent`](../AlgorithmAnalysis/Advanced/Resample.lean#L367) [`resampling`](../AlgorithmAnalysis/Advanced/Resample.lean#L414) [`local_lemma`](../AlgorithmAnalysis/Advanced/Resample.lean#L442) [`moser_tardos`](../AlgorithmAnalysis/Advanced/Resample.lean#L456) |
 | 130 | [Miller–Rabin primality test](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/millerrabin.pdf) [C](https://courses.grainger.illinois.edu/cs473/fa2026/) | For an odd composite, r independent uniform rounds have false acceptance probability at most 4⁻ʳ. | **Open**  |
 
 ## Algebra and geometry

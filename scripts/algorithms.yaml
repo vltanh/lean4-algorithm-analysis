@@ -3697,3 +3697,29 @@ Advanced algorithms:
       - Compression.alpha
       - Compression.A
       - Compression.bank
+  Resampling:
+    Moser–Tardos on a finite product space:
+      code: Resample.draws
+      proof: &id091
+      - Resample.expand
+      - Resample.prefix_bound
+      - Resample.average
+      - Resample.pay
+      - Resample.expected
+      - Resample.total
+      - Resample.unlimited
+      - Resample.independent
+      - Resample.resampling
+      - Resample.local_lemma
+      - Resample.moser_tardos
+      scope: Independent finite variables with arbitrary marginal laws. At a state pick any violated event by a fixed state-dependent rule and redraw its scope. For each event i require its probability times the product of 1+uⱼ over its closed neighborhood to be at most uᵢ, where all uᵢ are nonnegative.
+      cost:
+        kind: upper
+        bound: \sum_i u_i
+        unit: Expected total resamplings as the supremum of truncated expectations. Each event has expected count at most its own witness. Excludes event detection and the internal cost of a redraw.
+        proof: *id091
+      related:
+      - Resample.process
+      - Resample.series
+      - Resample.chance
+      - Resample.near
