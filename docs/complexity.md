@@ -80,6 +80,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Primal dual network design](#primal-dual-network-design)
   * [Lowlinks](#lowlinks)
   * [Unit networks](#unit-networks)
+  * [Sequential splaying](#sequential-splaying)
+  * [Static range minima](#static-range-minima)
 
 ## Reading the bounds
 
@@ -873,3 +875,19 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Hopcroft and Karp](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)<br>[`UnitNetwork.pos`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L20) | Upper bound | $(4\lfloor\sqrt N\rfloor+3)(9N+5M+1)$ | Layer and search events for N network vertices and M directed support entries, with both directions stored. Building from a dense board adds a scan of the board. | [`UnitNetwork.traffic`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L36)<br>[`UnitNetwork.gap`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L72)<br>[`UnitNetwork.phase`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L121)<br>[`UnitNetwork.phases`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L146)<br>[`UnitNetwork.hk`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L163)<br>[`UnitNetwork.board`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L180)<br>[`UnitNetwork.matching`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L198)<br>[`PathPhases.layout`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L29)<br>[`PathPhases.adjacent`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L45)<br>[`PathPhases.two_orders`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L101) |
+
+### Sequential splaying
+
+[Specifications and assumptions](algorithms.md#sequential-splaying)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Ascending scans by bottom up splaying](../AlgorithmAnalysis/Advanced/Sequential.lean#L218)<br>[`Sequential.red`](../AlgorithmAnalysis/Advanced/Sequential.lean#L26)<br>[`Sequential.black`](../AlgorithmAnalysis/Advanced/Sequential.lean#L27)<br>[`Sequential.depth`](../AlgorithmAnalysis/Advanced/Sequential.lean#L21)<br>[`Sequential.chain`](../AlgorithmAnalysis/Advanced/Sequential.lean#L229) | Upper bound | $\lfloor 11n/2\rfloor-1$ | Rotations for a complete ascending scan from any nonempty n-node shape. | [`Sequential.sharp`](../AlgorithmAnalysis/Advanced/Sequential.lean#L233)<br>[`Sequential.complete`](../AlgorithmAnalysis/Advanced/Sequential.lean#L203)<br>[`Sequential.activate`](../AlgorithmAnalysis/Advanced/Sequential.lean#L63)<br>[`Sequential.pair`](../AlgorithmAnalysis/Advanced/Sequential.lean#L87)<br>[`Sequential.bottom`](../AlgorithmAnalysis/Advanced/Sequential.lean#L97)<br>[`Sequential.peel`](../AlgorithmAnalysis/Advanced/Sequential.lean#L110)<br>[`Sequential.access`](../AlgorithmAnalysis/Advanced/Sequential.lean#L152)<br>[`Sequential.work`](../AlgorithmAnalysis/Advanced/Sequential.lean#L193)<br>[`Sequential.telescoping`](../AlgorithmAnalysis/Advanced/Sequential.lean#L211)<br>[`Sequential.sequential`](../AlgorithmAnalysis/Advanced/Sequential.lean#L220) |
+
+### Static range minima
+
+[Specifications and assumptions](algorithms.md#static-range-minima)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Monotone masks and Euler minima](../AlgorithmAnalysis/Advanced/StaticMin.lean#L181)<br>[`StaticMin.stack`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L32)<br>[`StaticMin.mask`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L94)<br>[`StaticMin.low`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L103)<br>[`StaticMin.middle`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L166)<br>[`StaticMin.table`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L153)<br>[`StaticMin.probes`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L225)<br>[`StaticMin.budget`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L224) | Upper bound | $9n+1$ | Preprocessing budget in stack events and table entries for n positive. At most thirteen cached table and key probes per query. This counts mathematical memoization, excluding tour construction and the final vertex translation. | [`StaticMin.build`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L46)<br>[`StaticMin.suffix`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L73)<br>[`StaticMin.bit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L98)<br>[`StaticMin.lowbit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L107)<br>[`StaticMin.inside`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L122)<br>[`StaticMin.address`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L215)<br>[`StaticMin.sparse`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L157)<br>[`StaticMin.rmq`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L189)<br>[`StaticMin.linear`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L228)<br>[`StaticMin.constant`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L239)<br>[`StaticMin.range_lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L268)<br>[`StaticMin.lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L285) |

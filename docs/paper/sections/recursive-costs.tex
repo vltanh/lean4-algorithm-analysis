@@ -384,3 +384,36 @@ $O(n^{3/4})$ term in each bound. Sampling uses $n$ uniform bucket
 draws, counted separately from key comparisons.
 \src{\code{SampleSelect.sound}, \code{SampleSelect.high\_probability},
 \code{SampleSelect.expected} and \code{SampleSelect.finite}.}
+
+\subsection{Caching a stack in one word}
+For a nonempty array of length $n$, use blocks of width
+$w=1+\lfloor\log_2 n\rfloor$. After appending an entry pop larger
+keys, then push its position. The remaining positions are precisely
+the suffix minima of the current prefix. Each stack entry stores
+the bit mask obtained by adding its position to the mask of the
+previous entry. The mask of the surviving top is therefore available
+after each pop. Save one mask for every prefix. For an interval
+within the block, shift the mask at the right endpoint past the
+positions preceding the left endpoint. Its least set bit selects
+a minimum. A shared table gives the trailing-zero count for every
+word in $[0,2^w)$ by looking up the half-sized argument.
+
+The macro table joins adjacent intervals of equal power-of-two
+length in blocks. Any nonempty range of full blocks is covered by
+two such intervals, possibly overlapping. There are at most two
+partial blocks. With cached logarithms this costs at most four
+mask and trailing-zero probes, three macro and logarithm probes,
+and six key reads. For $P=w(\lfloor n/w\rfloor+1)$ padded positions
+the construction charges at most $2P$ stack events, $P$ macro
+entries, $2^w$ trailing-zero entries and $n+1$ logarithms. Thus
+$3P+2^w+n+1\le9n+1$. The mask write accompanies its push. This
+model prices cached entries and stack operations on a word RAM.
+
+On a supplied Euler tour of a rooted tree use the depths as keys.
+A minimum between two occurrences is an ancestor of both endpoints,
+by induction along the two parts of the walk. Every common ancestor's
+subtree contains the intervening tour interval, so it contains this
+minimum. This proves the lowest-common-ancestor reduction, including
+ties. The implementation of the mathematical tables is specified
+by the recurrences in \texttt{StaticMin}. The constant query bound
+assumes that the entries have been materialized.

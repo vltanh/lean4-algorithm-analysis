@@ -1346,3 +1346,40 @@ pairing first requires none. The path proof works with maximal
 tilings and consecutive gaps, independently of the network encoding.
 \src{UnitNetwork.gap, UnitNetwork.phase, UnitNetwork.matching,
 PathPhases.two\_orders}
+
+\subsection{Sequential access in a splay tree}
+A left chain can force $n-1$ rotations on the first search. Yet a
+complete increasing scan from any nonempty shape uses at most
+$(11n-2)/2$ rotations. We follow Kakimura and Terai, \emph{A refined
+analysis of the sequential access theorem for splay trees}, ISAAC
+2026, Article 44, doi:10.4230/LIPIcs.ISAAC.2026.44.
+
+Omit the already visited keys from the state. A temporary root below
+all keys makes every search a descent to the minimum of its right
+subtree. The first search would use one fewer rotation without that
+root and leave the same unvisited subtree. Peel off the minimum and
+combine successive pairs of ancestors from the bottom up. Writing
+$[L,R]$ for a node, if peeling $T$ leaves $U$, a double rotation
+on $[[T,R],S]$ leaves $[U,[R,S]]$. The last step is a zig or a
+zig-zag. The size decreases by one per search.
+
+We double the potential and use existential colorings of the
+remaining tree. Unexposed subtrees cost eleven per vertex. A red
+node with red right-spine length $g$ (including itself) and left
+child's red right-spine length $h\le g$ costs
+$h^2+\alpha(g-h)$, where $\alpha(0)=10$ and
+$\alpha(i)=2\max(3-i,0)$ for $i>0$. On the top right spine the
+charge is $\max(2,4h-4)$. Exposing a fresh left spine releases at
+least seven units at its bottom, enough for the change at its parent.
+For a double rotation the inequality
+\[
+ \alpha(x+y)+\alpha(y+1)+6\le\alpha(x)+\alpha(y)+2x
+\]
+pays for the change in the quadratic terms. The first such pair,
+including the removed minimum, releases at least twelve units.
+Each later pair releases at least four. The top-spine cases then
+pay twice the total number of single rotations. Summing these
+inequalities leaves the initial budget of at most $11n$. Removing
+the temporary root saves the first two units.
+\src{Sequential.activate, Sequential.bottom, Sequential.peel,
+Sequential.access, Sequential.sequential}

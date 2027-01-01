@@ -3837,3 +3837,58 @@ Advanced algorithms:
         proof: *id095
       related:
       - UnitNetwork.pos
+  Sequential splaying:
+    Ascending scans by bottom up splaying:
+      code: Sequential.rotations
+      proof: &id096
+      - Sequential.sharp
+      - Sequential.complete
+      - Sequential.activate
+      - Sequential.pair
+      - Sequential.bottom
+      - Sequential.peel
+      - Sequential.access
+      - Sequential.work
+      - Sequential.telescoping
+      - Sequential.sequential
+      scope: Single rotations on binary search tree shapes with implicit inorder ranks. Each step accesses the least unvisited key with bottom-up zig-zig steps and a final zig or zig-zag. The first access omits the sentinel. A chain takes n−1 rotations for its first access. The proof uses doubled Kakimura and Terai credits.
+      cost:
+        kind: upper
+        bound: \lfloor 11n/2\rfloor-1
+        unit: Rotations for a complete ascending scan from any nonempty n-node shape.
+        proof: *id096
+      related:
+      - Sequential.red
+      - Sequential.black
+      - Sequential.depth
+      - Sequential.chain
+  Static range minima:
+    Monotone masks and Euler minima:
+      code: StaticMin.query
+      proof: &id097
+      - StaticMin.build
+      - StaticMin.suffix
+      - StaticMin.bit
+      - StaticMin.lowbit
+      - StaticMin.inside
+      - StaticMin.address
+      - StaticMin.sparse
+      - StaticMin.rmq
+      - StaticMin.linear
+      - StaticMin.constant
+      - StaticMin.range_lca
+      - StaticMin.lca
+      scope: Word RAM with shifts, Boolean operations and word arithmetic. Cache one stack mask per block prefix, one shared low-bit table, floor logarithms and overlapping sparse block minima. On a supplied DFS Euler tour use two occurrence indices. Inputs with ties are allowed.
+      cost:
+        kind: upper
+        bound: 9n+1
+        unit: Preprocessing budget in stack events and table entries for n positive. At most thirteen cached table and key probes per query. This counts mathematical memoization, excluding tour construction and the final vertex translation.
+        proof: *id097
+      related:
+      - StaticMin.stack
+      - StaticMin.mask
+      - StaticMin.low
+      - StaticMin.middle
+      - StaticMin.table
+      - StaticMin.probes
+      - StaticMin.budget

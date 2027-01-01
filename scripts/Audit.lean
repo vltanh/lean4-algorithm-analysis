@@ -92,11 +92,13 @@ import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.SampleSelect
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
+import all AlgorithmAnalysis.Advanced.Sequential
 import all AlgorithmAnalysis.Advanced.SetCover
 import all AlgorithmAnalysis.Advanced.Shifts
 import all AlgorithmAnalysis.Advanced.Skip
 import all AlgorithmAnalysis.Advanced.Smawk
 import all AlgorithmAnalysis.Advanced.SparseFlow
+import all AlgorithmAnalysis.Advanced.StaticMin
 import all AlgorithmAnalysis.Advanced.Steiner
 import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.Strip

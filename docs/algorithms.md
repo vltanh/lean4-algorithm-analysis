@@ -82,6 +82,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Primal dual network design](#primal-dual-network-design)
   * [Lowlinks](#lowlinks)
   * [Unit networks](#unit-networks)
+  * [Sequential splaying](#sequential-splaying)
+  * [Static range minima](#static-range-minima)
 
 ## Graph algorithms
 
@@ -860,3 +862,19 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | Algorithm and source | Correctness and cost | Proof or certificate |
 | --- | --- | --- |
 | [Hopcroft and Karp](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)<br>[`UnitNetwork.pos`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L20) | Integral bipartite matching with unit source and sink arcs. Each blocking phase costs at most 4M+8N+1 search events. The path proof uses domino tilings and arbitrary maximal initial families. For 4k² vertices the two choices require zero and k further unique-shortest phases. | [`UnitNetwork.traffic`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L36)<br>[`UnitNetwork.gap`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L72)<br>[`UnitNetwork.phase`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L121)<br>[`UnitNetwork.phases`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L146)<br>[`UnitNetwork.hk`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L163)<br>[`UnitNetwork.board`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L180)<br>[`UnitNetwork.matching`](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L198)<br>[`PathPhases.layout`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L29)<br>[`PathPhases.adjacent`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L45)<br>[`PathPhases.two_orders`](../AlgorithmAnalysis/Advanced/PathPhases.lean#L101) |
+
+### Sequential splaying
+
+[Complexity table](complexity.md#sequential-splaying)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Ascending scans by bottom up splaying](../AlgorithmAnalysis/Advanced/Sequential.lean#L218)<br>[`Sequential.red`](../AlgorithmAnalysis/Advanced/Sequential.lean#L26)<br>[`Sequential.black`](../AlgorithmAnalysis/Advanced/Sequential.lean#L27)<br>[`Sequential.depth`](../AlgorithmAnalysis/Advanced/Sequential.lean#L21)<br>[`Sequential.chain`](../AlgorithmAnalysis/Advanced/Sequential.lean#L229) | Single rotations on binary search tree shapes with implicit inorder ranks. Each step accesses the least unvisited key with bottom-up zig-zig steps and a final zig or zig-zag. The first access omits the sentinel. A chain takes n−1 rotations for its first access. The proof uses doubled Kakimura and Terai credits. | [`Sequential.sharp`](../AlgorithmAnalysis/Advanced/Sequential.lean#L233)<br>[`Sequential.complete`](../AlgorithmAnalysis/Advanced/Sequential.lean#L203)<br>[`Sequential.activate`](../AlgorithmAnalysis/Advanced/Sequential.lean#L63)<br>[`Sequential.pair`](../AlgorithmAnalysis/Advanced/Sequential.lean#L87)<br>[`Sequential.bottom`](../AlgorithmAnalysis/Advanced/Sequential.lean#L97)<br>[`Sequential.peel`](../AlgorithmAnalysis/Advanced/Sequential.lean#L110)<br>[`Sequential.access`](../AlgorithmAnalysis/Advanced/Sequential.lean#L152)<br>[`Sequential.work`](../AlgorithmAnalysis/Advanced/Sequential.lean#L193)<br>[`Sequential.telescoping`](../AlgorithmAnalysis/Advanced/Sequential.lean#L211)<br>[`Sequential.sequential`](../AlgorithmAnalysis/Advanced/Sequential.lean#L220) |
+
+### Static range minima
+
+[Complexity table](complexity.md#static-range-minima)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Monotone masks and Euler minima](../AlgorithmAnalysis/Advanced/StaticMin.lean#L181)<br>[`StaticMin.stack`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L32)<br>[`StaticMin.mask`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L94)<br>[`StaticMin.low`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L103)<br>[`StaticMin.middle`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L166)<br>[`StaticMin.table`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L153)<br>[`StaticMin.probes`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L225)<br>[`StaticMin.budget`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L224) | Word RAM with shifts, Boolean operations and word arithmetic. Cache one stack mask per block prefix, one shared low-bit table, floor logarithms and overlapping sparse block minima. On a supplied DFS Euler tour use two occurrence indices. Inputs with ties are allowed. | [`StaticMin.build`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L46)<br>[`StaticMin.suffix`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L73)<br>[`StaticMin.bit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L98)<br>[`StaticMin.lowbit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L107)<br>[`StaticMin.inside`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L122)<br>[`StaticMin.address`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L215)<br>[`StaticMin.sparse`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L157)<br>[`StaticMin.rmq`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L189)<br>[`StaticMin.linear`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L228)<br>[`StaticMin.constant`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L239)<br>[`StaticMin.range_lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L268)<br>[`StaticMin.lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L285) |

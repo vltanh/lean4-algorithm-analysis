@@ -8,10 +8,12 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **109 proved, 0 partial, 21 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **111 proved, 0 partial, 19 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
+* [Splaying in sorted order](AlgorithmAnalysis/Advanced/Sequential.lean) takes at most $5.5n-1$ rotations on every nonempty starting shape, even though a single access can take $n-1$.
+* [Static range minima](AlgorithmAnalysis/Advanced/StaticMin.lean) use one word per block prefix. A cached query reads at most thirteen entries, including key comparisons. The same index answers lowest common ancestor queries on a DFS Euler tour.
 * [Hirschberg reconstruction](AlgorithmAnalysis/Advanced/Hirschberg.lean) returns an actual longest common subsequence in at most $4mn$ cell evaluations and split comparisons. Three score buffers of $n+1$ entries suffice.
 * [Bottom-k](AlgorithmAnalysis/Advanced/Bottom.lean) gives an unbiased count estimate with exact relative variance $(N-k+1)/(N(k-2))$ for $N\ge k\ge 3$ and independent uniform continuous hashes.
 * [Dinic](AlgorithmAnalysis/Advanced/Blocking.lean) uses at most $n-1$ successful phases. [Push–relabel](AlgorithmAnalysis/Advanced/Discharge.lean) handles arbitrary live vertices. The [cut-value tree](AlgorithmAnalysis/Advanced/CutValues.lean) represents every undirected pairwise minimum-cut value with exactly $n-1$ flow calls.
@@ -174,6 +176,8 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Primal dual network design](docs/algorithms.md#primal-dual-network-design)** · [Simultaneous growth for Steiner forest](AlgorithmAnalysis/Advanced/Steiner.lean#L338)
   * **[Lowlinks](docs/algorithms.md#lowlinks)** · [One pass strong components](AlgorithmAnalysis/Advanced/Tarjan.lean#L338)
   * **[Unit networks](docs/algorithms.md#unit-networks)** · [Hopcroft and Karp](AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)
+  * **[Sequential splaying](docs/algorithms.md#sequential-splaying)** · [Ascending scans by bottom up splaying](AlgorithmAnalysis/Advanced/Sequential.lean#L218)
+  * **[Static range minima](docs/algorithms.md#static-range-minima)** · [Monotone masks and Euler minima](AlgorithmAnalysis/Advanced/StaticMin.lean#L181)
 
 ## Using the library
 
