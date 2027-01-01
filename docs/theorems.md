@@ -315,6 +315,32 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.DueDates.sufficient`](../AlgorithmAnalysis/Advanced/DueDates.lean#L49)
 * [`AlgorithmAnalysis.DueDates.optimal`](../AlgorithmAnalysis/Advanced/DueDates.lean#L68)
 
+## [`AlgorithmAnalysis.Advanced.Ellipsoid`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean)
+
+* [`AlgorithmAnalysis.Ellipsoid.finite`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L19)
+* [`AlgorithmAnalysis.Ellipsoid.positive`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L30)
+* [`AlgorithmAnalysis.Ellipsoid.measure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L49)
+* [`AlgorithmAnalysis.Ellipsoid.content`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L53)
+* [`AlgorithmAnalysis.Ellipsoid.compare`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L57)
+* [`AlgorithmAnalysis.Ellipsoid.radius`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L63)
+* [`AlgorithmAnalysis.Ellipsoid.one`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L73)
+* [`AlgorithmAnalysis.Ellipsoid.den`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L74)
+* [`AlgorithmAnalysis.Ellipsoid.short_pos`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L75)
+* [`AlgorithmAnalysis.Ellipsoid.wide_sq`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L76)
+* [`AlgorithmAnalysis.Ellipsoid.wide_pos`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L78)
+* [`AlgorithmAnalysis.Ellipsoid.factor_pos`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L79)
+* [`AlgorithmAnalysis.Ellipsoid.log_bound`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L82)
+* [`AlgorithmAnalysis.Ellipsoid.determinant`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L113)
+* [`AlgorithmAnalysis.Ellipsoid.contraction`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L117)
+* [`AlgorithmAnalysis.Ellipsoid.recover`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L128)
+* [`AlgorithmAnalysis.Ellipsoid.tail`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L138)
+* [`AlgorithmAnalysis.Ellipsoid.normalized`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L156)
+* [`AlgorithmAnalysis.Ellipsoid.enclosure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L173)
+* [`AlgorithmAnalysis.Ellipsoid.trace`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L200)
+* [`AlgorithmAnalysis.Ellipsoid.iterations`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L224)
+* [`AlgorithmAnalysis.Ellipsoid.failure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L237)
+* [`AlgorithmAnalysis.Ellipsoid.feasible`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L250)
+
 ## [`AlgorithmAnalysis.Advanced.FastWildcard`](../AlgorithmAnalysis/Advanced/FastWildcard.lean)
 
 * [`AlgorithmAnalysis.FastWildcard.Roots.square`](../AlgorithmAnalysis/Advanced/FastWildcard.lean#L17)
@@ -468,6 +494,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Hirschberg.small_frame`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L193)
 * [`AlgorithmAnalysis.Hirschberg.bounded`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L203)
 * [`AlgorithmAnalysis.Hirschberg.reconstruct`](../AlgorithmAnalysis/Advanced/Hirschberg.lean#L244)
+
+## [`AlgorithmAnalysis.Advanced.Hyperplane`](../AlgorithmAnalysis/Advanced/Hyperplane.lean)
+
+* [`AlgorithmAnalysis.Hyperplane.numeric`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L21)
+* [`AlgorithmAnalysis.Hyperplane.tangent`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L29)
+* [`AlgorithmAnalysis.Hyperplane.ratio`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L44)
+* [`AlgorithmAnalysis.Hyperplane.ceiling`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L66)
+* [`AlgorithmAnalysis.Hyperplane.split`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L76)
+* [`AlgorithmAnalysis.Hyperplane.signs`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L94)
+* [`AlgorithmAnalysis.Hyperplane.angle`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L109)
+* [`AlgorithmAnalysis.Hyperplane.rounding`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L136)
+* [`AlgorithmAnalysis.Hyperplane.embedding`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L162)
+* [`AlgorithmAnalysis.Hyperplane.guarantee`](../AlgorithmAnalysis/Advanced/Hyperplane.lean#L176)
 
 ## [`AlgorithmAnalysis.Advanced.Identity`](../AlgorithmAnalysis/Advanced/Identity.lean)
 

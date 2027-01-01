@@ -29,6 +29,7 @@ import all AlgorithmAnalysis.Advanced.Determinization
 import all AlgorithmAnalysis.Advanced.Discharge
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
+import all AlgorithmAnalysis.Advanced.Ellipsoid
 import all AlgorithmAnalysis.Advanced.FastWildcard
 import all AlgorithmAnalysis.Advanced.FirstFit
 import all AlgorithmAnalysis.Advanced.Five
@@ -43,6 +44,7 @@ import all AlgorithmAnalysis.Advanced.HeapPaths
 import all AlgorithmAnalysis.Advanced.Heavy
 import all AlgorithmAnalysis.Advanced.HeldKarp
 import all AlgorithmAnalysis.Advanced.Hirschberg
+import all AlgorithmAnalysis.Advanced.Hyperplane
 import all AlgorithmAnalysis.Advanced.Identity
 import all AlgorithmAnalysis.Advanced.ImplicationIndex
 import all AlgorithmAnalysis.Advanced.Indegree

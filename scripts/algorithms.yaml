@@ -3371,3 +3371,47 @@ Advanced algorithms:
       - Hirschberg.divide
       - Hirschberg.rule
       - Hirschberg.best
+    Hyperplane rounding:
+      code: Hyperplane.project
+      proof:
+      - Hyperplane.numeric
+      - Hyperplane.tangent
+      - Hyperplane.ratio
+      - Hyperplane.ceiling
+      - Hyperplane.split
+      - Hyperplane.signs
+      - Hyperplane.angle
+      - Hyperplane.embedding
+      - Hyperplane.rounding
+      - Hyperplane.guarantee
+      scope: One shared projection. Assuming uniform projected angle in each edge plane, the expected cut weight is at least 0.87856720578 times any cut value less additive relaxation error inside the factor. The edgewise constant is strictly below 0.87856720579. Sampling and solver work are separate.
+      cost: correctness
+      related:
+      - Hyperplane.weight
+      - Hyperplane.objective
+      - Hyperplane.relaxation
+      - Hyperplane.UniformPlane
+    Central cut ellipsoids:
+      code: Ellipsoid.run
+      proof: &id079
+      - Ellipsoid.enclosure
+      - Ellipsoid.determinant
+      - Ellipsoid.contraction
+      - Ellipsoid.log_bound
+      - Ellipsoid.trace
+      - Ellipsoid.iterations
+      - Ellipsoid.failure
+      - Ellipsoid.feasible
+      scope: Exact real arithmetic in positive dimension n. The oracle supplies an adapted frame of the same ellipsoid with the feasible part on the retained side. Assume an enclosing ball of radius R and a contained ball of radius r. Includes bisection in dimension one.
+      cost:
+        kind: upper
+        bound: 1+\lfloor 2n(n+1)\log(R/r)\rfloor
+        unit: Separation queries. The logarithm is natural. Coordinate changes, rational rounding and oracle internals are outside this iteration count.
+        proof: *id079
+      related:
+      - Ellipsoid.ball
+      - Ellipsoid.region
+      - Ellipsoid.update
+      - Ellipsoid.factor
+      - Ellipsoid.limit
+      - Ellipsoid.budget
