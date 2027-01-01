@@ -487,6 +487,29 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.HopLimit.exact`](../AlgorithmAnalysis/Advanced/Layered.lean#L52)
 * [`AlgorithmAnalysis.HopLimit.cost`](../AlgorithmAnalysis/Advanced/Layered.lean#L83)
 
+## [`AlgorithmAnalysis.Advanced.LoopOrder`](../AlgorithmAnalysis/Advanced/LoopOrder.lean)
+
+* [`AlgorithmAnalysis.LoopOrder.initial`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L16)
+* [`AlgorithmAnalysis.LoopOrder.span`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L33)
+* [`AlgorithmAnalysis.LoopOrder.changed`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L57)
+* [`AlgorithmAnalysis.LoopOrder.locate`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L84)
+* [`AlgorithmAnalysis.LoopOrder.earlier`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L98)
+* [`AlgorithmAnalysis.LoopOrder.within`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L105)
+* [`AlgorithmAnalysis.LoopOrder.last`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L109)
+* [`AlgorithmAnalysis.LoopOrder.later`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L116)
+* [`AlgorithmAnalysis.LoopOrder.load`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L132)
+* [`AlgorithmAnalysis.LoopOrder.retain`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L136)
+* [`AlgorithmAnalysis.LoopOrder.combine`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L138)
+* [`AlgorithmAnalysis.LoopOrder.sound`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L159)
+* [`AlgorithmAnalysis.LoopOrder.ikj`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L183)
+* [`AlgorithmAnalysis.LoopOrder.ijk`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L196)
+* [`AlgorithmAnalysis.LoopOrder.exact`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L222)
+* [`AlgorithmAnalysis.LoopOrder.unit_safe`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L235)
+* [`AlgorithmAnalysis.LoopOrder.certify`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L263)
+* [`AlgorithmAnalysis.LoopOrder.release_pass`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L272)
+* [`AlgorithmAnalysis.LoopOrder.two_needed`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L310)
+* [`AlgorithmAnalysis.LoopOrder.three_needed`](../AlgorithmAnalysis/Advanced/LoopOrder.lean#L321)
+
 ## [`AlgorithmAnalysis.Advanced.MaxCut`](../AlgorithmAnalysis/Advanced/MaxCut.lean)
 
 * [`AlgorithmAnalysis.MaxCut.unaffected`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L40)
@@ -655,6 +678,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Regex.search`](../AlgorithmAnalysis/Advanced/Regex.lean#L216)
 * [`AlgorithmAnalysis.Regex.simulation`](../AlgorithmAnalysis/Advanced/Regex.lean#L286)
 * [`AlgorithmAnalysis.Regex.compilation`](../AlgorithmAnalysis/Advanced/Regex.lean#L304)
+
+## [`AlgorithmAnalysis.Advanced.Reopening`](../AlgorithmAnalysis/Advanced/Reopening.lean)
+
+* [`AlgorithmAnalysis.Reopening.optimal`](../AlgorithmAnalysis/Advanced/Reopening.lean#L47)
+* [`AlgorithmAnalysis.Reopening.admissible`](../AlgorithmAnalysis/Advanced/Reopening.lean#L90)
+* [`AlgorithmAnalysis.Reopening.normalize`](../AlgorithmAnalysis/Advanced/Reopening.lean#L112)
+* [`AlgorithmAnalysis.Reopening.shift`](../AlgorithmAnalysis/Advanced/Reopening.lean#L146)
+* [`AlgorithmAnalysis.Reopening.best`](../AlgorithmAnalysis/Advanced/Reopening.lean#L155)
+* [`AlgorithmAnalysis.Reopening.clear_main`](../AlgorithmAnalysis/Advanced/Reopening.lean#L159)
+* [`AlgorithmAnalysis.Reopening.expand`](../AlgorithmAnalysis/Advanced/Reopening.lean#L168)
+* [`AlgorithmAnalysis.Reopening.count`](../AlgorithmAnalysis/Advanced/Reopening.lean#L265)
+* [`AlgorithmAnalysis.Reopening.size`](../AlgorithmAnalysis/Advanced/Reopening.lean#L274)
+* [`AlgorithmAnalysis.Reopening.exponential`](../AlgorithmAnalysis/Advanced/Reopening.lean#L290)
+* [`AlgorithmAnalysis.Reopening.inconsistent`](../AlgorithmAnalysis/Advanced/Reopening.lean#L303)
+* [`AlgorithmAnalysis.Reopening.scale`](../AlgorithmAnalysis/Advanced/Reopening.lean#L312)
 
 ## [`AlgorithmAnalysis.Advanced.Reservoir`](../AlgorithmAnalysis/Advanced/Reservoir.lean)
 

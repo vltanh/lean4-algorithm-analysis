@@ -776,3 +776,73 @@ output bounds, independent of the time spent locating the next
 component.
 \src{FlowPieces.extend, FlowPieces.divergence, FlowPieces.remove,
 FlowPieces.decompose}
+
+\subsection{Recovering from two loop permutations}
+Hide, Kumabe and Maehara (2019, arXiv:1904.01210) proved the tight
+pass bounds below. We formalize their shortcut argument using
+ordered derivations. For a graph without negative cycles, a
+Floyd--Warshall derivation with rank $r$ uses an initial entry or
+a final join at some $k<r$, with two children of rank $k$.
+Such a derivation exists for every attainable upper bound on a
+distance. This follows by expanding the last permitted pivot and
+ruling out the negative-loop branch by the walk invariant.
+
+Number the in-place updates from zero. The triple $(i,a,b)$ has
+timestamp $n(ni+a)+b$. Its middle index is the destination in IJK
+order and the pivot in IKJ order. Every entry remains an attainable
+bound, and any established bound persists. The following induction
+records when a rank-$r$ derivation for $i,j$ is available.
+\begin{itemize}
+\item In IKJ order the first pass suffices by time $n(ni+r)$ when
+$r\le i$. For a join at $k$, the left child is available within
+row $i$ before pivot $k$. The right child was processed in row
+$k<i$. On the second pass the right child is already available
+from pass one, and the restriction on $i$ disappears.
+\item In IJK order the first pass suffices by the end of block
+$(i,j)$ when $r\le i,j$. The left child comes from an earlier
+destination, the right from an earlier row. On the second pass
+either inequality suffices, since one child is available from the
+first pass. On the third pass both children are available from
+the second pass.
+\end{itemize}
+For sharpness take directed unit paths with vertex orders
+$(0,2,1,3)$ and $(0,1,3,2,5,6,4)$, respectively. To certify the
+missing entry one pass early, label every pair with an earliest
+allowed update time. At each scheduled update, if both operands
+are allowed then the destination must be allowed one tick later.
+The kernel checks all of these local inequalities. The target pairs
+remain unavailable after 64 and 686 updates, respectively.
+\src{LoopOrder.span, LoopOrder.locate, LoopOrder.ikj, LoopOrder.ijk,
+LoopOrder.exact, LoopOrder.two\_needed, LoopOrder.three\_needed}
+
+\subsection{Arbitrarily accurate heuristics with many reopenings}
+Set $D_0=0$, $D_{i+1}=2^i+D_i+1$, and $T=D_n+1$.
+From $v_{i+1}$ one may go directly to $v_i$ at cost $2+2^i$ or
+via $u_i$ in two unit steps. The only remaining arc goes from $v_0$
+to the goal at cost $T$. From start $v_n$, use
+\[
+ h(v_i)=2i,\qquad h(u_i)=2i+1+D_{i+1},\qquad h(\text{goal})=0 .
+\]
+The exact distances to the goal are $2i+T$ and $2i+1+T$.
+The heuristic is admissible but inconsistent on the second gate arc.
+
+Write a tentative distance at $x$ as
+$2n+T-\operatorname{dist}(x)+b$. After removing the common $2n$,
+the priority is $b$ at a main vertex, $b+D_{i+1}$ at a gate and
+$b+T$ at the goal. Expanding a main vertex first triggers the
+expensive branch, with excess $b+2^i$. Throughout its execution
+the largest normalized key popped is at most $b+2^i+D_i$.
+This is strictly less than the waiting gate key. The gate then
+improves $v_i$ to excess $b$, reopening the entire lower instance.
+Induction also verifies that every new label is strictly better
+than its predecessor and that the waiting queue has no stale copy
+of the key being inserted. The terminal is kept separately until
+it wins the queue comparison.
+Thus the non-goal expansion count satisfies
+$E_0=1$ and $E_{i+1}=2E_i+2$, giving $E_n=3\cdot 2^n-2$ on
+$2n+2$ vertices and $3n+1$ arcs. For any positive rational
+$\varepsilon$, multiply all weights and heuristic values by
+$\varepsilon/(T+1)$. The error becomes strictly smaller than
+$\varepsilon$ at every vertex. All strict comparisons persist.
+\src{Reopening.optimal, Reopening.normalize, Reopening.expand,
+Reopening.exponential, Reopening.inconsistent, Reopening.scale}

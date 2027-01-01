@@ -3186,3 +3186,50 @@ Advanced algorithms:
       - Skip.toss
       - Skip.run
       - Skip.fair
+    Floyd Warshall loop orders:
+      code: LoopOrder.pass
+      proof: &id071
+      - LoopOrder.span
+      - LoopOrder.locate
+      - LoopOrder.sound
+      - LoopOrder.ikj
+      - LoopOrder.ijk
+      - LoopOrder.exact
+      - LoopOrder.release_pass
+      - LoopOrder.two_needed
+      - LoopOrder.three_needed
+      scope: For nonempty signed graphs without negative cycles, two IKJ passes and three IJK passes suffice. Directed unit paths on four and seven vertices respectively still have an unreachable pair one pass earlier. Both witnesses are checked in the kernel.
+      cost:
+        kind: exact
+        bound: n^3
+        unit: In-place cell relaxations per complete pass in the specified loop order.
+        proof: *id071
+      related:
+      - LoopOrder.state
+      - LoopOrder.update
+      - LoopOrder.twice
+      - LoopOrder.thrice
+    A star with reopening:
+      code: Reopening.graph
+      proof: &id072
+      - Reopening.optimal
+      - Reopening.admissible
+      - Reopening.normalize
+      - Reopening.expand
+      - Reopening.size
+      - Reopening.count
+      - Reopening.exponential
+      - Reopening.inconsistent
+      - Reopening.scale
+      scope: Positive arc weights on a DAG with 2n+2 vertices and 3n+1 arcs. For every positive rational tolerance, common scaling puts the admissible heuristic within tolerance at every vertex. Strict priority wins and strict improvements force reopening.
+      cost:
+        kind: exact
+        bound: 3\cdot2^n-2
+        unit: Non-goal expansions before the goal is selected with its optimal label.
+        proof: *id072
+      related:
+      - Reopening.initial
+      - Reopening.key
+      - Reopening.h
+      - Reopening.delay
+      - Reopening.work

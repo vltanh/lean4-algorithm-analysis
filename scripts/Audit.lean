@@ -49,6 +49,7 @@ import all AlgorithmAnalysis.Advanced.Karatsuba
 import all AlgorithmAnalysis.Advanced.Kasai
 import all AlgorithmAnalysis.Advanced.Knuth
 import all AlgorithmAnalysis.Advanced.Layered
+import all AlgorithmAnalysis.Advanced.LoopOrder
 import all AlgorithmAnalysis.Advanced.MaxCut
 import all AlgorithmAnalysis.Advanced.MetricTours
 import all AlgorithmAnalysis.Advanced.MinHash
@@ -63,6 +64,7 @@ import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
 import all AlgorithmAnalysis.Advanced.QuickTail
 import all AlgorithmAnalysis.Advanced.Regex
+import all AlgorithmAnalysis.Advanced.Reopening
 import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.ScaledPacking
