@@ -364,7 +364,7 @@ def roadmap(targets, readings):
         "[Catalog](algorithms.md) · [Complexity results](complexity.md) · "
         "[Textbooks](#textbooks) · [Questions](#questions) · [Course key](#course-key)", "",
         "## Textbooks", "",
-        "Each chapter links to the book, its companion site or course material. "
+        "Each chapter links to the book, its contents, a companion site or course material. "
         "Each algorithm links to a Lean definition. The [catalog](algorithms.md) states "
         "the exact variant and hypotheses. For example, the sliding minimum uses a "
         "[queue of aggregates](algorithms.md#sliding-windows) and the handbook uses "

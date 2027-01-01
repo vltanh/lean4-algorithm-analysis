@@ -60,18 +60,81 @@ Sedgewick and Wayne, Algorithms (4th ed.):
     url: https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html
     entries: [Longest common substring]
 Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
+  Matrix products (section 4.2):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=1
+    entries: [Strassen multiplication]
   Heapsort (chapter 6):
-    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=2
     entries: [Array heapsort, Floyd heap construction in an array, Binary heap insertion, Binary heap extract-min, Bottom-up heap construction]
-  Sorting and selection (chapters 7 to 9):
-    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
-    entries: [Randomized quicksort, LSD radix sort, Median of medians, Counting sort, Bucket sort]
+  Random pivots (chapter 7):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=2
+    entries: [Randomized quicksort]
+  Distribution sorts (chapter 8):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=2
+    entries: [Counting sort, LSD radix sort, Bucket sort]
+  Selection (chapter 9):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=2
+    entries: [Pairwise minimum and maximum, Randomized Quickselect, Median of medians]
+  Dictionary operations (chapters 11 to 13):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
+    entries: [Separate chaining, Linear probing and graveyard hashing, Lookup, Insertion, Deletion, Red–black tree updates]
   Dynamic programming (chapter 14):
-    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
     entries: [Rod cutting, Matrix-chain multiplication order, Longest common subsequence (LCS), Optimal binary search tree]
-  Greedy algorithms (chapter 15):
-    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
-    entries: [Earliest finish first, Huffman with two queues]
+  Greedy choices (chapter 15):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
+    entries: [Earliest finish first, Huffman with two queues, LRU and optimal paging]
+  Amortization (chapter 16):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=3
+    entries: [Binary counter, Dynamic array doubling]
+  Search trees on disk (chapter 18):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=4
+    entries: [B-tree lookup]
+  Disjoint sets (chapter 19):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=4
+    entries: [Find, Union by size, Path compression, Union by size with full path compression]
+  Search and ordering in graphs (chapter 20):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=4
+    entries: [Breadth-first search (BFS), Depth-first search (DFS), DFS topological sort, Kosaraju SCC]
+  Spanning forests (chapter 21):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=4
+    entries: [Prim, Kruskal with union by size]
+  Shortest paths from a source (chapter 22):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=4
+    entries: [Bellman–Ford, DAG shortest paths, Dijkstra with a hollow heap]
+  Distance matrices (chapter 23):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [Floyd–Warshall closure, Johnson all-pairs paths]
+  Flows and matching (chapter 24):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [Ford–Fulkerson path choice, Edmonds–Karp, Bipartite matching and minimum cover]
+  Matching and assignment (chapter 25):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [Hopcroft–Karp phases, Gale–Shapley stable matching, Hungarian algorithm on dense costs]
+  Caching (section 27.3):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [LRU and optimal paging]
+  Linear optimization (chapter 29):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [Primal and dual linear programming certificates]
+  Fourier transforms (chapter 30):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=5
+    entries: [Radix-2 FFT]
+  Arithmetic (sections 31.2 and 31.6):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=6
+    entries: [Euclidean algorithm, Exponentiation by squaring]
+  Strings and suffixes (chapter 32):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=6
+    entries: [Naive substring search, Rabin–Karp with verification, Knuth–Morris–Pratt (KMP), DC3 suffix array]
+  Clustering and online prediction (chapter 33):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=6
+    entries: [Farthest-first centers, Exponential weights]
+  Graph reductions (chapter 34):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=6
+    entries: [3-SAT to independent set, 3-SAT to graph coloring]
+  Approximating covers and tours (chapter 35):
+    url: https://mitp-content-server.mit.edu/books/content/sectbyfn/books_pres_0/11599/4e_toc.pdf#page=6
+    entries: [Endpoint vertex cover, Double-tree tour, Weighted greedy set cover, Weighted vertex cover rounding]
 Kleinberg and Tardos, Algorithm Design:
   Greedy algorithms (chapter 4):
     url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/04GreedyAlgorithms-2x2.pdf
