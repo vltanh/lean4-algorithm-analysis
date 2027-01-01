@@ -18,6 +18,7 @@ public import AlgorithmAnalysis.Advanced.CYK
 public import AlgorithmAnalysis.Advanced.Cascade
 public import AlgorithmAnalysis.Advanced.Centers
 public import AlgorithmAnalysis.Advanced.ChainQueries
+public import AlgorithmAnalysis.Advanced.Choices
 public import AlgorithmAnalysis.Advanced.Clauses
 public import AlgorithmAnalysis.Advanced.Closest
 public import AlgorithmAnalysis.Advanced.Coloring

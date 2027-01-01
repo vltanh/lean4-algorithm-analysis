@@ -4215,3 +4215,30 @@ Advanced algorithms:
       - Primality.products
       - Primality.probability
       - Primality.bits
+  Balanced allocations:
+    Maximum load with one or two probes:
+      code: Choices.high
+      proof: &id110
+      - Choices.conserved
+      - Choices.step
+      - Choices.moments
+      - Choices.tail
+      - Choices.lower_hit
+      - Choices.lower_max
+      - Choices.single
+      - Choices.double
+      - Choices.upper
+      - Choices.two_max
+      - Choices.one_max
+      - Choices.mean_and_cost
+      scope: After n placements, the mean is one. The lighter bin is represented by its load rank. Fixed threshold intervals use the pairwise moments of uniform draws. One-choice upper tails use independent placements. Explicit finite upper and lower failure bounds give order log n over log log n versus log log n with high probability, with threshold choices given in the paper.
+      cost:
+        kind: exact
+        bound: cn
+        unit: Bin probes for c choices per placement. The maximum-load bounds concern the same n placements.
+        proof: *id110
+      related:
+      - Choices.frac
+      - Choices.barrier
+      - Choices.ceiling
+      - Choices.probes

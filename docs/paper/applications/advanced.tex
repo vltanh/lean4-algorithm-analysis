@@ -1581,3 +1581,48 @@ double-and-add budget allows $2b$ reduced additions per product,
 each with three passes over $b+1$ positions. Including equality
 tests gives at most $13(b+1)^3$ bit positions per round. Drawing
 the bases and extracting the odd part are separate operations.
+
+\subsection{One more probe changes the maximum load}
+Let $H_i$ count bins with load at least $i$. A uniform draw $u$
+measured from the heavy end realizes the lighter of $c$ choices
+by assigning it load at least $i$ exactly when $u<(H_i/n)^c$.
+Indeed all $c$ choices must hit those bins. The load determines
+the update of the entire histogram even when the bin identities
+are tied. The finite model permits a common rational grid containing
+the histogram cutoffs and every threshold used below. The proofs
+only require the appropriate moments on these fixed intervals.
+The mean is exactly one after $n$ placements and the probe count
+is $cn$.
+
+For a lower bound use $k$ blocks of $m=\lfloor n/k\rfloor$
+placements, with $1\le k\le n/2$. Take $q=1/(8k)$, so
+$4qn\le m$. Set $a_0=1$, $a_{i+1}=qa_i^c$. If the fraction above
+level $i$ is at least $a_i$ at the start of its block, each rank
+in $[a_{i+1}^c,a_i^c)$ raises a bin from $i$ to $i+1$ until
+the new threshold is met. A variance bound for the number of such
+ranks gives
+\[
+ \Pr[H_k=0]\le 2k/(na_k),\qquad
+ a_k=q^k\ (c=1),\qquad a_k=q^{2^k-1}\ (c=2).
+\]
+Taking $k=\lfloor\log n/(3\log\log n)\rfloor$ for one choice or
+$k=\lfloor(\log_2\log n)/2\rfloor$ for two makes each bound
+vanish. For one choice the upper tail is at most $n/k!$ by counting
+$k$ arrivals to one bin. The elementary inequality
+$k!\ge(k/2)^{\lfloor k/2\rfloor}$ suffices with
+$k=\lceil 4\log n/\log\log n\rceil$.
+
+For two choices define $b_i=2^{-1-2^i}$. Conservation gives
+$H_4\le n/4$. While $H_{4+i}\le nb_i$, progress at the next
+level requires a rank below $b_i^2$. The threshold doubles that
+expected count. If $nb_i^2\ge M>0$ for every $i<k$, the variance
+bound and two final first-moment estimates give, for $z>0$,
+\[
+ \Pr[H_{6+k}>0]\le k/M+b_k^2/z+nz^2 .
+\]
+Choose the first $k$ with $b_k\le n^{-1/3}$, then $M$ of order
+$n^{1/3}$ and $z$ of order $n^{-7/12}$, rounding both down to
+positive dyadic values. The bound tends to zero and
+$k=\log_2\log n+O(1)$. These substitutions explain the orders
+from the finite inequalities \texttt{Choices.lower\_max},
+\texttt{one\_max} and \texttt{two\_max}.

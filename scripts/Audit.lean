@@ -21,6 +21,7 @@ import all AlgorithmAnalysis.Advanced.CYK
 import all AlgorithmAnalysis.Advanced.Cascade
 import all AlgorithmAnalysis.Advanced.Centers
 import all AlgorithmAnalysis.Advanced.ChainQueries
+import all AlgorithmAnalysis.Advanced.Choices
 import all AlgorithmAnalysis.Advanced.Clauses
 import all AlgorithmAnalysis.Advanced.Closest
 import all AlgorithmAnalysis.Advanced.Coloring
