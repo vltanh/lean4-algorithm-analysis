@@ -46,10 +46,12 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Run length coding](#run-length-coding)
   * [Prefix coding](#prefix-coding)
   * [Segmentation and line breaks](#segmentation-and-line-breaks)
+  * [Parsing with stacks](#parsing-with-stacks)
   * [Automata and formal languages](#automata-and-formal-languages)
 * **[Data structures](#data-structures)**
   * [Queues and counters](#queues-and-counters)
   * [String dictionaries](#string-dictionaries)
+  * [Binary tree traversal](#binary-tree-traversal)
   * [Binary search trees](#binary-search-trees)
   * [Balanced search trees](#balanced-search-trees)
   * [Range sums and additions](#range-sums-and-additions)
@@ -561,6 +563,15 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Word segmentation](../AlgorithmAnalysis/Advanced/Breaks.lean#L73)<br>[`Breaks.table`](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | Exact | $n(n+1)/2$ | Dictionary calls on a string of length n. | [`Breaks.cuts`](../AlgorithmAnalysis/Advanced/Breaks.lean#L82)<br>[`Breaks.segment`](../AlgorithmAnalysis/Advanced/Breaks.lean#L76) |
 | [Line breaking](../AlgorithmAnalysis/Advanced/Breaks.lean#L56) | Exact | $n(n+1)/2$ | Interval trials for n words. | [`Breaks.cell_spec`](../AlgorithmAnalysis/Advanced/Breaks.lean#L30)<br>[`Breaks.exact`](../AlgorithmAnalysis/Advanced/Breaks.lean#L58) |
 
+### Parsing with stacks
+
+[Specifications and assumptions](algorithms.md#parsing-with-stacks)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Balanced delimiters](../AlgorithmAnalysis/Sequences/Delimiters.lean#L55)<br>[`Delimiters.scan`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L47) | Upper bound | $n$ | Tokens inspected. Successful scans read the full word. | [`Delimiters.check_spec`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L105) |
+| [Postfix evaluation](../AlgorithmAnalysis/Sequences/Postfix.lean#L48)<br>[`Postfix.run`](../AlgorithmAnalysis/Sequences/Postfix.lean#L40)<br>[`Postfix.code`](../AlgorithmAnalysis/Sequences/Postfix.lean#L30) | Upper bound | $n$ | Tokens inspected. A valid program requires exactly $n$ token reads. Evaluation of each operator is separate. | [`Postfix.eval_spec`](../AlgorithmAnalysis/Sequences/Postfix.lean#L96) |
+
 ### Automata and formal languages
 
 [Specifications and assumptions](algorithms.md#automata-and-formal-languages) · [Questions and readings](roadmap.md#automata-and-formal-languages)
@@ -595,6 +606,17 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Trie insertion](../AlgorithmAnalysis/DataStructures/Trie.lean#L79) | Exact | $m+1$ | Path positions for a key of length $m$. Excludes child-array allocation and copying. | [`Trie.insert_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L102) |
 | [Trie erasure](../AlgorithmAnalysis/DataStructures/Trie.lean#L80) | Exact | $m+1$ | Path positions for a key of length $m$. Excludes child-array allocation and copying. | [`Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107) |
 | [Longest stored prefix](../AlgorithmAnalysis/DataStructures/Trie.lean#L119) | Upper bound | $m+1$ | Visited positions for an input word of length $m$. | [`Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144) |
+
+### Binary tree traversal
+
+[Specifications and assumptions](algorithms.md#binary-tree-traversal)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Preorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L60)<br>[`Traversal.walk`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L39) | Exact | $n$ | Occupied node visits. | [`Traversal.visit_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L64) |
+| [Inorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L61)<br>[`SearchTree.values`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L27) | Exact | $n$ | Occupied node visits. | [`Traversal.inorder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L70) |
+| [Postorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L62)<br>[`Traversal.walk`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L39) | Exact | $n$ | Occupied node visits. | [`Traversal.visit_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L64) |
+| [Level-order traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L160)<br>[`Traversal.row`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L77) | Exact | $n$ | Occupied node visits. Empty subtrees incur no charge. | [`Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162) |
 
 ### Binary search trees
 

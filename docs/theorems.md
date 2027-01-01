@@ -2411,6 +2411,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SegmentTree.query_worst`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L272)
 * [`AlgorithmAnalysis.SegmentTree.query_after_set`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L281)
 
+## [`AlgorithmAnalysis.DataStructures.Traversal`](../AlgorithmAnalysis/DataStructures/Traversal.lean)
+
+* [`AlgorithmAnalysis.Traversal.listing_perm`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L30)
+* [`AlgorithmAnalysis.Traversal.walk_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L48)
+* [`AlgorithmAnalysis.Traversal.visit_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L64)
+* [`AlgorithmAnalysis.Traversal.inorder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L70)
+* [`AlgorithmAnalysis.Traversal.split_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L88)
+* [`AlgorithmAnalysis.Traversal.layers_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L129)
+* [`AlgorithmAnalysis.Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162)
+
 ## [`AlgorithmAnalysis.DataStructures.Trie`](../AlgorithmAnalysis/DataStructures/Trie.lean)
 
 * [`AlgorithmAnalysis.Trie.branches_link`](../AlgorithmAnalysis/DataStructures/Trie.lean#L39)
@@ -4422,6 +4432,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Huffman.TwoQueue.encode_spec`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L421)
 * [`AlgorithmAnalysis.Huffman.TwoQueue.agrees`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L428)
 
+## [`AlgorithmAnalysis.Sequences.Delimiters`](../AlgorithmAnalysis/Sequences/Delimiters.lean)
+
+* [`AlgorithmAnalysis.Delimiters.Completion.prepend`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L35)
+* [`AlgorithmAnalysis.Delimiters.scan_cost`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L57)
+* [`AlgorithmAnalysis.Delimiters.scan_completion`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L77)
+* [`AlgorithmAnalysis.Delimiters.Balanced.append_scan`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L98)
+* [`AlgorithmAnalysis.Delimiters.check_spec`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L105)
+
 ## [`AlgorithmAnalysis.Sequences.Distribution`](../AlgorithmAnalysis/Sequences/Distribution.lean)
 
 * [`AlgorithmAnalysis.Distribution.histogram_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L25)
@@ -4558,6 +4576,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Pattern.kmp_single`](../AlgorithmAnalysis/Sequences/Pattern.lean#L545)
 * [`AlgorithmAnalysis.Pattern.kmp_worst_le`](../AlgorithmAnalysis/Sequences/Pattern.lean#L566)
 * [`AlgorithmAnalysis.Pattern.kmp_worst_attained`](../AlgorithmAnalysis/Sequences/Pattern.lean#L574)
+
+## [`AlgorithmAnalysis.Sequences.Postfix`](../AlgorithmAnalysis/Sequences/Postfix.lean)
+
+* [`AlgorithmAnalysis.Postfix.run_code`](../AlgorithmAnalysis/Sequences/Postfix.lean#L50)
+* [`AlgorithmAnalysis.Postfix.run_sound`](../AlgorithmAnalysis/Sequences/Postfix.lean#L56)
+* [`AlgorithmAnalysis.Postfix.run_cost`](../AlgorithmAnalysis/Sequences/Postfix.lean#L78)
+* [`AlgorithmAnalysis.Postfix.eval_spec`](../AlgorithmAnalysis/Sequences/Postfix.lean#L96)
+* [`AlgorithmAnalysis.Postfix.eval_code`](../AlgorithmAnalysis/Sequences/Postfix.lean#L104)
 
 ## [`AlgorithmAnalysis.Sequences.Radix`](../AlgorithmAnalysis/Sequences/Radix.lean)
 

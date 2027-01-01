@@ -13,7 +13,7 @@ Sedgewick and Wayne, Algorithms (4th ed.):
     entries: [Two-pointer pair sum, 3SUM by fixing the first key]
   Stacks and queues (section 1.3):
     url: https://algs4.cs.princeton.edu/13stacks/
-    entries: [FIFO queue from two stacks]
+    entries: [FIFO queue from two stacks, Balanced delimiters, Postfix evaluation]
   Elementary sorting (section 2.1):
     url: https://algs4.cs.princeton.edu/21elementary/
     entries: [Selection sort, Insertion sort, Shellsort]
@@ -52,7 +52,7 @@ Laaksonen, Competitive Programmer’s Handbook:
 Morin, Open Data Structures:
   Binary trees (chapter 6):
     url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
-    entries: [Lookup, Insertion, Deletion, Median rebuilding]
+    entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal]
 Erickson, Algorithms:
   Dynamic programming (chapter 3):
     url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
