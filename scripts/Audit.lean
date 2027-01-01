@@ -72,6 +72,7 @@ import all AlgorithmAnalysis.Advanced.Paging
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.PivotCube
+import all AlgorithmAnalysis.Advanced.Polygon
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.Projection
 import all AlgorithmAnalysis.Advanced.QueuePaths
@@ -88,8 +89,10 @@ import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.SetCover
 import all AlgorithmAnalysis.Advanced.Shifts
 import all AlgorithmAnalysis.Advanced.Skip
+import all AlgorithmAnalysis.Advanced.Smawk
 import all AlgorithmAnalysis.Advanced.SparseFlow
 import all AlgorithmAnalysis.Advanced.Strassen
+import all AlgorithmAnalysis.Advanced.Strip
 import all AlgorithmAnalysis.Advanced.SuffixIndex
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape

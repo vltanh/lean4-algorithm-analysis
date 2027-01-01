@@ -3572,3 +3572,73 @@ Advanced algorithms:
       - Ordered.send
       - Ordered.pop
       - Ordered.write
+  Monotone matrix search:
+    SMAWK row minima:
+      code: Smawk.solve
+      proof: &id086
+      - Smawk.insert
+      - Smawk.reduce
+      - Smawk.eliminated
+      - Smawk.adjacent
+      - Smawk.sweep
+      - Smawk.interpolate
+      - Smawk.linear
+      - Smawk.leftmost
+      scope: An r-row totally monotone matrix over c positive ordered columns. Ties go left. A stack comparison reads both entries. Interpolation tabulates each window entry once. Row answers are shared at the next level.
+      cost:
+        kind: upper
+        bound: 4c+7r
+        unit: Oracle reads. Each implicit entry incurs its own evaluation cost. This excludes set and list bookkeeping.
+        proof: *id086
+      related:
+      - Smawk.thin
+      - Smawk.push
+      - Smawk.join
+      - Smawk.window
+      - Smawk.reads
+    Maximum perimeter in convex order:
+      code: Polygon.perimeter
+      proof: &id087
+      - Polygon.quadrangle
+      - Polygon.monotone
+      - Polygon.span
+      - Polygon.step
+      - Polygon.optimal
+      - Polygon.maximum
+      - Polygon.budget
+      - Polygon.all_starts
+      scope: The vertices are given in cyclic order, with intersecting diagonals for every quadrilateral. Triangle inequalities give the needed four-point inequality. With k+2 selected vertices, k counts interior vertices in the increasing chain before closing. Invalid predecessors have infinite cost.
+      cost:
+        kind: upper
+        bound: (11k+1)n^2
+        unit: Transition evaluations across all starting vertices and closing trials with shared stages. A fixed starting vertex uses at most 11nk transition reads before closure.
+        proof: *id087
+      related:
+      - Polygon.entry
+      - Polygon.stage
+      - Polygon.tests
+  Packed difference tables:
+    Four Russians for LCS:
+      code: Strip.lcs
+      proof: &id088
+      - Strip.tile_spec
+      - Strip.pass_spec
+      - Strip.blocks_spec
+      - Strip.inverse
+      - Strip.bounded
+      - Strip.table_ok
+      - Strip.build
+      - Strip.exact
+      - Strip.fast
+      scope: For an alphabet of size σ let B=2σ+1 and t=floor(log base B of n)−1 positive. Encode strips of up to t letters with vertical score differences and one incoming horizontal pair. For both lengths at most n, a shared table has at most n slots.
+      cost:
+        kind: upper
+        bound: 3n^2/t
+        unit: Table construction cell updates plus lookups. Exactly ceil(m/t) times the second length lookups for first length m. Uses indexed packed words for states and a fixed alphabet. Packing the initial strings and reading the final differences take linear work.
+        proof: *id088
+      related:
+      - Strip.tile
+      - Strip.make
+      - Strip.consult
+      - Strip.pack
+      - Strip.blocks

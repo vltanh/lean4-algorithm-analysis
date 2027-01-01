@@ -290,3 +290,66 @@ convention applies to optimization over a fixed compact convex
 domain with at most $d$ equalities for linear programs.
 \src{\code{Incremental.extreme}, \code{Incremental.expected},
 \code{Incremental.lp}, \code{Disk.base\_min} and \code{Disk.enclosing}.}
+
+\subsection{Eliminating columns before halving the rows}
+Consider a totally monotone matrix with $r$ rows and $c>0$
+columns. A strict win by a later column persists on later rows.
+Break ties to the left. When a new column is tested against the
+stack top at zero-based depth $j$, a strict win discards the top.
+Indeed, the top already lost to some earlier column on every row
+above $j$. On rows at or below $j$ the newcomer wins. If the new
+column loses against a full stack, that comparison excludes it
+on every row. Thus reduction preserves every leftmost minimum.
+
+If $s\le r$ columns survive, the comparison count plus $s$ is at
+most $2c$. Charge two reads per comparison. Recurse on the odd
+rows. Each even row needs only the closed interval between the
+neighboring answers, using the matrix boundary at an end.
+Monotonicity ensures that a minimum lies there. Successive windows
+share at most one endpoint in the telescoping count, so they use
+at most $s+\lceil r/2\rceil$ reads. With one read per tabulated
+window entry the recurrence is
+\[
+ Q(r,c)\le 4c-2s+Q(\lfloor r/2\rfloor,s)+s+\lceil r/2\rceil
+ \le 4c+7r.
+\]
+These are entry evaluations. The proof does not charge construction
+of the finite sets that specify windows.
+\src{\code{Smawk.eliminated}, \code{Smawk.sweep},
+\code{Smawk.linear} and \code{Smawk.leftmost}.}
+
+For a polygon in convex cyclic order, the diagonals for
+$x<y<i<j$ meet at a point. Splitting both there and applying the
+triangle inequality twice gives
+$D(x,j)+D(y,i)\le D(x,i)+D(y,j)$.
+After fixing a start, the next chain score at $i$ maximizes
+$f(x)+D(x,i)$ over admissible predecessors $b\le x<i$.
+Negate this quantity and assign $+\infty$ elsewhere. A later
+column winning strictly must already be valid. The earlier column
+then either remains invalid below $b$ or stays valid, and the
+displayed inequality propagates the win. For a polygon with $k+2$
+vertices this gives at most $11nk$ transition reads per start,
+and at most $(11k+1)n^2$ over all starts including closure trials.
+\src{\code{Polygon.quadrangle}, \code{Polygon.monotone},
+\code{Polygon.maximum} and \code{Polygon.all\_starts}.}
+
+\subsection{Packing LCS boundaries}
+The Four Russians construction uses strips of $t$ rows and one
+column. Relative to the northwest score, the west and north scores
+are bits $u,v$. The southeast score relative to the same origin is
+the disjunction of $u$, $v$ and the letter match. Subtracting the
+two incoming bits separately gives the outgoing bits. This proves
+the strip transition for every reachable boundary, even when the
+last strip is short.
+
+For fixed alphabet size $\sigma$, encode each letter and bit as a
+nonzero base-$B$ digit, $B=2\sigma+1$. A strip and an incoming
+pair fit in $t+1$ digits. For input lengths $m,l\le n$, choose
+$t=\lfloor\log_B n\rfloor-1>0$. There are at most $n$ table slots,
+each computed with at most $t$ cell updates. A scan uses exactly
+$l\lceil m/t\rceil$ lookups. Since $t^2\le2^{t+1}\le n$, the sum
+of the two counts is at most $3n^2/t$. Addresses and outgoing
+states fit in logarithmic-size words. Linear input packing,
+output summation and the per-slot digit conversions are separate.
+\src{\code{Strip.tile\_spec}, \code{Strip.table\_ok},
+\code{Strip.exact} and \code{Strip.fast}.}

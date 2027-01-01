@@ -890,6 +890,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.PivotCube.run`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L172)
 * [`AlgorithmAnalysis.PivotCube.exponential`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L201)
 
+## [`AlgorithmAnalysis.Advanced.Polygon`](../AlgorithmAnalysis/Advanced/Polygon.lean)
+
+* [`AlgorithmAnalysis.Polygon.quadrangle`](../AlgorithmAnalysis/Advanced/Polygon.lean#L20)
+* [`AlgorithmAnalysis.Polygon.monotone`](../AlgorithmAnalysis/Advanced/Polygon.lean#L34)
+* [`AlgorithmAnalysis.Polygon.span`](../AlgorithmAnalysis/Advanced/Polygon.lean#L55)
+* [`AlgorithmAnalysis.Polygon.step`](../AlgorithmAnalysis/Advanced/Polygon.lean#L65)
+* [`AlgorithmAnalysis.Polygon.optimal`](../AlgorithmAnalysis/Advanced/Polygon.lean#L80)
+* [`AlgorithmAnalysis.Polygon.budget`](../AlgorithmAnalysis/Advanced/Polygon.lean#L95)
+* [`AlgorithmAnalysis.Polygon.maximum`](../AlgorithmAnalysis/Advanced/Polygon.lean#L118)
+* [`AlgorithmAnalysis.Polygon.all_starts`](../AlgorithmAnalysis/Advanced/Polygon.lean#L139)
+
 ## [`AlgorithmAnalysis.Advanced.Product`](../AlgorithmAnalysis/Advanced/Product.lean)
 
 * [`AlgorithmAnalysis.ProductWalk.lift`](../AlgorithmAnalysis/Advanced/Product.lean#L26)
@@ -1106,6 +1117,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Skip.capped`](../AlgorithmAnalysis/Advanced/Skip.lean#L125)
 * [`AlgorithmAnalysis.Skip.realize`](../AlgorithmAnalysis/Advanced/Skip.lean#L151)
 
+## [`AlgorithmAnalysis.Advanced.Smawk`](../AlgorithmAnalysis/Advanced/Smawk.lean)
+
+* [`AlgorithmAnalysis.Smawk.right`](../AlgorithmAnalysis/Advanced/Smawk.lean#L24)
+* [`AlgorithmAnalysis.Smawk.mono`](../AlgorithmAnalysis/Advanced/Smawk.lean#L27)
+* [`AlgorithmAnalysis.Smawk.blocked`](../AlgorithmAnalysis/Advanced/Smawk.lean#L51)
+* [`AlgorithmAnalysis.Smawk.insert`](../AlgorithmAnalysis/Advanced/Smawk.lean#L54)
+* [`AlgorithmAnalysis.Smawk.reduce`](../AlgorithmAnalysis/Advanced/Smawk.lean#L106)
+* [`AlgorithmAnalysis.Smawk.chosen`](../AlgorithmAnalysis/Advanced/Smawk.lean#L126)
+* [`AlgorithmAnalysis.Smawk.eliminated`](../AlgorithmAnalysis/Advanced/Smawk.lean#L143)
+* [`AlgorithmAnalysis.Smawk.adjacent`](../AlgorithmAnalysis/Advanced/Smawk.lean#L169)
+* [`AlgorithmAnalysis.Smawk.sweep`](../AlgorithmAnalysis/Advanced/Smawk.lean#L184)
+* [`AlgorithmAnalysis.Smawk.interpolate`](../AlgorithmAnalysis/Advanced/Smawk.lean#L203)
+* [`AlgorithmAnalysis.Smawk.linear`](../AlgorithmAnalysis/Advanced/Smawk.lean#L232)
+* [`AlgorithmAnalysis.Smawk.leftmost`](../AlgorithmAnalysis/Advanced/Smawk.lean#L250)
+
 ## [`AlgorithmAnalysis.Advanced.SparseFlow`](../AlgorithmAnalysis/Advanced/SparseFlow.lean)
 
 * [`AlgorithmAnalysis.SparseFlow.supported`](../AlgorithmAnalysis/Advanced/SparseFlow.lean#L25)
@@ -1122,6 +1148,25 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 * [`AlgorithmAnalysis.Strassen.lift_exact`](../AlgorithmAnalysis/Advanced/Strassen.lean#L34)
 * [`AlgorithmAnalysis.Strassen.exact_count`](../AlgorithmAnalysis/Advanced/Strassen.lean#L58)
+
+## [`AlgorithmAnalysis.Advanced.Strip`](../AlgorithmAnalysis/Advanced/Strip.lean)
+
+* [`AlgorithmAnalysis.Strip.front`](../AlgorithmAnalysis/Advanced/Strip.lean#L26)
+* [`AlgorithmAnalysis.Strip.back`](../AlgorithmAnalysis/Advanced/Strip.lean#L31)
+* [`AlgorithmAnalysis.Strip.zero`](../AlgorithmAnalysis/Advanced/Strip.lean#L38)
+* [`AlgorithmAnalysis.Strip.flip`](../AlgorithmAnalysis/Advanced/Strip.lean#L41)
+* [`AlgorithmAnalysis.Strip.start`](../AlgorithmAnalysis/Advanced/Strip.lean#L44)
+* [`AlgorithmAnalysis.Strip.tile_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L58)
+* [`AlgorithmAnalysis.Strip.pass_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L95)
+* [`AlgorithmAnalysis.Strip.blocks_spec`](../AlgorithmAnalysis/Advanced/Strip.lean#L130)
+* [`AlgorithmAnalysis.Strip.exact`](../AlgorithmAnalysis/Advanced/Strip.lean#L157)
+* [`AlgorithmAnalysis.Strip.bounded`](../AlgorithmAnalysis/Advanced/Strip.lean#L188)
+* [`AlgorithmAnalysis.Strip.inverse`](../AlgorithmAnalysis/Advanced/Strip.lean#L199)
+* [`AlgorithmAnalysis.Strip.size`](../AlgorithmAnalysis/Advanced/Strip.lean#L214)
+* [`AlgorithmAnalysis.Strip.table_ok`](../AlgorithmAnalysis/Advanced/Strip.lean#L243)
+* [`AlgorithmAnalysis.Strip.build`](../AlgorithmAnalysis/Advanced/Strip.lean#L260)
+* [`AlgorithmAnalysis.Strip.square`](../AlgorithmAnalysis/Advanced/Strip.lean#L269)
+* [`AlgorithmAnalysis.Strip.fast`](../AlgorithmAnalysis/Advanced/Strip.lean#L282)
 
 ## [`AlgorithmAnalysis.Advanced.SuffixIndex`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean)
 
