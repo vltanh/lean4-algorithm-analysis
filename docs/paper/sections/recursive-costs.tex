@@ -188,3 +188,41 @@ bound. The empty table uses zero trials.
 \src{\code{Knuth.quadrangle}, \code{Knuth.optimal},
 \code{Knuth.telescope} and \code{Knuth.quadratic} in
 \code{AlgorithmAnalysis.Advanced.Knuth}.}
+
+\subsection{Splitting a longest common subsequence}
+For input lengths $m,n$, a cell of the ordinary suffix table can hold
+a single length. Hirschberg's algorithm reconstructs a witness by
+splitting the first input $X=UV$ at $\lfloor m/2\rfloor$. Compute the
+suffix scores for $V$ and $Y$, and another row for the reversals of
+$U$ and $Y$. Entry $n-j$ of the latter is the optimum for $U$ and
+the length-$j$ prefix of $Y$. Select a maximizing sum of the two
+scores, including the possible splits $j=0,n$.
+
+\begin{proposition}
+The reconstruction returns a longest common subsequence and uses at
+most $4mn$ interior cell evaluations and split comparisons combined.
+With a rolling row implementation and sequential recursion, at most
+$3(n+1)$ score slots and, for $m>0$, $1+\lceil\log_2 m\rceil$
+reconstruction frames are simultaneously live.
+\end{proposition}
+\begin{proof}
+An embedding of any common subsequence into $UV$ splits it into
+two parts. Its embedding into $Y$ admits a cut between those parts.
+Their combined length is at most the sum at that cut. Conversely,
+the witnesses for the two scores at the chosen cut concatenate to a
+common subsequence. This proves optimality even for tied scores.
+
+For $m\ge2$ the two rows cost $mn$ cells and the scan needs $n$
+comparisons. If $a+b=n$ are the new widths, then
+\[
+ mn+n+4\lfloor m/2\rfloor a+4\lceil m/2\rceil b\le4mn,
+\]
+since $4\lceil m/2\rceil+m+1\le4m$. For $m\le1$ or $n=0$ the
+ordinary table suffices. Each split retains one row while computing
+the other with two buffers, discards all scores, then visits each
+child in turn. The frame bound follows by induction on $d$ with
+$m\le2^d$. The space count describes indexed input views and excludes
+output storage and implementation-specific call stacks within a row.
+\end{proof}
+\src{\code{Grid.table\_spec}, \code{Hirschberg.crossing},
+\code{Hirschberg.area} and \code{Hirschberg.reconstruct}.}

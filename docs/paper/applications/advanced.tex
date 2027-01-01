@@ -907,3 +907,80 @@ initial rows. These counts concern an adjacency implementation.
 They do not price a dense search through all vertices per push.
 \src{Discharge.sealed\_cut, Discharge.cursor, Discharge.bounds,
 Discharge.finish}
+
+\subsection{Blocking a level graph}
+Start a depth-first search from the sink along incoming arcs of
+the level graph. An unsuccessful descent discards the arc permanently.
+A successful descent updates residual capacities on return. The
+invariant is that the remaining rows contain every forward residual
+arc with a tail reachable from the source in the level graph.
+Success can create residual arcs only in the reverse direction.
+A recursive call on a predecessor cannot consume its caller's arc
+since all the rows it changes have strictly smaller levels.
+
+Let $q,q'$ count the remaining slots before and after one attempt
+at a vertex of level $d$. The charge for the stopping test,
+descents and returns is at most
+\[
+  1+3(q-q')+2d\,{\bf 1}\{\text{success}\}.
+\]
+Each success saturates a fresh level arc. Thus from $E$ oriented
+slots a phase costs at most $1+(2n+4)E$ events. After a failed
+attempt at the sink, any residual path tying the old sink distance
+would consist of level arcs exclusively, contradicting the invariant.
+With distinct terminals there are at most $n-1$ successful phases.
+There is one additional breadth-first search for the final cut.
+\src{Blocking.preserve, Blocking.search, Blocking.blocking,
+Blocking.increase, Blocking.complete, Blocking.dinic}
+
+\subsection{An undirected cut-value tree}
+Recursively choose distinct terminals $s,t$ from a group and split
+the group by an $s,t$ minimum cut $A$ in the original symmetric
+network, with $s\in A$. Recurse with $s,t$ as roots of their
+respective parts and join them by a link of weight $c(A)$.
+For $x\in A$ and $y\notin A$, the cut value satisfies
+\[
+ \lambda(x,y)=\min\{\lambda(x,s),c(A),\lambda(y,t)\},
+ \qquad\lambda(x,x)=+\infty .
+\]
+Indeed, consider a cut $B$ containing $x$ but excluding $s$.
+If $t\in B$, its capacity is at least $c(A)$. Otherwise $A\cup B$
+separates $s,t$ and $A\cap B$ separates $x,y$. Submodularity gives
+$c(B)\ge c(A\cap B)$. This proves the required bound for the
+first term. Complementation gives the third. For the converse,
+a separating cut must separate a consecutive pair along $x,s,t,y$.
+
+The recursive construction therefore represents all values as path
+minima. On $n\ge1$ vertices it uses $n-1$ verified flow calls and
+$n-1$ link insertions, with at most $(n-1)(n-2)$ side probes in
+the two partition filters. The implementation sums each cut to
+obtain the link weight. The proof makes no claim about recovering
+a minimum partition by deleting a link.
+\src{CutValues.uncross, CutValues.crossing, CutValues.construction,
+CutValues.all\_pairs}
+
+\subsection{Exact variance from the last retained hash}
+Keep the $k$ smallest distinct hashes. Truncating before each
+insertion commutes with truncating afterwards, since every discarded
+hash already has $k$ smaller predecessors. Below $k$ distinct
+hashes the stored count is exact. For $N\ge k\ge3$ use $(k-1)/X$,
+where $X$ is the largest retained value. In the ideal independent
+continuous uniform model, $X\le x$ means that at least $k$ of
+$N$ independent tests with success probability $x$ succeed.
+
+Write $p_{n,j}(x)$ for the probability of exactly $j$ successes.
+Differentiating the tail recurrence gives density
+$f_{N,k}(x)=N p_{N-1,k-1}(x)$ for $0<x<1$.
+Marking one success gives $j p_{n,j}=nx p_{n-1,j-1}$.
+It follows that multiplying the density by $(k-1)/x$ gives
+$N f_{N-1,k-1}$. Integrating once gives mean $N$ and applying
+the identity twice gives second moment $N(N-1)(k-1)/(k-2)$.
+The relative variance is therefore
+\[
+ \frac{N-k+1}{N(k-2)}\le\frac1{k-2}.
+\]
+The distributional calculation starts with independent threshold
+trials. Collisions of finite hash words would require a separate
+model.
+\src{Bottom.stream, Bottom.threshold, Bottom.derivative,
+Bottom.normal, Bottom.mean, Bottom.second, Bottom.variance}

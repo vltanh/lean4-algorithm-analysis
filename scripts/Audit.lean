@@ -6,9 +6,11 @@ import all AlgorithmAnalysis.Advanced.Alias
 import all AlgorithmAnalysis.Advanced.Amortized
 import all AlgorithmAnalysis.Advanced.Augment
 import all AlgorithmAnalysis.Advanced.BinaryProduct
+import all AlgorithmAnalysis.Advanced.Blocking
 import all AlgorithmAnalysis.Advanced.Blocks
 import all AlgorithmAnalysis.Advanced.Bloom
 import all AlgorithmAnalysis.Advanced.Boruvka
+import all AlgorithmAnalysis.Advanced.Bottom
 import all AlgorithmAnalysis.Advanced.Breaks
 import all AlgorithmAnalysis.Advanced.Butterfly
 import all AlgorithmAnalysis.Advanced.CYK
@@ -21,6 +23,7 @@ import all AlgorithmAnalysis.Advanced.Contraction
 import all AlgorithmAnalysis.Advanced.Convolution
 import all AlgorithmAnalysis.Advanced.Counters
 import all AlgorithmAnalysis.Advanced.CoverSum
+import all AlgorithmAnalysis.Advanced.CutValues
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Determinization
 import all AlgorithmAnalysis.Advanced.Discharge
@@ -39,6 +42,7 @@ import all AlgorithmAnalysis.Advanced.HeapBuild
 import all AlgorithmAnalysis.Advanced.HeapPaths
 import all AlgorithmAnalysis.Advanced.Heavy
 import all AlgorithmAnalysis.Advanced.HeldKarp
+import all AlgorithmAnalysis.Advanced.Hirschberg
 import all AlgorithmAnalysis.Advanced.Identity
 import all AlgorithmAnalysis.Advanced.ImplicationIndex
 import all AlgorithmAnalysis.Advanced.Indegree

@@ -67,17 +67,13 @@ private theorem row_spec (r : Rule α β γ) (P : List α → List β → γ →
         refine ⟨by rw [cost], .cons ?_ computed⟩
         exact cell _ _ _ _ _ below (front computed _) (front rest z)
 
-theorem solve_spec (r : Rule α β γ) (P : List α → List β → γ → Prop)
+theorem table_spec (r : Rule α β γ) (P : List α → List β → γ → Prop)
     (empty : ∀ ys, P [] ys (r.right ys))
     (last : ∀ a as, P (a::as) [] (r.bottom (a::as)))
     (cell : ∀ a as b bs x y z, P as (b::bs) x → P (a::as) bs y → P as bs z →
-      P (a::as) (b::bs) (r.combine a b x y z)) (xs : List α) (ys : List β) :
-    let q := solve r xs ys
-    q.cost = xs.length*ys.length ∧ P xs ys q.value := by
-  suffices ∀ xs : List α, (table r ys xs).cost = xs.length * ys.length ∧
-      List.Forall₂ (P xs) ys.tails (table r ys xs).value by
-    obtain ⟨count,cells⟩ := this xs
-    exact ⟨count,front cells _⟩
+      P (a::as) (b::bs) (r.combine a b x y z)) (ys : List β) :
+    ∀ xs : List α, (table r ys xs).cost = xs.length * ys.length ∧
+      List.Forall₂ (P xs) ys.tails (table r ys xs).value := by
   intro zs
   induction zs with
   | nil =>
@@ -91,6 +87,16 @@ theorem solve_spec (r : Rule α β γ) (P : List α → List β → γ → Prop)
     obtain ⟨price,post⟩ := row_spec r P a as (last a as) (cell a as) ys _ cells
     simp only [table, Measured.bind, List.length_cons]
     exact ⟨by rw [cost,price,Nat.succ_mul],post⟩
+
+theorem solve_spec (r : Rule α β γ) (P : List α → List β → γ → Prop)
+    (empty : ∀ ys, P [] ys (r.right ys))
+    (last : ∀ a as, P (a::as) [] (r.bottom (a::as)))
+    (cell : ∀ a as b bs x y z, P as (b::bs) x → P (a::as) bs y → P as bs z →
+      P (a::as) (b::bs) (r.combine a b x y z)) (xs : List α) (ys : List β) :
+    let q := solve r xs ys
+    q.cost = xs.length*ys.length ∧ P xs ys q.value := by
+  obtain ⟨count,cells⟩ := table_spec r P empty last cell ys xs
+  exact ⟨count,front cells _⟩
 
 def longer (x y : List α) := if x.length ≥ y.length then x else y
 

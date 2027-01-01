@@ -3283,3 +3283,91 @@ Advanced algorithms:
       - Discharge.bank
       - Discharge.potential
       - Discharge.budget
+    All pairs cut values:
+      code: CutValues.allPairs
+      proof: &id075
+      - CutValues.submod
+      - CutValues.optimum
+      - CutValues.uncross
+      - CutValues.crossing
+      - CutValues.split_spec
+      - CutValues.construction
+      - CutValues.all_pairs
+      scope: A recursive cut-value tree on a nonempty symmetric integral network. Every path minimum equals the corresponding minimum cut value. This construction makes no claim about the vertex partition obtained by deleting the edge.
+      cost:
+        kind: exact
+        bound: n-1
+        unit: Verified Edmonds–Karp calls and tree links, with at most (n−1)(n−2) additional partition probes. Each link weight is read from a cut sum.
+        proof: *id075
+      related:
+      - CutValues.build
+      - CutValues.links
+      - CutValues.query
+    Distinct count by bottom k:
+      code: Bottom.predict
+      proof: &id076
+      - Bottom.size
+      - Bottom.update
+      - Bottom.stream
+      - Bottom.threshold
+      - Bottom.exact_small
+      - Bottom.derivative
+      - Bottom.normal
+      - Bottom.mean
+      - Bottom.second
+      - Bottom.variance
+      scope: The scan retains the k least distinct hashes. Below k it reports the exact count. For N ≥ k ≥ 3 distinct inputs under independent continuous uniform hashing, the estimator is unbiased with relative variance (N−k+1) divided by N(k−2). The density proof starts from independent threshold trials.
+      cost:
+        kind: exact
+        bound: \min(k,N)
+        unit: Hash values retained after processing a prefix with N distinct hashes.
+        proof: *id076
+      related:
+      - Bottom.scan
+      - Bottom.keep
+      - Bottom.estimate
+      - Bottom.tail
+      - Bottom.density
+    Dinic with current arcs:
+      code: Blocking.work
+      proof: &id077
+      - Blocking.preserve
+      - Blocking.search
+      - Blocking.possible
+      - Blocking.progress
+      - Blocking.block_exists
+      - Blocking.blocking
+      - Blocking.tied
+      - Blocking.increase
+      - Blocking.complete
+      - Blocking.dinic
+      scope: Arbitrary reverse adjacency order. A failed descent permanently retires its incoming arc in the level graph. Each successful DFS saturates at least one live level arc, and sink distance strictly increases after a blocking phase. E counts oriented supported pairs.
+      cost:
+        kind: upper
+        bound: n(n+E)+(n-1)((2n+4)E+1)
+        unit: At most n−1 successful phases. DFS descent, return and stopping events plus n+E per adjacency BFS including the final cut search.
+        proof: *id077
+      related:
+      - Blocking.openEdges
+      - Blocking.perPhase
+    Hirschberg reconstruction:
+      code: Hirschberg.solveLCS
+      proof: &id078
+      - Grid.table_spec
+      - Hirschberg.scores
+      - Hirschberg.lookup
+      - Hirschberg.argmax
+      - Hirschberg.crossing
+      - Hirschberg.combine
+      - Hirschberg.area
+      - Hirschberg.reconstruct
+      scope: Return an actual longest common subsequence. With indexed subranges, sequential recursion and rolling buffers, peak score storage is at most 3(n+1) slots, with at most 1+ceil(log₂ m) recursive frames for positive m. This excludes inputs, output and the runtime stack of a particular row implementation.
+      cost:
+        kind: upper
+        bound: 4mn
+        unit: Interior cell evaluations and crossing comparisons on strings of lengths m and n.
+        proof: *id078
+      related:
+      - Hirschberg.divide
+      - Hirschberg.rule
+      - Hirschberg.best
