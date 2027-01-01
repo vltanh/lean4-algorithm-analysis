@@ -94,6 +94,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Supporting lines](#supporting-lines)
   * [Strong probable prime testing](#strong-probable-prime-testing)
   * [Balanced allocations](#balanced-allocations)
+  * [High load hashing](#high-load-hashing)
 
 ## Reading the bounds
 
@@ -1000,3 +1001,11 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Maximum load with one or two probes](../AlgorithmAnalysis/Advanced/Choices.lean#L120)<br>[`Choices.frac`](../AlgorithmAnalysis/Advanced/Choices.lean#L121)<br>[`Choices.barrier`](../AlgorithmAnalysis/Advanced/Choices.lean#L257)<br>[`Choices.ceiling`](../AlgorithmAnalysis/Advanced/Choices.lean#L338)<br>[`Choices.probes`](../AlgorithmAnalysis/Advanced/Choices.lean#L494) | Exact | $cn$ | Bin probes for c choices per placement. The maximum-load bounds concern the same n placements. | [`Choices.conserved`](../AlgorithmAnalysis/Advanced/Choices.lean#L139)<br>[`Choices.step`](../AlgorithmAnalysis/Advanced/Choices.lean#L166)<br>[`Choices.moments`](../AlgorithmAnalysis/Advanced/Choices.lean#L65)<br>[`Choices.tail`](../AlgorithmAnalysis/Advanced/Choices.lean#L105)<br>[`Choices.lower_hit`](../AlgorithmAnalysis/Advanced/Choices.lean#L211)<br>[`Choices.lower_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L322)<br>[`Choices.single`](../AlgorithmAnalysis/Advanced/Choices.lean#L261)<br>[`Choices.double`](../AlgorithmAnalysis/Advanced/Choices.lean#L266)<br>[`Choices.upper`](../AlgorithmAnalysis/Advanced/Choices.lean#L350)<br>[`Choices.two_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L408)<br>[`Choices.one_max`](../AlgorithmAnalysis/Advanced/Choices.lean#L466)<br>[`Choices.mean_and_cost`](../AlgorithmAnalysis/Advanced/Choices.lean#L497) |
+
+### High load hashing
+
+[Specifications and assumptions](algorithms.md#high-load-hashing)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Ordinary probing and graveyard hashing](../AlgorithmAnalysis/Advanced/Probing.lean#L19)<br>[`Probing.step`](../AlgorithmAnalysis/Advanced/Probing.lean#L84)<br>[`Probing.reads`](../AlgorithmAnalysis/Advanced/Probing.lean#L85)<br>[`Probing.dense`](../AlgorithmAnalysis/Advanced/Probing.lean#L175)<br>[`Probing.inspected`](../AlgorithmAnalysis/Advanced/Probing.lean#L196)<br>[`Probing.scan`](../AlgorithmAnalysis/Advanced/Probing.lean#L199)<br>[`Probing.claims`](../AlgorithmAnalysis/Advanced/Probing.lean#L266) | Upper bound | $12x-1/2$ | Expected ordered insertion scan units before rebuilding. A linear rebuild of c units per slot every n/(4x) operations costs another 4cx per operation. | [`Probing.expansion`](../AlgorithmAnalysis/Advanced/Probing.lean#L37)<br>[`Probing.backlog`](../AlgorithmAnalysis/Advanced/Probing.lean#L49)<br>[`Probing.slot`](../AlgorithmAnalysis/Advanced/Probing.lean#L62)<br>[`Probing.drift`](../AlgorithmAnalysis/Advanced/Probing.lean#L107)<br>[`Probing.energy`](../AlgorithmAnalysis/Advanced/Probing.lean#L116)<br>[`Probing.duration`](../AlgorithmAnalysis/Advanced/Probing.lean#L127)<br>[`Probing.classical_cost`](../AlgorithmAnalysis/Advanced/Probing.lean#L156)<br>[`Probing.capacity`](../AlgorithmAnalysis/Advanced/Probing.lean#L179)<br>[`Probing.block_bound`](../AlgorithmAnalysis/Advanced/Probing.lean#L214)<br>[`Probing.graveyard`](../AlgorithmAnalysis/Advanced/Probing.lean#L240)<br>[`Probing.domination`](../AlgorithmAnalysis/Advanced/Probing.lean#L272)<br>[`Probing.ordered_bound`](../AlgorithmAnalysis/Advanced/Probing.lean#L294)<br>[`Probing.rebuild`](../AlgorithmAnalysis/Advanced/Probing.lean#L256) |

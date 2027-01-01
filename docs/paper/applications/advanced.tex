@@ -1626,3 +1626,54 @@ positive dyadic values. The bound tends to zero and
 $k=\log_2\log n+O(1)$. These substitutions explain the orders
 from the finite inequalities \texttt{Choices.lower\_max},
 \texttt{one\_max} and \texttt{two\_max}.
+
+\subsection{Linear probing with and without deliberate tombstones}
+Here the model is the stationary random-hashing limit. The
+assumptions are finite second moments, stationarity of the first
+two workload moments and fresh arrival moments. They do not
+assert that a particular finite hash family realizes this model.
+With $Q$ the incoming workload and $Z$ arrivals minus service, put
+$Q'=\max(0,Q+Z)$, $E Z=-\delta$, $E Z^2=v$. Squaring gives
+$2\delta E Q\le v$. For unit service the only negative value of
+$Q+Z$ is $-1$. Reflection preserves the polynomial $y^2+y$, so
+$2\delta E Q=v-\delta$ exactly.
+
+Starting with $R_0=Q+1$, serve one slot at a time and stop at zero.
+Write $T_j$ for the expected number of active steps through a
+truncation at $j$. The two telescope identities are
+\[
+ E R_j+\delta T_j=E R_0,\qquad
+ E R_j^2+2\delta\sum_{i<j} E R_i=E R_0^2+v T_j .
+\]
+The supremum of $T_j$ is $E R_0/\delta$. A smaller upper bound
+would keep every $E R_j$ bounded away from zero and contradict
+the second identity. This avoids assuming a finite stopping time
+in advance. For ordinary probing the Poisson rate is $1-1/x$,
+so $\delta=1/x$ and $v=1-1/x+1/x^2$. The resulting insertion
+cost is exactly $(1+x^2)/2$.
+
+For the graveyard policy of Bender, Kuszmaul and Kuszmaul
+(\href{https://arxiv.org/abs/2107.01250}{arXiv:2107.01250},
+Section 8), take integral $x>1$ and one primitive marker at the
+end of every block of $2x$ slots. A window of $n/(4x)$ operations
+has at most this many insertions. Charge all of them, ignoring
+space freed by deletions. In the block model the window demand
+has Poisson mean $1/2$ and original plus window traffic has
+mean $2x-3/2$. The physical queue reserves one place for the
+marker. Its mean backlog is at most $2x-1/2$. The queue serving
+one primitive marker per block has mean backlog $1/4$, so the
+expected number of blocks to the first spare marker is $5/2$.
+
+The ordered scan interface requires distinct earlier claimants
+for all markers passed, drawn from the carry and insertions up
+to the respective marker. It charges the initial physical carry
+and at most the block length plus the records hashing into each
+visited block. The first condition is the prefix counting argument
+in \texttt{Probing.capacity} and \texttt{domination}. The second
+allows a charge of conditional mean at most $4x$ per block.
+A block is reached based on earlier blocks, so correlation between
+traffic and marker demand within one block is harmless. This
+gives $12x-1/2$ expected scan units uniformly in the truncation,
+plus $4cx$ amortized units for a rebuild at $c$ units per slot.
+This proves the comparison in the queue model. A coupling to a
+finite circular table is outside the theorem.

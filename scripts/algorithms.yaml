@@ -4242,3 +4242,33 @@ Advanced algorithms:
       - Choices.barrier
       - Choices.ceiling
       - Choices.probes
+  High load hashing:
+    Ordinary probing and graveyard hashing:
+      code: Probing.reflect
+      proof: &id111
+      - Probing.expansion
+      - Probing.backlog
+      - Probing.slot
+      - Probing.drift
+      - Probing.energy
+      - Probing.duration
+      - Probing.classical_cost
+      - Probing.capacity
+      - Probing.block_bound
+      - Probing.graveyard
+      - Probing.domination
+      - Probing.ordered_bound
+      - Probing.rebuild
+      scope: Stationary random-hashing model with finite second moments and fresh arrivals. The ordinary one-slot queue at load 1−1/x has exact mean insertion probes (1+x²)/2. For graveyard insertion the block model uses primitive markers every 2x slots, the ordered scan accounting invariant and Poisson window moments. It does not assert a finite-table coupling or the original paper's tail estimates.
+      cost:
+        kind: upper
+        bound: 12x-1/2
+        unit: Expected ordered insertion scan units before rebuilding. A linear rebuild of c units per slot every n/(4x) operations costs another 4cx per operation.
+        proof: *id111
+      related:
+      - Probing.step
+      - Probing.reads
+      - Probing.dense
+      - Probing.inspected
+      - Probing.scan
+      - Probing.claims

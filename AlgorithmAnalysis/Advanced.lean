@@ -84,6 +84,7 @@ public import AlgorithmAnalysis.Advanced.PivotCube
 public import AlgorithmAnalysis.Advanced.PlanarHull
 public import AlgorithmAnalysis.Advanced.Polygon
 public import AlgorithmAnalysis.Advanced.Primality
+public import AlgorithmAnalysis.Advanced.Probing
 public import AlgorithmAnalysis.Advanced.Product
 public import AlgorithmAnalysis.Advanced.Projection
 public import AlgorithmAnalysis.Advanced.QueuePaths
