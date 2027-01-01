@@ -285,6 +285,79 @@ Morin, Open Data Structures:
   External memory searching (chapter 14):
     url: https://opendatastructures.org/newhtml/ods/latex/btree.html
     entries: [B-tree lookup]
+Dasgupta, Papadimitriou and Vazirani, Algorithms:
+  Fibonacci recurrences (section 0.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=12
+    entries: [Recursive Fibonacci, Iterative Fibonacci]
+  Sorting by merging (section 2.3):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=60
+    entries: [Mergesort]
+  Selection (section 2.4):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=64
+    entries: [Median, Randomized Quickselect]
+  Block matrix multiplication (section 2.5):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=66
+    entries: [Strassen multiplication]
+  Fast Fourier transform (section 2.6):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=68
+    entries: [Radix-2 FFT]
+  Majority element (exercise 2.23):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=86
+    entries: [Boyer–Moore majority vote]
+  Undirected graph search (section 3.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=93
+    entries: [Depth-first search (DFS), Connected components]
+  Directed graph search (section 3.3):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=98
+    entries: [DFS topological sort]
+  Strong components (section 3.4):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=101
+    entries: [Kosaraju SCC]
+  Unweighted distances (section 4.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=116
+    entries: [Breadth-first search (BFS)]
+  Nonnegative edge lengths (section 4.4):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=119
+    entries: [Dijkstra with a hollow heap]
+  Negative edge lengths (section 4.6):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=128
+    entries: [Bellman–Ford]
+  Acyclic graphs (section 4.7):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=130
+    entries: [DAG shortest paths]
+  Minimum spanning trees (section 5.1):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=139
+    entries: [Kruskal, Kruskal with union by size, Prim]
+  Prefix codes (section 5.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=153
+    entries: [Huffman by linear selection, Huffman with presorting]
+  Increasing subsequences (section 6.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=170
+    entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]
+  Edit distance (section 6.3):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=174
+    entries: [Levenshtein edit distance]
+  Knapsack (section 6.4):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=181
+    entries: [0/1 knapsack]
+  Matrix chains (section 6.5):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=184
+    entries: [Matrix-chain multiplication order]
+  Shortest paths by dynamic programming (section 6.6):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=186
+    entries: [Bellman–Ford, Floyd–Warshall closure]
+  Independent sets on trees (section 6.7):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=189
+    entries: [Maximum independent set on a tree]
+  Network flow (section 7.2):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=211
+    entries: [Edmonds–Karp, Ford–Fulkerson path choice]
+  Bipartite matching (section 7.3):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=219
+    entries: [Bipartite matching and minimum cover]
+  Duality (section 7.4):
+    url: https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=220
+    entries: [Primal and dual linear programming certificates]
 Erickson, Algorithms:
   Recursive moves (section 1.3):
     url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/01-recursion.pdf#page=4

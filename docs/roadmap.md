@@ -6,7 +6,7 @@
 
 Each chapter links to the book, its contents, a companion site or course material. Each algorithm links to a Lean definition. The [catalog](algorithms.md) states the exact variant and hypotheses. For example, the sliding minimum uses a [queue of aggregates](algorithms.md#sliding-windows) and the handbook uses a monotone queue. Check the [cost unit](complexity.md) before comparing bounds.
 
-[Sedgewick and Wayne](#sedgewick-and-wayne) · [Cormen, Leiserson, Rivest and Stein](#cormen-leiserson-rivest-and-stein) · [Kleinberg and Tardos](#kleinberg-and-tardos) · [Laaksonen](#laaksonen) · [Morin](#morin) · [Erickson](#erickson) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman](#harold-abelson-and-gerald-jay-sussman-with-julie-sussman) · [CP Algorithms](#cp-algorithms) · [Goodrich and Tamassia](#goodrich-and-tamassia) · [CSES](#cses)
+[Sedgewick and Wayne](#sedgewick-and-wayne) · [Cormen, Leiserson, Rivest and Stein](#cormen-leiserson-rivest-and-stein) · [Kleinberg and Tardos](#kleinberg-and-tardos) · [Laaksonen](#laaksonen) · [Morin](#morin) · [Dasgupta, Papadimitriou and Vazirani](#dasgupta-papadimitriou-and-vazirani) · [Erickson](#erickson) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman](#harold-abelson-and-gerald-jay-sussman-with-julie-sussman) · [CP Algorithms](#cp-algorithms) · [Goodrich and Tamassia](#goodrich-and-tamassia) · [CSES](#cses)
 
 ### Sedgewick and Wayne
 
@@ -126,6 +126,35 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Heaps (chapter 10)](https://opendatastructures.org/newhtml/ods/latex/heaps.html) · [Binary heap insertion](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L381), [Binary heap extract-min](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L284), [Array heapsort](../AlgorithmAnalysis/Sequences/ArrayHeapSort.lean#L25)
 * [Integer data structures (chapter 13)](https://opendatastructures.org/newhtml/ods/latex/integers.html) · [X-fast and sampled Y-fast tries](../AlgorithmAnalysis/Advanced/FastTrie.lean#L168)
 * [External memory searching (chapter 14)](https://opendatastructures.org/newhtml/ods/latex/btree.html) · [B-tree lookup](../AlgorithmAnalysis/Advanced/Blocks.lean#L37)
+
+### Dasgupta, Papadimitriou and Vazirani
+
+*Algorithms*
+
+* [Fibonacci recurrences (section 0.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=12) · [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)
+* [Sorting by merging (section 2.3)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=60) · [Mergesort](../AlgorithmAnalysis/Sequences/Ordering.lean#L43)
+* [Selection (section 2.4)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=64) · [Median](../AlgorithmAnalysis/Sequences/Selection.lean#L31), [Randomized Quickselect](../AlgorithmAnalysis/Advanced/QuickTail.lean#L19)
+* [Block matrix multiplication (section 2.5)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=66) · [Strassen multiplication](../AlgorithmAnalysis/Advanced/Strassen.lean#L52)
+* [Fast Fourier transform (section 2.6)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=68) · [Radix-2 FFT](../AlgorithmAnalysis/Advanced/Butterfly.lean#L33)
+* [Majority element (exercise 2.23)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=86) · [Boyer–Moore majority vote](../AlgorithmAnalysis/Sequences/Majority.lean#L58)
+* [Undirected graph search (section 3.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=93) · [Depth-first search (DFS)](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L202), [Connected components](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L34)
+* [Directed graph search (section 3.3)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=98) · [DFS topological sort](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L37)
+* [Strong components (section 3.4)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=101) · [Kosaraju SCC](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L469)
+* [Unweighted distances (section 4.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=116) · [Breadth-first search (BFS)](../AlgorithmAnalysis/Graphs/Traversal/Bucket.lean#L203)
+* [Nonnegative edge lengths (section 4.4)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=119) · [Dijkstra with a hollow heap](../AlgorithmAnalysis/Graphs/Paths/Dijkstra/Program.lean#L19)
+* [Negative edge lengths (section 4.6)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=128) · [Bellman–Ford](../AlgorithmAnalysis/Graphs/Paths/Certificates.lean#L110)
+* [Acyclic graphs (section 4.7)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=130) · [DAG shortest paths](../AlgorithmAnalysis/Graphs/Paths/DAG.lean#L73)
+* [Minimum spanning trees (section 5.1)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=139) · [Kruskal](../AlgorithmAnalysis/Graphs/Forests/Kruskal.lean#L130), [Kruskal with union by size](../AlgorithmAnalysis/Graphs/Forests/SortedKruskal.lean#L28), [Prim](../AlgorithmAnalysis/Graphs/Forests/Prim/Program.lean#L18)
+* [Prefix codes (section 5.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=153) · [Huffman by linear selection](../AlgorithmAnalysis/Sequences/Coding/Huffman.lean#L98), [Huffman with presorting](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L378)
+* [Increasing subsequences (section 6.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=170) · [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33), [Longest increasing subsequence reconstruction](../AlgorithmAnalysis/Sequences/Increasing.lean#L121)
+* [Edit distance (section 6.3)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=174) · [Levenshtein edit distance](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L161)
+* [Knapsack (section 6.4)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=181) · [0/1 knapsack](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L43)
+* [Matrix chains (section 6.5)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=184) · [Matrix-chain multiplication order](../AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean#L219)
+* [Shortest paths by dynamic programming (section 6.6)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=186) · [Bellman–Ford](../AlgorithmAnalysis/Graphs/Paths/Certificates.lean#L110), [Floyd–Warshall closure](../AlgorithmAnalysis/Graphs/Paths/Closure.lean#L83)
+* [Independent sets on trees (section 6.7)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=189) · [Maximum independent set on a tree](../AlgorithmAnalysis/Advanced/Tables.lean#L80)
+* [Network flow (section 7.2)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=211) · [Edmonds–Karp](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L122), [Ford–Fulkerson path choice](../AlgorithmAnalysis/Advanced/FlowChoice.lean#L27)
+* [Bipartite matching (section 7.3)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=219) · [Bipartite matching and minimum cover](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L59)
+* [Duality (section 7.4)](https://courses.cs.vt.edu/cs5114/spring2008/lectures/dasgupta-book/complete-book.pdf#page=220) · [Primal and dual linear programming certificates](../AlgorithmAnalysis/Advanced/Duality.lean#L40)
 
 ### Erickson
 

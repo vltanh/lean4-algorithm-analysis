@@ -15,7 +15,10 @@ budget calculation, allocation and conversion of the sorted list to a vector.
 @[expose] public section
 namespace AlgorithmAnalysis.Frequency
 open AlgorithmAnalysis.Ordering
-variable {α : Type} [LinearOrder α]
+variable {α : Type}
+
+section
+variable [BEq α]
 
 def scan (key : α) : List α → Measured Compare Nat
   | [] => pure 0
@@ -45,6 +48,10 @@ theorem linear_exact (xs qs : List α) :
     | nil => simp
     | cons a l ih => simp [ih, Nat.succ_mul, Nat.add_comm]
   simpa [linear, (scan_exact _ xs).1, (scan_exact _ xs).2, total] using h
+
+end
+
+variable [LinearOrder α]
 
 def vector (xs : List α) : Vector α xs.length := ⟨xs.toArray, by simp⟩
 

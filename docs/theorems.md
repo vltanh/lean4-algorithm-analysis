@@ -4646,14 +4646,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.Sequences.Frequency`](../AlgorithmAnalysis/Sequences/Frequency.lean)
 
-* [`AlgorithmAnalysis.Frequency.scan_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L27)
-* [`AlgorithmAnalysis.Frequency.linear_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L38)
-* [`AlgorithmAnalysis.Frequency.vector_list`](../AlgorithmAnalysis/Sequences/Frequency.lean#L52)
-* [`AlgorithmAnalysis.Frequency.vector_mono`](../AlgorithmAnalysis/Sequences/Frequency.lean#L55)
-* [`AlgorithmAnalysis.Frequency.query_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L70)
-* [`AlgorithmAnalysis.Frequency.indexed_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L88)
-* [`AlgorithmAnalysis.Frequency.cheaper_index`](../AlgorithmAnalysis/Sequences/Frequency.lean#L100)
-* [`AlgorithmAnalysis.Frequency.adaptive_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L112)
+* [`AlgorithmAnalysis.Frequency.scan_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L30)
+* [`AlgorithmAnalysis.Frequency.linear_exact`](../AlgorithmAnalysis/Sequences/Frequency.lean#L41)
+* [`AlgorithmAnalysis.Frequency.vector_list`](../AlgorithmAnalysis/Sequences/Frequency.lean#L59)
+* [`AlgorithmAnalysis.Frequency.vector_mono`](../AlgorithmAnalysis/Sequences/Frequency.lean#L62)
+* [`AlgorithmAnalysis.Frequency.query_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L77)
+* [`AlgorithmAnalysis.Frequency.indexed_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L95)
+* [`AlgorithmAnalysis.Frequency.cheaper_index`](../AlgorithmAnalysis/Sequences/Frequency.lean#L107)
+* [`AlgorithmAnalysis.Frequency.adaptive_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L119)
 
 ## [`AlgorithmAnalysis.Sequences.HeapSort`](../AlgorithmAnalysis/Sequences/HeapSort.lean)
 
@@ -4671,6 +4671,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Increasing.Valid.finish`](../AlgorithmAnalysis/Sequences/Increasing.lean#L124)
 * [`AlgorithmAnalysis.Increasing.recover_spec`](../AlgorithmAnalysis/Sequences/Increasing.lean#L134)
 * [`AlgorithmAnalysis.Increasing.recover_bound`](../AlgorithmAnalysis/Sequences/Increasing.lean#L145)
+
+## [`AlgorithmAnalysis.Sequences.Majority`](../AlgorithmAnalysis/Sequences/Majority.lean)
+
+* [`AlgorithmAnalysis.Majority.fold_cost`](../AlgorithmAnalysis/Sequences/Majority.lean#L39)
+* [`AlgorithmAnalysis.Majority.vote_cost`](../AlgorithmAnalysis/Sequences/Majority.lean#L50)
+* [`AlgorithmAnalysis.Majority.fold_bound`](../AlgorithmAnalysis/Sequences/Majority.lean#L82)
+* [`AlgorithmAnalysis.Majority.survivor`](../AlgorithmAnalysis/Sequences/Majority.lean#L97)
+* [`AlgorithmAnalysis.Majority.solve_iff`](../AlgorithmAnalysis/Sequences/Majority.lean#L110)
+* [`AlgorithmAnalysis.Majority.solve_cost`](../AlgorithmAnalysis/Sequences/Majority.lean#L128)
+* [`AlgorithmAnalysis.Majority.solve_spec`](../AlgorithmAnalysis/Sequences/Majority.lean#L136)
+* [`AlgorithmAnalysis.Majority.sharp`](../AlgorithmAnalysis/Sequences/Majority.lean#L151)
 
 ## [`AlgorithmAnalysis.Sequences.MaxSegment`](../AlgorithmAnalysis/Sequences/MaxSegment.lean)
 

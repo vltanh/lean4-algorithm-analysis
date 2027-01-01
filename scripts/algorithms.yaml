@@ -4991,6 +4991,17 @@ Streaming and online algorithms:
       - Hashing.counters
       - Hashing.add
       target: 70
+    Boyer–Moore majority vote:
+      code: Majority.solve
+      example: Majority
+      related: [Majority.vote, Majority.step]
+      proof: [Majority.survivor, Majority.solve_iff]
+      scope: Cancel unlike votes in one pass with one live candidate. Read the input again only if a candidate survives. Return a key exactly when its frequency exceeds half the length.
+      cost:
+        kind: sharp
+        bound: '\max(0,2n-1)'
+        unit: Key equality tests including verification. Unanimous input attains the bound. Counter operations and computing the length are separate.
+        proof: [Majority.vote_cost, Majority.solve_cost, Majority.solve_spec, Majority.sharp]
     Misra–Gries frequent items:
       code: MisraGries.run
       proof: &id074

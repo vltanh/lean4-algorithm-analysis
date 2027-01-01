@@ -24,6 +24,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Can a traversal avoid copying part of a list? | [Linked lists](LinkedList.lean) | Compare append, reverse and a fused traversal. |
 | Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
 | When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
+| Does the surviving candidate really have a majority? | [Counting ballots](Majority.lean) | Compare different votes that leave the same candidate and balance. |
 | Where does a pattern match? | [Dictionary and text search](TextSearch.lean) | Remove a prefix or include a multibyte symbol. |
 | Do I need the length or the actual increasing sequence? | [Heights](Increasing.lean) | Lower a late value and inspect the minimal tails. |
 | May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
