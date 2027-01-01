@@ -4333,7 +4333,7 @@ Optimization and constraint solving:
 Arithmetic and transforms:
   Fibonacci numbers:
     Recursive Fibonacci:
-      example: Advanced
+      example: Arithmetic
       code: FibTable.naive
       proof: &id017
       - FibTable.naive_exact
@@ -4345,7 +4345,7 @@ Arithmetic and transforms:
         proof: *id017
       target: 17
     Iterative Fibonacci:
-      example: Advanced
+      example: Arithmetic
       code: FibTable.tabulate
       proof: &id018
       - FibTable.tabulate_exact
@@ -4356,6 +4356,56 @@ Arithmetic and transforms:
         unit: Integer additions.
         proof: *id018
       target: 17
+    Fibonacci by fast doubling:
+      example: Arithmetic
+      code: Fibonacci.fast
+      related: [Fibonacci.pair]
+      proof: [Fibonacci.fast_spec, Fibonacci.pair_spec]
+      scope: Compute consecutive Fibonacci numbers by halving the index. The base pairs for 0 and 1 require no products.
+      cost:
+        kind: exact
+        bound: '3\ell(n)'
+        unit: Integer products. Doubling uses addition and operand sizes are excluded.
+        proof: Fibonacci.fast_spec
+  Greatest common divisors:
+    Euclidean algorithm:
+      example: Arithmetic
+      code: Euclid.compute
+      proof: [Euclid.compute_spec, Euclid.threshold, Euclid.worst_case, Euclid.consecutive]
+      scope: For natural inputs $a,b$, compute their greatest common divisor. A run of at least $k+1$ steps with second argument bounded by $B$ exists exactly when $F_{k+2}\le B$.
+      cost:
+        kind: upper
+        bound: '2\ell(b)+1'
+        unit: Remainders, including the final zero remainder if $b>0$.
+        proof: [Euclid.compute_spec, Euclid.worst_case]
+        highlight: 'Euclidean algorithm'
+        order: '1+\log(b+1)'
+        summary: 'Remainders on inputs $a,b$.'
+  Exponentiation:
+    Repeated multiplication:
+      example: Arithmetic
+      code: Power.linear
+      proof: Power.linear_spec
+      scope: Compute $x^n$ in any monoid. Start from the first factor when $n>0$.
+      cost:
+        kind: exact
+        bound: '\max(0,n-1)'
+        unit: Monoid multiplications.
+        proof: Power.linear_spec
+    Exponentiation by squaring:
+      example: Arithmetic
+      code: Power.binary
+      related: [Power.products]
+      proof: [Power.binary_spec, Power.compare, Power.single_bit, Power.all_bits]
+      scope: Compute the same monoid power by halving the exponent. Its multiplication count never exceeds that of the direct product.
+      cost:
+        kind: exact
+        bound: '\max(0,\ell(n)+\operatorname{pop}(n)-1)'
+        unit: Monoid multiplications. The function $\operatorname{pop}$ counts set bits.
+        proof: [Power.binary_spec, Power.compare]
+        highlight: 'Repeated squaring'
+        order: '\log(n+1)'
+        summary: 'Monoid multiplications for exponent $n$.'
   Binomial coefficients:
     Pascal row prefix:
       example: Layers

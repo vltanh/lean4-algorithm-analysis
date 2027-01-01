@@ -142,6 +142,7 @@ def check_layers(imports, exports):
     # Subject boundaries apply to transitive imports, including implementation details.
     dependencies = {
         "Core": (),
+        "Arithmetic": ("Core",),
         "RAM": (),
         "Profile": ("Core",),
         "DataStructures": ("Core",),

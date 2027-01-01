@@ -133,6 +133,10 @@ import all AlgorithmAnalysis.Advanced.TwoTables
 import all AlgorithmAnalysis.Advanced.UnitNetwork
 import all AlgorithmAnalysis.Advanced.Universe
 import all AlgorithmAnalysis.Advanced.Weights
+import all AlgorithmAnalysis.Arithmetic
+import all AlgorithmAnalysis.Arithmetic.Euclid
+import all AlgorithmAnalysis.Arithmetic.Fibonacci
+import all AlgorithmAnalysis.Arithmetic.Power
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Binary
@@ -706,6 +710,19 @@ run_cmd do
 #print axioms AlgorithmAnalysis.QuickFind.build_spec
 #print axioms AlgorithmAnalysis.QuickFind.connected_spec
 #print axioms AlgorithmAnalysis.QuickFind.agrees
+
+#print axioms AlgorithmAnalysis.Euclid.compute_spec
+#print axioms AlgorithmAnalysis.Euclid.threshold
+#print axioms AlgorithmAnalysis.Euclid.consecutive
+#print axioms AlgorithmAnalysis.Euclid.worst_case
+#print axioms AlgorithmAnalysis.Fibonacci.pair_spec
+#print axioms AlgorithmAnalysis.Fibonacci.fast_spec
+#print axioms AlgorithmAnalysis.Power.linear_spec
+#print axioms AlgorithmAnalysis.Power.binary_spec
+#print axioms AlgorithmAnalysis.Power.products_bounds
+#print axioms AlgorithmAnalysis.Power.compare
+#print axioms AlgorithmAnalysis.Power.single_bit
+#print axioms AlgorithmAnalysis.Power.all_bits
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

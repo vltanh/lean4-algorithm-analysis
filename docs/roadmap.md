@@ -6,7 +6,7 @@
 
 Each chapter links to the book, its companion site or course material. Each algorithm links to a Lean definition. The [catalog](algorithms.md) states the exact variant and hypotheses. For example, the sliding minimum uses a [queue of aggregates](algorithms.md#sliding-windows) and the handbook uses a monotone queue. Check the [cost unit](complexity.md) before comparing bounds.
 
-[Sedgewick and Wayne](#sedgewick-and-wayne) · [Cormen, Leiserson, Rivest and Stein](#cormen-leiserson-rivest-and-stein) · [Kleinberg and Tardos](#kleinberg-and-tardos) · [Laaksonen](#laaksonen) · [Morin](#morin) · [Erickson](#erickson) · [Goodrich and Tamassia](#goodrich-and-tamassia) · [CSES](#cses)
+[Sedgewick and Wayne](#sedgewick-and-wayne) · [Cormen, Leiserson, Rivest and Stein](#cormen-leiserson-rivest-and-stein) · [Kleinberg and Tardos](#kleinberg-and-tardos) · [Laaksonen](#laaksonen) · [Morin](#morin) · [Erickson](#erickson) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman](#harold-abelson-and-gerald-jay-sussman-with-julie-sussman) · [CP Algorithms](#cp-algorithms) · [Goodrich and Tamassia](#goodrich-and-tamassia) · [CSES](#cses)
 
 ### Sedgewick and Wayne
 
@@ -86,6 +86,8 @@ Each chapter links to the book, its companion site or course material. Each algo
 * [Lowest common ancestor (section 18.3)](https://cses.fi/book/book.pdf#page=177) · [Lowest common ancestor (LCA)](../AlgorithmAnalysis/Graphs/Traversal/Lifting.lean#L48)
 * [Eulerian paths (section 19.1)](https://cses.fi/book/book.pdf#page=183) · [Hierholzer Euler trail](../AlgorithmAnalysis/Graphs/Tours/Euler.lean#L32)
 * [Hamiltonian paths (section 19.2)](https://cses.fi/book/book.pdf#page=187) · [Hamiltonian path](../AlgorithmAnalysis/Graphs/Tours/Hamilton.lean#L22), [Hamiltonian cycle](../AlgorithmAnalysis/Graphs/Tours/Hamilton.lean#L22)
+* [Greatest common divisors (section 21.1)](https://cses.fi/book/book.pdf#page=210) · [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
+* [Exponentiation (section 21.2)](https://cses.fi/book/book.pdf#page=212) · [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)
 * [Tries (section 26.2)](https://cses.fi/book/book.pdf#page=254) · [Trie lookup](../AlgorithmAnalysis/DataStructures/Trie.lean#L52), [Trie insertion](../AlgorithmAnalysis/DataStructures/Trie.lean#L79)
 
 ### Morin
@@ -118,6 +120,20 @@ Each chapter links to the book, its companion site or course material. Each algo
 * [Augmenting paths (chapter 10)](https://jeffe.cs.illinois.edu/teaching/algorithms/book/10-maxflow.pdf#page=14) · [Edmonds–Karp](../AlgorithmAnalysis/Graphs/Flow/EdmondsKarp.lean#L122), [Edmonds–Karp on indexed arcs](../AlgorithmAnalysis/Advanced/SparseFlow.lean#L128), [Shortest residual augmentation](../AlgorithmAnalysis/Advanced/Augment.lean#L79)
 * [Matching by flows (chapter 11)](https://jeffe.cs.illinois.edu/teaching/algorithms/book/11-maxflowapps.pdf#page=4) · [Bipartite matching and minimum cover](../AlgorithmAnalysis/Graphs/Matching/Bipartite.lean#L59), [Hopcroft–Karp phases](../AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)
 * [Reductions (section 12.7)](https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf#page=13) · [3-SAT to independent set](../AlgorithmAnalysis/Advanced/Clauses.lean#L19)
+
+### Harold Abelson and Gerald Jay Sussman with Julie Sussman
+
+*Structure and Interpretation of Computer Programs*
+
+* [Tree recursion (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) · [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)
+* [Exponentiation (section 1.2.4)](https://sicp.sourceacademy.org/chapters/1.2.4.html) · [Repeated multiplication](../AlgorithmAnalysis/Arithmetic/Power.lean#L21), [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)
+* [Greatest common divisors (section 1.2.5)](https://sicp.sourceacademy.org/chapters/1.2.5.html) · [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
+
+### CP Algorithms
+
+*Algorithms for Competitive Programming*
+
+* [Fast doubling](https://cp-algorithms.com/algebra/fibonacci-numbers.html#fast-doubling-method) · [Fibonacci by fast doubling](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L61)
 
 ### Goodrich and Tamassia
 

@@ -80,6 +80,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Backtracking](#backtracking)
 * **[Arithmetic and transforms](#arithmetic-and-transforms)**
   * [Fibonacci numbers](#fibonacci-numbers)
+  * [Greatest common divisors](#greatest-common-divisors)
+  * [Exponentiation](#exponentiation)
   * [Binomial coefficients](#binomial-coefficients)
   * [Integer products and primality](#integer-products-and-primality)
   * [Matrix products](#matrix-products)
@@ -878,8 +880,26 @@ A cost is measured in the indicated operations. A proof about the value alone le
 
 | Algorithm and source | Correctness and cost | Proof or certificate |
 | --- | --- | --- |
-| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14)<br>[Worked example](../examples/Advanced.lean) | Both recursive calls are charged, including leaves. | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
-| [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)<br>[Worked example](../examples/Advanced.lean) | Compute the same number by keeping only two consecutive entries. | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14)<br>[Worked example](../examples/Arithmetic.lean) | Both recursive calls are charged, including leaves.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Tree recursion (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
+| [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)<br>[Worked example](../examples/Arithmetic.lean) | Compute the same number by keeping only two consecutive entries.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Tree recursion (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Fibonacci by fast doubling](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L61)<br>[Worked example](../examples/Arithmetic.lean)<br>[`Fibonacci.pair`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L36) | Compute consecutive Fibonacci numbers by halving the index. The base pairs for 0 and 1 require no products.<br>Reading · [CP Algorithms, Fast doubling](https://cp-algorithms.com/algebra/fibonacci-numbers.html#fast-doubling-method) | [`Fibonacci.fast_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L63)<br>[`Fibonacci.pair_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L42) |
+
+### Greatest common divisors
+
+[Complexity table](complexity.md#greatest-common-divisors)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)<br>[Worked example](../examples/Arithmetic.lean) | For natural inputs $a,b$, compute their greatest common divisor. A run of at least $k+1$ steps with second argument bounded by $B$ exists exactly when $F_{k+2}\le B$.<br>Reading · [Laaksonen, Greatest common divisors (section 21.1)](https://cses.fi/book/book.pdf#page=210) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Greatest common divisors (section 1.2.5)](https://sicp.sourceacademy.org/chapters/1.2.5.html) | [`Euclid.compute_spec`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L78)<br>[`Euclid.threshold`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L46)<br>[`Euclid.worst_case`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L102)<br>[`Euclid.consecutive`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L87) |
+
+### Exponentiation
+
+[Complexity table](complexity.md#exponentiation)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Repeated multiplication](../AlgorithmAnalysis/Arithmetic/Power.lean#L21)<br>[Worked example](../examples/Arithmetic.lean) | Compute $x^n$ in any monoid. Start from the first factor when $n>0$.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Exponentiation (section 1.2.4)](https://sicp.sourceacademy.org/chapters/1.2.4.html) | [`Power.linear_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L26) |
+| [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)<br>[Worked example](../examples/Arithmetic.lean)<br>[`Power.products`](../AlgorithmAnalysis/Arithmetic/Power.lean#L45) | Compute the same monoid power by halving the exponent. Its multiplication count never exceeds that of the direct product.<br>Reading · [Laaksonen, Exponentiation (section 21.2)](https://cses.fi/book/book.pdf#page=212) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Exponentiation (section 1.2.4)](https://sicp.sourceacademy.org/chapters/1.2.4.html) | [`Power.binary_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L61)<br>[`Power.compare`](../AlgorithmAnalysis/Arithmetic/Power.lean#L115)<br>[`Power.single_bit`](../AlgorithmAnalysis/Arithmetic/Power.lean#L96)<br>[`Power.all_bits`](../AlgorithmAnalysis/Arithmetic/Power.lean#L105) |
 
 ### Binomial coefficients
 

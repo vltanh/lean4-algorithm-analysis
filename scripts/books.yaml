@@ -179,6 +179,12 @@ Laaksonen, Competitive Programmer’s Handbook:
   Hamiltonian paths (section 19.2):
     url: https://cses.fi/book/book.pdf#page=187
     entries: [Hamiltonian path, Hamiltonian cycle]
+  Greatest common divisors (section 21.1):
+    url: https://cses.fi/book/book.pdf#page=210
+    entries: [Euclidean algorithm]
+  Exponentiation (section 21.2):
+    url: https://cses.fi/book/book.pdf#page=212
+    entries: [Exponentiation by squaring]
   Tries (section 26.2):
     url: https://cses.fi/book/book.pdf#page=254
     entries: [Trie lookup, Trie insertion]
@@ -247,6 +253,20 @@ Erickson, Algorithms:
   Reductions (section 12.7):
     url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf#page=13
     entries: [3-SAT to independent set]
+Harold Abelson and Gerald Jay Sussman with Julie Sussman, Structure and Interpretation of Computer Programs:
+  Tree recursion (section 1.2.2):
+    url: https://sicp.sourceacademy.org/chapters/1.2.2.html
+    entries: [Recursive Fibonacci, Iterative Fibonacci]
+  Exponentiation (section 1.2.4):
+    url: https://sicp.sourceacademy.org/chapters/1.2.4.html
+    entries: [Repeated multiplication, Exponentiation by squaring]
+  Greatest common divisors (section 1.2.5):
+    url: https://sicp.sourceacademy.org/chapters/1.2.5.html
+    entries: [Euclidean algorithm]
+CP Algorithms, Algorithms for Competitive Programming:
+  Fast doubling:
+    url: https://cp-algorithms.com/algebra/fibonacci-numbers.html#fast-doubling-method
+    entries: [Fibonacci by fast doubling]
 Goodrich and Tamassia, Stacks (lecture notes):
   Computing spans:
     url: https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5

@@ -2109,6 +2109,33 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Weights.bounded`](../AlgorithmAnalysis/Advanced/Weights.lean#L87)
 * [`AlgorithmAnalysis.Weights.tuned`](../AlgorithmAnalysis/Advanced/Weights.lean#L104)
 
+## [`AlgorithmAnalysis.Arithmetic.Euclid`](../AlgorithmAnalysis/Arithmetic/Euclid.lean)
+
+* [`AlgorithmAnalysis.Euclid.stop`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L28)
+* [`AlgorithmAnalysis.Euclid.step`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L32)
+* [`AlgorithmAnalysis.Euclid.value`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L36)
+* [`AlgorithmAnalysis.Euclid.threshold`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L46)
+* [`AlgorithmAnalysis.Euclid.fib_growth`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L69)
+* [`AlgorithmAnalysis.Euclid.compute_spec`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L78)
+* [`AlgorithmAnalysis.Euclid.consecutive`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L87)
+* [`AlgorithmAnalysis.Euclid.worst_case`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L102)
+
+## [`AlgorithmAnalysis.Arithmetic.Fibonacci`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean)
+
+* [`AlgorithmAnalysis.Fibonacci.double_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L27)
+* [`AlgorithmAnalysis.Fibonacci.pair_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L42)
+* [`AlgorithmAnalysis.Fibonacci.fast_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L63)
+
+## [`AlgorithmAnalysis.Arithmetic.Power`](../AlgorithmAnalysis/Arithmetic/Power.lean)
+
+* [`AlgorithmAnalysis.Power.linear_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L26)
+* [`AlgorithmAnalysis.Power.products_step`](../AlgorithmAnalysis/Arithmetic/Power.lean#L50)
+* [`AlgorithmAnalysis.Power.binary_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L61)
+* [`AlgorithmAnalysis.Power.products_bounds`](../AlgorithmAnalysis/Arithmetic/Power.lean#L82)
+* [`AlgorithmAnalysis.Power.single_bit`](../AlgorithmAnalysis/Arithmetic/Power.lean#L96)
+* [`AlgorithmAnalysis.Power.all_bits`](../AlgorithmAnalysis/Arithmetic/Power.lean#L105)
+* [`AlgorithmAnalysis.Power.compare`](../AlgorithmAnalysis/Arithmetic/Power.lean#L115)
+
 ## [`AlgorithmAnalysis.Core.Assign`](../AlgorithmAnalysis/Core/Assign.lean)
 
 * [`AlgorithmAnalysis.Assign.budget_mono`](../AlgorithmAnalysis/Core/Assign.lean#L28)

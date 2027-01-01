@@ -97,6 +97,8 @@ Here $n$ counts vertices or items, $M$ stored arcs, $m$ edges or the other input
 | [Segment tree query](AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55) | $O(h)$ | Joins for a half-open interval on $2^h$ leaves. | [Sharp maximum](AlgorithmAnalysis/DataStructures/SegmentTree.lean#L272) |
 | [Matrix chain](AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean#L219) | $O(n^3)$ | Split trials to plan a product of $n$ matrices. Excludes matrix arithmetic. | [Exact](AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean#L223) |
 | [0/1 knapsack](AlgorithmAnalysis/DynamicProgramming/Packing.lean#L43) | $O(n(c+1))$ | Table cells for $n$ items at capacity $c$. | [Exact](AlgorithmAnalysis/DynamicProgramming/Packing.lean#L111) |
+| [Euclidean algorithm](AlgorithmAnalysis/Arithmetic/Euclid.lean#L20) | $O(1+\log(b+1))$ | Remainders on inputs $a,b$. | [Upper bound](AlgorithmAnalysis/Arithmetic/Euclid.lean#L78) |
+| [Repeated squaring](AlgorithmAnalysis/Arithmetic/Power.lean#L37) | $O(\log(n+1))$ | Monoid multiplications for exponent $n$. | [Exact](AlgorithmAnalysis/Arithmetic/Power.lean#L61) |
 
 ## Algorithms by problem
 
@@ -178,7 +180,9 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Backtracking](docs/algorithms.md#backtracking)** · [Permutation search](AlgorithmAnalysis/Core/Permute.lean#L109), [Finite domain search](AlgorithmAnalysis/Core/Assign.lean#L69), [Constraint satisfaction](AlgorithmAnalysis/Core/Constraints.lean#L58), [Binary constraints](AlgorithmAnalysis/Core/Constraints.lean#L165), [N-queens](AlgorithmAnalysis/Graphs/Constraints/Exact.lean#L248), [Tower of Hanoi](AlgorithmAnalysis/Advanced/Hanoi.lean#L26)
 
 * **[Arithmetic and transforms](docs/algorithms.md#arithmetic-and-transforms)**
-  * **[Fibonacci numbers](docs/algorithms.md#fibonacci-numbers)** · [Recursive Fibonacci](AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](AlgorithmAnalysis/Advanced/Tables.lean#L48)
+  * **[Fibonacci numbers](docs/algorithms.md#fibonacci-numbers)** · [Recursive Fibonacci](AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](AlgorithmAnalysis/Advanced/Tables.lean#L48), [Fibonacci by fast doubling](AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L61)
+  * **[Greatest common divisors](docs/algorithms.md#greatest-common-divisors)** · [Euclidean algorithm](AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
+  * **[Exponentiation](docs/algorithms.md#exponentiation)** · [Repeated multiplication](AlgorithmAnalysis/Arithmetic/Power.lean#L21), [Exponentiation by squaring](AlgorithmAnalysis/Arithmetic/Power.lean#L37)
   * **[Binomial coefficients](docs/algorithms.md#binomial-coefficients)** · [Pascal row prefix](AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L58), [Pascal dependency rectangle](AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L89)
   * **[Integer products and primality](docs/algorithms.md#integer-products-and-primality)** · [Karatsuba multiplication](AlgorithmAnalysis/Advanced/Karatsuba.lean#L25), [Karatsuba bit cells](AlgorithmAnalysis/Advanced/BinaryProduct.lean#L116), [Miller–Rabin](AlgorithmAnalysis/Advanced/Primality.lean#L360)
   * **[Matrix products](docs/algorithms.md#matrix-products)** · [Strassen multiplication](AlgorithmAnalysis/Advanced/Strassen.lean#L52), [Freivalds matrix verification](AlgorithmAnalysis/Advanced/Freivalds.lean#L87)

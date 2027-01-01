@@ -133,6 +133,10 @@ import all AlgorithmAnalysis.Advanced.TwoTables
 import all AlgorithmAnalysis.Advanced.UnitNetwork
 import all AlgorithmAnalysis.Advanced.Universe
 import all AlgorithmAnalysis.Advanced.Weights
+import all AlgorithmAnalysis.Arithmetic
+import all AlgorithmAnalysis.Arithmetic.Euclid
+import all AlgorithmAnalysis.Arithmetic.Fibonacci
+import all AlgorithmAnalysis.Arithmetic.Power
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Binary

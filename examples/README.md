@@ -27,6 +27,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
 | Do I need to accept every booking? | [Schedules](Schedules.lean) | Vary a finish time or a dependency. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
+| Can a larger exponent need less work? | [Arithmetic](Arithmetic.lean) | Compare a power of two with its predecessor. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
 | Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
@@ -162,6 +163,16 @@ lake env lean examples/Schedules.lean
 For a single room, supply bookings in finish order and select a largest compatible sublist. To accept every request, `Rooms.schedule` sorts by start time and assigns rooms. Bookings that touch at an endpoint are compatible. The [proof](Schedules.lean) uses simultaneous occupancy at time 3 to show why a single room cannot suffice.
 
 When jobs have durations and prerequisites, give each job a list of earlier jobs. The earliest finishes are `[2,6,5,8]` when independent jobs can run concurrently. The project takes 8 time units. Evaluating the schedule and finding its maximum costs 12 visits, including the incoming dependencies. The proof `too_soon` excludes every feasible timetable with deadline 7.
+
+## Interpret an operation count
+
+```bash
+lake env lean examples/Arithmetic.lean
+```
+
+The binary expansions `1111` and `10000` represent 15 and 16. Repeated squaring starts at the leading set bit. For 15 each subsequent digit takes a square and a multiplication, giving 6 products. For 16 the trailing zeros take only 4 squares. [`squarings`](Arithmetic.lean) proves the general case.
+
+At index 10, iterative Fibonacci uses 9 additions and fast doubling uses 9 products. The equal totals have different meanings. The example takes the answer 55 into Euclid’s algorithm. With inputs 89 and 55, the algorithm takes 9 remainder operations. [`smaller`](Arithmetic.lean) proves that every smaller second input requires fewer divisions, whatever the first input.
 
 ## Prove a table recurrence
 

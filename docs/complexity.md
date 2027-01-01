@@ -78,6 +78,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Backtracking](#backtracking)
 * **[Arithmetic and transforms](#arithmetic-and-transforms)**
   * [Fibonacci numbers](#fibonacci-numbers)
+  * [Greatest common divisors](#greatest-common-divisors)
+  * [Exponentiation](#exponentiation)
   * [Binomial coefficients](#binomial-coefficients)
   * [Integer products and primality](#integer-products-and-primality)
   * [Matrix products](#matrix-products)
@@ -892,8 +894,26 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
-| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14)<br>[Worked example](../examples/Advanced.lean) | Exact | $2F_{n+1}-1$ | Function invocations. | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
-| [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)<br>[Worked example](../examples/Advanced.lean) | Exact | $\max(0,n-1)$ | Integer additions. | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14)<br>[Worked example](../examples/Arithmetic.lean) | Exact | $2F_{n+1}-1$ | Function invocations. | [`FibTable.naive_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L22) |
+| [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)<br>[Worked example](../examples/Arithmetic.lean) | Exact | $\max(0,n-1)$ | Integer additions. | [`FibTable.tabulate_exact`](../AlgorithmAnalysis/Advanced/Tables.lean#L52) |
+| [Fibonacci by fast doubling](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L61)<br>[Worked example](../examples/Arithmetic.lean)<br>[`Fibonacci.pair`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L36) | Exact | $3\ell(n)$ | Integer products. Doubling uses addition and operand sizes are excluded. | [`Fibonacci.fast_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L63) |
+
+### Greatest common divisors
+
+[Specifications and assumptions](algorithms.md#greatest-common-divisors)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)<br>[Worked example](../examples/Arithmetic.lean) | Upper bound | $2\ell(b)+1$ | Remainders, including the final zero remainder if $b>0$. | [`Euclid.compute_spec`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L78)<br>[`Euclid.worst_case`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L102) |
+
+### Exponentiation
+
+[Specifications and assumptions](algorithms.md#exponentiation)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Repeated multiplication](../AlgorithmAnalysis/Arithmetic/Power.lean#L21)<br>[Worked example](../examples/Arithmetic.lean) | Exact | $\max(0,n-1)$ | Monoid multiplications. | [`Power.linear_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L26) |
+| [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)<br>[Worked example](../examples/Arithmetic.lean)<br>[`Power.products`](../AlgorithmAnalysis/Arithmetic/Power.lean#L45) | Exact | $\max(0,\ell(n)+\operatorname{pop}(n)-1)$ | Monoid multiplications. The function $\operatorname{pop}$ counts set bits. | [`Power.binary_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L61)<br>[`Power.compare`](../AlgorithmAnalysis/Arithmetic/Power.lean#L115) |
 
 ### Binomial coefficients
 

@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.Advanced
+public import AlgorithmAnalysis.Arithmetic
 public import AlgorithmAnalysis.Core
 public import AlgorithmAnalysis.DataStructures
 public import AlgorithmAnalysis.DynamicProgramming
