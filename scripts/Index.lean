@@ -38,6 +38,7 @@ import all AlgorithmAnalysis.Advanced.Isolation
 import all AlgorithmAnalysis.Advanced.KDTree
 import all AlgorithmAnalysis.Advanced.Karatsuba
 import all AlgorithmAnalysis.Advanced.Kasai
+import all AlgorithmAnalysis.Advanced.Knuth
 import all AlgorithmAnalysis.Advanced.Layered
 import all AlgorithmAnalysis.Advanced.MaxCut
 import all AlgorithmAnalysis.Advanced.MinHash
@@ -51,15 +52,19 @@ import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
 import all AlgorithmAnalysis.Advanced.Regex
 import all AlgorithmAnalysis.Advanced.Reservoir
+import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.SetCover
+import all AlgorithmAnalysis.Advanced.Shifts
 import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.SuffixIndex
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape
 import all AlgorithmAnalysis.Advanced.TreeSpace
 import all AlgorithmAnalysis.Advanced.TwoTables
+import all AlgorithmAnalysis.Advanced.Universe
+import all AlgorithmAnalysis.Advanced.Weights
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Choice

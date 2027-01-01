@@ -426,3 +426,65 @@ Choosing that singleton each time costs $H_d$. In particular,
 $H_{2^k}\ge1+k/2$.
 \src{SetCover.harmonic\_gain, SetCover.ratio, SetCover.tight,
 SetCover.logarithmic}
+
+\subsection{A constant number of probes after retries}
+For $n$ stored keys draw a universal hash into $n$ buckets and let
+$D$ count ordered pairs of distinct keys in the same bucket. For
+bucket sizes $s_b$, the identity $\sum_b s_b^2=n+D$ follows by
+counting pairs including the diagonal. Universality gives
+$\mathbb E D\le n$. Reject when $D>2n$. Within each surviving
+bucket use a fresh universal hash into $2s_b^2$ slots, retrying on any
+collision. The probability of rejecting one seed is at most one half
+at either level, by the ordered-pair bound. Empty buckets have no
+slots. Key equality is checked on lookup, including for an absent key.
+
+For a trial with cost $c$ and $b$ bad seeds out of $m$ equiprobable
+seeds, write $p=b/m$. The finite retry expectation capped at $r$
+trials is exactly $(1-p^r)c/(1-p)$. Independent sampling bounds the
+probability of $r$ consecutive rejections by $2^{-r}$. Charging one
+unit per initialized slot and per inserted key gives at most $4n$
+expected units at the first level. For every accepted first seed,
+the second level costs at most $2(6n+n)$ expected units. There are
+at most $7n$ headers and secondary slots together, and lookup reads
+one header and at most one slot. These counts assume direct indexing
+and constant-cost hash evaluation.
+\src{PerfectHash.energy, PerfectHash.first, PerfectHash.second,
+PerfectHash.retry, PerfectHash.expected, PerfectHash.realize}
+
+\subsection{Independent assignments and mixtures}
+For a normalized clause, let $p_i$ be its literal satisfaction
+probabilities and $0\le z\le\min(1,\sum_i p_i)$ its fractional
+contribution. A variable occurs at most once in the clause. Summing
+the product distribution over all assignments gives an exact success
+probability $1-\prod_i(1-p_i)$. The product is at most $e^{-z}$,
+and the chord of $e^{-z}$ on $[0,1]$ gives the lower bound
+$(1-1/e)z$ on success.
+
+Instead mix this distribution equally with a fair assignment. For a
+single literal the mean of $p$ and $1/2$ is at least $3z/4$.
+For two literals the first distribution succeeds with probability
+at least $1-(1-z/2)^2\ge 3z/4$ and the second with probability $3/4$.
+For three or more literals use $1-1/e\ge5/8$ and fair success
+at least $7/8$. An empty clause has $z=0$. Summing with nonnegative
+weights proves a $3/4$ bound for the mixture and hence the existence
+of an assignment meeting it, regardless of dependencies across clauses.
+\src{Rounding.identity, Rounding.guarantee, Rounding.mix,
+Rounding.weighted, Rounding.exists\_assignment}
+
+\subsection{Second moments in exponential weights}
+Let $w_i$ start at one and multiply it by $\exp(-\eta\ell_i)$
+after each round, where $\eta>0$ and $0\le\ell_i\le1$.
+Write $L$ for cumulative loss of the normalized weights, $L_i$
+for that of expert $i$, and $M$ for the sum of the roundwise weighted
+means of $\ell_i^2$. The elementary bound
+$e^{-x}\le1-x+x^2/2$ for $x\ge0$ follows by multiplying the
+right-hand side by the lower estimate $1+x+x^2/2$ on $e^x$.
+Apply this to the ratio of consecutive total weights and use
+$\log u\le u-1$. Telescoping the nonnegative potential
+$\log(\sum_j w_j)-\log w_i$ gives
+\[
+ \eta(L-L_i)\le \log N + \eta^2 M/2.
+\]
+For $T>0$ and $N\ge2$, $M\le T$ and the rate
+$\sqrt{2\log N/T}$ gives regret at most $\sqrt{2T\log N}$.
+\src{Weights.envelope, Weights.step, Weights.regret, Weights.tuned}

@@ -110,3 +110,52 @@ the last call is omitted, and $10m+n-1+30m-3\le30n-3$ directly.
 The constant belongs to this particular all-pairs implementation.
 \src{\code{Five.charge}, \code{Five.discard}, \code{Five.verified}
 and \code{Five.terminate} in \code{AlgorithmAnalysis.Advanced.Five}.}
+
+\subsection{Restricting the search for a root}\label{sec:knuth-bands}
+For nonnegative rational search weights, let $P$ be their
+nondecreasing prefix sum. The cost of an optimal binary search tree
+for a half-open key interval is $C(i,i)=0$ and, for $i<j$,
+\[
+ C(i,j)=P(j)-P(i)+\min_{i\le r<j}\{C(i,r)+C(r+1,j)\}.
+\]
+Let $R(i,j)$ be the leftmost minimizing root. A table implementation
+charges one trial per root considered. Its subproblem lookups have
+already been tabulated by interval length.
+
+\begin{proposition}\label{prop:knuth-trials}
+On $n$ keys the restricted search returns the same minimizing roots
+and costs as a full search using at most $(3n^2-3n+2)/2$ trials.
+\end{proposition}
+\begin{proof}
+First, for $a\le b\le j\le d$,
+\[
+ C(a,j)+C(b,d)\le C(a,d)+C(b,j).
+\]
+Induct on $d-a$. If $b=j$, place the outer optimum root in whichever
+of $[a,b)$ and $[b,d)$ contains it, applying the induction to its
+child that straddles the split. The shorter interval's weight is at
+most the original one. If $b<j$, write $r=R(a,d)$ and $s=R(b,j)$.
+For $r\le s$ try roots $r,s$ respectively on the left-hand side.
+The weight terms cancel, as do the left child costs. Apply induction
+to the endpoints $r+1,s+1,j,d$. For $s<r$ swap the trial roots and
+apply induction to $a,b,s,r$.
+
+Consequently moving either endpoint to the right cannot decrease the
+leftmost minimizing root while the intervals in question overlap.
+For example, if $R(a,d)=r<s=R(a,j)$, the cost of trying $r$ on
+$[a,j)$ strictly exceeds that of trying $s$. On $[a,d)$ the inequality
+reverses weakly. Adding contradicts the displayed inequality applied
+to $r+1,s+1,j,d$. The other direction uses the left children.
+The restricted search therefore scans precisely the inclusive interval
+from $R(i,j-1)$ through $R(i+1,j)$, retaining the first minimum.
+
+For length $d+2$, put $t=n-1-d$. The $t$ widths sum to
+\[
+ t + R(t,t+d+1)-R(0,d+1)\le t+n-1.
+\]
+Including the $n$ singleton trials and summing over lengths yields the
+bound. The empty table uses zero trials.
+\end{proof}
+\src{\code{Knuth.quadrangle}, \code{Knuth.optimal},
+\code{Knuth.telescope} and \code{Knuth.quadratic} in
+\code{AlgorithmAnalysis.Advanced.Knuth}.}

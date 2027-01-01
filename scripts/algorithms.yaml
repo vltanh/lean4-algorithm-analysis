@@ -2770,3 +2770,91 @@ Advanced algorithms:
       - Regex.states
       - Regex.next
       - Regex.explore
+    Dense van Emde Boas predecessor:
+      code: Universe.search
+      proof: &id056
+      - Universe.square
+      - Universe.cutoff
+      - Universe.from_cluster
+      - Universe.from_summary
+      - Universe.correct
+      - Universe.linear
+      - Universe.cost
+      scope: For U equal to two raised to a power of two, every query in the universe follows exactly one recursive call at each level. The full arrays use at most 6(U−1)−5 words.
+      cost:
+        kind: exact
+        bound: 1+\log_2\log_2 U
+        unit: Index records visited in a static predecessor query.
+        proof: *id056
+      related:
+      - Universe.build
+      - Universe.space
+    Optimal binary search tree:
+      code: Knuth.narrowed
+      proof: &id057
+      - Knuth.rule
+      - Knuth.split
+      - Knuth.quadrangle
+      - Knuth.right
+      - Knuth.left
+      - Knuth.bounds
+      - Knuth.optimal
+      - Knuth.telescope
+      - Knuth.quadratic
+      scope: Nonnegative rational search weights and leftmost ties. The restricted interval returns the same root as a full scan on every subproblem.
+      cost:
+        kind: upper
+        bound: (3n^2-3n+2)/2
+        unit: Candidate roots in a table of all intervals, including n singleton trials.
+        proof: *id057
+      related:
+      - Knuth.trials
+      - Knuth.build
+    Exponential weights:
+      code: Weights.loss
+      proof:
+      - Weights.envelope
+      - Weights.step
+      - Weights.regret
+      - Weights.bounded
+      - Weights.tuned
+      scope: Full-information losses in the unit interval. The bound retains the cumulative second moment before specializing the learning rate to the number of rounds. The chosen rate gives regret at most the square root of twice the horizon times the natural logarithm of the number of experts.
+      cost: correctness
+      related:
+      - Weights.update
+      - Weights.rate
+    Randomized MAX SAT rounding:
+      code: Rounding.expected
+      proof:
+      - Rounding.total
+      - Rounding.identity
+      - Rounding.chord
+      - Rounding.guarantee
+      - Rounding.mix
+      - Rounding.weighted
+      - Rounding.exists_assignment
+      scope: Independent rounding gives at least 1−1/e of the fractional objective for normalized clauses. Mixing it equally with a fair assignment gives 3/4, with no independence requirement between clauses.
+      cost: correctness
+      related:
+      - Rounding.mass
+      - Rounding.sat
+    Shifting unit squares:
+      code: Shifts.survivors
+      proof: &id058
+      - Shifts.apart
+      - Shifts.small
+      - Shifts.once
+      - Shifts.average
+      - Shifts.candidates
+      - Shifts.local_best
+      - Shifts.fixed
+      - Shifts.approximation
+      scope: Try k diagonal grid shifts for axis-parallel unit squares with disjoint interiors. A single output retains at least (k−2)/k of any packing. Each cell needs only subsets of size at most k squared.
+      cost:
+        kind: upper
+        bound: (k^2+1)(m+1)^{k^2}
+        unit: Candidate subsets per occupied cell containing m points for each shift.
+        proof: *id058
+      related:
+      - Shifts.choices
+      - Shifts.part

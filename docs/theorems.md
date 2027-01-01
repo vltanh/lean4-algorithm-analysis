@@ -324,6 +324,22 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Kasai.unary`](../AlgorithmAnalysis/Advanced/Kasai.lean#L112)
 * [`AlgorithmAnalysis.Kasai.quadratic`](../AlgorithmAnalysis/Advanced/Kasai.lean#L157)
 
+## [`AlgorithmAnalysis.Advanced.Knuth`](../AlgorithmAnalysis/Advanced/Knuth.lean)
+
+* [`AlgorithmAnalysis.Knuth.least`](../AlgorithmAnalysis/Advanced/Knuth.lean#L20)
+* [`AlgorithmAnalysis.Knuth.picks`](../AlgorithmAnalysis/Advanced/Knuth.lean#L39)
+* [`AlgorithmAnalysis.Knuth.base`](../AlgorithmAnalysis/Advanced/Knuth.lean#L58)
+* [`AlgorithmAnalysis.Knuth.rule`](../AlgorithmAnalysis/Advanced/Knuth.lean#L60)
+* [`AlgorithmAnalysis.Knuth.try_root`](../AlgorithmAnalysis/Advanced/Knuth.lean#L80)
+* [`AlgorithmAnalysis.Knuth.split`](../AlgorithmAnalysis/Advanced/Knuth.lean#L86)
+* [`AlgorithmAnalysis.Knuth.quadrangle`](../AlgorithmAnalysis/Advanced/Knuth.lean#L104)
+* [`AlgorithmAnalysis.Knuth.right`](../AlgorithmAnalysis/Advanced/Knuth.lean#L128)
+* [`AlgorithmAnalysis.Knuth.left`](../AlgorithmAnalysis/Advanced/Knuth.lean#L139)
+* [`AlgorithmAnalysis.Knuth.bounds`](../AlgorithmAnalysis/Advanced/Knuth.lean#L153)
+* [`AlgorithmAnalysis.Knuth.optimal`](../AlgorithmAnalysis/Advanced/Knuth.lean#L164)
+* [`AlgorithmAnalysis.Knuth.telescope`](../AlgorithmAnalysis/Advanced/Knuth.lean#L181)
+* [`AlgorithmAnalysis.Knuth.quadratic`](../AlgorithmAnalysis/Advanced/Knuth.lean#L197)
+
 ## [`AlgorithmAnalysis.Advanced.Layered`](../AlgorithmAnalysis/Advanced/Layered.lean)
 
 * [`AlgorithmAnalysis.HopLimit.scan_spec`](../AlgorithmAnalysis/Advanced/Layered.lean#L23)
@@ -460,6 +476,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Reservoir.normalization`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L78)
 * [`AlgorithmAnalysis.Reservoir.probability`](../AlgorithmAnalysis/Advanced/Reservoir.lean#L86)
 
+## [`AlgorithmAnalysis.Advanced.Rounding`](../AlgorithmAnalysis/Advanced/Rounding.lean)
+
+* [`AlgorithmAnalysis.Rounding.total`](../AlgorithmAnalysis/Advanced/Rounding.lean#L25)
+* [`AlgorithmAnalysis.Rounding.identity`](../AlgorithmAnalysis/Advanced/Rounding.lean#L30)
+* [`AlgorithmAnalysis.Rounding.chord`](../AlgorithmAnalysis/Advanced/Rounding.lean#L56)
+* [`AlgorithmAnalysis.Rounding.guarantee`](../AlgorithmAnalysis/Advanced/Rounding.lean#L66)
+* [`AlgorithmAnalysis.Rounding.half`](../AlgorithmAnalysis/Advanced/Rounding.lean#L82)
+* [`AlgorithmAnalysis.Rounding.constant`](../AlgorithmAnalysis/Advanced/Rounding.lean#L88)
+* [`AlgorithmAnalysis.Rounding.mix`](../AlgorithmAnalysis/Advanced/Rounding.lean#L98)
+* [`AlgorithmAnalysis.Rounding.evaluation`](../AlgorithmAnalysis/Advanced/Rounding.lean#L134)
+* [`AlgorithmAnalysis.Rounding.weighted`](../AlgorithmAnalysis/Advanced/Rounding.lean#L143)
+* [`AlgorithmAnalysis.Rounding.exists_assignment`](../AlgorithmAnalysis/Advanced/Rounding.lean#L156)
+
 ## [`AlgorithmAnalysis.Advanced.ScaledPacking`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean)
 
 * [`AlgorithmAnalysis.ProfitScaling.complement`](../AlgorithmAnalysis/Advanced/ScaledPacking.lean#L16)
@@ -486,6 +515,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SetCover.ratio`](../AlgorithmAnalysis/Advanced/SetCover.lean#L91)
 * [`AlgorithmAnalysis.SetCover.peel`](../AlgorithmAnalysis/Advanced/SetCover.lean#L107)
 * [`AlgorithmAnalysis.SetCover.tight`](../AlgorithmAnalysis/Advanced/SetCover.lean#L135)
+
+## [`AlgorithmAnalysis.Advanced.Shifts`](../AlgorithmAnalysis/Advanced/Shifts.lean)
+
+* [`AlgorithmAnalysis.Shifts.stripes`](../AlgorithmAnalysis/Advanced/Shifts.lean#L31)
+* [`AlgorithmAnalysis.Shifts.apart`](../AlgorithmAnalysis/Advanced/Shifts.lean#L36)
+* [`AlgorithmAnalysis.Shifts.small`](../AlgorithmAnalysis/Advanced/Shifts.lean#L51)
+* [`AlgorithmAnalysis.Shifts.once`](../AlgorithmAnalysis/Advanced/Shifts.lean#L79)
+* [`AlgorithmAnalysis.Shifts.average`](../AlgorithmAnalysis/Advanced/Shifts.lean#L96)
+* [`AlgorithmAnalysis.Shifts.candidates`](../AlgorithmAnalysis/Advanced/Shifts.lean#L122)
+* [`AlgorithmAnalysis.Shifts.local_best`](../AlgorithmAnalysis/Advanced/Shifts.lean#L131)
+* [`AlgorithmAnalysis.Shifts.fixed`](../AlgorithmAnalysis/Advanced/Shifts.lean#L147)
+* [`AlgorithmAnalysis.Shifts.approximation`](../AlgorithmAnalysis/Advanced/Shifts.lean#L196)
 
 ## [`AlgorithmAnalysis.Advanced.Strassen`](../AlgorithmAnalysis/Advanced/Strassen.lean)
 
@@ -529,6 +570,25 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Cuckoo.lookup`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L22)
 * [`AlgorithmAnalysis.Cuckoo.impossible`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L27)
 * [`AlgorithmAnalysis.Cuckoo.rebuild`](../AlgorithmAnalysis/Advanced/TwoTables.lean#L34)
+
+## [`AlgorithmAnalysis.Advanced.Universe`](../AlgorithmAnalysis/Advanced/Universe.lean)
+
+* [`AlgorithmAnalysis.Universe.square`](../AlgorithmAnalysis/Advanced/Universe.lean#L14)
+* [`AlgorithmAnalysis.Universe.cutoff`](../AlgorithmAnalysis/Advanced/Universe.lean#L57)
+* [`AlgorithmAnalysis.Universe.from_cluster`](../AlgorithmAnalysis/Advanced/Universe.lean#L66)
+* [`AlgorithmAnalysis.Universe.from_summary`](../AlgorithmAnalysis/Advanced/Universe.lean#L84)
+* [`AlgorithmAnalysis.Universe.correct`](../AlgorithmAnalysis/Advanced/Universe.lean#L130)
+* [`AlgorithmAnalysis.Universe.linear`](../AlgorithmAnalysis/Advanced/Universe.lean#L174)
+* [`AlgorithmAnalysis.Universe.cost`](../AlgorithmAnalysis/Advanced/Universe.lean#L193)
+
+## [`AlgorithmAnalysis.Advanced.Weights`](../AlgorithmAnalysis/Advanced/Weights.lean)
+
+* [`AlgorithmAnalysis.Weights.envelope`](../AlgorithmAnalysis/Advanced/Weights.lean#L17)
+* [`AlgorithmAnalysis.Weights.positive`](../AlgorithmAnalysis/Advanced/Weights.lean#L30)
+* [`AlgorithmAnalysis.Weights.step`](../AlgorithmAnalysis/Advanced/Weights.lean#L35)
+* [`AlgorithmAnalysis.Weights.regret`](../AlgorithmAnalysis/Advanced/Weights.lean#L75)
+* [`AlgorithmAnalysis.Weights.bounded`](../AlgorithmAnalysis/Advanced/Weights.lean#L87)
+* [`AlgorithmAnalysis.Weights.tuned`](../AlgorithmAnalysis/Advanced/Weights.lean#L104)
 
 ## [`AlgorithmAnalysis.Core.Assign`](../AlgorithmAnalysis/Core/Assign.lean)
 
