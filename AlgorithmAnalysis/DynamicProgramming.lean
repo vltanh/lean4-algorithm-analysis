@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.DynamicProgramming.Change
 public import AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 public import AlgorithmAnalysis.DynamicProgramming.Cutting
 public import AlgorithmAnalysis.DynamicProgramming.Grid

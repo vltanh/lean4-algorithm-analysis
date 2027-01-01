@@ -174,6 +174,7 @@ import all AlgorithmAnalysis.DataStructures.Traversal
 import all AlgorithmAnalysis.DataStructures.TreeMetrics
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
+import all AlgorithmAnalysis.DynamicProgramming.Change
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
 import all AlgorithmAnalysis.DynamicProgramming.Grid

@@ -2544,6 +2544,24 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107)
 * [`AlgorithmAnalysis.Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Change`](../AlgorithmAnalysis/DynamicProgramming/Change.lean)
+
+* [`AlgorithmAnalysis.Change.zero_iff`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L20)
+* [`AlgorithmAnalysis.Change.cons_iff`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L31)
+* [`AlgorithmAnalysis.Change.mem_lists`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L55)
+* [`AlgorithmAnalysis.Change.lists_nodup`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L80)
+* [`AlgorithmAnalysis.Change.next_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L111)
+* [`AlgorithmAnalysis.Change.ordered_exact`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L135)
+* [`AlgorithmAnalysis.Change.ordered_zero`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L142)
+* [`AlgorithmAnalysis.Change.bags_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L197)
+* [`AlgorithmAnalysis.Change.extend_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L249)
+* [`AlgorithmAnalysis.Change.rows_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L264)
+* [`AlgorithmAnalysis.Change.unordered_exact`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L281)
+* [`AlgorithmAnalysis.Change.unordered_le`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L286)
+* [`AlgorithmAnalysis.Change.unordered_zero`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L292)
+* [`AlgorithmAnalysis.Change.ordered_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L319)
+* [`AlgorithmAnalysis.Change.unordered_spec`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L325)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.CommonSubstring`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean)
 
 * [`AlgorithmAnalysis.CommonSubstring.Block.exactLength`](../AlgorithmAnalysis/DynamicProgramming/CommonSubstring.lean#L19)

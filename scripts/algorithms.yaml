@@ -4135,6 +4135,28 @@ Optimization and constraint solving:
         bound: nm
         unit: Denomination trials for target $n$ and $m$ entries.
         proof: Cutting.change_spec
+    Ordered coin payments:
+      code: Change.ordered
+      related: [Change.lists, Change.next]
+      example: Planning
+      proof: [Change.ordered_spec, Change.mem_lists, Change.lists_nodup, Change.ordered_zero]
+      scope: Count all sequences paying the target with distinct denominations available in unlimited quantities. Ignore zero denominations. The count is zero exactly when the minimum-coin solver reports failure.
+      cost:
+        kind: exact
+        bound: 'nm'
+        unit: Denomination trials for target $n$ and $m$ entries. Arithmetic on the counts is separate.
+        proof: Change.ordered_exact
+    Coin combinations:
+      code: Change.unordered
+      related: [Change.rows, Change.bags, Change.Canonical]
+      example: Planning
+      proof: [Change.unordered_spec, Change.bags_spec, Change.unordered_le, Change.unordered_zero]
+      scope: For a strictly increasing denomination list, count each payment up to reordering once. Positive coins may be repeated. The empty payment is allowed at zero.
+      cost:
+        kind: exact
+        bound: '(n+1)m'
+        unit: Table cells including amount zero, for target $n$ and $m$ denominations. Initializing the base row and integer arithmetic are separate.
+        proof: Change.unordered_exact
     Rod cutting:
       example: Planning
       code: Cutting.rod

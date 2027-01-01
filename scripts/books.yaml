@@ -161,6 +161,9 @@ Laaksonen, Competitive Programmer’s Handbook:
   Coin change (section 7.1):
     url: https://cses.fi/book/book.pdf#page=75
     entries: [Coin change]
+  Counting payments in order (section 7.1):
+    url: https://cses.fi/book/book.pdf#page=79
+    entries: [Ordered coin payments]
   Increasing subsequences (section 7.2):
     url: https://cses.fi/book/book.pdf#page=80
     entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]
@@ -399,6 +402,9 @@ Harold Abelson and Gerald Jay Sussman with Julie Sussman, Structure and Interpre
   Tree recursion (section 1.2.2):
     url: https://sicp.sourceacademy.org/chapters/1.2.2.html
     entries: [Recursive Fibonacci, Iterative Fibonacci]
+  Counting change (section 1.2.2):
+    url: https://sicp.sourceacademy.org/chapters/1.2.2.html
+    entries: [Coin combinations]
   Exponentiation (section 1.2.4):
     url: https://sicp.sourceacademy.org/chapters/1.2.4.html
     entries: [Repeated multiplication, Exponentiation by squaring]

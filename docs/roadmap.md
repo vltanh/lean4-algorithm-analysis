@@ -80,6 +80,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Backtracking (section 5.3)](https://cses.fi/book/book.pdf#page=60) · [N-queens](../AlgorithmAnalysis/Graphs/Constraints/Exact.lean#L248)
 * [Scheduling (section 6.2)](https://cses.fi/book/book.pdf#page=68) · [Earliest finish first](../AlgorithmAnalysis/DynamicProgramming/Scheduling.lean#L25)
 * [Coin change (section 7.1)](https://cses.fi/book/book.pdf#page=75) · [Coin change](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L139)
+* [Counting payments in order (section 7.1)](https://cses.fi/book/book.pdf#page=79) · [Ordered coin payments](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L132)
 * [Increasing subsequences (section 7.2)](https://cses.fi/book/book.pdf#page=80) · [Longest increasing subsequence length](../AlgorithmAnalysis/Sequences/Subsequence.lean#L33), [Longest increasing subsequence reconstruction](../AlgorithmAnalysis/Sequences/Increasing.lean#L121)
 * [Paths in a grid (section 7.3)](https://cses.fi/book/book.pdf#page=81) · [Maximum reward grid path](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L173)
 * [Knapsack problems (section 7.4)](https://cses.fi/book/book.pdf#page=82) · [Subset sum](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L46), [0/1 knapsack](../AlgorithmAnalysis/DynamicProgramming/Packing.lean#L43)
@@ -178,6 +179,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 *Structure and Interpretation of Computer Programs*
 
 * [Tree recursion (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) · [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)
+* [Counting change (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) · [Coin combinations](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L278)
 * [Exponentiation (section 1.2.4)](https://sicp.sourceacademy.org/chapters/1.2.4.html) · [Repeated multiplication](../AlgorithmAnalysis/Arithmetic/Power.lean#L21), [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)
 * [Greatest common divisors (section 1.2.5)](https://sicp.sourceacademy.org/chapters/1.2.5.html) · [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
 * [List operations (exercise 2.18)](https://sicp.sourceacademy.org/chapters/2.2.1.html) · [List concatenation](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L21), [Reversal by appending](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L31), [Accumulator reversal](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L59)

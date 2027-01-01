@@ -1,14 +1,15 @@
 module
-public import AlgorithmAnalysis.DynamicProgramming.Cutting
+public import AlgorithmAnalysis.DynamicProgramming.Change
 public import AlgorithmAnalysis.DynamicProgramming.MatrixChain
-public meta import AlgorithmAnalysis.DynamicProgramming.Cutting
+public meta import AlgorithmAnalysis.DynamicProgramming.Change
 public meta import AlgorithmAnalysis.DynamicProgramming.MatrixChain
 
 /-!
 # Compare a proposed solution with an optimum
 
-A trial counts one alternative considered during planning. The objective
-counts coins, measures revenue or counts scalar multiplications.
+A payment can be judged by its length, counted as a sequence, or counted
+once for every choice of coin multiplicities. The cost of planning is a
+separate quantity.
 -/
 
 @[expose] public section
@@ -20,6 +21,17 @@ namespace Planning
 #guard (change [1,3,4] 6).value == some [3,3]
 #guard (change [1,3,4] 6).cost == 18
 #guard (change [0,4,6] 5).value == none
+
+/- The entries 4,1,1 can appear in several orders. They use the same coins. -/
+#eval Change.ordered [1,3,4] 6
+#eval Change.unordered [1,3,4] 6
+#guard (Change.ordered [1,3,4] 6).value == 9
+#guard (Change.unordered [1,3,4] 6).value == 4
+#guard (Change.unordered [1,5,10,25,50] 100).value == 292
+
+theorem feasible_iff (cs : List ℕ) (n : ℕ) :
+    (Change.ordered cs n).value ≠ 0 ↔ (change cs n).value ≠ none :=
+  not_congr (Change.ordered_zero cs n)
 
 theorem impossible (coins : List ℕ) (n : ℕ) :
     (change coins n).value = none ↔ ¬ ∃ xs, Fits id coins n xs :=
