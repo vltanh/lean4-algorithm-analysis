@@ -11,4 +11,4 @@ public import AlgorithmAnalysis.DataStructures.SegmentTree
 public import AlgorithmAnalysis.DataStructures.Traversal
 public import AlgorithmAnalysis.DataStructures.Trie
 
-/-! Queues, counters, search trees, segment trees and leftist heaps. -/
+/-! Queues, counters, search trees, tries, range indexes and heaps. -/

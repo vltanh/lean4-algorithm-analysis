@@ -44,6 +44,11 @@ Both calls return `[1, 2, 3, 4]`. The first uses **3 comparisons** and the secon
 | Verify my own function | [Charge one comparison at a time and prove an early-exit bound](examples/EarlyExit.lean) |
 | Count instructions in a loop | [Copy an array prefix and price its reads and writes](examples/ArrayCopy.lean) |
 | Change prices without rerunning a proof | [Count tests and copies separately](examples/TwoCosts.lean) |
+| Sum a range before and after a correction | [Prefix tables, difference arrays and Fenwick trees](examples/RangeSums.lean) |
+| Track recent highs or count days since a higher price | [Rolling windows and stock spans](examples/Windows.lean) |
+| Match a key, a prefix or a pattern within text | [Tries, naive search and Boyer–Moore](examples/TextSearch.lean) |
+| Compare strings with and without gaps | [Common blocks, subsequences and palindromes](examples/Strings.lean) |
+| Allocate rooms or test a deadline | [Interval scheduling and critical paths](examples/Schedules.lean) |
 | Update an entry and query an interval | [Maximum subarray by scan or segment tree](examples/Intervals.lean) |
 | Prove a dynamic program from its recurrence | [Compare the costs of a row and a single entry](examples/Layers.lean) |
 | Find an optimum and measure the cost of finding it | [Coin change, rod cutting and matrix chains](examples/Planning.lean) |

@@ -194,7 +194,7 @@ def render(locations):
             links = []
             for label, entry in algorithms.items():
                 allowed = {"code", "proof", "scope", "checked", "upstream", "related",
-                           "alternative", "cost", "target"}
+                           "alternative", "cost", "target", "example"}
                 target = entry.get("target")
                 if "target" in entry and (type(target) is not int or target < 1):
                     raise ValueError(f"Invalid reading ID for {label}")
@@ -229,6 +229,12 @@ def render(locations):
                     refs.append(f"[Graph proof]({UPSTREAM}/{upstream})")
                 source = link(code, "definition", label) + marker
                 sources[label] = source
+                if "example" in entry:
+                    name = entry["example"]
+                    if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name)
+                            or not (ROOT / "examples" / f"{name}.lean").is_file()):
+                        raise ValueError(f"Unknown example for {label}: {name}")
+                    source += f"<br>[Worked example](../examples/{name}.lean)"
                 if label in chapters:
                     scope += "<br>Reading · " + " · ".join(chapters[label])
                 for ref_name in entry.get("related", []):
@@ -279,6 +285,7 @@ def render(locations):
     catalog = [
         "# Algorithms by problem", "",
         "Choose an area and a problem below. Each algorithm name opens its definition. "
+        "A [worked example](../examples/) shows how to use the algorithm in a Lean file. "
         "The right column links to the corresponding Lean declarations. "
         "Compare [complexity tables](complexity.md), [textbook readings](roadmap.md#textbooks) "
         "and the [result guide](results.md). The "

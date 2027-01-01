@@ -44,6 +44,7 @@ Graph algorithms:
         unit: Pops for a query on existing rows.
         proof: Bounds.Represents.query_spec
     Reachability from an edge list:
+      example: Reachability
       code: EdgeList.reachable
       related: [EdgeList.rows, EdgeList.table]
       proof: [EdgeList.reachable_spec, EdgeList.rows_filter, EdgeList.table_cost]
@@ -54,6 +55,7 @@ Graph algorithms:
         unit: Pops per query. Row construction costs exactly $m$ insertions separately.
         proof: [EdgeList.reachable_spec, EdgeList.table_cost]
     Batch reachability:
+      example: Reachability
       code: EdgeList.batch
       proof: [EdgeList.batch_spec, EdgeList.batch_exact]
       scope: Share adjacency lists across $q$ requests. Charge $m$ insertions once and at most $q(1+m)$ pops.
@@ -87,6 +89,7 @@ Graph algorithms:
       target: 125
   Unweighted routes and metrics:
     Shortest path by reverse BFS:
+      example: Reachability
       code: Routes.shortest
       proof: [Routes.shortest_spec, Routes.shortest_least, Routes.shortest_inspections]
       scope: Returns a simple shortest route, lexicographically least for sorted rows. Counts queue work and forward inspections separately.
@@ -157,6 +160,7 @@ Graph algorithms:
         unit: Stack pops in return-path tests. Stops at the first returning arc.
         proof: Search.measuredCycle_spec
     Kahn by repeated source tests:
+      example: Elimination
       code: Search.kahn
       related: [Search.Kahn.measured]
       proof: [Search.kahn_iff, Search.kahn_blocked]
@@ -212,6 +216,7 @@ Graph algorithms:
         proof: Search.closure_work
   Path counts and project schedules:
     Path counting in a DAG:
+      example: Schedules
       code: Topological.count
       related: [Topological.fromRows]
       proof: [Topological.count_spec, Topological.mem_routes, Topological.routes_nodup]
@@ -225,6 +230,7 @@ Graph algorithms:
         order: 'n+M'
         summary: 'Vertex visits and incoming entries read.'
     Critical path method:
+      example: Schedules
       code: Topological.criticalPath
       related: [Topological.endTime]
       proof: [Topological.criticalPath_spec, Topological.chain_bound]
@@ -235,6 +241,7 @@ Graph algorithms:
         unit: Job visits and predecessor reads in topological order.
         proof: Topological.criticalPath_spec
     Project makespan:
+      example: Schedules
       code: Topological.makespan
       proof: Topological.makespan_spec
       scope: The minimum deadline by which all jobs can finish. The empty project takes zero time.
@@ -1847,6 +1854,7 @@ Search and ordering:
       target: 61
   Batch frequencies:
     Repeated scans:
+      example: Preprocessing
       code: Frequency.linear
       related: [Frequency.scan]
       proof: [Frequency.scan_exact, Frequency.linear_exact]
@@ -1857,6 +1865,7 @@ Search and ordering:
         unit: Key comparisons for $q$ queries.
         proof: Frequency.linear_exact
     Sort and search:
+      example: Preprocessing
       code: Frequency.indexed
       related: [Frequency.query]
       proof: [Frequency.indexed_spec, Frequency.query_spec]
@@ -1867,6 +1876,7 @@ Search and ordering:
         unit: Comparisons for mergesort and $q$ range searches.
         proof: Frequency.indexed_spec
     Choosing a frequency strategy:
+      example: Preprocessing
       code: Frequency.adaptive
       proof: [Frequency.adaptive_spec, Frequency.cheaper_index]
       scope: Use the smaller comparison budget. A strict advantage over scanning follows when the sort and search bound is below $qn$.
@@ -1877,6 +1887,7 @@ Search and ordering:
         proof: Frequency.adaptive_spec
   Sorting by comparison:
     Insertion sort:
+      example: Start
       code: Ordering.insertion
       proof: [Ordering.insertion_spec, Ordering.insertion_adaptive, Ordering.insertion_decreasing]
       scope: Comparison count lies between the inversion count and that count plus at most $n-1$ for nonempty inputs.
@@ -1999,6 +2010,7 @@ Search and ordering:
         unit: Key comparisons to build and drain the heap.
         proof: Leftist.Heap.sort_bound
     Inversion counting by merge:
+      example: Advanced
       code: InversionCount.count
       proof: &id015
       - InversionCount.spec
@@ -2103,6 +2115,7 @@ Search and ordering:
         unit: Key comparisons, zero for the empty list.
         proof: Ordering.extrema_spec
     Median of medians:
+      example: Advanced
       code: Five.work
       proof:
       - Five.rank
@@ -2215,6 +2228,7 @@ Sequences and strings:
         unit: Key comparisons. A low initial key followed by a higher plateau attains the bound for $n\ge 2$.
         proof: [Neighbors.nearest_spec, Neighbors.nearest_sharp]
     Stock spans:
+      example: Windows
       code: Neighbors.stockSpans
       related: [Neighbors.span]
       proof: [Neighbors.stockSpans_spec, Neighbors.backward_get]
@@ -2226,6 +2240,7 @@ Sequences and strings:
         proof: [Neighbors.stockSpans_spec, Neighbors.stockSpans_sharp]
   Sliding windows:
     Sliding window aggregation:
+      example: Windows
       code: Windows.aggregate
       related: [Windows.run]
       proof: [Windows.aggregate_spec, Windows.slices_get]
@@ -2236,6 +2251,7 @@ Sequences and strings:
         unit: Calls to the lifted operation, including those with an empty argument. Transfers are charged once per item.
         proof: Windows.aggregate_spec
     Sliding window minimum:
+      example: Windows
       code: Windows.minima
       proof: [Windows.minima_spec, Windows.slices_get]
       scope: Return the minimum of each full window. Width zero or a width larger than the list produces no answers.
@@ -2248,6 +2264,7 @@ Sequences and strings:
         order: 'n'
         summary: 'Lifted minimum operations.'
     Sliding window maximum:
+      example: Windows
       code: Windows.maxima
       proof: [Windows.maxima_spec, Windows.slices_get]
       scope: Return the maximum of each full window in left-to-right order.
@@ -2258,6 +2275,7 @@ Sequences and strings:
         proof: Windows.maxima_spec
   Maximum subarray:
     Kadane with an empty segment:
+      example: Intervals
       related: [MaxSegment.scan]
       code: MaxSegment.kadane
       proof: [MaxSegment.kadane_spec, MaxSegment.scan_spec]
@@ -2270,6 +2288,7 @@ Sequences and strings:
         highlight: Kadane
         order: n
     Kadane with a required entry:
+      example: Intervals
       code: MaxSegment.nonempty
       proof: [MaxSegment.nonempty_spec, MaxSegment.conventions]
       scope: Return no answer on empty input and the best nonempty segment sum otherwise. Exactly $2\max(0,n-1)$ comparisons.
@@ -2279,6 +2298,7 @@ Sequences and strings:
         unit: Comparisons when a nonempty answer is required.
         proof: MaxSegment.nonempty_spec
     Dynamic maximum subarray:
+      example: Intervals
       code: MaxSegment.query
       related: [MaxSegment.build, MaxSegment.replace, MaxSegment.Block.join]
       proof: [MaxSegment.Block.agrees, MaxSegment.build_spec, MaxSegment.query_spec, MaxSegment.replace_spec]
@@ -2299,6 +2319,7 @@ Sequences and strings:
         unit: Tail probes with optimum length $k$. Repeating the last key of a strictly increasing prefix attains the bound.
         proof: [Subsequence.lis_fixed, Subsequence.repeat_last]
     Longest common subsequence (LCS):
+      example: Strings
       code: Grid.lcs
       proof: Grid.lcs_spec
       scope: Return a longest common subsequence. One interior cell per pair of positions.
@@ -2310,6 +2331,7 @@ Sequences and strings:
         highlight: LCS
         order: mn
     Longest common substring:
+      example: Strings
       code: CommonSubstring.solve
       related: [CommonSubstring.rule]
       proof: CommonSubstring.solve_spec
@@ -2389,6 +2411,7 @@ Sequences and strings:
       target: 23
   Palindromes:
     Longest palindromic subsequence:
+      example: Strings
       code: Palindrome.longestSubsequence
       related: [Palindrome.solve]
       proof: [Palindrome.longest_spec, Palindrome.edit_counts]
@@ -2399,6 +2422,7 @@ Sequences and strings:
         unit: Interval combinations. Expanding a witness is separate.
         proof: Palindrome.longest_spec
     Shortest palindromic supersequence:
+      example: Strings
       code: Palindrome.shortestSupersequence
       related: [Palindrome.solve]
       proof: [Palindrome.shortest_spec, Palindrome.edit_counts]
@@ -2410,6 +2434,7 @@ Sequences and strings:
         proof: Palindrome.shortest_spec
   Pattern matching:
     Naive substring search:
+      example: TextSearch
       code: Substring.naive
       related: [Substring.search]
       proof: [Substring.naive_spec, Substring.occurs_iff]
@@ -2420,6 +2445,7 @@ Sequences and strings:
         unit: Character comparisons for a pattern of length $m$ in a text of length $n$.
         proof: Substring.naive_spec
     Bad-character table:
+      example: TextSearch
       code: Substring.prepare
       proof: Substring.prepare_spec
       scope: For each symbol store the last position plus one, or zero for an absent symbol.
@@ -2429,6 +2455,7 @@ Sequences and strings:
         unit: Writes for an alphabet of size $r$ and a pattern of length $m$.
         proof: Substring.prepare_spec
     Boyer–Moore with bad-character shifts:
+      example: TextSearch
       code: Substring.boyerMoore
       related: [Substring.badCharacter]
       proof: [Substring.boyerMoore_spec, Substring.Last.safe, Substring.boyerMoore_disjoint]
@@ -2587,6 +2614,7 @@ Sequences and strings:
       - Difference.budget
       target: 37
     Kasai longest common prefixes:
+      example: Advanced
       code: Kasai.scan
       proof:
       - Kasai.offset
@@ -2813,6 +2841,7 @@ Data structures:
         unit: Bit flips for $n$ increments starting at zero.
         proof: BinaryCounter.run_spec
     Dynamic array doubling:
+      example: Advanced
       code: Doubling.run
       proof: &id053
       - Doubling.invariant
@@ -2828,6 +2857,7 @@ Data structures:
       target: 39
   String dictionaries:
     Trie lookup:
+      example: TextSearch
       code: Trie.lookup
       related: [Trie.bytes]
       proof: [Trie.lookup_spec, Trie.empty_spec]
@@ -2838,6 +2868,7 @@ Data structures:
         unit: Visited positions including the root for a key of length $m$.
         proof: Trie.lookup_spec
     Trie insertion:
+      example: TextSearch
       code: Trie.insert
       proof: Trie.insert_spec
       scope: Insert or overwrite a key and preserve all other bindings, including shorter and longer keys on its path.
@@ -2847,6 +2878,7 @@ Data structures:
         unit: Path positions for a key of length $m$. Excludes child-array allocation and copying.
         proof: Trie.insert_spec
     Trie erasure:
+      example: TextSearch
       code: Trie.erase
       proof: Trie.erase_spec
       scope: Clear only the requested binding. The search path remains allocated.
@@ -2856,6 +2888,7 @@ Data structures:
         unit: Path positions for a key of length $m$. Excludes child-array allocation and copying.
         proof: Trie.erase_spec
     Longest stored prefix:
+      example: TextSearch
       code: Trie.longest
       proof: Trie.longest_spec
       scope: Return the longest bound prefix and its value. Return none exactly when the word has no bound prefix.
@@ -3122,6 +3155,7 @@ Data structures:
       target: 47
   Range sums and additions:
     Prefix sums:
+      example: RangeSums
       code: RangeSums.build
       related: [RangeSums.scan]
       proof: RangeSums.build_spec
@@ -3132,6 +3166,7 @@ Data structures:
         unit: Additions during construction.
         proof: RangeSums.build_spec
     Static range sum:
+      example: RangeSums
       code: RangeSums.query
       proof: RangeSums.Table.query_spec
       scope: Subtract the prefix sums at valid endpoints of $[l,r)$.
@@ -3143,6 +3178,7 @@ Data structures:
         highlight: 'Static range sum'
         order: '1'
     Difference array range addition:
+      example: RangeSums
       code: RangeSums.rangeAdd
       related: [RangeSums.empty]
       proof: [RangeSums.empty_spec, RangeSums.Difference.rangeAdd_spec]
@@ -3153,6 +3189,7 @@ Data structures:
         unit: Endpoint writes per interval, including empty intervals.
         proof: RangeSums.Difference.rangeAdd_spec
     Difference array recovery:
+      example: RangeSums
       code: RangeSums.recover
       proof: RangeSums.Difference.recover_spec
       scope: Read accumulated changes at positions $k$ from cells $k+1$ of the resulting prefix table.
@@ -3162,6 +3199,7 @@ Data structures:
         unit: Additions to recover the whole array.
         proof: RangeSums.Difference.recover_spec
     Fenwick tree construction:
+      example: RangeSums
       code: Fenwick.build
       related: [Fenwick.pairs]
       proof: [Fenwick.build_spec, Fenwick.Represents.storage]
@@ -3172,6 +3210,7 @@ Data structures:
         unit: Pair additions. Popcount counts the set bits of its argument.
         proof: Fenwick.build_spec
     Fenwick range sum:
+      example: RangeSums
       code: Fenwick.query
       related: [Fenwick.prefixSum]
       proof: [Fenwick.Represents.query_spec, Fenwick.Represents.prefix_spec]
@@ -3185,6 +3224,7 @@ Data structures:
         order: '\log(n+1)'
         summary: 'Stored sums read for a half-open interval.'
     Fenwick point addition:
+      example: RangeSums
       code: Fenwick.add
       proof: Fenwick.Represents.add_spec
       scope: Add a signed increment at a zero-based index. Index zero attains the maximum on nonempty arrays.
@@ -3194,6 +3234,7 @@ Data structures:
         unit: Cell writes for $n>0$. An empty tree incurs no writes.
         proof: Fenwick.Represents.add_spec
     Fenwick range addition:
+      example: RangeSums
       code: Fenwick.rangeAdd
       related: [Fenwick.start]
       proof: [Fenwick.start_spec, Fenwick.Pending.rangeAdd_spec]
@@ -3204,6 +3245,7 @@ Data structures:
         unit: Cell writes including the sentinel.
         proof: Fenwick.Pending.rangeAdd_spec
     Fenwick point query:
+      example: RangeSums
       code: Fenwick.point
       proof: Fenwick.Pending.point_spec
       scope: Read the accumulated change at $k<n$ between range additions.
@@ -3328,6 +3370,7 @@ Data structures:
         unit: Exchanges on a nonempty heap, including the singleton root-to-end swap.
         proof: BinaryHeap.extract_spec
     Bottom-up heap construction:
+      example: Advanced
       code: HeapBuild.back
       proof: &id049
       - HeapBuild.path
@@ -3350,6 +3393,7 @@ Data structures:
       - HeapBuild.up
       target: 40
     Binomial heap insertion:
+      example: Advanced
       code: RankCarry.build
       proof: &id050
       - RankCarry.pop_mass
@@ -3396,6 +3440,7 @@ Data structures:
       - FibHeap.bank
       target: 49
     Two-pass pairing heap:
+      example: Advanced
       code: Pairing.pop
       proof: &id052
       - Pairing.least
@@ -3901,6 +3946,7 @@ Optimization and constraint solving:
         unit: Candidate trials for target $n$ and $m$ stock entries.
         proof: Cutting.solve_spec
     Coin change:
+      example: Planning
       code: Cutting.change
       proof: Cutting.change_spec
       scope: Return a shortest list of positive denominations with the required sum, or certify infeasibility. The charge counts every denomination at each positive target.
@@ -3910,6 +3956,7 @@ Optimization and constraint solving:
         unit: Denomination trials for target $n$ and $m$ entries.
         proof: Cutting.change_spec
     Rod cutting:
+      example: Planning
       code: Cutting.rod
       proof: [Cutting.rod_spec, Cutting.rod_none]
       scope: Maximize signed revenue with no waste. Repeated cuts of a listed length are allowed. Missing lengths can make the problem infeasible.
@@ -3920,6 +3967,7 @@ Optimization and constraint solving:
         proof: Cutting.rod_spec
   Matrix chains:
     Matrix-chain multiplication order:
+      example: Planning
       code: MatrixChain.optimize
       related: [MatrixChain.solve, MatrixChain.step]
       proof: [MatrixChain.optimize_spec, MatrixChain.solve_spec, MatrixChain.trials_exact]
@@ -3978,6 +4026,7 @@ Optimization and constraint solving:
       cost: correctness
       target: 26
     Knapsack by value scaling:
+      example: Advanced
       code: ProfitScaling.solve
       proof: &id114
       - ProfitScaling.inverse_exact
@@ -3991,6 +4040,7 @@ Optimization and constraint solving:
         proof: *id114
       target: 105
     First-fit decreasing:
+      example: Advanced
       code: FirstFit.pack
       proof: &id117
       - FirstFit.insert_ok
@@ -4012,6 +4062,7 @@ Optimization and constraint solving:
       target: 127
   Scheduling intervals:
     Earliest finish first:
+      example: Schedules
       code: Scheduling.greedy
       proof: [Scheduling.greedy_spec, Scheduling.greedy_positive]
       scope: Maximum-cardinality compatible sublist in finish order. One test per job.
@@ -4021,6 +4072,7 @@ Optimization and constraint solving:
         unit: Compatibility tests in finish order.
         proof: Scheduling.greedy_spec
     Interval partitioning:
+      example: Schedules
       code: Rooms.schedule
       related: [Rooms.partition, Rooms.place]
       proof: [Rooms.schedule_spec, Rooms.partition_spec, Rooms.depth_bound]
@@ -4281,6 +4333,7 @@ Optimization and constraint solving:
 Arithmetic and transforms:
   Fibonacci numbers:
     Recursive Fibonacci:
+      example: Advanced
       code: FibTable.naive
       proof: &id017
       - FibTable.naive_exact
@@ -4292,6 +4345,7 @@ Arithmetic and transforms:
         proof: *id017
       target: 17
     Iterative Fibonacci:
+      example: Advanced
       code: FibTable.tabulate
       proof: &id018
       - FibTable.tabulate_exact
@@ -4304,6 +4358,7 @@ Arithmetic and transforms:
       target: 17
   Binomial coefficients:
     Pascal row prefix:
+      example: Layers
       related: [Pascal.row, Pascal.advance]
       code: Pascal.byRows
       proof: [Pascal.row_spec, Pascal.byRows_spec]
@@ -4314,6 +4369,7 @@ Arithmetic and transforms:
         unit: Additions to obtain coefficient $k$ in row $n$. Zero if $k>n$.
         proof: Pascal.byRows_spec
     Pascal dependency rectangle:
+      example: Layers
       code: Pascal.single
       proof: [Pascal.grid_spec, Pascal.single_spec, Pascal.savings]
       scope: Compute a coefficient in $k(n-k)$ additions for $k\le n$, saving $\min(k,n-k)^2$ additions. Return zero without filling cells if $k>n$.

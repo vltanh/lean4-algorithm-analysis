@@ -21,6 +21,11 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |
+| Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
+| When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
+| Where does a pattern match? | [Dictionary and text search](TextSearch.lean) | Remove a prefix or include a multibyte symbol. |
+| May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
+| Do I need to accept every booking? | [Schedules](Schedules.lean) | Vary a finish time or a dependency. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
@@ -121,6 +126,42 @@ For daily net changes `[-5,4,-3,6,-8,5]`, the best contiguous gain is 7, from `[
 | Query `[2,5)` after the correction | 8 | 16 |
 
 Here a scan is cheaper for a single request. The shorter interval crosses a boundary and takes more work in the tree than the full query. For longer inputs the index guarantees a logarithmic comparison bound for every query or update after construction. In [`revise_spec`](Intervals.lean), the update proof supplies the input invariant for the query proof through `Measured.Ensures.bind`.
+
+## Choose a range query
+
+```bash
+lake env lean examples/RangeSums.lean
+lake env lean examples/Windows.lean
+```
+
+For signed deliveries `#[5, -2, 7, -1, 3]`, the sum over `[1,4)` is 4. A prefix table subtracts the totals at the endpoints. The Fenwick tree reads as many cells as there are set bits in the endpoints. Both read twice here. Try `[3,5)`, where the Fenwick tree reads four cells. [`agree`](RangeSums.lean) proves equality of the answers on every valid interval.
+
+* For fixed data, reuse the prefix table. Its query always reads twice.
+* For point corrections, use `Fenwick.add`. The delivery at index 2 falls by 3, so the sum falls to 1. The proof `corrected_sum` passes the updated tree invariant into the query theorem.
+* For batches of interval credits, mark the endpoints and recover daily totals at the end. To ask for one day's credit between updates, store the differences in a Fenwick tree.
+
+For prices, ask whether the window width is fixed. [`Windows.maxima`](Windows.lean) emits a result only after a full window. A stock span includes today and runs back to the day after the last strictly higher price, or to the start. On the final equal prices `85, 85` the rolling high stays at 85 while the span grows from 6 to 7. The concatenation example shows how to apply the same window rule when order matters.
+
+## Choose a string specification
+
+```bash
+lake env lean examples/TextSearch.lean
+lake env lean examples/Strings.lean
+```
+
+With `car` and `cart` in a [trie](TextSearch.lean), an exact lookup for `carton` fails. A longest-prefix query selects `cart`, or `car` if `cart` is erased. For a match anywhere in a text, `naive` and `boyerMoore` return the same first offset. Searching for `cat` in `hello world` takes 9 and 3 comparisons respectively. Building the bad-character table separately costs 259 writes for the byte alphabet. A match in `πcat` starts at byte 2.
+
+When a common block must be contiguous, `ABCD` and `ABxCD` can share `AB` or `CD`. Permitting gaps recovers `ABCD`. Both [tables](Strings.lean) evaluate 20 interior cells. Their combination rules differ. The palindrome example uses one interval table to compute witnesses for both insertion and deletion.
+
+## Choose a scheduling objective
+
+```bash
+lake env lean examples/Schedules.lean
+```
+
+For a single room, supply bookings in finish order and select a largest compatible sublist. To accept every request, `Rooms.schedule` sorts by start time and assigns rooms. Bookings that touch at an endpoint are compatible. The [proof](Schedules.lean) uses simultaneous occupancy at time 3 to show why a single room cannot suffice.
+
+When jobs have durations and prerequisites, give each job a list of earlier jobs. The earliest finishes are `[2,6,5,8]` when independent jobs can run concurrently. The project takes 8 time units. Evaluating the schedule and finding its maximum costs 12 visits, including the incoming dependencies. The proof `too_soon` excludes every feasible timetable with deadline 7.
 
 ## Prove a table recurrence
 

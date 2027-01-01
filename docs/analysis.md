@@ -11,6 +11,7 @@ Use this library when the claim you need includes a **guarantee for arbitrary in
 | Several types of work | Costs that can be repriced independently | [`Joint`](../AlgorithmAnalysis/Core/Joint.lean) and [filtering](../examples/TwoCosts.lean) |
 | Different algorithms giving the same answer | A choice with a predictable budget | [`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) and [preprocessing](../examples/Preprocessing.lean) |
 | A set of possible decisions at each step | A best feasible plan and the cost of finding it | [Table entries and candidates](#use-earlier-entries-to-find-an-optimum) and [planning](../examples/Planning.lean) |
+| An index that changes between queries | An invariant I can pass from one operation to the next | [Updating an index](#update-an-index) and [range sums](../examples/RangeSums.lean) |
 | A representation with deferred work | A bound on the whole sequence of updates | [Potential and simulation rules](../AlgorithmAnalysis/Core/Ledger.lean) |
 | Multiple possible executions or alternative limits | An exact set of maximal costs | [`Profile`](../AlgorithmAnalysis/Profile.lean) and [budgets](../examples/Budgets.lean) |
 | A loop over registers and arrays | A bound that includes control flow | [RAM rules](../AlgorithmAnalysis/RAM/) and [array copy](../examples/ArrayCopy.lean) |
@@ -182,6 +183,27 @@ example (xs qs : List Nat) :
 ```
 
 [`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) takes budget numbers and delayed computations, written `fun _ => …` in Lean. The delay prevents running both algorithms to make the choice. Prove exactly the same result property for both alternatives. `cheaper_spec` gives that property with the smaller budget. The selector compares upper bounds, so either method can outperform its own estimate. The [preprocessing example](../examples/Preprocessing.lean) uses a strict inequality to prove when sorting must save comparisons.
+
+## Update an index
+
+An update proof can return the precondition needed by the next query. For an inventory correction, `Fenwick.build_spec` relates stored cells to a signed array. The update returns a proof about the same cells with the underlying sequence changed at one position. The query theorem uses that proof for any valid interval.
+
+```lean
+import AlgorithmAnalysis.DataStructures.Fenwick
+
+open AlgorithmAnalysis
+
+example (a : Array ℤ) (i : ℕ) (δ : ℤ) {l r : ℕ} (hl : l ≤ r) (hr : r ≤ a.size) :
+    let corrected := (Fenwick.add (Fenwick.build a).value i δ).value
+    (Fenwick.query corrected l r).cost = RankCarry.pop l + RankCarry.pop r := by
+  have built := (Fenwick.build_spec a).1
+  have updated := (built.add_spec i δ).1
+  exact (updated.query_spec hl hr).2.1
+```
+
+Here `pop` counts set bits. The exact number of reads depends only on the interval endpoints, so a correction can change the sum without changing the query cost. [`corrected_sum`](../examples/RangeSums.lean) projects the value guarantee from the same query theorem. Construction counts additions and updates count writes. Keep these quantities separate until you have a reason to assign relative prices.
+
+For a changing string dictionary, [`read_back`](../examples/TextSearch.lean) instead rewrites a lookup to the abstract binding, then uses the insertion theorem. To compare implementations, [`agree`](../examples/TextSearch.lean) uses uniqueness of the first match to equate the outputs of different scans.
 
 ## Keep event types separate
 
