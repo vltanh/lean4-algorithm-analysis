@@ -21,7 +21,7 @@ Start with [the read and write example](sections/introduction.tex). It shows why
 
 [Root source](main.tex) · [References](references.tex) · [Palomar alignment](../../Palomar/formalization.yaml) · [Independent statements](../../Palomar/Challenge.lean) · [Proofs](../../Palomar/Solution.lean)
 
-[Recursive cost arguments](sections/recursive-costs.tex) cover the pairing heap potential, recursive products and path reconstruction in a corridor.
+The [recursive cost arguments](sections/recursive-costs.tex) include [Karatsuba multiplication](../../AlgorithmAnalysis/Advanced/Karatsuba.lean), [median selection](../../AlgorithmAnalysis/Advanced/Five.lean), [optimal search trees](../../AlgorithmAnalysis/Advanced/Knuth.lean), [subsequence reconstruction](../../AlgorithmAnalysis/Advanced/Hirschberg.lean), [k-d trees](../../AlgorithmAnalysis/Advanced/KDTree.lean), [incremental optimization](../../AlgorithmAnalysis/Advanced/Incremental.lean) and [pairing heaps](../../AlgorithmAnalysis/Advanced/Pairing.lean). The [audit](../../scripts/Audit.lean) maps the article's named results to their Lean declarations and records which proofs use them.
 
 ## Verifying algorithms with explicit cost models
 

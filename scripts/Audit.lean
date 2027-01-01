@@ -836,7 +836,14 @@ meta def results : List (String × List Name) := [
   ("thm:search", [``Partition.finite_search, ``AlgorithmAnalysis.Assign.budget_one, ``AlgorithmAnalysis.Assign.budget_bound]),
   ("cor:optimize", [``Partition.ceiling_spec, ``Partition.count_spec]),
   ("lem:horizons", [``Network.through]),
-  ("thm:horizons", [``Network.stable_on, ``Network.stable_all, ``Network.stable_one, ``Network.pump_iff])
+  ("thm:horizons", [``Network.stable_on, ``Network.stable_all, ``Network.stable_one, ``Network.pump_iff]),
+  ("prop:karatsuba-pair", [``AlgorithmAnalysis.Karatsuba.correct, ``AlgorithmAnalysis.Karatsuba.count]),
+  ("prop:kd-all", [``AlgorithmAnalysis.KDTree.worst]),
+  ("prop:median-groups", [``AlgorithmAnalysis.Five.terminate, ``AlgorithmAnalysis.Five.verified]),
+  ("prop:knuth-trials", [``AlgorithmAnalysis.Knuth.optimal, ``AlgorithmAnalysis.Knuth.quadratic]),
+  ("prop:lcs-split", [``AlgorithmAnalysis.Hirschberg.reconstruct]),
+  ("prop:incremental-tests", [``AlgorithmAnalysis.Incremental.expected]),
+  ("prop:pairing-links", [``AlgorithmAnalysis.Pairing.amortized])
 ]
 
 /-- Follow proof references through local helpers to the next cited result. -/

@@ -113,7 +113,7 @@ the other $n-1$ keys with it and recurse only on the side containing
 the requested rank, if necessary. The at most four ungrouped keys
 participate in the partition.
 
-\begin{proposition}
+\begin{proposition}\label{prop:median-groups}
 On every nonempty input, each valid rank admits a run. Every run
 returns a key of the requested rank within $30n-3$ comparisons.
 \end{proposition}
@@ -153,7 +153,7 @@ already been tabulated by interval length.
 
 \begin{proposition}\label{prop:knuth-trials}
 On $n$ keys the restricted search returns the same minimizing roots
-and costs as a full search using at most $(3n^2-3n+2)/2$ trials.
+and costs as a full search. It uses at most $(3n^2-3n+2)/2$ trials.
 \end{proposition}
 \begin{proof}
 First, for $a\le b\le j\le d$,
@@ -198,7 +198,7 @@ $U$ and $Y$. Entry $n-j$ of the latter is the optimum for $U$ and
 the length-$j$ prefix of $Y$. Select a maximizing sum of the two
 scores, including the possible splits $j=0,n$.
 
-\begin{proposition}
+\begin{proposition}\label{prop:lcs-split}
 The reconstruction returns a longest common subsequence and uses at
 most $4mn$ interior cell evaluations and split comparisons combined.
 With a rolling row implementation and sequential recursion, at most
@@ -247,7 +247,7 @@ centers $p,q$ the score lies below the linear interpolation by
 $\lambda(1-\lambda)\|p-q\|^2$. Equal centers and equal scores
 imply equal lifted points.
 
-\begin{proposition}
+\begin{proposition}\label{prop:incremental-tests}
 For a feasible problem with attained base optima, let $d$ be the
 dimension left after imposing $T$. Uniform deletion with fresh
 recursive choices costs at most $C_d|S|$ expected inequality tests,
@@ -520,7 +520,7 @@ created. For a uniform $k$-subset, sum the numbers destroyed by
 each possible next site. This counts exactly the current conflict
 entries. Reindexing by the $(k+1)$-subset and its last site gives
 at most $24(n-k)$ expected entries. Applying the defining-site
-bound again, now weighted by record list length, gives at most
+bound with weights given by record list lengths gives at most
 $96(n-k)/k$ expected new entries. Summation, with the three
 initial lists, gives the bound in \texttt{Delaunay.logarithmic}.
 
@@ -618,7 +618,7 @@ the ranks of the binary subtree sizes. A node's size thus includes
 its following siblings in list order and their descendants. The
 potential of a collection is twice the sum of $P$ over its heaps.
 
-\begin{proposition}
+\begin{proposition}\label{prop:pairing-links}
 The total link count plus final potential is bounded by initial
 potential plus the following charges.
 \begin{enumerate}
@@ -663,8 +663,8 @@ in \texttt{Pairing.amortized}.
 The example in \texttt{Pairing.deferred} starts with root $0$,
 one child $1$, and $k$ leaves of key $3$ below that child. Decrease
 each leaf to $2$, cutting and linking it to the root. Each operation
-uses one comparison. The next deletion now costs $k$ links where
-the original deletion would have cost zero. The proof checks the
-entire sequence, preservation of the heap order and the change of
-key multiset. This example compares immediate and deferred work.
-It gives no superconstant amortized lower bound.
+uses one comparison. The next deletion costs $k$ links. Without the decreases,
+deletion would cost zero links. The proof tracks the heap order
+and key multiset through the sequence. This gap concerns the cost
+of an individual deletion. It gives no superconstant amortized
+lower bound.
