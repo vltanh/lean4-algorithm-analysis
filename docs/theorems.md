@@ -4805,14 +4805,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.Sequences.Radix`](../AlgorithmAnalysis/Sequences/Radix.lean)
 
-* [`AlgorithmAnalysis.Radix.scatter_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L35)
-* [`AlgorithmAnalysis.Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L112)
-* [`AlgorithmAnalysis.Radix.Stable.unique`](../AlgorithmAnalysis/Sequences/Radix.lean#L123)
-* [`AlgorithmAnalysis.Radix.Stable.eq_mergeSort`](../AlgorithmAnalysis/Sequences/Radix.lean#L156)
-* [`AlgorithmAnalysis.Radix.Stable.congr`](../AlgorithmAnalysis/Sequences/Radix.lean#L183)
-* [`AlgorithmAnalysis.Radix.Stable.combine`](../AlgorithmAnalysis/Sequences/Radix.lean#L199)
-* [`AlgorithmAnalysis.Radix.pass_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L249)
-* [`AlgorithmAnalysis.Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L266)
+* [`AlgorithmAnalysis.Radix.scatter_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L36)
+* [`AlgorithmAnalysis.Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L113)
+* [`AlgorithmAnalysis.Radix.Stable.unique`](../AlgorithmAnalysis/Sequences/Radix.lean#L124)
+* [`AlgorithmAnalysis.Radix.Stable.eq_mergeSort`](../AlgorithmAnalysis/Sequences/Radix.lean#L157)
+* [`AlgorithmAnalysis.Radix.Stable.congr`](../AlgorithmAnalysis/Sequences/Radix.lean#L184)
+* [`AlgorithmAnalysis.Radix.Stable.combine`](../AlgorithmAnalysis/Sequences/Radix.lean#L200)
+* [`AlgorithmAnalysis.Radix.pass_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L250)
+* [`AlgorithmAnalysis.Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L267)
 
 ## [`AlgorithmAnalysis.Sequences.Selection`](../AlgorithmAnalysis/Sequences/Selection.lean)
 
@@ -4838,6 +4838,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.ShellSort.sortWith_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L170)
 * [`AlgorithmAnalysis.ShellSort.halving_budget`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L185)
 * [`AlgorithmAnalysis.ShellSort.sort_spec`](../AlgorithmAnalysis/Sequences/ShellSort.lean#L206)
+
+## [`AlgorithmAnalysis.Sequences.StringSort`](../AlgorithmAnalysis/Sequences/StringSort.lean)
+
+* [`AlgorithmAnalysis.StringSort.depth_bound`](../AlgorithmAnalysis/Sequences/StringSort.lean#L56)
+* [`AlgorithmAnalysis.StringSort.ordered_digits`](../AlgorithmAnalysis/Sequences/StringSort.lean#L66)
+* [`AlgorithmAnalysis.StringSort.same_digit`](../AlgorithmAnalysis/Sequences/StringSort.lean#L79)
+* [`AlgorithmAnalysis.StringSort.gather_spec`](../AlgorithmAnalysis/Sequences/StringSort.lean#L94)
+* [`AlgorithmAnalysis.StringSort.pass_filter`](../AlgorithmAnalysis/Sequences/StringSort.lean#L119)
+* [`AlgorithmAnalysis.StringSort.tails_cost`](../AlgorithmAnalysis/Sequences/StringSort.lean#L142)
+* [`AlgorithmAnalysis.StringSort.visit_spec`](../AlgorithmAnalysis/Sequences/StringSort.lean#L156)
+* [`AlgorithmAnalysis.StringSort.pass_spec`](../AlgorithmAnalysis/Sequences/StringSort.lean#L189)
+* [`AlgorithmAnalysis.StringSort.msd_spec`](../AlgorithmAnalysis/Sequences/StringSort.lean#L238)
+* [`AlgorithmAnalysis.StringSort.eq_mergeSort`](../AlgorithmAnalysis/Sequences/StringSort.lean#L242)
+* [`AlgorithmAnalysis.StringSort.sharp`](../AlgorithmAnalysis/Sequences/StringSort.lean#L310)
 
 ## [`AlgorithmAnalysis.Sequences.Subsequence`](../AlgorithmAnalysis/Sequences/Subsequence.lean)
 

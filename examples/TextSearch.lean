@@ -1,17 +1,27 @@
 module
 public import AlgorithmAnalysis.DataStructures.Trie
+public import AlgorithmAnalysis.Sequences.StringSort
 public import AlgorithmAnalysis.Sequences.ZAlgorithm
 public meta import AlgorithmAnalysis.DataStructures.Trie
+public meta import AlgorithmAnalysis.Sequences.StringSort
 public meta import AlgorithmAnalysis.Sequences.ZAlgorithm
 
 /-! # Dictionary keys, prefixes and occurrences
 
-The same UTF-8 bytes can serve as dictionary keys or pattern symbols.
+UTF-8 bytes can serve as dictionary keys, sort keys or pattern symbols.
 Offsets and pattern lengths below count bytes, starting at position zero.
 -/
 @[expose] public section
 namespace TextSearch
 open AlgorithmAnalysis Trie
+
+/-- Equal terms keep their order, even when the page numbers are out of order. -/
+def index := [("artist", 6), ("art", 9), ("book", 1), ("art", 3)]
+def sorted := StringSort.msd (fun entry => bytes entry.1) index
+
+#eval sorted
+#guard sorted.value == [("art", 9), ("art", 3), ("artist", 6), ("book", 1)]
+#guard sorted.cost == 13
 
 def codes : Tree 256 ℕ :=
   let t := (insert .empty (bytes "car") 17).value

@@ -43,7 +43,7 @@ Sedgewick and Wayne, Algorithms (4th ed.):
     entries: [Critical path method, Project makespan, DAG shortest paths, DAG longest paths, Bellman–Ford, Dijkstra with a hollow heap]
   String sorts (section 5.1):
     url: https://algs4.cs.princeton.edu/51radix/
-    entries: [LSD radix sort]
+    entries: [LSD radix sort, MSD string sort]
   Tries (section 5.2):
     url: https://algs4.cs.princeton.edu/52trie/
     entries: [Trie lookup, Trie insertion, Trie erasure, Longest stored prefix]

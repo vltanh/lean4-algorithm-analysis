@@ -360,6 +360,7 @@ import all AlgorithmAnalysis.Sequences.Postfix
 import all AlgorithmAnalysis.Sequences.Radix
 import all AlgorithmAnalysis.Sequences.Selection
 import all AlgorithmAnalysis.Sequences.ShellSort
+import all AlgorithmAnalysis.Sequences.StringSort
 import all AlgorithmAnalysis.Sequences.Subsequence
 import all AlgorithmAnalysis.Sequences.Substring
 import all AlgorithmAnalysis.Sequences.TwoPointers

@@ -2086,6 +2086,17 @@ Search and ordering:
         bound: i(n+r)
         unit: Insertions and bucket visits for $i$ digits in base $r>0$.
         proof: Radix.sort_spec
+    MSD string sort:
+      code: StringSort.msd
+      related: [StringSort.digit, StringSort.gather, StringSort.visit, Radix.scatter]
+      example: TextSearch
+      proof: [StringSort.pass_spec, StringSort.msd_spec, StringSort.eq_mergeSort]
+      scope: Stable lexicographic sorting of records by variable-length keys. The end marker precedes all symbols. Singleton buckets need no further inspection.
+      cost:
+        kind: upper
+        bound: 'n+\sum_{i=1}^n\ell_i'
+        unit: Digit inspections including end markers for key lengths $\ell_i$. Repeated copies of a key attain the bound for $n\ge 2$. Computing the depth bound and managing buckets are separate.
+        proof: [StringSort.msd_spec, StringSort.sharp]
   Selection and extrema:
     First-pivot Quickselect:
       code: Ordering.selectK

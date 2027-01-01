@@ -456,10 +456,11 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
-| [Stable bucket distribution](../AlgorithmAnalysis/Sequences/Radix.lean#L28) | Exact | $n+r$ | Insertions and visits to $r$ buckets. | [`Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L112) |
+| [Stable bucket distribution](../AlgorithmAnalysis/Sequences/Radix.lean#L28) | Exact | $n+r$ | Insertions and visits to $r$ buckets. | [`Radix.distribute_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L113) |
 | [Counting sort](../AlgorithmAnalysis/Sequences/Distribution.lean#L56)<br>[`Distribution.histogram`](../AlgorithmAnalysis/Sequences/Distribution.lean#L20) | Exact | $2(n+r)$ | Counter initializations, increments, counter inspections and emitted keys. | [`Distribution.countingSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L59) |
 | [Bucket sort](../AlgorithmAnalysis/Sequences/Distribution.lean#L113)<br>[`Distribution.gather`](../AlgorithmAnalysis/Sequences/Distribution.lean#L81) | Upper bound | $n+r+\sum_i\binom{n_i}{2}$ | Scatter events, bucket visits and key comparisons. Bucket $i$ contains $n_i$ items. Indexing and concatenation are separate. | [`Distribution.bucketSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L116) |
-| [LSD radix sort](../AlgorithmAnalysis/Sequences/Radix.lean#L244) | Exact | $i(n+r)$ | Insertions and bucket visits for $i$ digits in base $r>0$. | [`Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L266) |
+| [LSD radix sort](../AlgorithmAnalysis/Sequences/Radix.lean#L245) | Exact | $i(n+r)$ | Insertions and bucket visits for $i$ digits in base $r>0$. | [`Radix.sort_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L267) |
+| [MSD string sort](../AlgorithmAnalysis/Sequences/StringSort.lean#L53)<br>[Worked example](../examples/TextSearch.lean)<br>[`StringSort.digit`](../AlgorithmAnalysis/Sequences/StringSort.lean#L24)<br>[`StringSort.gather`](../AlgorithmAnalysis/Sequences/StringSort.lean#L33)<br>[`StringSort.visit`](../AlgorithmAnalysis/Sequences/StringSort.lean#L38)<br>[`Radix.scatter`](../AlgorithmAnalysis/Sequences/Radix.lean#L22) | Upper bound | $n+\sum_{i=1}^n\ell_i$ | Digit inspections including end markers for key lengths $\ell_i$. Repeated copies of a key attain the bound for $n\ge 2$. Computing the depth bound and managing buckets are separate. | [`StringSort.msd_spec`](../AlgorithmAnalysis/Sequences/StringSort.lean#L238)<br>[`StringSort.sharp`](../AlgorithmAnalysis/Sequences/StringSort.lean#L310) |
 
 ### Selection and extrema
 

@@ -28,7 +28,8 @@ def scatter (key : α → Fin r) : List α → Measured Visit (Fin r → List α
 def distribute (key : α → Fin r) (xs : List α) :=
   (scatter key xs).bind fun b => (Measured.mk (List.ofFn b).flatten r)
 
-def Stable (key : α → ℕ) (xs ys : List α) :=
+/-- Stability preserves the entire input subsequence for each key, including payloads. -/
+def Stable {β : Type} [LinearOrder β] [BEq β] (key : α → β) (xs ys : List α) :=
   ys.Perm xs ∧ ys.Pairwise (fun x y => key x ≤ key y) ∧
     ∀ k, ys.filter (fun x => key x == k) = xs.filter (fun x => key x == k)
 
@@ -120,12 +121,12 @@ theorem distribute_spec (key : α → Fin r) (xs : List α) :
   exact ⟨trivial,gather_stable key xs⟩
 
 /-- Equal-key subsequences determine a unique sorted permutation, even for tagged records. -/
-theorem Stable.unique {key : α → ℕ} {xs ys zs : List α}
+theorem Stable.unique {β : Type} [LinearOrder β] [BEq β] [LawfulBEq β] {key : α → β} {xs ys zs : List α}
     (left : Stable key xs ys) (right : Stable key xs zs) : ys = zs := by
   have p := left.1.trans right.1.symm
   have l := left.2.1
   have r := right.2.1
-  have f (k : ℕ) : ys.filter (fun x => key x == k) = zs.filter (fun x => key x == k) :=
+  have f (k : β) : ys.filter (fun x => key x == k) = zs.filter (fun x => key x == k) :=
     (left.2.2 k).trans (right.2.2 k).symm
   clear left right
   induction ys generalizing zs with
@@ -138,13 +139,13 @@ theorem Stable.unique {key : α → ℕ} {xs ys zs : List α}
       obtain ⟨zr,rzs⟩ := List.pairwise_cons.mp r
       have ky : key y ≤ key z := by
         rcases List.mem_cons.mp (p.symm.subset List.mem_cons_self) with eq|hz
-        · exact Nat.le_of_eq (congrArg key eq.symm)
+        · exact (congrArg key eq.symm).le
         · exact yl z hz
       have kz : key z ≤ key y := by
         rcases List.mem_cons.mp (p.subset List.mem_cons_self) with eq|hy
-        · exact Nat.le_of_eq (congrArg key eq.symm)
+        · exact (congrArg key eq.symm).le
         · exact zr y hy
-      have same := Nat.le_antisymm ky kz
+      have same := le_antisymm ky kz
       have first := f (key z)
       simp only [List.filter_cons,same,beq_self_eq_true,ite_true,List.cons.injEq] at first
       obtain ⟨rfl,_⟩ := first
@@ -153,15 +154,15 @@ theorem Stable.unique {key : α → ℕ} {xs ys zs : List α}
       by_cases h : key y = k <;> simpa [h] using f k
 
 /-- Equality with stable merge sort compares whole records, including payloads. -/
-theorem Stable.eq_mergeSort {key : α → ℕ} {xs ys : List α} (sorted : Stable key xs ys) :
+theorem Stable.eq_mergeSort {β : Type} [LinearOrder β] [BEq β] [LawfulBEq β] {key : α → β} {xs ys : List α} (sorted : Stable key xs ys) :
     ys = xs.mergeSort (fun x y => decide (key x ≤ key y)) := by
   let cmp (x y : α) := decide (key x ≤ key y)
   have trans : ∀ a b c, cmp a b = true → cmp b c = true → cmp a c = true := by
     simp only [cmp,decide_eq_true_eq]
-    exact fun _ _ _ => Nat.le_trans
+    exact fun _ _ _ => le_trans
   have total : ∀ a b, (cmp a b || cmp b a) = true := by
     simp only [cmp,Bool.or_eq_true,decide_eq_true_eq]
-    exact fun _ _ => Nat.le_total _ _
+    exact fun _ _ => le_total _ _
   have p := List.mergeSort_perm xs cmp
   apply sorted.unique
   refine ⟨p,?_,?_⟩
