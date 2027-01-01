@@ -3259,6 +3259,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Bounds.pricedSigned_spec`](../AlgorithmAnalysis/Graphs/Paths/Relaxation.lean#L113)
 * [`AlgorithmAnalysis.Bounds.signed_spec`](../AlgorithmAnalysis/Graphs/Paths/Relaxation.lean#L124)
 
+## [`AlgorithmAnalysis.Graphs.Paths.Topological`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean)
+
+* [`AlgorithmAnalysis.Topological.fromRows_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L28)
+* [`AlgorithmAnalysis.Topological.evaluate_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L41)
+* [`AlgorithmAnalysis.Topological.mem_routes`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L67)
+* [`AlgorithmAnalysis.Topological.routes_nodup`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L90)
+* [`AlgorithmAnalysis.Topological.count_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L111)
+* [`AlgorithmAnalysis.Topological.chain_bound`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L133)
+* [`AlgorithmAnalysis.Topological.attained`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L145)
+* [`AlgorithmAnalysis.Topological.criticalPath_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L159)
+* [`AlgorithmAnalysis.Topological.makespan_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L192)
+
 ## [`AlgorithmAnalysis.Graphs.PriorityScan.Charges`](../AlgorithmAnalysis/Graphs/PriorityScan/Charges.lean)
 
 * [`AlgorithmAnalysis.Charges.rule_peaks`](../AlgorithmAnalysis/Graphs/PriorityScan/Charges.lean#L13)

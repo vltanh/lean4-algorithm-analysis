@@ -12,6 +12,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Traversal and reachability](#traversal-and-reachability)
   * [Unweighted routes and metrics](#unweighted-routes-and-metrics)
   * [Dependencies and directed cycles](#dependencies-and-directed-cycles)
+  * [Path counts and project schedules](#path-counts-and-project-schedules)
   * [Components and separators](#components-and-separators)
   * [Vertex peeling](#vertex-peeling)
   * [Functional graphs and rooted trees](#functional-graphs-and-rooted-trees)
@@ -151,6 +152,16 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Kahn with an indegree queue](../AlgorithmAnalysis/Advanced/Indegree.lean#L164)<br>[`Indegree.release`](../AlgorithmAnalysis/Advanced/Indegree.lean#L32)<br>[`Indegree.inc`](../AlgorithmAnalysis/Advanced/Indegree.lean#L16)<br>[`Indegree.drain`](../AlgorithmAnalysis/Advanced/Indegree.lean#L83) | Upper bound | $4V+2E$ | Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees. | [`Indegree.linear`](../AlgorithmAnalysis/Advanced/Indegree.lean#L171) |
 | [DFS topological sort](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L37) | Exact | $2n+M$ | Visit and finish requests in the underlying DFS forest. A topological order requires a DAG. | [`Postorder.forest_spec`](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L433) |
 | [Transitive reduction](../AlgorithmAnalysis/Graphs/Traversal/Reduction.lean#L20)<br>[`Search.closure`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L22) | Upper bound | $n(1+M)$ | Stack pops to build the closure table. Excludes checks for intermediate vertices. | [`Search.closure_work`](../AlgorithmAnalysis/Graphs/Traversal/Rank.lean#L30) |
+
+### Path counts and project schedules
+
+[Specifications and assumptions](algorithms.md#path-counts-and-project-schedules)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Path counting in a DAG](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L108)<br>[`Topological.fromRows`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L22) | Exact | $n+M$ | Vertex visits and predecessor reads. Excludes ordering and the bit cost of addition. | [`Topological.count_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L111) |
+| [Critical path method](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L156)<br>[`Topological.endTime`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L140) | Exact | $n+M$ | Job visits and predecessor reads in topological order. | [`Topological.criticalPath_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L159) |
+| [Project makespan](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L188) | Exact | $2n+M$ | Job visits, predecessor reads and a scan of finish times. | [`Topological.makespan_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L192) |
 
 ### Components and separators
 
@@ -978,6 +989,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Divide and conquer](../AlgorithmAnalysis/Core/Divide.lean#L26) | Upper bound | $C(x)$ | Caller-supplied budget satisfying the local recurrence for each recursive case. | [`Divide.solve_spec`](../AlgorithmAnalysis/Core/Divide.lean#L69) |
 | [Layered dynamic programming](../AlgorithmAnalysis/Core/Tabulate.lean#L84) | Exact | $knc$ | Charge for $k$ layers of $n$ cells at constant cost $c$ per cell. | [`Measured.layers_uniform`](../AlgorithmAnalysis/Core/Tabulate.lean#L118) |
 | [Tables with earlier entries](../AlgorithmAnalysis/Core/History.lean#L17) | Exact | $\sum_{i=0}^{n-1} c_i$ | Charge when entry $i$ costs $c_i$ given the invariant for earlier entries. | [`Measured.fill_exact`](../AlgorithmAnalysis/Core/History.lean#L59) |
+| [Topological table](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L37) | Exact | $n+M$ | Vertex visits and predecessor reads. Charge the local combination rule separately. | [`Topological.evaluate_spec`](../AlgorithmAnalysis/Graphs/Paths/Topological.lean#L41) |
 | [Minimum feasible candidate](../AlgorithmAnalysis/Core/Minimize.lean#L25) | Exact | $n$ | Trials over $n$ alternatives, including failures. | [`Minimize.run_spec`](../AlgorithmAnalysis/Core/Minimize.lean#L93) |
 | [Suffix grid](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L34) | Exact | $mn$ | Interior cells for input lengths $m,n$, given a local recurrence. | [`Grid.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L91) |
 | [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L26) | Upper bound | $L(n+1),\ cL(n+1)$ | Oracle calls and internal work for a monotone decision with per-call budget $c$. | [`Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L60) |

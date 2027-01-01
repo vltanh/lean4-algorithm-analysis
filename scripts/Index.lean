@@ -234,6 +234,7 @@ import all AlgorithmAnalysis.Graphs.Paths.Johnson
 import all AlgorithmAnalysis.Graphs.Paths.MatrixRAM
 import all AlgorithmAnalysis.Graphs.Paths.Propagation
 import all AlgorithmAnalysis.Graphs.Paths.Relaxation
+import all AlgorithmAnalysis.Graphs.Paths.Topological
 import all AlgorithmAnalysis.Graphs.PriorityScan
 import all AlgorithmAnalysis.Graphs.PriorityScan.Charges
 import all AlgorithmAnalysis.Graphs.PriorityScan.FlatArcs

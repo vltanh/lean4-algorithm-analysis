@@ -210,6 +210,39 @@ Graph algorithms:
         bound: n(1+M)
         unit: Stack pops to build the closure table. Excludes checks for intermediate vertices.
         proof: Search.closure_work
+  Path counts and project schedules:
+    Path counting in a DAG:
+      code: Topological.count
+      related: [Topological.fromRows]
+      proof: [Topological.count_spec, Topological.mem_routes, Topological.routes_nodup]
+      scope: Use incoming rows in topological order. The count includes the empty path at the source. Repeated arcs contribute separately. Distinct predecessors give duplicate-free route lists.
+      cost:
+        kind: exact
+        bound: 'n+M'
+        unit: Vertex visits and predecessor reads. Excludes ordering and the bit cost of addition.
+        proof: Topological.count_spec
+        highlight: 'DAG path counting'
+        order: 'n+M'
+        summary: 'Vertex visits and incoming entries read.'
+    Critical path method:
+      code: Topological.criticalPath
+      related: [Topological.endTime]
+      proof: [Topological.criticalPath_spec, Topological.chain_bound]
+      scope: Compute the earliest finish of every job under precedence constraints with unlimited parallelism. A dependency chain attains each time.
+      cost:
+        kind: exact
+        bound: 'n+M'
+        unit: Job visits and predecessor reads in topological order.
+        proof: Topological.criticalPath_spec
+    Project makespan:
+      code: Topological.makespan
+      proof: Topological.makespan_spec
+      scope: The minimum deadline by which all jobs can finish. The empty project takes zero time.
+      cost:
+        kind: exact
+        bound: '2n+M'
+        unit: Job visits, predecessor reads and a scan of finish times.
+        proof: Topological.makespan_spec
   Components and separators:
     Connected components:
       alternative: [Search.components, Total.components]
@@ -4818,6 +4851,15 @@ Reusable analysis:
         bound: \sum_{i=0}^{n-1} c_i
         unit: Charge when entry $i$ costs $c_i$ given the invariant for earlier entries.
         proof: Measured.fill_exact
+    Topological table:
+      code: Topological.evaluate
+      proof: Topological.evaluate_spec
+      scope: Compute a recurrence from the answers at each vertex’s predecessors in a topologically numbered DAG.
+      cost:
+        kind: exact
+        bound: 'n+M'
+        unit: Vertex visits and predecessor reads. Charge the local combination rule separately.
+        proof: Topological.evaluate_spec
     Minimum feasible candidate:
       code: Minimize.run
       proof: [Minimize.run_spec, Minimize.Optimal.transfer, Minimize.Optimal.le, Minimize.Optimal.none_iff]

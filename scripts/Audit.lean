@@ -234,6 +234,7 @@ import all AlgorithmAnalysis.Graphs.Paths.Johnson
 import all AlgorithmAnalysis.Graphs.Paths.MatrixRAM
 import all AlgorithmAnalysis.Graphs.Paths.Propagation
 import all AlgorithmAnalysis.Graphs.Paths.Relaxation
+import all AlgorithmAnalysis.Graphs.Paths.Topological
 import all AlgorithmAnalysis.Graphs.PriorityScan
 import all AlgorithmAnalysis.Graphs.PriorityScan.Charges
 import all AlgorithmAnalysis.Graphs.PriorityScan.FlatArcs
@@ -665,6 +666,13 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Traversal.visit_spec
 #print axioms AlgorithmAnalysis.Traversal.inorder_spec
 #print axioms AlgorithmAnalysis.Traversal.levelOrder_spec
+
+#print axioms AlgorithmAnalysis.Topological.evaluate_spec
+#print axioms AlgorithmAnalysis.Topological.mem_routes
+#print axioms AlgorithmAnalysis.Topological.routes_nodup
+#print axioms AlgorithmAnalysis.Topological.count_spec
+#print axioms AlgorithmAnalysis.Topological.criticalPath_spec
+#print axioms AlgorithmAnalysis.Topological.makespan_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

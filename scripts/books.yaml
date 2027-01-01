@@ -1,4 +1,7 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Paths and scheduling (section 4.4):
+    url: https://algs4.cs.princeton.edu/44sp/
+    entries: [Critical path method, Project makespan, DAG longest paths, Bellman–Ford]
   Tries (section 5.2):
     url: https://algs4.cs.princeton.edu/52trie/
     entries: [Trie lookup, Trie insertion, Trie erasure, Longest stored prefix]
@@ -34,6 +37,9 @@ Kleinberg and Tardos, Algorithm Design:
     url: https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pearson/06DynamicProgramming.pdf
     entries: [Weighted interval scheduling, 0/1 knapsack, Bellman–Ford]
 Laaksonen, Competitive Programmer’s Handbook:
+  Paths in acyclic graphs (chapter 16):
+    url: https://cses.fi/book/book.pdf#page=162
+    entries: [Path counting in a DAG, DAG shortest paths, DAG longest paths]
   Sequence scans (chapter 8):
     url: https://cses.fi/book/book.pdf#page=87
     entries: [Two-pointer pair sum, Nearest smaller on the left, Sliding window minimum, Sliding window maximum]

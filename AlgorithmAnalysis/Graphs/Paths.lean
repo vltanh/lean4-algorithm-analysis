@@ -11,5 +11,6 @@ public import AlgorithmAnalysis.Graphs.Paths.Johnson
 public import AlgorithmAnalysis.Graphs.Paths.MatrixRAM
 public import AlgorithmAnalysis.Graphs.Paths.Propagation
 public import AlgorithmAnalysis.Graphs.Paths.Relaxation
+public import AlgorithmAnalysis.Graphs.Paths.Topological
 
 /-! Signed paths, all pairs, target search, bottlenecks and propagation. -/
