@@ -353,3 +353,34 @@ states fit in logarithmic-size words. Linear input packing,
 output summation and the per-slot digit conversions are separate.
 \src{\code{Strip.tile\_spec}, \code{Strip.table\_ok},
 \code{Strip.exact} and \code{Strip.fast}.}
+
+\subsection{Two pivots and a protected median}
+For a Floyd--Rivest variant, write $k=\lfloor n/2\rfloor$ for
+the zero-based target rank among distinct keys. Let $q\ge16$
+satisfy $2q^4\le n$, and put $d=\lfloor n/q^2\rfloor$.
+Independently keep each key with probability $1/q$. In the sample
+select ranks $\lfloor k/q\rfloor\pm 2d$ using the five-group
+routine. If either rank is unavailable, solve the original
+problem directly. Otherwise compare first with the lower pivot,
+and compare only larger keys with the upper pivot. If the target
+lies strictly between the pivots, select in that interval. In all
+other cases use the same deterministic fallback on the full input.
+
+For a prefix of $r$ keys in sorted order let $X$ count retained keys.
+The centered second moment of $qX-r$ is at most $qn$, even if
+distinct inclusions have nonpositive covariance. Inspect the prefixes
+at $k-4qd,k,k+4qd,n$. Since $d^2\ge n$, the probability of any
+absolute error reaching $qd$ is at most $4/q$. Outside this
+exception the pivots straddle the target, at most $8qd$ keys
+survive and the sample has size at most $2n/q$.
+The full comparison count then satisfies
+\[
+ C\le 3n/2+364n/q,\qquad
+ E C\le 3n/2+732n/q,
+\]
+where the expectation is unconditional and uses $C\le92n$ on the
+exception. Taking the largest admissible $q$ gives an additive
+$O(n^{3/4})$ term in each bound. Sampling uses $n$ uniform bucket
+draws, counted separately from key comparisons.
+\src{\code{SampleSelect.sound}, \code{SampleSelect.high\_probability},
+\code{SampleSelect.expected} and \code{SampleSelect.finite}.}

@@ -76,6 +76,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Packed difference tables](#packed-difference-tables)
   * [Heap maintenance](#heap-maintenance)
   * [Resampling](#resampling)
+  * [Weighted matching](#weighted-matching)
+  * [Primal dual network design](#primal-dual-network-design)
 
 ## Reading the bounds
 
@@ -836,3 +838,20 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Moser–Tardos on a finite product space](../AlgorithmAnalysis/Advanced/Resample.lean#L293)<br>[`Resample.process`](../AlgorithmAnalysis/Advanced/Resample.lean#L389)<br>[`Resample.series`](../AlgorithmAnalysis/Advanced/Resample.lean#L37)<br>[`Resample.chance`](../AlgorithmAnalysis/Advanced/Resample.lean#L350)<br>[`Resample.near`](../AlgorithmAnalysis/Advanced/Resample.lean#L349) | Upper bound | $\sum_i u_i$ | Expected total resamplings as the supremum of truncated expectations. Each event has expected count at most its own witness. Excludes event detection and the internal cost of a redraw. | [`Resample.expand`](../AlgorithmAnalysis/Advanced/Resample.lean#L54)<br>[`Resample.prefix_bound`](../AlgorithmAnalysis/Advanced/Resample.lean#L149)<br>[`Resample.average`](../AlgorithmAnalysis/Advanced/Resample.lean#L231)<br>[`Resample.pay`](../AlgorithmAnalysis/Advanced/Resample.lean#L272)<br>[`Resample.expected`](../AlgorithmAnalysis/Advanced/Resample.lean#L316)<br>[`Resample.total`](../AlgorithmAnalysis/Advanced/Resample.lean#L322)<br>[`Resample.unlimited`](../AlgorithmAnalysis/Advanced/Resample.lean#L327)<br>[`Resample.independent`](../AlgorithmAnalysis/Advanced/Resample.lean#L367)<br>[`Resample.resampling`](../AlgorithmAnalysis/Advanced/Resample.lean#L414)<br>[`Resample.local_lemma`](../AlgorithmAnalysis/Advanced/Resample.lean#L442)<br>[`Resample.moser_tardos`](../AlgorithmAnalysis/Advanced/Resample.lean#L456) |
+| [Floyd–Rivest sampled median](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L168)<br>[`SampleSelect.sample`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L85)<br>[`SampleSelect.finish`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L80)<br>[`SampleSelect.retain`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L331)<br>[`SampleSelect.scale`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L369) | Upper bound | $3n/2+732n/q$ | Expected key comparisons, including both sample selections and any fallback. Always at most 92n. Sampling, rank arithmetic and memory accesses are separate. | [`SampleSelect.sound`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L93)<br>[`SampleSelect.choose`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L120)<br>[`SampleSelect.fast`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L171)<br>[`SampleSelect.covariance`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L223)<br>[`SampleSelect.variance`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L242)<br>[`SampleSelect.rare`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L292)<br>[`SampleSelect.high_probability`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L302)<br>[`SampleSelect.expected`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L311)<br>[`SampleSelect.independent`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L356)<br>[`SampleSelect.diverges`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L371)<br>[`SampleSelect.finite`](../AlgorithmAnalysis/Advanced/SampleSelect.lean#L373) |
+
+### Weighted matching
+
+[Specifications and assumptions](algorithms.md#weighted-matching)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Dense Hungarian search](../AlgorithmAnalysis/Advanced/Assignment.lean#L313)<br>[`Hungarian.grow`](../AlgorithmAnalysis/Advanced/Assignment.lean#L281)<br>[`Hungarian.seek`](../AlgorithmAnalysis/Advanced/Assignment.lean#L227)<br>[`Hungarian.improve`](../AlgorithmAnalysis/Advanced/Assignment.lean#L108)<br>[`Hungarian.install`](../AlgorithmAnalysis/Advanced/Assignment.lean#L190) | Upper bound | $n^2(n+1)/2$ | Entries per dense scan type over all rounds. Each round uses a constant number of such scans. At most n(n+1)/2 path writes. Initial row minima and free-column initialization add quadratic work. | [`Hungarian.begin_ok`](../AlgorithmAnalysis/Advanced/Assignment.lean#L49)<br>[`Hungarian.raise`](../AlgorithmAnalysis/Advanced/Assignment.lean#L73)<br>[`Hungarian.extended`](../AlgorithmAnalysis/Advanced/Assignment.lean#L118)<br>[`Hungarian.augment`](../AlgorithmAnalysis/Advanced/Assignment.lean#L193)<br>[`Hungarian.search`](../AlgorithmAnalysis/Advanced/Assignment.lean#L239)<br>[`Hungarian.phases`](../AlgorithmAnalysis/Advanced/Assignment.lean#L291)<br>[`Hungarian.cubic`](../AlgorithmAnalysis/Advanced/Assignment.lean#L315) |
+
+### Primal dual network design
+
+[Specifications and assumptions](algorithms.md#primal-dual-network-design)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Simultaneous growth for Steiner forest](../AlgorithmAnalysis/Advanced/Steiner.lean#L338)<br>[`Steiner.grow`](../AlgorithmAnalysis/Advanced/Steiner.lean#L235)<br>[`Steiner.eligible`](../AlgorithmAnalysis/Advanced/Steiner.lean#L228)<br>[`Steiner.raise`](../AlgorithmAnalysis/Advanced/Steiner.lean#L232)<br>[`Steiner.merge`](../AlgorithmAnalysis/Advanced/Steiner.lean#L34) | Correctness only | n/a | Result specification | [`Steiner.contract`](../AlgorithmAnalysis/Advanced/Steiner.lean#L62) |

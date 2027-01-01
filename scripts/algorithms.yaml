@@ -3723,3 +3723,73 @@ Advanced algorithms:
       - Resample.series
       - Resample.chance
       - Resample.near
+    Floyd–Rivest sampled median:
+      code: SampleSelect.median
+      proof: &id092
+      - SampleSelect.sound
+      - SampleSelect.choose
+      - SampleSelect.fast
+      - SampleSelect.covariance
+      - SampleSelect.variance
+      - SampleSelect.rare
+      - SampleSelect.high_probability
+      - SampleSelect.expected
+      - SampleSelect.independent
+      - SampleSelect.diverges
+      - SampleSelect.finite
+      scope: Distinct keys. Use n independent uniform draws in q buckets and keep one bucket. More generally the same bound holds with the stated marginal and pairwise upper bounds. Use two sample ranks around the target and fall back to deterministic five-group selection. With q maximal such that 2q⁴ ≤ n and q ≥ 16, failure of the sharper 1.5n+364n/q bound has probability at most 4/q.
+      cost:
+        kind: upper
+        bound: 3n/2+732n/q
+        unit: Expected key comparisons, including both sample selections and any fallback. Always at most 92n. Sampling, rank arithmetic and memory accesses are separate.
+        proof: *id092
+      related:
+      - SampleSelect.sample
+      - SampleSelect.finish
+      - SampleSelect.retain
+      - SampleSelect.scale
+  Weighted matching:
+    Dense Hungarian search:
+      code: Hungarian.solve
+      proof: &id093
+      - Hungarian.begin_ok
+      - Hungarian.raise
+      - Hungarian.extended
+      - Hungarian.augment
+      - Hungarian.search
+      - Hungarian.phases
+      - Hungarian.cubic
+      scope: Signed square matrix. A shared predecessor list represents each alternating path. Every unreached row stores a column attaining its slack minimum. The selected row minimizes these cached slacks. Dual feasibility and tightness of the enlarged matching yield global optimality. This is a separate functional implementation.
+      cost:
+        kind: upper
+        bound: n^2(n+1)/2
+        unit: Entries per dense scan type over all rounds. Each round uses a constant number of such scans. At most n(n+1)/2 path writes. Initial row minima and free-column initialization add quadratic work.
+        proof: *id093
+      related:
+      - Hungarian.grow
+      - Hungarian.seek
+      - Hungarian.improve
+      - Hungarian.install
+  Primal dual network design:
+    Simultaneous growth for Steiner forest:
+      code: Steiner.solve
+      proof:
+      - Steiner.contract
+      - Steiner.acyclic
+      - Steiner.internal
+      - Steiner.sparse
+      - Steiner.doubleCount
+      - Steiner.degree
+      - Steiner.fewer
+      - Steiner.residual
+      - Steiner.approx
+      - Steiner.guarantee
+      - Steiner.connects
+      - Steiner.paths
+      scope: Nonnegative real edge weights on a finite undirected network with any feasible set of demand pairs. Contract a minimum price-to-rate edge and prune in reverse order. Each contraction decreases the class count. Every demanded pair is connected, removing any selected edge disconnects its endpoints, and cost is at most twice that of any feasible comparator. The cut tests are mathematical specifications.
+      cost: correctness
+      related:
+      - Steiner.grow
+      - Steiner.eligible
+      - Steiner.raise
+      - Steiner.merge

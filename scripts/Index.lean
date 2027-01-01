@@ -7,6 +7,7 @@ import all AlgorithmAnalysis.Advanced.Aho
 import all AlgorithmAnalysis.Advanced.Alias
 import all AlgorithmAnalysis.Advanced.Alternating
 import all AlgorithmAnalysis.Advanced.Amortized
+import all AlgorithmAnalysis.Advanced.Assignment
 import all AlgorithmAnalysis.Advanced.Augment
 import all AlgorithmAnalysis.Advanced.BinaryProduct
 import all AlgorithmAnalysis.Advanced.Blocking
@@ -87,6 +88,7 @@ import all AlgorithmAnalysis.Advanced.Reopening
 import all AlgorithmAnalysis.Advanced.Resample
 import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding
+import all AlgorithmAnalysis.Advanced.SampleSelect
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.SetCover
@@ -94,6 +96,7 @@ import all AlgorithmAnalysis.Advanced.Shifts
 import all AlgorithmAnalysis.Advanced.Skip
 import all AlgorithmAnalysis.Advanced.Smawk
 import all AlgorithmAnalysis.Advanced.SparseFlow
+import all AlgorithmAnalysis.Advanced.Steiner
 import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.Strip
 import all AlgorithmAnalysis.Advanced.SuffixIndex

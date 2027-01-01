@@ -1245,3 +1245,51 @@ $\sum_i u_i$. The choice rule may depend on the assignment.
 Finding a violated event is a separate cost.
 \src{Resample.expand, Resample.prefix\_bound, Resample.average,
 Resample.resampling, Resample.moser\_tardos}
+
+\subsection{Maintaining slacks in weighted assignment}
+Use a partial assignment on a set of rows and fix an unused
+column as the root. A reached column carries a list of substitutions
+that frees it in place of the root. For each unreached row keep
+a column witnessing its least slack among reached columns. Finding
+the smallest such slack takes one scan. Raise the prices of reached
+columns by this amount and lower the prices of reached rows by the
+same amount. This preserves dual feasibility and tightness of the
+matching. Every old candidate for an unreached row loses exactly
+the same slack. If the chosen row is matched, reaching its column
+therefore requires just one new comparison per unreached row.
+
+A free row closes the path. The substitutions cover every previously
+used column and the root, so cardinality gives injectivity. With
+$k$ matched rows there are at most $k+1$ choices before the search
+must finish. Thus there are at most $n(n+1)/2$ rounds and as many
+path writes in total. Each kind of dense per-round scan visits at
+most $n^2(n+1)/2$ entries. The final feasible prices are tight on a
+permutation, proving optimality. This analysis is for the functional
+search with shared lists, separate from the array candidate checker.
+\src{Hungarian.raise, Hungarian.extended, Hungarian.augment,
+Hungarian.phases, Hungarian.cubic}
+
+\subsection{Pruning a Steiner forest}
+Call a current component active when it contains one endpoint of a
+demand whose other endpoint is elsewhere. Grow all active cut prices
+at the same rate. For each crossing edge let its rate be the number
+of active incident components. Subtract the largest common growth
+that leaves residual prices nonnegative, and contract a newly tight
+edge. On return keep this edge only when needed. Each contraction
+removes at least one component and reverse pruning gives a minimal
+feasible forest.
+
+At any level each active component needs an incident crossing edge
+in every feasible comparison solution. In the pruned solution an
+inactive component of positive degree must have degree at least
+two. Otherwise any cut after removing its sole edge could assign
+the inactive component to the side of its neighbor without changing
+which demands it separates. This contradicts minimality. The
+degree sum of a forest on its incident components is at most
+twice their number. Subtracting the inactive degrees bounds the
+sum of the active degrees by twice the number of active components.
+Thus the cost restored at this level is at most twice the restored
+comparison cost. Induction yields the factor two, also for zero
+weights and tied growth events.
+\src{Steiner.internal, Steiner.degree, Steiner.approx,
+Steiner.guarantee, Steiner.paths}
