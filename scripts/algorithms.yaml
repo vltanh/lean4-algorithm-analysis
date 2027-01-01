@@ -4053,3 +4053,53 @@ Advanced algorithms:
       related:
       - EulerTrees.Mark
       - EulerTrees.Apart
+  Nearest pairs:
+    Closest pair by merging and grid rebuilding:
+      code: Closest.divide
+      proof: &id104
+      - Closest.nearby
+      - Closest.packing
+      - Closest.chosen
+      - Closest.update
+      - Closest.bounded
+      - Closest.backwards
+      - Closest.average
+      - Closest.combine
+      - Closest.deterministic
+      - Closest.sorted_scan
+      - Closest.answer
+      scope: Labelled planar points including repeated coordinates. Use an initial cap above a pair distance. On x-sorted input the deterministic version merges in y order, with at most 25 right candidates per left point. The grid uses floor, square root and a dictionary. At most two last-point choices cause a strict improvement even with tied distances.
+      cost:
+        kind: upper
+        bound: 31n(1+\lfloor\log_2 n\rfloor)
+        unit: Strip and merge budget excluding initial sort. Random insertion uses at most 53n expected cell probes, distance tests and insertions including rebuilds, with constant expected hash work per operation.
+        proof: *id104
+      related:
+      - Closest.grid
+      - Closest.window
+      - Closest.expected
+  Sampled spanning forests:
+    Karger Klein Tarjan:
+      code: SampleForest.solve
+      proof: &id105
+      - SampleForest.filter
+      - SampleForest.contract
+      - SampleForest.scan_order
+      - SampleForest.size
+      - SampleForest.sampling
+      - SampleForest.quarter
+      - SampleForest.recursive_step
+      - SampleForest.correct
+      - SampleForest.linear
+      - SampleForest.full
+      scope: With a fixed total tie order, every sample schedule yields the Kruskal forest. Sampling with probability p gives p times the expected number of light edges at most the remaining forest size. The work recurrence takes a linear-time forest filtering primitive as given and uses independent half samples.
+      cost:
+        kind: upper
+        bound: 2m+4n
+        unit: Expected edge and forest-size units across the recursion, up to a fixed cost per unit for contraction, sampling and linear filtering. The input indexing denotes priority order and never charges a sort.
+        proof: *id105
+      related:
+      - SampleForest.picks
+      - SampleForest.keep
+      - SampleForest.draw
+      - SampleForest.work

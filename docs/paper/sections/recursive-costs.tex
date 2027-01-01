@@ -447,3 +447,34 @@ bounded bottom cases. The resulting budget is at most $576n+6B$.
 This model fills names and inverse ranks by scans of the sorted
 arrays. The Lean definitions specify their values extensionally.
 \texttt{Difference.dc3} states the order, permutation and budget.
+
+\subsection{One minimum pair, two charging arguments}
+Label the input points so that duplicates remain distinct. The
+comparison key is squared Euclidean distance. Start with a cap
+larger than the distance key of at least one pair. The verified
+minimum then has an attaining pair. A strict improvement from $h$
+requires a difference smaller than $\sqrt h$ in each coordinate.
+For $h>0$, a square grid of side $\sqrt h/2$ has at most one old
+point per cell whenever the old minimum is at least $h$.
+A strict improvement lies in the five-by-five neighborhood,
+including for negative coordinates. A minimum of zero ends the search.
+
+For the deterministic algorithm, begin in horizontal order and
+merge the vertical orders after each split. Filter the right half
+to a strip along the dividing line. Move the lower and upper
+vertical cursors upwards in the right list as the left list is
+scanned. The packing argument bounds each window by 25, without
+needing a floor operation in the scan. The recursive budget for
+$n$ positions is $31n(1+\lfloor\log_2 n\rfloor)$ including the
+merges, with the initial sort charged separately.
+
+For random insertion, condition on an unordered prefix of $i$
+points. Fix any one attaining pair. Deleting a point outside this
+pair cannot increase the minimum. At most two choices of the last
+point therefore force rebuilding. This also covers distance ties.
+Under uniform order the rebuild probability is at most $2/i$.
+Allowing 25 cell probes, 25 distance tests, one ordinary insertion
+and $i$ insertions for a rebuild gives expected budget $53n$.
+This version uses floor, square root and a dictionary with constant
+expected work per operation. The two bounds are proved in
+\texttt{Closest.sorted\_scan} and \texttt{Closest.average}.

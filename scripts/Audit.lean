@@ -22,6 +22,7 @@ import all AlgorithmAnalysis.Advanced.Cascade
 import all AlgorithmAnalysis.Advanced.Centers
 import all AlgorithmAnalysis.Advanced.ChainQueries
 import all AlgorithmAnalysis.Advanced.Clauses
+import all AlgorithmAnalysis.Advanced.Closest
 import all AlgorithmAnalysis.Advanced.Coloring
 import all AlgorithmAnalysis.Advanced.Compression
 import all AlgorithmAnalysis.Advanced.Contraction
@@ -94,6 +95,7 @@ import all AlgorithmAnalysis.Advanced.Reopening
 import all AlgorithmAnalysis.Advanced.Resample
 import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding
+import all AlgorithmAnalysis.Advanced.SampleForest
 import all AlgorithmAnalysis.Advanced.SampleSelect
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling

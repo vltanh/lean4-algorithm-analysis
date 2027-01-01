@@ -1511,3 +1511,37 @@ edit needs a bounded number of splits and joins, with no scan to
 find a marker in the stable-handle model.
 \src{EulerTrees.linking, EulerTrees.cutAt, EulerTrees.component,
 Sequence23.join, Sequence23.handle}
+
+\subsection{Reducing the remaining forest before sampling}
+Index edges by their priority order, breaking equal weights once.
+This is a convention for the proof. At each recursive call let
+$k$ be the number of edges in the remaining minimum spanning forest
+and $m$ the number of available edges. An edge is light with
+respect to a sample when there is a cut separating its endpoints
+that crosses no earlier sample edge. The cut respects all contracted
+components. The sample forest gives the same light predicate as
+the whole sample. Indeed, the first sample edge across any cut
+is in the sample forest. Filtering preserves the full forest.
+
+Contracting a forest edge removes exactly that edge from the
+canonical answer. To see why, take a witnessing cut for a surviving
+edge. If it crosses the contracted edge, that edge must be later.
+Taking the symmetric difference with its own witness removes the
+unwanted crossing without changing any earlier crossing. In one
+Bor\r{u}vka round the chosen edges touch every active component.
+Their endpoint labels therefore suffice for the remaining forest,
+and at least $k/2$ edges are chosen. Two rounds leave $k'\le k/4$.
+
+The event that an edge is light is independent of its own coin.
+Consequently $p$ times the expected number of light edges equals
+the expected size of the sample forest, at most $k'$. This proof
+allows disconnected graphs and loops. With half sampling, the two
+recursive calls have expected edge counts at most $m/2$ and $2k'$.
+Inductively the bound $2m+4k$ pays for both calls and a local
+charge of $m+k$. This unit presupposes a fixed number of linear
+passes, including a linear-time forest verification and filtering
+routine. The result does not implement that primitive. Correctness
+holds for every sample schedule. The expected cost uses independent
+coins.
+\src{SampleForest.contract, SampleForest.quarter, SampleForest.sampling,
+SampleForest.linear, SampleForest.full}

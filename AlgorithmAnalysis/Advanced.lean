@@ -19,6 +19,7 @@ public import AlgorithmAnalysis.Advanced.Cascade
 public import AlgorithmAnalysis.Advanced.Centers
 public import AlgorithmAnalysis.Advanced.ChainQueries
 public import AlgorithmAnalysis.Advanced.Clauses
+public import AlgorithmAnalysis.Advanced.Closest
 public import AlgorithmAnalysis.Advanced.Coloring
 public import AlgorithmAnalysis.Advanced.Compression
 public import AlgorithmAnalysis.Advanced.Contraction
@@ -91,6 +92,7 @@ public import AlgorithmAnalysis.Advanced.Reopening
 public import AlgorithmAnalysis.Advanced.Resample
 public import AlgorithmAnalysis.Advanced.Reservoir
 public import AlgorithmAnalysis.Advanced.Rounding
+public import AlgorithmAnalysis.Advanced.SampleForest
 public import AlgorithmAnalysis.Advanced.SampleSelect
 public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling

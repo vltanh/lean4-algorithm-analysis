@@ -87,6 +87,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Difference covers](#difference-covers)
   * [Undirected lowlinks](#undirected-lowlinks)
   * [Euler tour forests](#euler-tour-forests)
+  * [Nearest pairs](#nearest-pairs)
+  * [Sampled spanning forests](#sampled-spanning-forests)
 
 ## Reading the bounds
 
@@ -937,3 +939,19 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Balanced dynamic Euler tours](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L75)<br>[`EulerTrees.Mark`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L32)<br>[`EulerTrees.Apart`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L76) | Upper bound | $5\lfloor\log_2 N\rfloor$ | Level charges for one split at a known handle in a sequence of N leaves. A join costs one plus the height difference. Each dynamic operation uses a constant number of these primitives. | [`EulerTrees.singleton`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L215)<br>[`EulerTrees.atHandle`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L67)<br>[`EulerTrees.reroot`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L233)<br>[`EulerTrees.linking`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L183)<br>[`EulerTrees.cut`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L102)<br>[`EulerTrees.cutAt`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L222)<br>[`EulerTrees.component`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L218)<br>[`Sequence23.height`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L24)<br>[`Sequence23.joinSide`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L53)<br>[`Sequence23.join`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L70)<br>[`Sequence23.split`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L157)<br>[`Sequence23.handle`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L168) |
+
+### Nearest pairs
+
+[Specifications and assumptions](algorithms.md#nearest-pairs)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Closest pair by merging and grid rebuilding](../AlgorithmAnalysis/Advanced/Closest.lean#L284)<br>[`Closest.grid`](../AlgorithmAnalysis/Advanced/Closest.lean#L124)<br>[`Closest.window`](../AlgorithmAnalysis/Advanced/Closest.lean#L215)<br>[`Closest.expected`](../AlgorithmAnalysis/Advanced/Closest.lean#L185) | Upper bound | $31n(1+\lfloor\log_2 n\rfloor)$ | Strip and merge budget excluding initial sort. Random insertion uses at most 53n expected cell probes, distance tests and insertions including rebuilds, with constant expected hash work per operation. | [`Closest.nearby`](../AlgorithmAnalysis/Advanced/Closest.lean#L29)<br>[`Closest.packing`](../AlgorithmAnalysis/Advanced/Closest.lean#L58)<br>[`Closest.chosen`](../AlgorithmAnalysis/Advanced/Closest.lean#L107)<br>[`Closest.update`](../AlgorithmAnalysis/Advanced/Closest.lean#L135)<br>[`Closest.bounded`](../AlgorithmAnalysis/Advanced/Closest.lean#L128)<br>[`Closest.backwards`](../AlgorithmAnalysis/Advanced/Closest.lean#L169)<br>[`Closest.average`](../AlgorithmAnalysis/Advanced/Closest.lean#L193)<br>[`Closest.combine`](../AlgorithmAnalysis/Advanced/Closest.lean#L233)<br>[`Closest.deterministic`](../AlgorithmAnalysis/Advanced/Closest.lean#L295)<br>[`Closest.sorted_scan`](../AlgorithmAnalysis/Advanced/Closest.lean#L357)<br>[`Closest.answer`](../AlgorithmAnalysis/Advanced/Closest.lean#L351) |
+
+### Sampled spanning forests
+
+[Specifications and assumptions](algorithms.md#sampled-spanning-forests)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Karger Klein Tarjan](../AlgorithmAnalysis/Advanced/SampleForest.lean#L434)<br>[`SampleForest.picks`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L241)<br>[`SampleForest.keep`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L25)<br>[`SampleForest.draw`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L166)<br>[`SampleForest.work`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L397) | Upper bound | $2m+4n$ | Expected edge and forest-size units across the recursion, up to a fixed cost per unit for contraction, sampling and linear filtering. The input indexing denotes priority order and never charges a sort. | [`SampleForest.filter`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L46)<br>[`SampleForest.contract`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L70)<br>[`SampleForest.scan_order`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L96)<br>[`SampleForest.size`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L142)<br>[`SampleForest.sampling`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L315)<br>[`SampleForest.quarter`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L370)<br>[`SampleForest.recursive_step`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L384)<br>[`SampleForest.correct`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L442)<br>[`SampleForest.linear`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L404)<br>[`SampleForest.full`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L459) |
