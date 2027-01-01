@@ -57,6 +57,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Queues and counters](#queues-and-counters)
   * [String dictionaries](#string-dictionaries)
   * [Binary tree traversal](#binary-tree-traversal)
+  * [Binary tree metrics](#binary-tree-metrics)
   * [Binary search trees](#binary-search-trees)
   * [Balanced search trees](#balanced-search-trees)
   * [Range sums and additions](#range-sums-and-additions)
@@ -647,6 +648,17 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Inorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L61)<br>[`SearchTree.values`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L27) | Visit the root between its subtrees. This is the key order of a valid binary search tree.<br>Reading · [Morin, Binary trees (chapter 6)](https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html) | [`Traversal.inorder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L70) |
 | [Postorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L62)<br>[`Traversal.walk`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L39) | Visit the root after both subtrees, from left to right.<br>Reading · [Morin, Binary trees (chapter 6)](https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html) | [`Traversal.visit_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L64)<br>[`Traversal.listing_perm`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L30) |
 | [Level-order traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L160)<br>[`Traversal.row`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L77) | Return each depth as a list in left-to-right order. Flattening the levels preserves all keys and multiplicities.<br>Reading · [Morin, Binary trees (chapter 6)](https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html) | [`Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162) |
+
+### Binary tree metrics
+
+[Complexity table](complexity.md#binary-tree-metrics)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Binary tree height](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L164)<br>[`TreeMetrics.occupied`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L19)<br>[`SearchTree.height`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L31) | Count nodes from the root to a deepest node. The empty tree has height zero. Addresses distinguish equal labels.<br>Reading · [Morin, Binary trees (chapter 6)](https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html) | [`TreeMetrics.heightScan_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L169)<br>[`TreeMetrics.height_bound`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L67)<br>[`TreeMetrics.deepest`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L82) |
+| [Tree diameter by repeated heights](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L177)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.separated`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L184) | Recompute child heights at every node. The result agrees with the postorder diameter. Each pair in opposite subtrees of its last common ancestor saves one visit from the maximum.<br>Reading · [Laaksonen, Tree diameter (section 14.2)](https://cses.fi/book/book.pdf#page=145) | [`TreeMetrics.rescan_exact`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L196)<br>[`TreeMetrics.diameter_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L153)<br>[`TreeMetrics.rescan_bound`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L209)<br>[`TreeMetrics.rescan_sharp`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L217) |
+| [Tree diameter by postorder](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L60)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.distance`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L26)<br>[`TreeMetrics.measure`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L43) | Maximum edge distance between occupied positions. A longest path can lie inside one subtree. Empty and singleton trees give zero.<br>Reading · [Laaksonen, Tree diameter (section 14.2)](https://cses.fi/book/book.pdf#page=145) | [`TreeMetrics.upper`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L98)<br>[`TreeMetrics.attained`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L129)<br>[`TreeMetrics.diameter_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L153) |
+| [Height balance by postorder](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L43)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.Balanced`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L31) | Test at every node that the heights of the two children differ by at most one. The same traversal returns height and diameter. | [`TreeMetrics.measure_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L51) |
 
 ### Binary search trees
 

@@ -171,6 +171,7 @@ import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
 import all AlgorithmAnalysis.DataStructures.SparseTable
 import all AlgorithmAnalysis.DataStructures.Traversal
+import all AlgorithmAnalysis.DataStructures.TreeMetrics
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring

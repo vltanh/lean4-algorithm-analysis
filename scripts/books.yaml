@@ -209,6 +209,9 @@ Laaksonen, Competitive Programmer’s Handbook:
   All-pairs paths (section 13.3):
     url: https://cses.fi/book/book.pdf#page=139
     entries: [Floyd–Warshall closure]
+  Tree diameter (section 14.2):
+    url: https://cses.fi/book/book.pdf#page=145
+    entries: [Tree diameter by repeated heights, Tree diameter by postorder]
   Disjoint sets (section 15.2):
     url: https://cses.fi/book/book.pdf#page=155
     entries: [Find, Union by size, Path compression]
@@ -266,7 +269,7 @@ Morin, Open Data Structures:
     entries: [Separate chaining, Linear probing and graveyard hashing]
   Binary trees (chapter 6):
     url: https://opendatastructures.org/newhtml/ods/latex2/binarytrees.html
-    entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal]
+    entries: [Lookup, Insertion, Deletion, Median rebuilding, Preorder traversal, Inorder traversal, Postorder traversal, Level-order traversal, Binary tree height]
   Random binary search trees (chapter 7):
     url: https://opendatastructures.org/newhtml/ods/latex/rbs.html
     entries: [Treap insertion]

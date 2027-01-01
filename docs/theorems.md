@@ -2517,6 +2517,22 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Traversal.layers_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L129)
 * [`AlgorithmAnalysis.Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162)
 
+## [`AlgorithmAnalysis.DataStructures.TreeMetrics`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean)
+
+* [`AlgorithmAnalysis.TreeMetrics.measure_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L51)
+* [`AlgorithmAnalysis.TreeMetrics.diameter_node`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L62)
+* [`AlgorithmAnalysis.TreeMetrics.height_bound`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L67)
+* [`AlgorithmAnalysis.TreeMetrics.deepest`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L82)
+* [`AlgorithmAnalysis.TreeMetrics.upper`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L98)
+* [`AlgorithmAnalysis.TreeMetrics.through`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L114)
+* [`AlgorithmAnalysis.TreeMetrics.attained`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L129)
+* [`AlgorithmAnalysis.TreeMetrics.diameter_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L153)
+* [`AlgorithmAnalysis.TreeMetrics.heightScan_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L169)
+* [`AlgorithmAnalysis.TreeMetrics.triangular_add`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L188)
+* [`AlgorithmAnalysis.TreeMetrics.rescan_exact`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L196)
+* [`AlgorithmAnalysis.TreeMetrics.rescan_bound`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L209)
+* [`AlgorithmAnalysis.TreeMetrics.rescan_sharp`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L217)
+
 ## [`AlgorithmAnalysis.DataStructures.Trie`](../AlgorithmAnalysis/DataStructures/Trie.lean)
 
 * [`AlgorithmAnalysis.Trie.branches_link`](../AlgorithmAnalysis/DataStructures/Trie.lean#L39)

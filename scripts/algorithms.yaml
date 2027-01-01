@@ -3039,6 +3039,50 @@ Data structures:
         bound: 'n'
         unit: Occupied node visits. Empty subtrees incur no charge.
         proof: Traversal.levelOrder_spec
+  Binary tree metrics:
+    Binary tree height:
+      code: TreeMetrics.heightScan
+      related: [TreeMetrics.occupied, SearchTree.height]
+      proof: [TreeMetrics.heightScan_spec, TreeMetrics.height_bound, TreeMetrics.deepest]
+      scope: Count nodes from the root to a deepest node. The empty tree has height zero. Addresses distinguish equal labels.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Occupied node visits.
+        proof: TreeMetrics.heightScan_spec
+    Tree diameter by repeated heights:
+      code: TreeMetrics.rescan
+      example: TreePaths
+      related: [TreeMetrics.separated]
+      proof: [TreeMetrics.rescan_exact, TreeMetrics.diameter_spec]
+      scope: Recompute child heights at every node. The result agrees with the postorder diameter. Each pair in opposite subtrees of its last common ancestor saves one visit from the maximum.
+      cost:
+        kind: sharp
+        bound: 'n(n+1)/2'
+        unit: Occupied node visits including all height scans. A chain attains the maximum.
+        proof: [TreeMetrics.rescan_bound, TreeMetrics.rescan_sharp]
+    Tree diameter by postorder:
+      code: TreeMetrics.diameter
+      example: TreePaths
+      related: [TreeMetrics.distance, TreeMetrics.measure]
+      proof: [TreeMetrics.upper, TreeMetrics.attained, TreeMetrics.diameter_spec]
+      scope: Maximum edge distance between occupied positions. A longest path can lie inside one subtree. Empty and singleton trees give zero.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Occupied node visits including the height and balance calculations.
+        proof: TreeMetrics.diameter_spec
+    Height balance by postorder:
+      code: TreeMetrics.measure
+      example: TreePaths
+      related: [TreeMetrics.Balanced]
+      proof: TreeMetrics.measure_spec
+      scope: Test at every node that the heights of the two children differ by at most one. The same traversal returns height and diameter.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Occupied node visits.
+        proof: TreeMetrics.measure_spec
   Binary search trees:
     Lookup:
       code: SearchTree.search

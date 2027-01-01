@@ -11,6 +11,7 @@ public import AlgorithmAnalysis.DataStructures.SearchTree
 public import AlgorithmAnalysis.DataStructures.SegmentTree
 public import AlgorithmAnalysis.DataStructures.SparseTable
 public import AlgorithmAnalysis.DataStructures.Traversal
+public import AlgorithmAnalysis.DataStructures.TreeMetrics
 public import AlgorithmAnalysis.DataStructures.Trie
 
 /-! Queues, counters, search trees, tries, range indexes and heaps. -/

@@ -55,6 +55,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Queues and counters](#queues-and-counters)
   * [String dictionaries](#string-dictionaries)
   * [Binary tree traversal](#binary-tree-traversal)
+  * [Binary tree metrics](#binary-tree-metrics)
   * [Binary search trees](#binary-search-trees)
   * [Balanced search trees](#balanced-search-trees)
   * [Range sums and additions](#range-sums-and-additions)
@@ -661,6 +662,17 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Inorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L61)<br>[`SearchTree.values`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L27) | Exact | $n$ | Occupied node visits. | [`Traversal.inorder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L70) |
 | [Postorder traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L62)<br>[`Traversal.walk`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L39) | Exact | $n$ | Occupied node visits. | [`Traversal.visit_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L64) |
 | [Level-order traversal](../AlgorithmAnalysis/DataStructures/Traversal.lean#L160)<br>[`Traversal.row`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L77) | Exact | $n$ | Occupied node visits. Empty subtrees incur no charge. | [`Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162) |
+
+### Binary tree metrics
+
+[Specifications and assumptions](algorithms.md#binary-tree-metrics)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Binary tree height](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L164)<br>[`TreeMetrics.occupied`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L19)<br>[`SearchTree.height`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L31) | Exact | $n$ | Occupied node visits. | [`TreeMetrics.heightScan_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L169) |
+| [Tree diameter by repeated heights](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L177)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.separated`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L184) | Sharp maximum | $n(n+1)/2$ | Occupied node visits including all height scans. A chain attains the maximum. | [`TreeMetrics.rescan_bound`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L209)<br>[`TreeMetrics.rescan_sharp`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L217) |
+| [Tree diameter by postorder](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L60)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.distance`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L26)<br>[`TreeMetrics.measure`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L43) | Exact | $n$ | Occupied node visits including the height and balance calculations. | [`TreeMetrics.diameter_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L153) |
+| [Height balance by postorder](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L43)<br>[Worked example](../examples/TreePaths.lean)<br>[`TreeMetrics.Balanced`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L31) | Exact | $n$ | Occupied node visits. | [`TreeMetrics.measure_spec`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean#L51) |
 
 ### Binary search trees
 

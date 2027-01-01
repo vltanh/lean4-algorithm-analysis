@@ -22,6 +22,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |
 | Can a traversal avoid copying part of a list? | [Linked lists](LinkedList.lean) | Compare append, reverse and a fused traversal. |
+| Can a longest path avoid the root? | [Tree paths](TreePaths.lean) | Move a branch or extend a chain. Compare the node visits with and without repeated height scans. |
 | Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
 | When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
 | Does the surviving candidate really have a majority? | [Counting ballots](Majority.lean) | Compare different votes that leave the same candidate and balance. |
