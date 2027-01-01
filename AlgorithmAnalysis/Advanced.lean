@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.Advanced.AVL
+public import AlgorithmAnalysis.Advanced.Aho
 public import AlgorithmAnalysis.Advanced.Alias
 public import AlgorithmAnalysis.Advanced.Alternating
 public import AlgorithmAnalysis.Advanced.Amortized
@@ -63,6 +64,7 @@ public import AlgorithmAnalysis.Advanced.MetricTours
 public import AlgorithmAnalysis.Advanced.MinHash
 public import AlgorithmAnalysis.Advanced.Multiway
 public import AlgorithmAnalysis.Advanced.NutsBolts
+public import AlgorithmAnalysis.Advanced.Ordered
 public import AlgorithmAnalysis.Advanced.Paging
 public import AlgorithmAnalysis.Advanced.PerfectHash
 public import AlgorithmAnalysis.Advanced.Persistence

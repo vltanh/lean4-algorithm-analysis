@@ -1107,3 +1107,44 @@ family with the opposite orientation. Induction gives arbitrarily
 many pairs at fixed size $n$, with exactly $k$ deletion rotations
 per pair and $k\le\lfloor\log_2 n\rfloor\le2k$.
 \src{AVL.repair, AVL.total, AVL.all\_deleted, AVL.cycle, AVL.repeated}
+
+\subsection{One failure link can save many comparisons}
+The Aho--Corasick state after a text prefix is the longest suffix
+that is a prefix of some pattern, with the root always available.
+The failure link removes at least one symbol. For a node $va$, where
+$v$ is nonempty and $a$ is a symbol, its failure link is the
+transition on $a$ from the failure link of $v$. Every table entry
+therefore depends only on trie children and rows at smaller depth.
+With alphabet size $\sigma$ and total pattern length $L$, at most
+$(\sigma+2)(L+1)$ fields store the transitions, failure links and
+output heads. A terminal adds one cell to the shared output list
+of its failure link. Pattern identifiers here name distinct words.
+
+In a sparse scan let $p$ count child probes for one symbol and
+let $d,d'$ be the depths before and after the symbol. A success
+increases depth by one. Every failed probe except a final miss
+at the root decreases it by at least one. Thus $p+d'\le d+2$.
+On a length-$n$ text the scan pays at most $2n$ probes,
+$n+1$ visits to boundaries and $z$ reports, including the empty
+word at every boundary if present. Lists specify state spellings.
+The accounting uses indexed nodes and shared output cells.
+\src{Aho.row, Aho.built, Aho.setup, Aho.search, Aho.linear}
+
+\subsection{Changing the minimum selector in Johnson's algorithm}
+A tournament over $2^h$ slots, $h=\lceil\log_2 n\rceil$, stores
+a winning pair of label and vertex at every internal node with
+an active descendant. An infinite label is still eligible. A
+deleted entry or a padding leaf cannot win. Reading the root
+therefore satisfies the minimum premise of the label-setting
+invariant, including when no remaining vertex is reachable.
+
+On a successful potential check, every one of $n$ runs builds the
+tree, deletes $n$ winners and rewrites a path for each of $m$
+arcs. We deliberately include failed relaxations. Each run uses
+exactly $2^h-1+(n+m)h$ tournament combines. The potential phase
+charges $(n-1)m$ relaxations for $n\ge1$ and $m$ checks, independent
+of success. A negative closed walk is equivalent to rejection,
+and otherwise restoring labels gives the Floyd matrix. These are
+counts on adjacency lists with indexed label and membership flags.
+\src{Ordered.smallest, Ordered.settled, Ordered.exact,
+Ordered.success, Ordered.negative}

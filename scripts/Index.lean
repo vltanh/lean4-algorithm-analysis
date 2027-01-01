@@ -3,6 +3,7 @@ public meta import Lean
 import all AlgorithmAnalysis
 import all AlgorithmAnalysis.Advanced
 import all AlgorithmAnalysis.Advanced.AVL
+import all AlgorithmAnalysis.Advanced.Aho
 import all AlgorithmAnalysis.Advanced.Alias
 import all AlgorithmAnalysis.Advanced.Alternating
 import all AlgorithmAnalysis.Advanced.Amortized
@@ -66,6 +67,7 @@ import all AlgorithmAnalysis.Advanced.MetricTours
 import all AlgorithmAnalysis.Advanced.MinHash
 import all AlgorithmAnalysis.Advanced.Multiway
 import all AlgorithmAnalysis.Advanced.NutsBolts
+import all AlgorithmAnalysis.Advanced.Ordered
 import all AlgorithmAnalysis.Advanced.Paging
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence

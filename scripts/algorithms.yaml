@@ -3519,3 +3519,56 @@ Advanced algorithms:
       - AVL.bank
       - AVL.put
       - AVL.perfect
+    Failure links and shared outputs:
+      code: Aho.scan
+      proof: &id084
+      - Aho.trie_size
+      - Aho.best
+      - Aho.transition
+      - Aho.reports
+      - Aho.row
+      - Aho.built
+      - Aho.setup
+      - Aho.cost
+      - Aho.probes
+      - Aho.positions
+      - Aho.search
+      - Aho.linear
+      scope: State identifiers denote trie spellings. Build by depth with constant-time child probes and shared output tails. At most (σ+2)(1+L) fields are filled for alphabet size σ and total pattern length L. Duplicate patterns count once, including the empty pattern at each boundary.
+      cost:
+        kind: upper
+        bound: 3n+1+z
+        unit: Sparse scanning uses at most 2n child probes, n+1 boundary visits and z reports. Insertion also visits every pattern record, including empty records.
+        proof: *id084
+      related:
+      - Aho.fill
+      - Aho.table
+      - Aho.go
+      - Aho.work
+  Ordered shortest paths:
+    Johnson with a tournament priority queue:
+      code: Ordered.ordered
+      proof: &id085
+      - Ordered.winner
+      - Ordered.smallest
+      - Ordered.replacement
+      - Ordered.settled
+      - Ordered.padded
+      - Ordered.single
+      - Ordered.reduced
+      - Ordered.matrix
+      - Ordered.exact
+      - Ordered.success
+      - Ordered.negative
+      scope: Signed arc costs. Each active vertex has a slot, even with infinite distance. A successful potential check gives the Floyd matrix. Failure is equivalent to a negative closed walk. Every relaxation resets a leaf, including an unchanged one.
+      cost:
+        kind: exact
+        bound: n(2^h-1+(n+m)h)
+        unit: Tournament combines on success for h = ceil(log₂ n), including n builds, n² deletions and nm arc updates. Add (n−1)m potential relaxations and m feasibility checks, also on rejection, when no tournament runs. Adjacency lists and indexed array accesses are assumed.
+        proof: *id085
+      related:
+      - Ordered.oneRow
+      - Ordered.solve
+      - Ordered.send
+      - Ordered.pop
+      - Ordered.write

@@ -1,6 +1,6 @@
 # Advanced algorithms roadmap
 
-**96 proved, 0 partial, 34 open.** The original numbers identify the same 130 targets across all six phases.
+**98 proved, 0 partial, 32 open.** The original numbers identify the same 130 targets across all six phases.
 
 A **proved** row has a Lean result for the stated model. **Partial** rows name a narrower result and identify the gap. **Open** means the proposed guarantee is still missing, even when the library already has an implementation or a certificate checker. The [catalog](algorithms.md#advanced-algorithms) describes the event units. Course links indicate related readings and may cover only part of a target.
 
@@ -10,7 +10,7 @@ A **proved** row has a Lean result for the stated model. **Partial** rows name a
 | 2. [Dynamic programming](#dynamic-programming) | 10 | 0 | 3 |
 | 3. [Randomization and streaming](#randomization-and-streaming) | 19 | 0 | 6 |
 | 4. [Algebra and geometry](#algebra-and-geometry) | 8 | 0 | 6 |
-| 5. [Advanced data structures](#advanced-data-structures) | 7 | 0 | 14 |
+| 5. [Advanced data structures](#advanced-data-structures) | 9 | 0 | 12 |
 | 6. [Graph algorithms and optimization](#graph-algorithms-and-optimization) | 32 | 0 | 5 |
 
 ## Classical algorithms and data structures
@@ -109,7 +109,7 @@ A **proved** row has a Lean result for the stated model. **Partial** rows name a
 
 | ID | Problem and reading | Target | Status and proof |
 | ---: | --- | --- | --- |
-| 35 | Aho–Corasick [S](https://web.stanford.edu/class/archive/cs/cs166/cs166.1166/) | Search for many patterns in O(n+z) time after linear preprocessing for a fixed alphabet, reporting z occurrences. | **Open**  |
+| 35 | Aho–Corasick [S](https://web.stanford.edu/class/archive/cs/cs166/cs166.1166/) | Search for many patterns in O(n+z) time after linear preprocessing for a fixed alphabet, reporting z occurrences. | **Proved** [`trie_size`](../AlgorithmAnalysis/Advanced/Aho.lean#L25) [`best`](../AlgorithmAnalysis/Advanced/Aho.lean#L47) [`transition`](../AlgorithmAnalysis/Advanced/Aho.lean#L72) [`reports`](../AlgorithmAnalysis/Advanced/Aho.lean#L102) [`row`](../AlgorithmAnalysis/Advanced/Aho.lean#L149) [`built`](../AlgorithmAnalysis/Advanced/Aho.lean#L188) [`setup`](../AlgorithmAnalysis/Advanced/Aho.lean#L199) [`cost`](../AlgorithmAnalysis/Advanced/Aho.lean#L212) [`probes`](../AlgorithmAnalysis/Advanced/Aho.lean#L234) [`positions`](../AlgorithmAnalysis/Advanced/Aho.lean#L243) [`search`](../AlgorithmAnalysis/Advanced/Aho.lean#L254) [`linear`](../AlgorithmAnalysis/Advanced/Aho.lean#L267) |
 | 36 | Suffix trees [M](https://ocw.mit.edu/courses/6-851-advanced-data-structures-spring-2012/pages/calendar-and-notes/) [S](https://web.stanford.edu/class/archive/cs/cs166/cs166.1166/) | Index Θ(n²) characters of suffixes with O(n) nodes and edge labels stored as text intervals. | **Proved** [`compact`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L31) [`storage`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L43) [`separate`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L42) [`branch`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L54) [`create`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L74) [`index`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L169) |
 | 37 | Suffix arrays by difference covers [M](https://ocw.mit.edu/courses/6-851-advanced-data-structures-spring-2012/pages/calendar-and-notes/) [S](https://web.stanford.edu/class/archive/cs/cs166/cs166.1166/) | Sort all suffixes in O(n) time for a linearly bounded integer alphabet on a word RAM. | **Open**  |
 | 38 | Kasai LCP construction [S](https://web.stanford.edu/class/archive/cs/cs166/cs166.1166/) | Compute adjacent suffix common-prefix lengths in linear time even when their sum is quadratic. | **Proved** [`offset`](../AlgorithmAnalysis/Advanced/Kasai.lean#L22) [`interval`](../AlgorithmAnalysis/Advanced/Kasai.lean#L45) [`carry`](../AlgorithmAnalysis/Advanced/Kasai.lean#L66) [`amortized`](../AlgorithmAnalysis/Advanced/Kasai.lean#L96) [`linear`](../AlgorithmAnalysis/Advanced/Kasai.lean#L107) [`quadratic`](../AlgorithmAnalysis/Advanced/Kasai.lean#L157) |
@@ -129,7 +129,7 @@ A **proved** row has a Lean result for the stated model. **Partial** rows name a
 | 60 | Succinct rank and select [M](https://ocw.mit.edu/courses/6-851-advanced-data-structures-spring-2012/pages/calendar-and-notes/) | Represent a bit vector in n+o(n) bits with O(1) rank and select on a word RAM. | **Open**  |
 | 61 | Fractional cascading [M](https://ocw.mit.edu/courses/6-851-advanced-data-structures-spring-2012/pages/calendar-and-notes/) | Search k related ordered catalogs on a path in O(log N+k) comparisons with O(N) storage for N total keys. | **Proved** [`half`](../AlgorithmAnalysis/Advanced/Cascade.lean#L18) [`gap`](../AlgorithmAnalysis/Advanced/Cascade.lean#L24) [`below`](../AlgorithmAnalysis/Advanced/Cascade.lean#L49) [`bridge`](../AlgorithmAnalysis/Advanced/Cascade.lean#L85) [`adjust`](../AlgorithmAnalysis/Advanced/Cascade.lean#L143) [`links`](../AlgorithmAnalysis/Advanced/Cascade.lean#L160) [`all_ranks`](../AlgorithmAnalysis/Advanced/Cascade.lean#L174) [`binary`](../AlgorithmAnalysis/Advanced/Cascade.lean#L188) [`space`](../AlgorithmAnalysis/Advanced/Cascade.lean#L217) [`storage`](../AlgorithmAnalysis/Advanced/Cascade.lean#L238) [`search`](../AlgorithmAnalysis/Advanced/Cascade.lean#L256) |
 | 119 | Lowlink bridges and articulation points [B](https://courses.grainger.illinois.edu/cs374al1/sp2026/calendar/) | Derive a linear DFS bound for reporting bridges, cut vertices and biconnected blocks on simple undirected adjacency lists. | **Open** Existing work on Lowlink bridges, cut vertices and blocks. |
-| 120 | Johnson with ordered sets [A](https://courses.grainger.illinois.edu/cs374al1/fa2026/calendar.html) | Bound potential computation and all reweighted searches with an actual logarithmic queue implementation. | **Open** Existing work on Johnson with ordered sets. |
+| 120 | Johnson with ordered sets [A](https://courses.grainger.illinois.edu/cs374al1/fa2026/calendar.html) | Bound potential computation and all reweighted searches with an actual logarithmic queue implementation. | **Proved** [`winner`](../AlgorithmAnalysis/Advanced/Ordered.lean#L40) [`smallest`](../AlgorithmAnalysis/Advanced/Ordered.lean#L80) [`replacement`](../AlgorithmAnalysis/Advanced/Ordered.lean#L111) [`settled`](../AlgorithmAnalysis/Advanced/Ordered.lean#L172) [`padded`](../AlgorithmAnalysis/Advanced/Ordered.lean#L201) [`single`](../AlgorithmAnalysis/Advanced/Ordered.lean#L212) [`reduced`](../AlgorithmAnalysis/Advanced/Ordered.lean#L225) [`matrix`](../AlgorithmAnalysis/Advanced/Ordered.lean#L233) [`exact`](../AlgorithmAnalysis/Advanced/Ordered.lean#L244) [`success`](../AlgorithmAnalysis/Advanced/Ordered.lean#L255) [`negative`](../AlgorithmAnalysis/Advanced/Ordered.lean#L259) |
 
 ## Graph algorithms and optimization
 
