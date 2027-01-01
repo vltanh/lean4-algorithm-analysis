@@ -2506,19 +2506,30 @@ Advanced algorithms:
       - SuffixSpace.radix
       - SuffixSpace.nodes
       - SuffixSpace.leaves
-    Red black height:
-      code: RedBlackHeight.height
+    Bottom up red black trees:
+      code: RedBlack.add
       proof: &id043
-      - RedBlackHeight.bounds
       - RedBlackHeight.logarithmic
-      scope: Height under equal black height and no consecutive red nodes. The rotation budgets for updates remain open.
+      - RedBlack.insert
+      - RedBlack.insertion
+      - RedBlack.nephews
+      - RedBlack.repair
+      - RedBlack.erase_spec
+      - RedBlack.deletion
+      - RedBlack.sharp_add
+      - RedBlack.sharp_erase
+      scope: Ranked shapes with keys erased. Inorder gaps and node ranks specify the edits. Both updates restore the black-root logarithmic height bound. Recolorings cost at most 3h+1 on insertion and 7h on deletion for initial height h.
       cost:
-        kind: upper
-        bound: 2\lfloor\log_2(n+1)\rfloor
-        unit: Levels in a valid tree with black root.
+        kind: sharp
+        bound: 2,\;3
+        unit: Rotations for insertion and deletion respectively, with explicit valid inputs attaining both.
         proof: *id043
       related:
-      - RedBlackHeight.size
+      - RedBlack.put
+      - RedBlack.erase
+      - RedBlack.atBlack
+      - RedBlack.blackFix
+      - RedBlack.raiseDebt
     B tree lookup:
       code: BlockTree.search
       proof: &id044
@@ -3484,3 +3495,27 @@ Advanced algorithms:
       - Disk.plane
       - Disk.radius2
       - Disk.primitive
+    AVL rotations under mixed edits:
+      code: AVL.erase
+      proof: &id083
+      - AVL.repair
+      - AVL.charge
+      - AVL.total
+      - AVL.all_deleted
+      - AVL.offset
+      - AVL.valid
+      - AVL.logs
+      - AVL.cycle
+      - AVL.again
+      - AVL.repeated
+      scope: For every deletion-only run the bank of unequal-height nodes and twice the height telescope. In contrast, for every k some tree with k ≤ floor(log₂ n) ≤ 2k supports arbitrarily many pairs, each deleting a rank for exactly k rotations then restoring it without rotations. The construction follows Amani, Lai and Tarjan.
+      cost:
+        kind: upper
+        bound: 3n-2h
+        unit: Rotations to delete all nodes from an AVL tree of initial height h, in any order.
+        proof: *id083
+      related:
+      - AVL.fix
+      - AVL.bank
+      - AVL.put
+      - AVL.perfect

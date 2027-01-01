@@ -1061,3 +1061,49 @@ A dense application to one point uses $k$ dot products and
 $k$ normalizations.
 \src{Projection.two, Projection.shrink, Projection.row,
 Projection.fixed, Projection.simultaneous, Projection.jl}
+
+\subsection{Rotations on ranked tree shapes}
+Erase the key labels, select an insertion gap by inorder rank and a
+deletion by the rank of a node. In a two-child deletion the physical
+splice occurs at the successor. Recolorings and rotations are counted
+separately.
+
+In a red--black insertion the only conflict that can reach a black
+grandparent consists of a red parent and a red child with no rotations
+charged yet. A red uncle permits a color flip and propagation.
+A black uncle ends the conflict with either one or two rotations.
+For deletion, a deficit reaching the next parent has also used zero
+rotations. A red sibling first requires one rotation. The remaining
+black-sibling cases need at most two, and the new parent is red in
+the preliminary-rotation case, preventing further propagation.
+The resulting trees have black roots, equal black height along
+every branch, and no adjacent red vertices. From initial height
+$h$ the color-change bounds are $3h+1$ for insertion and $7h$
+for deletion. The two rotation maxima are attained. In particular,
+the shape in \code{RedBlack.cascade} requires three rotations and
+seven color changes on removal of its first key.
+\src{RedBlack.insertion, RedBlack.deletion,
+RedBlack.sharp\_add, RedBlack.sharp\_erase}
+
+For an AVL tree $T$, let $B(T)$ be the number of nodes with
+unequal child heights and let $H(T)$ count levels. If a deletion
+changes $T$ to $U$ with $r$ rotations, the local case analysis gives
+\[
+ r+B(U)+2H(T)\le B(T)+2+2H(U).
+\]
+Consequently deleting all $n$ nodes in any order uses at most
+$2n+B(T)-2H(T)\le 3n-2H(T)$ rotations.
+
+For mixed updates we use the construction of Amani, Lai and Tarjan,
+\emph{Amortized rotation cost in AVL trees} (2015),
+\href{https://arxiv.org/abs/1506.03528}{arXiv:1506.03528}.
+Start with a leaf at parameter zero. Given two examples $A,B$ at
+parameter $k$ of height $2k+1$, and a valid middle tree $M$ of
+height $2k$, form $(A,(M,B))$ or its reflected arrangement.
+Deleting the designated leaf in $A$ reduces its height by one.
+One rotation gives $((A',M),B)$. Replacing the leaf at exactly
+the same rank needs no rotations and restores a member of the
+family with the opposite orientation. Induction gives arbitrarily
+many pairs at fixed size $n$, with exactly $k$ deletion rotations
+per pair and $k\le\lfloor\log_2 n\rfloor\le2k$.
+\src{AVL.repair, AVL.total, AVL.all\_deleted, AVL.cycle, AVL.repeated}

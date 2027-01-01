@@ -1,5 +1,7 @@
 module
+public import AlgorithmAnalysis.Advanced.AVL
 public import AlgorithmAnalysis.Advanced.Alias
+public import AlgorithmAnalysis.Advanced.Alternating
 public import AlgorithmAnalysis.Advanced.Amortized
 public import AlgorithmAnalysis.Advanced.Augment
 public import AlgorithmAnalysis.Advanced.BinaryProduct
@@ -71,6 +73,7 @@ public import AlgorithmAnalysis.Advanced.QueuePaths
 public import AlgorithmAnalysis.Advanced.QuickMean
 public import AlgorithmAnalysis.Advanced.QuickTail
 public import AlgorithmAnalysis.Advanced.Rebuild
+public import AlgorithmAnalysis.Advanced.RedBlack
 public import AlgorithmAnalysis.Advanced.Regex
 public import AlgorithmAnalysis.Advanced.Reopening
 public import AlgorithmAnalysis.Advanced.Reservoir

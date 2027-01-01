@@ -2,7 +2,9 @@ module
 public meta import Lean.Elab.Command
 import all AlgorithmAnalysis
 import all AlgorithmAnalysis.Advanced
+import all AlgorithmAnalysis.Advanced.AVL
 import all AlgorithmAnalysis.Advanced.Alias
+import all AlgorithmAnalysis.Advanced.Alternating
 import all AlgorithmAnalysis.Advanced.Amortized
 import all AlgorithmAnalysis.Advanced.Augment
 import all AlgorithmAnalysis.Advanced.BinaryProduct
@@ -74,6 +76,7 @@ import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
 import all AlgorithmAnalysis.Advanced.QuickTail
 import all AlgorithmAnalysis.Advanced.Rebuild
+import all AlgorithmAnalysis.Advanced.RedBlack
 import all AlgorithmAnalysis.Advanced.Regex
 import all AlgorithmAnalysis.Advanced.Reopening
 import all AlgorithmAnalysis.Advanced.Reservoir

@@ -2,6 +2,20 @@
 
 Use the [analysis guide](analysis.md) for reusable rules and the [algorithm catalog](algorithms.md) to choose an algorithm. Each name below links to its declaration or structure field. Lean supplies the public theorem names and source locations.
 
+## [`AlgorithmAnalysis.Advanced.AVL`](../AlgorithmAnalysis/Advanced/AVL.lean)
+
+* [`AlgorithmAnalysis.AVL.counts`](../AlgorithmAnalysis/Advanced/AVL.lean#L36)
+* [`AlgorithmAnalysis.AVL.high`](../AlgorithmAnalysis/Advanced/AVL.lean#L38)
+* [`AlgorithmAnalysis.AVL.stored`](../AlgorithmAnalysis/Advanced/AVL.lean#L40)
+* [`AlgorithmAnalysis.AVL.ok`](../AlgorithmAnalysis/Advanced/AVL.lean#L43)
+* [`AlgorithmAnalysis.AVL.first`](../AlgorithmAnalysis/Advanced/AVL.lean#L46)
+* [`AlgorithmAnalysis.AVL.last`](../AlgorithmAnalysis/Advanced/AVL.lean#L47)
+* [`AlgorithmAnalysis.AVL.view`](../AlgorithmAnalysis/Advanced/AVL.lean#L50)
+* [`AlgorithmAnalysis.AVL.repair`](../AlgorithmAnalysis/Advanced/AVL.lean#L71)
+* [`AlgorithmAnalysis.AVL.charge`](../AlgorithmAnalysis/Advanced/AVL.lean#L103)
+* [`AlgorithmAnalysis.AVL.total`](../AlgorithmAnalysis/Advanced/AVL.lean#L130)
+* [`AlgorithmAnalysis.AVL.all_deleted`](../AlgorithmAnalysis/Advanced/AVL.lean#L139)
+
 ## [`AlgorithmAnalysis.Advanced.Alias`](../AlgorithmAnalysis/Advanced/Alias.lean)
 
 * [`AlgorithmAnalysis.Alias.split_hits`](../AlgorithmAnalysis/Advanced/Alias.lean#L32)
@@ -14,6 +28,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Alias.lookup`](../AlgorithmAnalysis/Advanced/Alias.lean#L207)
 * [`AlgorithmAnalysis.Alias.distribution`](../AlgorithmAnalysis/Advanced/Alias.lean#L225)
 * [`AlgorithmAnalysis.Alias.linear`](../AlgorithmAnalysis/Advanced/Alias.lean#L238)
+
+## [`AlgorithmAnalysis.Advanced.Alternating`](../AlgorithmAnalysis/Advanced/Alternating.lean)
+
+* [`AlgorithmAnalysis.AVL.offset`](../AlgorithmAnalysis/Advanced/Alternating.lean#L20)
+* [`AlgorithmAnalysis.AVL.fill`](../AlgorithmAnalysis/Advanced/Alternating.lean#L30)
+* [`AlgorithmAnalysis.AVL.full`](../AlgorithmAnalysis/Advanced/Alternating.lean#L41)
+* [`AlgorithmAnalysis.AVL.exists_hard`](../AlgorithmAnalysis/Advanced/Alternating.lean#L52)
+* [`AlgorithmAnalysis.AVL.valid`](../AlgorithmAnalysis/Advanced/Alternating.lean#L59)
+* [`AlgorithmAnalysis.AVL.logs`](../AlgorithmAnalysis/Advanced/Alternating.lean#L67)
+* [`AlgorithmAnalysis.AVL.cycle`](../AlgorithmAnalysis/Advanced/Alternating.lean#L81)
+* [`AlgorithmAnalysis.AVL.put_size`](../AlgorithmAnalysis/Advanced/Alternating.lean#L111)
+* [`AlgorithmAnalysis.AVL.again`](../AlgorithmAnalysis/Advanced/Alternating.lean#L124)
+* [`AlgorithmAnalysis.AVL.repeated`](../AlgorithmAnalysis/Advanced/Alternating.lean#L134)
 
 ## [`AlgorithmAnalysis.Advanced.Amortized`](../AlgorithmAnalysis/Advanced/Amortized.lean)
 
@@ -903,6 +930,36 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Rebuild.amortized`](../AlgorithmAnalysis/Advanced/Rebuild.lean#L238)
 * [`AlgorithmAnalysis.Rebuild.update`](../AlgorithmAnalysis/Advanced/Rebuild.lean#L287)
 * [`AlgorithmAnalysis.Rebuild.lookup`](../AlgorithmAnalysis/Advanced/Rebuild.lean#L306)
+
+## [`AlgorithmAnalysis.Advanced.RedBlack`](../AlgorithmAnalysis/Advanced/RedBlack.lean)
+
+* [`AlgorithmAnalysis.RedBlack.shade`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L29)
+* [`AlgorithmAnalysis.RedBlack.first`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L30)
+* [`AlgorithmAnalysis.RedBlack.last`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L31)
+* [`AlgorithmAnalysis.RedBlack.nodes`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L32)
+* [`AlgorithmAnalysis.RedBlack.dim`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L34)
+* [`AlgorithmAnalysis.RedBlack.dark_fork`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L36)
+* [`AlgorithmAnalysis.RedBlack.weaken`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L39)
+* [`AlgorithmAnalysis.RedBlack.black`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L44)
+* [`AlgorithmAnalysis.RedBlack.bright`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L50)
+* [`AlgorithmAnalysis.RedBlack.view`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L56)
+* [`AlgorithmAnalysis.RedBlack.red_view`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L71)
+* [`AlgorithmAnalysis.RedBlack.not_red`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L78)
+* [`AlgorithmAnalysis.RedBlack.red_step`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L103)
+* [`AlgorithmAnalysis.RedBlack.black_step`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L131)
+* [`AlgorithmAnalysis.RedBlack.paintUp`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L162)
+* [`AlgorithmAnalysis.RedBlack.insert`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L173)
+* [`AlgorithmAnalysis.RedBlack.insertion`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L210)
+* [`AlgorithmAnalysis.RedBlack.parent`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L254)
+* [`AlgorithmAnalysis.RedBlack.nephews`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L261)
+* [`AlgorithmAnalysis.RedBlack.repair`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L301)
+* [`AlgorithmAnalysis.RedBlack.darkSize`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L346)
+* [`AlgorithmAnalysis.RedBlack.baseDelete`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L348)
+* [`AlgorithmAnalysis.RedBlack.branch`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L365)
+* [`AlgorithmAnalysis.RedBlack.erase_spec`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L391)
+* [`AlgorithmAnalysis.RedBlack.deletion`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L399)
+* [`AlgorithmAnalysis.RedBlack.sharp_add`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L419)
+* [`AlgorithmAnalysis.RedBlack.sharp_erase`](../AlgorithmAnalysis/Advanced/RedBlack.lean#L424)
 
 ## [`AlgorithmAnalysis.Advanced.Regex`](../AlgorithmAnalysis/Advanced/Regex.lean)
 
