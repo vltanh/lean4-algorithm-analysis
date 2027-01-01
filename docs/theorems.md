@@ -458,6 +458,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Ellipsoid.failure`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L237)
 * [`AlgorithmAnalysis.Ellipsoid.feasible`](../AlgorithmAnalysis/Advanced/Ellipsoid.lean#L250)
 
+## [`AlgorithmAnalysis.Advanced.FastTrie`](../AlgorithmAnalysis/Advanced/FastTrie.lean)
+
+* [`AlgorithmAnalysis.FastTrie.search`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L28)
+* [`AlgorithmAnalysis.FastTrie.coarser`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L75)
+* [`AlgorithmAnalysis.FastTrie.compare`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L82)
+* [`AlgorithmAnalysis.FastTrie.longest`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L105)
+* [`AlgorithmAnalysis.FastTrie.regular`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L140)
+* [`AlgorithmAnalysis.FastTrie.small`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L146)
+* [`AlgorithmAnalysis.FastTrie.member`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L152)
+* [`AlgorithmAnalysis.FastTrie.gap`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L157)
+* [`AlgorithmAnalysis.FastTrie.predecessor`](../AlgorithmAnalysis/Advanced/FastTrie.lean#L174)
+
 ## [`AlgorithmAnalysis.Advanced.FastWildcard`](../AlgorithmAnalysis/Advanced/FastWildcard.lean)
 
 * [`AlgorithmAnalysis.FastWildcard.Roots.square`](../AlgorithmAnalysis/Advanced/FastWildcard.lean#L17)
@@ -567,6 +579,34 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Freivalds.cost`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L101)
 * [`AlgorithmAnalysis.Freivalds.complete`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L108)
 * [`AlgorithmAnalysis.Freivalds.sound`](../AlgorithmAnalysis/Advanced/Freivalds.lean#L111)
+
+## [`AlgorithmAnalysis.Advanced.Fusion`](../AlgorithmAnalysis/Advanced/Fusion.lean)
+
+* [`AlgorithmAnalysis.Fusion.high`](../AlgorithmAnalysis/Advanced/Fusion.lean#L18)
+* [`AlgorithmAnalysis.Fusion.shared`](../AlgorithmAnalysis/Advanced/Fusion.lean#L26)
+* [`AlgorithmAnalysis.Fusion.same`](../AlgorithmAnalysis/Advanced/Fusion.lean#L29)
+* [`AlgorithmAnalysis.Fusion.bound`](../AlgorithmAnalysis/Advanced/Fusion.lean#L31)
+* [`AlgorithmAnalysis.Fusion.fork`](../AlgorithmAnalysis/Advanced/Fusion.lean#L34)
+* [`AlgorithmAnalysis.Fusion.close`](../AlgorithmAnalysis/Advanced/Fusion.lean#L42)
+* [`AlgorithmAnalysis.Fusion.climb`](../AlgorithmAnalysis/Advanced/Fusion.lean#L45)
+* [`AlgorithmAnalysis.Fusion.sym`](../AlgorithmAnalysis/Advanced/Fusion.lean#L48)
+* [`AlgorithmAnalysis.Fusion.branch`](../AlgorithmAnalysis/Advanced/Fusion.lean#L51)
+* [`AlgorithmAnalysis.Fusion.width`](../AlgorithmAnalysis/Advanced/Fusion.lean#L62)
+* [`AlgorithmAnalysis.Fusion.included`](../AlgorithmAnalysis/Advanced/Fusion.lean#L65)
+* [`AlgorithmAnalysis.Fusion.leaf`](../AlgorithmAnalysis/Advanced/Fusion.lean#L73)
+* [`AlgorithmAnalysis.Fusion.closest`](../AlgorithmAnalysis/Advanced/Fusion.lean#L103)
+* [`AlgorithmAnalysis.Fusion.interval`](../AlgorithmAnalysis/Advanced/Fusion.lean#L117)
+* [`AlgorithmAnalysis.Fusion.side`](../AlgorithmAnalysis/Advanced/Fusion.lean#L126)
+* [`AlgorithmAnalysis.Fusion.route`](../AlgorithmAnalysis/Advanced/Fusion.lean#L155)
+* [`AlgorithmAnalysis.Fusion.subarray`](../AlgorithmAnalysis/Advanced/Fusion.lean#L227)
+* [`AlgorithmAnalysis.Fusion.extract`](../AlgorithmAnalysis/Advanced/Fusion.lean#L296)
+* [`AlgorithmAnalysis.Fusion.parallel`](../AlgorithmAnalysis/Advanced/Fusion.lean#L308)
+* [`AlgorithmAnalysis.Fusion.read`](../AlgorithmAnalysis/Advanced/Fusion.lean#L316)
+* [`AlgorithmAnalysis.Fusion.packed`](../AlgorithmAnalysis/Advanced/Fusion.lean#L328)
+* [`AlgorithmAnalysis.Fusion.fits`](../AlgorithmAnalysis/Advanced/Fusion.lean#L341)
+* [`AlgorithmAnalysis.Fusion.fan_bound`](../AlgorithmAnalysis/Advanced/Fusion.lean#L345)
+* [`AlgorithmAnalysis.Fusion.tuning`](../AlgorithmAnalysis/Advanced/Fusion.lean#L354)
+* [`AlgorithmAnalysis.Fusion.fusion`](../AlgorithmAnalysis/Advanced/Fusion.lean#L378)
 
 ## [`AlgorithmAnalysis.Advanced.Hanoi`](../AlgorithmAnalysis/Advanced/Hanoi.lean)
 

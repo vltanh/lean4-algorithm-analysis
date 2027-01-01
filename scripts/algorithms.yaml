@@ -3892,3 +3892,55 @@ Advanced algorithms:
       - StaticMin.table
       - StaticMin.probes
       - StaticMin.budget
+  Integer predecessors:
+    Prefix dictionaries and sampled blocks:
+      code: FastTrie.yfast
+      proof: &id098
+      - FastTrie.search
+      - FastTrie.coarser
+      - FastTrie.compare
+      - FastTrie.longest
+      - FastTrie.regular
+      - FastTrie.small
+      - FastTrie.gap
+      - FastTrie.predecessor
+      scope: Static sorted keys of w bits, one sampled index per complete w-key block. Every sample outcome works. With constant expected prefix dictionary lookup this gives expected log w time. At most 3n key and prefix records suffice. No dynamic update bound is assumed.
+      cost:
+        kind: upper
+        bound: \lfloor\log_2 w\rfloor+\lfloor\log_2(2w)\rfloor+3
+        unit: Prefix probes plus sorted array key reads for a predecessor rank query.
+        proof: *id098
+      related:
+      - FastTrie.xfast
+      - FastTrie.sample
+      - FastTrie.hit
+      - FastTrie.payload
+      - FastTrie.seek
+    Wildcard fusion nodes:
+      code: Fusion.rank
+      proof: &id099
+      - Fusion.width
+      - Fusion.leaf
+      - Fusion.closest
+      - Fusion.interval
+      - Fusion.side
+      - Fusion.route
+      - Fusion.packed
+      - Fusion.fits
+      - Fusion.fan_bound
+      - Fusion.tuning
+      - Fusion.subarray
+      - Fusion.fusion
+      scope: Sorted w-bit keys with w at least 16 and word-sized indices. Static cached sketches use parallel bit extraction, broadcast by multiplication, shifts, XOR, masks, addition, first and last set bit and integer field indexing. The packed guard theorem proves simultaneous masked equality. The cost counts node visits under these constant-time operations.
+      cost:
+        kind: upper
+        bound: 8(\lfloor\log_w n\rfloor+1)+1
+        unit: Fusion node visits including the final leaf. Construction time is outside the bound.
+        proof: *id099
+      related:
+      - Fusion.node
+      - Fusion.descend
+      - Fusion.degree
+      - Fusion.positions
+      - Fusion.pack
+      - Fusion.field

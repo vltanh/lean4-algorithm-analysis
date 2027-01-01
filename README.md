@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **111 proved, 0 partial, 19 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **113 proved, 0 partial, 17 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -178,6 +178,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Unit networks](docs/algorithms.md#unit-networks)** · [Hopcroft and Karp](AlgorithmAnalysis/Advanced/UnitNetwork.lean#L119)
   * **[Sequential splaying](docs/algorithms.md#sequential-splaying)** · [Ascending scans by bottom up splaying](AlgorithmAnalysis/Advanced/Sequential.lean#L218)
   * **[Static range minima](docs/algorithms.md#static-range-minima)** · [Monotone masks and Euler minima](AlgorithmAnalysis/Advanced/StaticMin.lean#L181)
+  * **[Integer predecessors](docs/algorithms.md#integer-predecessors)** · [Prefix dictionaries and sampled blocks](AlgorithmAnalysis/Advanced/FastTrie.lean#L168), [Wildcard fusion nodes](AlgorithmAnalysis/Advanced/Fusion.lean#L375)
 
 ## Using the library
 

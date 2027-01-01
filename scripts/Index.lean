@@ -36,6 +36,7 @@ import all AlgorithmAnalysis.Advanced.Disk
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
 import all AlgorithmAnalysis.Advanced.Ellipsoid
+import all AlgorithmAnalysis.Advanced.FastTrie
 import all AlgorithmAnalysis.Advanced.FastWildcard
 import all AlgorithmAnalysis.Advanced.FibHeap
 import all AlgorithmAnalysis.Advanced.FirstFit
@@ -44,6 +45,7 @@ import all AlgorithmAnalysis.Advanced.FlowChoice
 import all AlgorithmAnalysis.Advanced.FlowPieces
 import all AlgorithmAnalysis.Advanced.Frechet
 import all AlgorithmAnalysis.Advanced.Freivalds
+import all AlgorithmAnalysis.Advanced.Fusion
 import all AlgorithmAnalysis.Advanced.Hanoi
 import all AlgorithmAnalysis.Advanced.Hashing
 import all AlgorithmAnalysis.Advanced.HeapBuild

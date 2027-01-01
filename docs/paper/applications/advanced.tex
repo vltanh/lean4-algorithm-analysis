@@ -1383,3 +1383,54 @@ inequalities leaves the initial budget of at most $11n$. Removing
 the temporary root saves the first two units.
 \src{Sequential.activate, Sequential.bottom, Sequential.peel,
 Sequential.access, Sequential.sequential}
+
+\subsection{Two word RAM predecessor indexes}
+For sorted $w$-bit keys, sample a representative from each full
+stratum of $w$ ranks. The incomplete tail needs none. At depth $d$
+group the representatives by their quotient on division by $2^d$.
+Store the last representative rank plus one before and through each
+occupied group, using zero when there is no predecessor. Binary search
+for the least $d$ at which the query's group is occupied. If $d>0$,
+the query's half of this group is empty, so its next bit chooses
+between the two stored answers. At $d=0$ take the inclusive answer.
+An empty sample gives zero. Starting there, a window of at most
+$2w$ keys contains the remaining candidates. This follows from the
+preceding full stratum of each sufficiently late rank. The argument
+works for every choice within each stratum. There are at most $3n$
+key and prefix records. A query uses at most
+$\lfloor\log_2 w\rfloor+\lfloor\log_2(2w)\rfloor+3$ prefix probes
+and array comparisons together. The time consequence assumes constant
+expected dictionary probes per lookup and concerns a static index.
+\src{FastTrie.longest, FastTrie.small, FastTrie.gap, FastTrie.predecessor}
+
+A different index uses a packed fusion node. Keep all positions that
+are the highest differing bit of a pair of separators. For a particular
+row, mask out positions that do not separate that key from any other
+key at the corresponding branch. A wildcard match exists by resolving
+the branches from high bits to low bits. Switching to a different key
+at the current branch preserves every earlier decision. The selected
+key $y$ shares a longest prefix with the query $q$. Otherwise a closer
+key would force a mismatch in a required position.
+
+Let $d$ be the bit length of $q$ XOR $y$. A second parallel equality
+test, retaining only positions at least $d$, identifies the interval
+of keys with the same quotient by $2^d$ as $y$. All of them compare
+the same way against $q$. A closer key would be necessary for a
+different comparison. The two extreme matching positions thus give
+the exact insertion rank, including ties.
+
+For $w\ge16$ take $B=2^{\lfloor(\log_2 w)/4\rfloor}$. A node uses
+at most $B(B^2+1)\le w$ bits per packed register. Parallel bit
+extraction gathers the relevant positions. Multiplication broadcasts
+the sketch to disjoint fields. XOR and AND implement masked
+mismatches. For a field of $s$ data bits add $2^s-1$ with a spare
+guard bit. Exactly the nonzero fields set their guards and no carry
+escapes. Masking the complemented guards and taking first or last
+set bit gives the extreme row numbers by field indexing. This
+word model includes parallel bit extraction, shifts, bit scans,
+multiplication and integer division. The Lean proof specifies
+extracted fields by their bits and checks the packed addition.
+With cached separators, there are at most
+$8(\lfloor\log_w n\rfloor+1)+1$ node visits because $w<B^8$.
+\src{Fusion.leaf, Fusion.closest, Fusion.route, Fusion.packed,
+Fusion.fits, Fusion.tuning, Fusion.fusion}
