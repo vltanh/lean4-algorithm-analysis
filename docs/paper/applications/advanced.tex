@@ -1461,3 +1461,53 @@ use direct tables. The query model counts cached accesses with
 constant-time extraction of packed fields.
 \src{Succinct.ranking, Succinct.selection, Succinct.disjoint,
 Succinct.tune, Succinct.sublinear}
+
+\subsection{Low values in an undirected depth-first tree}
+Take a DFS tree of a connected component. Name vertices by reversed
+tree addresses and store each non-tree edge at its deeper endpoint.
+The low value of $x$ is the minimum of its depth and the depths
+reached by non-tree edges from its subtree. The postorder recurrence
+takes this minimum over the local row and the children's results.
+For a child $y$ of $x$, the tree edge is a bridge precisely when
+$\operatorname{low}(y)>\operatorname{depth}(x)$. A non-root
+vertex is a cut vertex when some child satisfies the weak inequality.
+The root needs two children. The difference between strict and weak
+is the possibility of a detour ending at the parent itself.
+
+For each edge, start at its deeper endpoint and inherit its parent's
+label unless the weak inequality holds, in which case begin a new
+label. To check this rule, remove any vertex and consider all binary
+colorings constant along surviving edges. If the test fails, a
+back edge bypasses the parent and preserves every such color on
+the surviving representatives. If it succeeds, the subtree indicator
+is a separating coloring after deleting the parent. Consequently
+label equality is equivalent to membership in the same edge block.
+The accounting charges two vertex events, both adjacency entries,
+one low contribution and a push and pop for each edge when retaining
+an edge stack. It assumes the DFS orientation as input.
+\src{CutsDFS.postorder, CutsDFS.connected, CutsDFS.report, CutsDFS.scans}
+
+\subsection{Changing a forest by editing a tour}
+Store each component as a cyclic Euler walk. A vertex has one
+permanent loop marker. An edge has two different directed leaves.
+To link disjoint components, rotate their markers to the front and
+splice the two walks with opposite directed edges. To cut, split
+at those two handles and remove them. A separating cut for the
+deleted edge is constant on each remaining walk and takes opposite
+values on the two walks. This proves that their markers are disjoint
+and that each remaining edge has its reverse in the same walk.
+The connectivity query compares the roots of the sequences containing
+two vertex markers.
+
+A leaf-oriented 2--3 tree stores the order. Join descends the taller
+tree until heights match and returns one or two trees per level.
+At a split there are at most two siblings on either side. Joining
+them to a partial answer of height $i$ at level $h$ costs at most
+$h-i+1$ level visits when the side is nonempty. The output height
+is then at least $h$. Summing these differences on both sides,
+including one traversal event per ancestor, gives at most $5H$
+visits at height $H$. The minimum leaf count is $2^H$. Each tour
+edit needs a bounded number of splits and joins, with no scan to
+find a marker in the stable-handle model.
+\src{EulerTrees.linking, EulerTrees.cutAt, EulerTrees.component,
+Sequence23.join, Sequence23.handle}

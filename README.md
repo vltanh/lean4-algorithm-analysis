@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **115 proved, 0 partial, 15 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **117 proved, 0 partial, 13 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -181,6 +181,8 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Integer predecessors](docs/algorithms.md#integer-predecessors)** · [Prefix dictionaries and sampled blocks](AlgorithmAnalysis/Advanced/FastTrie.lean#L168), [Wildcard fusion nodes](AlgorithmAnalysis/Advanced/Fusion.lean#L375)
   * **[Succinct indexes](docs/algorithms.md#succinct-indexes)** · [Rank and select with two directory levels](AlgorithmAnalysis/Advanced/Succinct.lean#L89)
   * **[Difference covers](docs/algorithms.md#difference-covers)** · [Skew suffix arrays](AlgorithmAnalysis/Advanced/Difference.lean#L346)
+  * **[Undirected lowlinks](docs/algorithms.md#undirected-lowlinks)** · [Bridges articulation points and blocks](AlgorithmAnalysis/Advanced/CutsDFS.lean#L41)
+  * **[Euler tour forests](docs/algorithms.md#euler-tour-forests)** · [Balanced dynamic Euler tours](AlgorithmAnalysis/Advanced/EulerTrees.lean#L75)
 
 ## Using the library
 

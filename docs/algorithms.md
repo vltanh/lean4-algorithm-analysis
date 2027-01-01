@@ -87,6 +87,8 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Integer predecessors](#integer-predecessors)
   * [Succinct indexes](#succinct-indexes)
   * [Difference covers](#difference-covers)
+  * [Undirected lowlinks](#undirected-lowlinks)
+  * [Euler tour forests](#euler-tour-forests)
 
 ## Graph algorithms
 
@@ -906,3 +908,19 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | Algorithm and source | Correctness and cost | Proof or certificate |
 | --- | --- | --- |
 | [Skew suffix arrays](../AlgorithmAnalysis/Advanced/Difference.lean#L346)<br>[`Difference.finish`](../AlgorithmAnalysis/Advanced/Difference.lean#L291)<br>[`Difference.code`](../AlgorithmAnalysis/Advanced/Difference.lean#L115)<br>[`Difference.reduce`](../AlgorithmAnalysis/Advanced/Difference.lean#L118)<br>[`Difference.raw`](../AlgorithmAnalysis/Advanced/Difference.lean#L117)<br>[`Difference.budget`](../AlgorithmAnalysis/Advanced/Difference.lean#L377) | Positive keys below B with zero padding. Each track reserves a terminal zero triple. Lexicographic order is strict at the first unequal position. The merge inspects at most two symbols then a sampled suffix rank. Sorted arrays and equal-key names are represented extensionally. | [`Difference.groups`](../AlgorithmAnalysis/Advanced/Difference.lean#L84)<br>[`Difference.triples`](../AlgorithmAnalysis/Advanced/Difference.lean#L366)<br>[`Difference.location`](../AlgorithmAnalysis/Advanced/Difference.lean#L125)<br>[`Difference.transfer`](../AlgorithmAnalysis/Advanced/Difference.lean#L130)<br>[`Difference.rank_lt`](../AlgorithmAnalysis/Advanced/Difference.lean#L161)<br>[`Difference.sampled`](../AlgorithmAnalysis/Advanced/Difference.lean#L178)<br>[`Difference.invert`](../AlgorithmAnalysis/Advanced/Difference.lean#L225)<br>[`Difference.cross`](../AlgorithmAnalysis/Advanced/Difference.lean#L268)<br>[`Difference.merge_eq`](../AlgorithmAnalysis/Advanced/Difference.lean#L277)<br>[`Difference.lists`](../AlgorithmAnalysis/Advanced/Difference.lean#L297)<br>[`Difference.shrink`](../AlgorithmAnalysis/Advanced/Difference.lean#L343)<br>[`Difference.suffixes`](../AlgorithmAnalysis/Advanced/Difference.lean#L354)<br>[`Difference.linear`](../AlgorithmAnalysis/Advanced/Difference.lean#L384)<br>[`Difference.dc3`](../AlgorithmAnalysis/Advanced/Difference.lean#L399) |
+
+### Undirected lowlinks
+
+[Complexity table](complexity.md#undirected-lowlinks)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Bridges articulation points and blocks](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L41)<br>[`CutsDFS.compute`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L291)<br>[`CutsDFS.label`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L221)<br>[`CutsDFS.view`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L202)<br>[`CutsDFS.cost`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L353) | Componentwise on a supplied DFS tree of a simple undirected graph. Rows own downward tree edges and upward non-tree edges. Postorder computes low values and a downward pass labels every edge by its deeper endpoint. Blocks are characterized by surviving endpoint connectivity under each vertex deletion. | [`CutsDFS.crossing`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L53)<br>[`CutsDFS.escape`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L89)<br>[`CutsDFS.bridge`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L158)<br>[`CutsDFS.other`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L314)<br>[`CutsDFS.root`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L143)<br>[`CutsDFS.nonroot`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L129)<br>[`CutsDFS.connected`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L332)<br>[`CutsDFS.block_label`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L257)<br>[`CutsDFS.edge_view`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L204)<br>[`CutsDFS.postorder`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L294)<br>[`CutsDFS.scans`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L355)<br>[`CutsDFS.report`](../AlgorithmAnalysis/Advanced/CutsDFS.lean#L365) |
+
+### Euler tour forests
+
+[Complexity table](complexity.md#euler-tour-forests)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Balanced dynamic Euler tours](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L75)<br>[`EulerTrees.Mark`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L32)<br>[`EulerTrees.Apart`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L76) | Leaf handles for vertex markers and oriented edges distinguish the two occurrences. Link combines disjoint components and cut separates their markers exactly. Connectivity is equality of the two sequence roots. The 2–3 tree derivations preserve leaf order using local carries. | [`EulerTrees.singleton`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L215)<br>[`EulerTrees.atHandle`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L67)<br>[`EulerTrees.reroot`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L233)<br>[`EulerTrees.linking`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L183)<br>[`EulerTrees.cut`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L102)<br>[`EulerTrees.cutAt`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L222)<br>[`EulerTrees.component`](../AlgorithmAnalysis/Advanced/EulerTrees.lean#L218)<br>[`Sequence23.height`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L24)<br>[`Sequence23.joinSide`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L53)<br>[`Sequence23.join`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L70)<br>[`Sequence23.split`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L157)<br>[`Sequence23.handle`](../AlgorithmAnalysis/Advanced/Sequence23.lean#L168) |

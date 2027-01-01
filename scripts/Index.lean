@@ -29,6 +29,7 @@ import all AlgorithmAnalysis.Advanced.Convolution
 import all AlgorithmAnalysis.Advanced.Counters
 import all AlgorithmAnalysis.Advanced.CoverSum
 import all AlgorithmAnalysis.Advanced.CutValues
+import all AlgorithmAnalysis.Advanced.CutsDFS
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Determinization
 import all AlgorithmAnalysis.Advanced.Difference
@@ -37,6 +38,7 @@ import all AlgorithmAnalysis.Advanced.Disk
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
 import all AlgorithmAnalysis.Advanced.Ellipsoid
+import all AlgorithmAnalysis.Advanced.EulerTrees
 import all AlgorithmAnalysis.Advanced.FastTrie
 import all AlgorithmAnalysis.Advanced.FastWildcard
 import all AlgorithmAnalysis.Advanced.FibHeap
@@ -95,6 +97,7 @@ import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.SampleSelect
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
+import all AlgorithmAnalysis.Advanced.Sequence23
 import all AlgorithmAnalysis.Advanced.Sequential
 import all AlgorithmAnalysis.Advanced.SetCover
 import all AlgorithmAnalysis.Advanced.Shifts

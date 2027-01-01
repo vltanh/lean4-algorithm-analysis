@@ -26,6 +26,7 @@ public import AlgorithmAnalysis.Advanced.Convolution
 public import AlgorithmAnalysis.Advanced.Counters
 public import AlgorithmAnalysis.Advanced.CoverSum
 public import AlgorithmAnalysis.Advanced.CutValues
+public import AlgorithmAnalysis.Advanced.CutsDFS
 public import AlgorithmAnalysis.Advanced.DeferredAcceptance
 public import AlgorithmAnalysis.Advanced.Determinization
 public import AlgorithmAnalysis.Advanced.Difference
@@ -34,6 +35,7 @@ public import AlgorithmAnalysis.Advanced.Disk
 public import AlgorithmAnalysis.Advanced.Duality
 public import AlgorithmAnalysis.Advanced.DueDates
 public import AlgorithmAnalysis.Advanced.Ellipsoid
+public import AlgorithmAnalysis.Advanced.EulerTrees
 public import AlgorithmAnalysis.Advanced.FastTrie
 public import AlgorithmAnalysis.Advanced.FastWildcard
 public import AlgorithmAnalysis.Advanced.FibHeap
@@ -92,6 +94,7 @@ public import AlgorithmAnalysis.Advanced.Rounding
 public import AlgorithmAnalysis.Advanced.SampleSelect
 public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling
+public import AlgorithmAnalysis.Advanced.Sequence23
 public import AlgorithmAnalysis.Advanced.Sequential
 public import AlgorithmAnalysis.Advanced.SetCover
 public import AlgorithmAnalysis.Advanced.Shifts

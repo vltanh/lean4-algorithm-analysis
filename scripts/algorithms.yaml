@@ -4001,3 +4001,55 @@ Advanced algorithms:
       - Difference.reduce
       - Difference.raw
       - Difference.budget
+  Undirected lowlinks:
+    Bridges articulation points and blocks:
+      code: CutsDFS.low
+      proof: &id102
+      - CutsDFS.crossing
+      - CutsDFS.escape
+      - CutsDFS.bridge
+      - CutsDFS.other
+      - CutsDFS.root
+      - CutsDFS.nonroot
+      - CutsDFS.connected
+      - CutsDFS.block_label
+      - CutsDFS.edge_view
+      - CutsDFS.postorder
+      - CutsDFS.scans
+      - CutsDFS.report
+      scope: Componentwise on a supplied DFS tree of a simple undirected graph. Rows own downward tree edges and upward non-tree edges. Postorder computes low values and a downward pass labels every edge by its deeper endpoint. Blocks are characterized by surviving endpoint connectivity under each vertex deletion.
+      cost:
+        kind: exact
+        bound: 2n+5m
+        unit: Two vertex events, two adjacency examinations per edge, one minimum contribution and one push and pop per undirected edge when retaining an edge stack.
+        proof: *id102
+      related:
+      - CutsDFS.compute
+      - CutsDFS.label
+      - CutsDFS.view
+      - CutsDFS.cost
+  Euler tour forests:
+    Balanced dynamic Euler tours:
+      code: EulerTrees.link
+      proof: &id103
+      - EulerTrees.singleton
+      - EulerTrees.atHandle
+      - EulerTrees.reroot
+      - EulerTrees.linking
+      - EulerTrees.cut
+      - EulerTrees.cutAt
+      - EulerTrees.component
+      - Sequence23.height
+      - Sequence23.joinSide
+      - Sequence23.join
+      - Sequence23.split
+      - Sequence23.handle
+      scope: Leaf handles for vertex markers and oriented edges distinguish the two occurrences. Link combines disjoint components and cut separates their markers exactly. Connectivity is equality of the two sequence roots. The 2–3 tree derivations preserve leaf order using local carries.
+      cost:
+        kind: upper
+        bound: 5\lfloor\log_2 N\rfloor
+        unit: Level charges for one split at a known handle in a sequence of N leaves. A join costs one plus the height difference. Each dynamic operation uses a constant number of these primitives.
+        proof: *id103
+      related:
+      - EulerTrees.Mark
+      - EulerTrees.Apart
