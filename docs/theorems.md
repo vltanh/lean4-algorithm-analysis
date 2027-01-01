@@ -2136,6 +2136,12 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Power.all_bits`](../AlgorithmAnalysis/Arithmetic/Power.lean#L105)
 * [`AlgorithmAnalysis.Power.compare`](../AlgorithmAnalysis/Arithmetic/Power.lean#L115)
 
+## [`AlgorithmAnalysis.Core.Aggregate`](../AlgorithmAnalysis/Core/Aggregate.lean)
+
+* [`AlgorithmAnalysis.Windows.reduce_append`](../AlgorithmAnalysis/Core/Aggregate.lean#L13)
+* [`AlgorithmAnalysis.Windows.reduce_min`](../AlgorithmAnalysis/Core/Aggregate.lean#L20)
+* [`AlgorithmAnalysis.Windows.reduce_max`](../AlgorithmAnalysis/Core/Aggregate.lean#L27)
+
 ## [`AlgorithmAnalysis.Core.Assign`](../AlgorithmAnalysis/Core/Assign.lean)
 
 * [`AlgorithmAnalysis.Assign.budget_mono`](../AlgorithmAnalysis/Core/Assign.lean#L28)
@@ -2487,6 +2493,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SegmentTree.query_sharp`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L251)
 * [`AlgorithmAnalysis.SegmentTree.query_worst`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L272)
 * [`AlgorithmAnalysis.SegmentTree.query_after_set`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L281)
+
+## [`AlgorithmAnalysis.DataStructures.SparseTable`](../AlgorithmAnalysis/DataStructures/SparseTable.lean)
+
+* [`AlgorithmAnalysis.SparseTable.join`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L20)
+* [`AlgorithmAnalysis.SparseTable.overlap`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L26)
+* [`AlgorithmAnalysis.SparseTable.layers_spec`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L60)
+* [`AlgorithmAnalysis.SparseTable.layers_cells`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L97)
+* [`AlgorithmAnalysis.SparseTable.charges_formula`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L106)
+* [`AlgorithmAnalysis.SparseTable.build_spec`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L132)
+* [`AlgorithmAnalysis.SparseTable.storage`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L141)
+* [`AlgorithmAnalysis.SparseTable.Represents.query_spec`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L155)
+* [`AlgorithmAnalysis.SparseTable.range_min`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L185)
+* [`AlgorithmAnalysis.SparseTable.range_max`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L189)
 
 ## [`AlgorithmAnalysis.DataStructures.Traversal`](../AlgorithmAnalysis/DataStructures/Traversal.lean)
 
@@ -4867,18 +4886,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.Sequences.Windows`](../AlgorithmAnalysis/Sequences/Windows.lean)
 
-* [`AlgorithmAnalysis.Windows.reduce_append`](../AlgorithmAnalysis/Sequences/Windows.lean#L33)
-* [`AlgorithmAnalysis.Windows.cache_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L45)
-* [`AlgorithmAnalysis.Windows.Valid.push_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L71)
-* [`AlgorithmAnalysis.Windows.Valid.read_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L77)
-* [`AlgorithmAnalysis.Windows.Valid.pop_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L82)
-* [`AlgorithmAnalysis.Windows.slices_short`](../AlgorithmAnalysis/Sequences/Windows.lean#L101)
-* [`AlgorithmAnalysis.Windows.slices_full`](../AlgorithmAnalysis/Sequences/Windows.lean#L109)
-* [`AlgorithmAnalysis.Windows.run_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L128)
-* [`AlgorithmAnalysis.Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L164)
-* [`AlgorithmAnalysis.Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L170)
-* [`AlgorithmAnalysis.Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L186)
-* [`AlgorithmAnalysis.Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L198)
+* [`AlgorithmAnalysis.Windows.cache_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L34)
+* [`AlgorithmAnalysis.Windows.Valid.push_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L60)
+* [`AlgorithmAnalysis.Windows.Valid.read_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L66)
+* [`AlgorithmAnalysis.Windows.Valid.pop_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L71)
+* [`AlgorithmAnalysis.Windows.slices_short`](../AlgorithmAnalysis/Sequences/Windows.lean#L90)
+* [`AlgorithmAnalysis.Windows.slices_full`](../AlgorithmAnalysis/Sequences/Windows.lean#L98)
+* [`AlgorithmAnalysis.Windows.run_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L117)
+* [`AlgorithmAnalysis.Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L153)
+* [`AlgorithmAnalysis.Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L159)
+* [`AlgorithmAnalysis.Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L175)
+* [`AlgorithmAnalysis.Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L181)
 
 ## [`AlgorithmAnalysis.Sequences.ZAlgorithm`](../AlgorithmAnalysis/Sequences/ZAlgorithm.lean)
 

@@ -138,6 +138,7 @@ import all AlgorithmAnalysis.Arithmetic.Euclid
 import all AlgorithmAnalysis.Arithmetic.Fibonacci
 import all AlgorithmAnalysis.Arithmetic.Power
 import all AlgorithmAnalysis.Core
+import all AlgorithmAnalysis.Core.Aggregate
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Binary
 import all AlgorithmAnalysis.Core.Choice
@@ -168,6 +169,7 @@ import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums
 import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
+import all AlgorithmAnalysis.DataStructures.SparseTable
 import all AlgorithmAnalysis.DataStructures.Traversal
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming

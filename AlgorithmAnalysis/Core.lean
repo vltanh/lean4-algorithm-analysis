@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.Core.Aggregate
 public import AlgorithmAnalysis.Core.Assign
 public import AlgorithmAnalysis.Core.Binary
 public import AlgorithmAnalysis.Core.Choice

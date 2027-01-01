@@ -59,7 +59,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Balanced search trees](#balanced-search-trees)
   * [Range sums and additions](#range-sums-and-additions)
   * [Segment trees](#segment-trees)
-  * [Static range minima](#static-range-minima)
+  * [Static range queries](#static-range-queries)
   * [Priority queues](#priority-queues)
   * [Disjoint sets](#disjoint-sets)
   * [Tree paths and dynamic forests](#tree-paths-and-dynamic-forests)
@@ -499,9 +499,9 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
-| [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L159)<br>[Worked example](../examples/Windows.lean)<br>[`Windows.run`](../AlgorithmAnalysis/Sequences/Windows.lean#L120) | Upper bound | $3n$ | Calls to the lifted operation, including those with an empty argument. Transfers are charged once per item. | [`Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L164) |
-| [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L183)<br>[Worked example](../examples/Windows.lean) | Upper bound | $3n$ | Lifted minimum operations for positive width, including stack transfers. | [`Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L186) |
-| [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L184)<br>[Worked example](../examples/Windows.lean) | Upper bound | $3n$ | Lifted maximum operations for positive width, including stack transfers. | [`Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L198) |
+| [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L148)<br>[Worked example](../examples/Windows.lean)<br>[`Windows.run`](../AlgorithmAnalysis/Sequences/Windows.lean#L109) | Upper bound | $3n$ | Calls to the lifted operation, including those with an empty argument. Transfers are charged once per item. | [`Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L153) |
+| [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L172)<br>[Worked example](../examples/Windows.lean) | Upper bound | $3n$ | Lifted minimum operations for positive width, including stack transfers. | [`Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L175) |
+| [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L173)<br>[Worked example](../examples/Windows.lean) | Upper bound | $3n$ | Lifted maximum operations for positive width, including stack transfers. | [`Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L181) |
 
 ### Maximum subarray
 
@@ -716,12 +716,14 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Range query](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55) | Sharp maximum | $\max(0,2h-1)$ | Joins for a half-open interval on $2^h$ leaves. | [`SegmentTree.query_worst`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L272) |
 | [Persistent range products](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L47)<br>[`SegmentTree.query`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55) | Exact | $h+1$ | Fresh nodes under structural sharing for $2^h$ leaves. | [`SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)<br>[`SegmentTree.versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40) |
 
-### Static range minima
+### Static range queries
 
-[Specifications and assumptions](algorithms.md#static-range-minima) · [Questions and readings](roadmap.md#static-range-minima)
+[Specifications and assumptions](algorithms.md#static-range-queries) · [Questions and readings](roadmap.md#static-range-queries)
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
+| [Sparse table construction](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L126)<br>[Worked example](../examples/Windows.lean)<br>[`SparseTable.layers`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L47)<br>[`SparseTable.cells`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L95) | Exact | $h(n+1)+2-2^{h+1}$ | Combinations for $h=\ell(n)$ and an associative operation. Excludes copying inputs and allocating rows. | [`SparseTable.build_spec`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L132)<br>[`SparseTable.storage`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L141) |
+| [Sparse table range minimum and maximum](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L146)<br>[Worked example](../examples/Windows.lean) | Exact | $1$ | Combinations per nonempty query after construction. Empty queries cost zero. Index arithmetic and computing the logarithm are excluded. | [`SparseTable.Represents.query_spec`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L155) |
 | [Static range minima and Euler tour LCA](../AlgorithmAnalysis/Advanced/StaticMin.lean#L181)<br>[`StaticMin.stack`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L32)<br>[`StaticMin.mask`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L94)<br>[`StaticMin.low`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L103)<br>[`StaticMin.middle`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L166)<br>[`StaticMin.table`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L153)<br>[`StaticMin.probes`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L225)<br>[`StaticMin.budget`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L224) | Upper bound | $9n+1$ | Preprocessing budget in stack events and table entries for n positive. At most thirteen cached table and key probes per query. This counts mathematical memoization, excluding tour construction and the final vertex translation. | [`StaticMin.build`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L46)<br>[`StaticMin.suffix`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L73)<br>[`StaticMin.bit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L98)<br>[`StaticMin.lowbit`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L107)<br>[`StaticMin.inside`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L122)<br>[`StaticMin.address`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L215)<br>[`StaticMin.sparse`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L157)<br>[`StaticMin.rmq`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L189)<br>[`StaticMin.linear`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L228)<br>[`StaticMin.constant`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L239)<br>[`StaticMin.range_lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L268)<br>[`StaticMin.lca`](../AlgorithmAnalysis/Advanced/StaticMin.lean#L285) |
 
 ### Priority queues

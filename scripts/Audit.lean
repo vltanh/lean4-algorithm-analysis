@@ -138,6 +138,7 @@ import all AlgorithmAnalysis.Arithmetic.Euclid
 import all AlgorithmAnalysis.Arithmetic.Fibonacci
 import all AlgorithmAnalysis.Arithmetic.Power
 import all AlgorithmAnalysis.Core
+import all AlgorithmAnalysis.Core.Aggregate
 import all AlgorithmAnalysis.Core.Assign
 import all AlgorithmAnalysis.Core.Binary
 import all AlgorithmAnalysis.Core.Choice
@@ -168,6 +169,7 @@ import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums
 import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
+import all AlgorithmAnalysis.DataStructures.SparseTable
 import all AlgorithmAnalysis.DataStructures.Traversal
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
@@ -743,6 +745,17 @@ run_cmd do
 #print axioms AlgorithmAnalysis.LinkedList.savings
 #print axioms AlgorithmAnalysis.LinkedList.middle_spec
 #print axioms AlgorithmAnalysis.LinkedList.fromEnd_spec
+
+#print axioms AlgorithmAnalysis.Windows.reduce_append
+#print axioms AlgorithmAnalysis.Windows.reduce_min
+#print axioms AlgorithmAnalysis.Windows.reduce_max
+
+#print axioms AlgorithmAnalysis.SparseTable.overlap
+#print axioms AlgorithmAnalysis.SparseTable.build_spec
+#print axioms AlgorithmAnalysis.SparseTable.storage
+#print axioms AlgorithmAnalysis.SparseTable.Represents.query_spec
+#print axioms AlgorithmAnalysis.SparseTable.range_min
+#print axioms AlgorithmAnalysis.SparseTable.range_max
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

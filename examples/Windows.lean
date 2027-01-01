@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.DataStructures.SparseTable
+public meta import AlgorithmAnalysis.DataStructures.SparseTable
 public import AlgorithmAnalysis.Sequences.Windows
 public import AlgorithmAnalysis.Sequences.Neighbors
 public meta import AlgorithmAnalysis.Sequences.Windows
@@ -28,5 +30,22 @@ theorem concatenate (xs : List String) (k : ℕ) :
     (Windows.aggregate (· ++ ·) (k + 1) xs).cost ≤ 3 * xs.length := by
   let : Std.Associative (fun a b : String => a ++ b) := ⟨fun _ _ _ => String.append_assoc⟩
   exact (Windows.aggregate_spec (· ++ ·) k xs).2
+
+/- For arbitrary intervals in a fixed history, keep a sparse table. -/
+def index := SparseTable.build max prices.toArray
+#eval (index.cost, SparseTable.cells index.value.rows)
+#eval index.value.query 2 5
+#guard (index.value.query 2 5).value == some 70
+#guard (index.value.query 2 5).cost == 1
+#guard (index.value.query 5 5).value == none
+
+theorem same_windows {α : Type} (op : α → α → α)
+    [Std.Associative op] [Std.IdempotentOp op] (xs : List α) (i k : ℕ)
+    (fits : i+k < xs.length) :
+    (Windows.aggregate op (k+1) xs).value[i]? =
+      some (((SparseTable.build op xs.toArray).value.query i (i+(k+1))).value) := by
+  rw [(Windows.aggregate_spec op k xs).1, Windows.slices_get, ite_eq_left fits,
+    ((SparseTable.build_spec op xs.toArray).1.query_spec _ _).1,
+    List.toList_toArray, List.take_drop]
 
 end Rolling

@@ -1,6 +1,6 @@
 module
+public import AlgorithmAnalysis.Core.Aggregate
 public import AlgorithmAnalysis.Core.Cost
-public import Mathlib.Data.List.MinMax
 
 /-!
 # Sliding window aggregation
@@ -25,17 +25,6 @@ structure State (α : Type) where
 def top (s : List (Option α)) := s.head?.join
 
 variable (op : α → α → α)
-
-def reduce : List α → Option α
-  | [] => none
-  | x :: xs => Option.merge op (some x) (reduce xs)
-
-theorem reduce_append [Std.Associative op] (xs ys : List α) :
-    reduce op (xs ++ ys) = Option.merge op (reduce op xs) (reduce op ys) := by
-  induction xs with
-  | nil => simp [reduce]
-  | cons x xs ih =>
-    rw [List.cons_append, reduce, reduce, ih, Std.Associative.assoc (op := Option.merge op)]
 
 def cache : List α → Measured Combine (List (Option α))
   | [] => Measured.pure []
@@ -186,25 +175,13 @@ def maxima [Max α] (width : Nat) (xs : List α) := aggregate max width xs
 theorem minima_spec [Min α] [Std.Associative (min : α → α → α)] (k : Nat) (xs : List α) :
     (minima (k+1) xs).value = slices List.min? k xs ∧
     (minima (k+1) xs).cost ≤ 3 * xs.length := by
-  have h : reduce (min : α → α → α) = List.min? := by
-    funext ys
-    induction ys with
-    | nil => rfl
-    | cons y ys ih =>
-      rw [reduce, ih, List.min?_cons]
-      cases ys.min? <;> rfl
+  have h : reduce (min : α → α → α) = List.min? := funext reduce_min
   simpa only [minima, h] using aggregate_spec min k xs
 
 theorem maxima_spec [Max α] [Std.Associative (max : α → α → α)] (k : Nat) (xs : List α) :
     (maxima (k+1) xs).value = slices List.max? k xs ∧
     (maxima (k+1) xs).cost ≤ 3 * xs.length := by
-  have h : reduce (max : α → α → α) = List.max? := by
-    funext ys
-    induction ys with
-    | nil => rfl
-    | cons y ys ih =>
-      rw [reduce, ih, List.max?_cons]
-      cases ys.max? <;> rfl
+  have h : reduce (max : α → α → α) = List.max? := funext reduce_max
   simpa only [maxima, h] using aggregate_spec max k xs
 
 end AlgorithmAnalysis.Windows

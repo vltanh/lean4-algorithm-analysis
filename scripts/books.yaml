@@ -184,7 +184,7 @@ Laaksonen, Competitive Programmer’s Handbook:
     entries: [Sliding window minimum, Sliding window maximum, Sliding window aggregation]
   Static queries (section 9.1):
     url: https://cses.fi/book/book.pdf#page=94
-    entries: [Prefix sums, Static range sum, Static range minima and Euler tour LCA]
+    entries: [Prefix sums, Static range sum, Static range minima and Euler tour LCA, Sparse table construction, Sparse table range minimum and maximum]
   Binary indexed trees (section 9.2):
     url: https://cses.fi/book/book.pdf#page=96
     entries: [Fenwick tree construction, Fenwick range sum, Fenwick point addition]

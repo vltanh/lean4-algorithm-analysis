@@ -3409,7 +3409,31 @@ Data structures:
       related:
       - SegmentTree.query
       target: 53
-  Static range minima:
+  Static range queries:
+    Sparse table construction:
+      example: Windows
+      code: SparseTable.build
+      related: [SparseTable.layers, SparseTable.cells]
+      proof: [SparseTable.build_spec, SparseTable.storage]
+      scope: Store every complete power-of-two block. The number of cells is $n$ plus the combination count, including for an empty input.
+      cost:
+        kind: exact
+        bound: 'h(n+1)+2-2^{h+1}'
+        unit: Combinations for $h=\ell(n)$ and an associative operation. Excludes copying inputs and allocating rows.
+        proof: [SparseTable.build_spec, SparseTable.storage]
+        highlight: 'Sparse table construction'
+        order: 'n\log(n+1)'
+        summary: 'Combinations on a static sequence.'
+    Sparse table range minimum and maximum:
+      example: Windows
+      code: SparseTable.Table.query
+      proof: [SparseTable.Represents.query_spec, SparseTable.range_min, SparseTable.range_max, SparseTable.overlap]
+      scope: Intersect a half-open interval with the input. Return none on an empty range. Overlap is valid for any associative, idempotent operation, including minimum and maximum.
+      cost:
+        kind: exact
+        bound: '1'
+        unit: Combinations per nonempty query after construction. Empty queries cost zero. Index arithmetic and computing the logarithm are excluded.
+        proof: SparseTable.Represents.query_spec
     Static range minima and Euler tour LCA:
       code: StaticMin.query
       proof: &id054

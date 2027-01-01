@@ -86,8 +86,8 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Edit distance (section 7.5)](https://cses.fi/book/book.pdf#page=84) · [Levenshtein edit distance](../AlgorithmAnalysis/DynamicProgramming/Grid.lean#L161)
 * [Two pointers (section 8.1)](https://cses.fi/book/book.pdf#page=87) · [Two-pointer pair sum](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L137), [3SUM by fixing the first key](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L153)
 * [Nearest smaller elements (section 8.2)](https://cses.fi/book/book.pdf#page=89) · [Nearest smaller on the left](../AlgorithmAnalysis/Sequences/Neighbors.lean#L119)
-* [Sliding window minimum (section 8.3)](https://cses.fi/book/book.pdf#page=91) · [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L183), [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L184), [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L159)
-* [Static queries (section 9.1)](https://cses.fi/book/book.pdf#page=94) · [Prefix sums](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L28), [Static range sum](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L52), [Static range minima and Euler tour LCA](../AlgorithmAnalysis/Advanced/StaticMin.lean#L181)
+* [Sliding window minimum (section 8.3)](https://cses.fi/book/book.pdf#page=91) · [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L172), [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L173), [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L148)
+* [Static queries (section 9.1)](https://cses.fi/book/book.pdf#page=94) · [Prefix sums](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L28), [Static range sum](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L52), [Static range minima and Euler tour LCA](../AlgorithmAnalysis/Advanced/StaticMin.lean#L181), [Sparse table construction](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L126), [Sparse table range minimum and maximum](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L146)
 * [Binary indexed trees (section 9.2)](https://cses.fi/book/book.pdf#page=96) · [Fenwick tree construction](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L62), [Fenwick range sum](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L117), [Fenwick point addition](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L167)
 * [Segment trees (section 9.3)](https://cses.fi/book/book.pdf#page=99) · [Segment tree construction](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L41), [Point update](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L47), [Range query](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L55)
 * [Range updates (section 9.4)](https://cses.fi/book/book.pdf#page=103) · [Difference array range addition](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L105), [Difference array recovery](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L122), [Fenwick range addition](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L213), [Fenwick point query](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L224)
@@ -441,9 +441,9 @@ Each number identifies a question. The model describes the claim proved in Lean.
 | ---: | --- | --- | --- |
 | 53 | Persistent segment trees [H](https://jeffe.web.engr.illinois.edu/teaching/datastructures/schedule.html) | A point update needs only O(log n) newly allocated nodes while old versions remain queryable.<br><br>**Model.** An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries. | **Proved** [`path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19) [`versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40) |
 
-#### Static range minima
+#### Static range queries
 
-[Algorithms and proofs](algorithms.md#static-range-minima) · [Complexity](complexity.md#static-range-minima)
+[Algorithms and proofs](algorithms.md#static-range-queries) · [Complexity](complexity.md#static-range-queries)
 
 | ID | Problem and reading | Question and model | Status and proof |
 | ---: | --- | --- | --- |
