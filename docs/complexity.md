@@ -36,6 +36,9 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Sorting by digits](#sorting-by-digits)
   * [Selection and extrema](#selection-and-extrema)
 * **[Sequences and strings](#sequences-and-strings)**
+  * [Sums in sorted sequences](#sums-in-sorted-sequences)
+  * [Nearest neighbors in a sequence](#nearest-neighbors-in-a-sequence)
+  * [Sliding windows](#sliding-windows)
   * [Maximum subarray](#maximum-subarray)
   * [Subsequences and alignments](#subsequences-and-alignments)
   * [Pattern matching](#pattern-matching)
@@ -444,6 +447,34 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Randomized Quickselect](../AlgorithmAnalysis/Advanced/QuickTail.lean#L19)<br>[`QuickTail.child`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L14)<br>[`QuickTail.tail`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L131) | Upper bound | $4n$ | Expected comparisons on distinct keys for every rank under independent uniform pivot choices. | [`QuickTail.next`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L26)<br>[`QuickTail.shrink`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L39)<br>[`QuickTail.expected`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L64)<br>[`QuickTail.floor_law`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L84)<br>[`QuickTail.streak`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L97)<br>[`QuickTail.median`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L135)<br>[`QuickLimit.splitQ`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L17)<br>[`QuickLimit.smoothing`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L259)<br>[`QuickLimit.compare_prob`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L542)<br>[`QuickLimit.uniform_tail`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L713)<br>[`QuickLimit.positive_limit`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L726) |
 
 ## Sequences and strings
+
+### Sums in sorted sequences
+
+[Specifications and assumptions](algorithms.md#sums-in-sorted-sequences)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Two-pointer pair sum](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L137)<br>[`TwoPointers.seek`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L33) | Sharp maximum | $n-1$ | Endpoint sums on sorted input. Every unsuccessful search attains the bound. Reversing the list is separate. | [`TwoPointers.pairSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L145)<br>[`TwoPointers.pairSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L206) |
+| [3SUM by fixing the first key](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L153) | Sharp maximum | $\binom{n-1}{2}$ | Endpoint sums on sorted input. Failure attains the bound. Excludes list reversal and target subtraction. | [`TwoPointers.threeSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L189)<br>[`TwoPointers.threeSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L219) |
+
+### Nearest neighbors in a sequence
+
+[Specifications and assumptions](algorithms.md#nearest-neighbors-in-a-sequence)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Nearest smaller on the left](../AlgorithmAnalysis/Sequences/Neighbors.lean#L119)<br>[`Neighbors.scan`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L43) | Sharp maximum | $2n-3$ | Key comparisons. A low initial key followed by a higher plateau attains the bound for $n\ge 2$. | [`Neighbors.nearest_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L127)<br>[`Neighbors.nearest_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L154) |
+| [Stock spans](../AlgorithmAnalysis/Sequences/Neighbors.lean#L125)<br>[`Neighbors.span`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L121) | Sharp maximum | $2n-3$ | Key comparisons. A high initial price followed by a lower plateau attains the bound for $n\ge 2$. | [`Neighbors.stockSpans_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L133)<br>[`Neighbors.stockSpans_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L158) |
+
+### Sliding windows
+
+[Specifications and assumptions](algorithms.md#sliding-windows)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L159)<br>[`Windows.run`](../AlgorithmAnalysis/Sequences/Windows.lean#L120) | Upper bound | $3n$ | Calls to the lifted operation, including those with an empty argument. Transfers are charged once per item. | [`Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L164) |
+| [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L183) | Upper bound | $3n$ | Lifted minimum operations for positive width, including stack transfers. | [`Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L186) |
+| [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L184) | Upper bound | $3n$ | Lifted maximum operations for positive width, including stack transfers. | [`Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L198) |
 
 ### Maximum subarray
 

@@ -325,11 +325,14 @@ import all AlgorithmAnalysis.Sequences.Coding.TwoQueue
 import all AlgorithmAnalysis.Sequences.Frequency
 import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.MaxSegment
+import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern
 import all AlgorithmAnalysis.Sequences.Radix
 import all AlgorithmAnalysis.Sequences.Selection
 import all AlgorithmAnalysis.Sequences.Subsequence
+import all AlgorithmAnalysis.Sequences.TwoPointers
+import all AlgorithmAnalysis.Sequences.Windows
 import all Palomar.Applications.Solution
 import all Palomar.Solution
 

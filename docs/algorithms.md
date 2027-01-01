@@ -38,6 +38,9 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Sorting by digits](#sorting-by-digits)
   * [Selection and extrema](#selection-and-extrema)
 * **[Sequences and strings](#sequences-and-strings)**
+  * [Sums in sorted sequences](#sums-in-sorted-sequences)
+  * [Nearest neighbors in a sequence](#nearest-neighbors-in-a-sequence)
+  * [Sliding windows](#sliding-windows)
   * [Maximum subarray](#maximum-subarray)
   * [Subsequences and alignments](#subsequences-and-alignments)
   * [Pattern matching](#pattern-matching)
@@ -430,6 +433,34 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Randomized Quickselect](../AlgorithmAnalysis/Advanced/QuickTail.lean#L19)<br>[`QuickTail.child`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L14)<br>[`QuickTail.tail`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L131) | For every integer C at least zero and n at least 4j with j=3C+1, the median takes more than Cn comparisons with probability at least (4j) to the power −j. The normalized median tails converge uniformly over all nonnegative real thresholds. The limiting probability for real C is positive with the same bound using the ceiling of C. | [`QuickTail.next`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L26)<br>[`QuickTail.shrink`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L39)<br>[`QuickTail.expected`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L64)<br>[`QuickTail.floor_law`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L84)<br>[`QuickTail.streak`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L97)<br>[`QuickTail.median`](../AlgorithmAnalysis/Advanced/QuickTail.lean#L135)<br>[`QuickLimit.splitQ`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L17)<br>[`QuickLimit.smoothing`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L259)<br>[`QuickLimit.compare_prob`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L542)<br>[`QuickLimit.uniform_tail`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L713)<br>[`QuickLimit.positive_limit`](../AlgorithmAnalysis/Advanced/QuickLimit.lean#L726) |
 
 ## Sequences and strings
+
+### Sums in sorted sequences
+
+[Complexity table](complexity.md#sums-in-sorted-sequences)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Two-pointer pair sum](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L137)<br>[`TwoPointers.seek`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L33) | Return a pair of distinct positions’ values with the requested sum, or prove none exists. Input keys are sorted and may repeat.<br>Reading · [Sedgewick and Wayne, Analysis of algorithms (section 1.4)](https://algs4.cs.princeton.edu/14analysis/) · [Laaksonen, Sequence scans (chapter 8)](https://cses.fi/book/book.pdf#page=87) | [`TwoPointers.pairSum_spec`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L139)<br>[`TwoPointers.pairSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L145)<br>[`TwoPointers.pairSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L206) |
+| [3SUM by fixing the first key](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L153) | Search each sorted suffix for a complementary pair. The witness is a subsequence of length three.<br>Reading · [Sedgewick and Wayne, Analysis of algorithms (section 1.4)](https://algs4.cs.princeton.edu/14analysis/) | [`TwoPointers.threeSum_spec`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L159)<br>[`TwoPointers.threeSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L189)<br>[`TwoPointers.threeSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L219) |
+
+### Nearest neighbors in a sequence
+
+[Complexity table](complexity.md#nearest-neighbors-in-a-sequence)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Nearest smaller on the left](../AlgorithmAnalysis/Sequences/Neighbors.lean#L119)<br>[`Neighbors.scan`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L43) | For each position return the closest earlier strictly smaller value and its index, or none.<br>Reading · [Laaksonen, Sequence scans (chapter 8)](https://cses.fi/book/book.pdf#page=87) | [`Neighbors.nearest_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L127)<br>[`Neighbors.backward_get`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L90)<br>[`Neighbors.nearest_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L154) |
+| [Stock spans](../AlgorithmAnalysis/Sequences/Neighbors.lean#L125)<br>[`Neighbors.span`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L121) | Count consecutive days ending today with price at most today’s price. A strictly higher price stops the span.<br>Reading · [Goodrich and Tamassia, Computing spans](https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5) | [`Neighbors.stockSpans_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L133)<br>[`Neighbors.backward_get`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L90)<br>[`Neighbors.stockSpans_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L158) |
+
+### Sliding windows
+
+[Complexity table](complexity.md#sliding-windows)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [Sliding window aggregation](../AlgorithmAnalysis/Sequences/Windows.lean#L159)<br>[`Windows.run`](../AlgorithmAnalysis/Sequences/Windows.lean#L120) | Apply any associative operation in input order to every full window of positive width. The queue caches suffixes and the aggregate of the back stack. | [`Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L164)<br>[`Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L170) |
+| [Sliding window minimum](../AlgorithmAnalysis/Sequences/Windows.lean#L183) | Return the minimum of each full window. Width zero or a width larger than the list produces no answers.<br>Reading · [Laaksonen, Sequence scans (chapter 8)](https://cses.fi/book/book.pdf#page=87) | [`Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L186)<br>[`Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L170) |
+| [Sliding window maximum](../AlgorithmAnalysis/Sequences/Windows.lean#L184) | Return the maximum of each full window in left-to-right order.<br>Reading · [Laaksonen, Sequence scans (chapter 8)](https://cses.fi/book/book.pdf#page=87) | [`Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L198)<br>[`Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L170) |
 
 ### Maximum subarray
 

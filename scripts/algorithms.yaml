@@ -2078,6 +2078,82 @@ Search and ordering:
       target: 13
 
 Sequences and strings:
+  Sums in sorted sequences:
+    Two-pointer pair sum:
+      code: TwoPointers.pairSum
+      related: [TwoPointers.seek]
+      proof: TwoPointers.pairSum_spec
+      scope: Return a pair of distinct positions’ values with the requested sum, or prove none exists. Input keys are sorted and may repeat.
+      cost:
+        kind: sharp
+        bound: 'n-1'
+        unit: Endpoint sums on sorted input. Every unsuccessful search attains the bound. Reversing the list is separate.
+        proof: [TwoPointers.pairSum_cost, TwoPointers.pairSum_sharp]
+        highlight: 'Two-pointer pair sum'
+        order: 'n'
+        summary: 'Endpoint sums on sorted input.'
+    3SUM by fixing the first key:
+      code: TwoPointers.threeSum
+      proof: TwoPointers.threeSum_spec
+      scope: Search each sorted suffix for a complementary pair. The witness is a subsequence of length three.
+      cost:
+        kind: sharp
+        bound: '\binom{n-1}{2}'
+        unit: Endpoint sums on sorted input. Failure attains the bound. Excludes list reversal and target subtraction.
+        proof: [TwoPointers.threeSum_cost, TwoPointers.threeSum_sharp]
+  Nearest neighbors in a sequence:
+    Nearest smaller on the left:
+      code: Neighbors.nearest
+      related: [Neighbors.scan]
+      proof: [Neighbors.nearest_spec, Neighbors.backward_get]
+      scope: For each position return the closest earlier strictly smaller value and its index, or none.
+      cost:
+        kind: sharp
+        bound: '2n-3'
+        unit: Key comparisons. A low initial key followed by a higher plateau attains the bound for $n\ge 2$.
+        proof: [Neighbors.nearest_spec, Neighbors.nearest_sharp]
+    Stock spans:
+      code: Neighbors.stockSpans
+      related: [Neighbors.span]
+      proof: [Neighbors.stockSpans_spec, Neighbors.backward_get]
+      scope: Count consecutive days ending today with price at most today’s price. A strictly higher price stops the span.
+      cost:
+        kind: sharp
+        bound: '2n-3'
+        unit: Key comparisons. A high initial price followed by a lower plateau attains the bound for $n\ge 2$.
+        proof: [Neighbors.stockSpans_spec, Neighbors.stockSpans_sharp]
+  Sliding windows:
+    Sliding window aggregation:
+      code: Windows.aggregate
+      related: [Windows.run]
+      proof: [Windows.aggregate_spec, Windows.slices_get]
+      scope: Apply any associative operation in input order to every full window of positive width. The queue caches suffixes and the aggregate of the back stack.
+      cost:
+        kind: upper
+        bound: '3n'
+        unit: Calls to the lifted operation, including those with an empty argument. Transfers are charged once per item.
+        proof: Windows.aggregate_spec
+    Sliding window minimum:
+      code: Windows.minima
+      proof: [Windows.minima_spec, Windows.slices_get]
+      scope: Return the minimum of each full window. Width zero or a width larger than the list produces no answers.
+      cost:
+        kind: upper
+        bound: '3n'
+        unit: Lifted minimum operations for positive width, including stack transfers.
+        proof: Windows.minima_spec
+        highlight: 'Sliding window minimum'
+        order: 'n'
+        summary: 'Lifted minimum operations.'
+    Sliding window maximum:
+      code: Windows.maxima
+      proof: [Windows.maxima_spec, Windows.slices_get]
+      scope: Return the maximum of each full window in left-to-right order.
+      cost:
+        kind: upper
+        bound: '3n'
+        unit: Lifted maximum operations for positive width, including stack transfers.
+        proof: Windows.maxima_spec
   Maximum subarray:
     Kadane with an empty segment:
       related: [MaxSegment.scan]

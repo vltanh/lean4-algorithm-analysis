@@ -4425,6 +4425,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.MaxSegment.query_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L270)
 * [`AlgorithmAnalysis.MaxSegment.replace_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L279)
 
+## [`AlgorithmAnalysis.Sequences.Neighbors`](../AlgorithmAnalysis/Sequences/Neighbors.lean)
+
+* [`AlgorithmAnalysis.Neighbors.prune_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L28)
+* [`AlgorithmAnalysis.Neighbors.scan_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L54)
+* [`AlgorithmAnalysis.Neighbors.comparisons`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L74)
+* [`AlgorithmAnalysis.Neighbors.backward_get`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L90)
+* [`AlgorithmAnalysis.Neighbors.smaller_dominates`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L108)
+* [`AlgorithmAnalysis.Neighbors.greater_dominates`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L113)
+* [`AlgorithmAnalysis.Neighbors.nearest_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L127)
+* [`AlgorithmAnalysis.Neighbors.stockSpans_spec`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L133)
+* [`AlgorithmAnalysis.Neighbors.plateau`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L139)
+* [`AlgorithmAnalysis.Neighbors.nearest_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L154)
+* [`AlgorithmAnalysis.Neighbors.stockSpans_sharp`](../AlgorithmAnalysis/Sequences/Neighbors.lean#L158)
+
 ## [`AlgorithmAnalysis.Sequences.Ordering`](../AlgorithmAnalysis/Sequences/Ordering.lean)
 
 * [`AlgorithmAnalysis.Ordering.partition_spec`](../AlgorithmAnalysis/Sequences/Ordering.lean#L51)
@@ -4551,6 +4565,33 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Subsequence.put_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L479)
 * [`AlgorithmAnalysis.Subsequence.step_repeat`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L485)
 * [`AlgorithmAnalysis.Subsequence.repeat_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L503)
+
+## [`AlgorithmAnalysis.Sequences.TwoPointers`](../AlgorithmAnalysis/Sequences/TwoPointers.lean)
+
+* [`AlgorithmAnalysis.TwoPointers.Answers.congr`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L24)
+* [`AlgorithmAnalysis.TwoPointers.seek_spec`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L62)
+* [`AlgorithmAnalysis.TwoPointers.seek_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L114)
+* [`AlgorithmAnalysis.TwoPointers.pairSum_spec`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L139)
+* [`AlgorithmAnalysis.TwoPointers.pairSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L145)
+* [`AlgorithmAnalysis.TwoPointers.threeSum_spec`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L159)
+* [`AlgorithmAnalysis.TwoPointers.threeSum_cost`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L189)
+* [`AlgorithmAnalysis.TwoPointers.pairSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L206)
+* [`AlgorithmAnalysis.TwoPointers.threeSum_sharp`](../AlgorithmAnalysis/Sequences/TwoPointers.lean#L219)
+
+## [`AlgorithmAnalysis.Sequences.Windows`](../AlgorithmAnalysis/Sequences/Windows.lean)
+
+* [`AlgorithmAnalysis.Windows.reduce_append`](../AlgorithmAnalysis/Sequences/Windows.lean#L33)
+* [`AlgorithmAnalysis.Windows.cache_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L45)
+* [`AlgorithmAnalysis.Windows.Valid.push_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L71)
+* [`AlgorithmAnalysis.Windows.Valid.read_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L77)
+* [`AlgorithmAnalysis.Windows.Valid.pop_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L82)
+* [`AlgorithmAnalysis.Windows.slices_short`](../AlgorithmAnalysis/Sequences/Windows.lean#L101)
+* [`AlgorithmAnalysis.Windows.slices_full`](../AlgorithmAnalysis/Sequences/Windows.lean#L109)
+* [`AlgorithmAnalysis.Windows.run_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L128)
+* [`AlgorithmAnalysis.Windows.aggregate_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L164)
+* [`AlgorithmAnalysis.Windows.slices_get`](../AlgorithmAnalysis/Sequences/Windows.lean#L170)
+* [`AlgorithmAnalysis.Windows.minima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L186)
+* [`AlgorithmAnalysis.Windows.maxima_spec`](../AlgorithmAnalysis/Sequences/Windows.lean#L198)
 
 ## [`Palomar.Applications.Solution`](../Palomar/Applications/Solution.lean)
 

@@ -325,11 +325,14 @@ import all AlgorithmAnalysis.Sequences.Coding.TwoQueue
 import all AlgorithmAnalysis.Sequences.Frequency
 import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.MaxSegment
+import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern
 import all AlgorithmAnalysis.Sequences.Radix
 import all AlgorithmAnalysis.Sequences.Selection
 import all AlgorithmAnalysis.Sequences.Subsequence
+import all AlgorithmAnalysis.Sequences.TwoPointers
+import all AlgorithmAnalysis.Sequences.Windows
 import all Palomar.Applications.Solution
 import all Palomar.Solution
 
@@ -607,6 +610,16 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Fenwick.Represents.query_spec
 #print axioms AlgorithmAnalysis.Fenwick.Represents.add_spec
 #print axioms AlgorithmAnalysis.Fenwick.Pending.point_spec
+
+#print axioms AlgorithmAnalysis.Neighbors.scan_spec
+#print axioms AlgorithmAnalysis.Neighbors.nearest_sharp
+#print axioms AlgorithmAnalysis.Neighbors.stockSpans_spec
+#print axioms AlgorithmAnalysis.Windows.aggregate_spec
+#print axioms AlgorithmAnalysis.Windows.minima_spec
+#print axioms AlgorithmAnalysis.Windows.maxima_spec
+#print axioms AlgorithmAnalysis.TwoPointers.pairSum_spec
+#print axioms AlgorithmAnalysis.TwoPointers.threeSum_spec
+#print axioms AlgorithmAnalysis.TwoPointers.threeSum_cost
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile
