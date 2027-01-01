@@ -4156,3 +4156,30 @@ Advanced algorithms:
       - Delaunay.expected
       - Delaunay.blend
       - Delaunay.candidates
+  Supporting lines:
+    Jarvis Graham and Chan:
+      code: PlanarHull.nextSlope
+      proof: &id108
+      - PlanarHull.stack
+      - PlanarHull.popping
+      - PlanarHull.graham
+      - PlanarHull.jarvis
+      - PlanarHull.partition
+      - PlanarHull.halve
+      - PlanarHull.tangent
+      - PlanarHull.compress
+      - PlanarHull.trial_cost
+      - PlanarHull.geometric
+      - PlanarHull.chan
+      scope: One chain at a time, distinct abscissae and no three collinear sites after deduplication and a generic change of axes. The Graham-style monotone scan preserves every supporting line. Jarvis finds the next slope. Chan compresses each sorted group to at most one candidate by binary search. Array slices and comparisons are constant-time primitives.
+      cost:
+        kind: upper
+        bound: 36n(1+\lfloor\log_2 h\rfloor)
+        unit: Per chain including group sorting budgets and all failed guesses for h steps. Jarvis scans n sites per step. Graham uses at most 2n turn tests beyond sorting.
+        proof: *id108
+      related:
+      - PlanarHull.scan
+      - PlanarHull.binary
+      - PlanarHull.candidates
+      - PlanarHull.trial
+      - PlanarHull.attempts

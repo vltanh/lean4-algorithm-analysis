@@ -536,3 +536,32 @@ to the edge. The new test $C-C(p)L/L(p)$ is at least $C$ inside
 the enclosing triangle, so the single incident list suffices.
 Each destroyed record is scanned at most once, as shown by
 \texttt{Delaunay.amortize}.
+
+\subsection{One support test for three hull algorithms}
+Use distinct sites in general position and axes with no ties in
+abscissa. Work on the lower chain, negating ordinates for the upper
+one. A line through $p$ with slope $t$ supports the sites from
+below exactly when $y_p-tx_p\le y_z-tx_z$ for every site $z$.
+Starting at a supporting slope $m$, the last feasible slope $t\ge m$
+is the minimum slope from $p$ to a site strictly to its right.
+A Jarvis step scans $n$ sites. The monotone version of Graham's
+scan preserves all support tests when it pops a middle point.
+It uses at most $2n$ turn tests after sorting.
+
+On one such chain, split at adjacent sites $a,b$ in decreasing
+horizontal order. Their joining slope $u$ separates the range
+where $a$ dominates the second half from that where $b$ dominates
+the first. If $u<m$, retain the first half. If $u\ge m$ and the
+line still supports at $u$, affine interpolation makes the second
+half redundant over $[m,u]$, so again retain the first. Otherwise
+retain the second. The test at $u$ needs just one comparison
+with $a$. The theorem \texttt{PlanarHull.compress} reduces each
+group of at most $2^d$ sites to at most one site in $d$ stages,
+preserving every subsequent support test.
+
+For Chan's algorithm let $d$ double starting at one. A trial uses
+at most $n(d+2)$ sorting and scan comparisons and at most
+$\min(h,2^d)(\lfloor n/2^d\rfloor+1)(2d+1)$ comparisons for
+wrapping. A failed trial satisfies $2^d<h$. Even counting all
+failures, the sum through the first success is at most
+$36n(1+\lfloor\log_2 h\rfloor)$ per chain.

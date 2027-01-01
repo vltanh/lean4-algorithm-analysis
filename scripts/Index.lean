@@ -83,6 +83,7 @@ import all AlgorithmAnalysis.Advanced.PathPhases
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.PivotCube
+import all AlgorithmAnalysis.Advanced.PlanarHull
 import all AlgorithmAnalysis.Advanced.Polygon
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.Projection
