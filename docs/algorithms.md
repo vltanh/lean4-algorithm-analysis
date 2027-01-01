@@ -6,7 +6,7 @@ Choose an area and a problem below. Each algorithm name opens its definition. A 
 * **† Checked** entries give a candidate and a certificate test. A total procedure may fall back to a different solver. A successful check gives no running-time guarantee for the candidate.
 * **‡ Upstream** entries link local programs to graph-level proofs in the [pinned development](verification.md). These cut programs use loopless undirected multigraphs on at least two vertices.
 
-A cost is measured in the indicated operations. A proof about the value alone leaves the cost unspecified. In graph problems `n` counts vertices, `m` edges and `M` stored arcs. For a list `n` denotes its length. The prefix `AlgorithmAnalysis.` is omitted from library names where applicable.
+A cost is measured in the indicated operations. A proof about the value alone leaves the cost unspecified. Unless a row specifies otherwise, `n` counts vertices or input entries, `m` edges with multiplicity, `M` stored arcs and `D` distinct directed arcs. The prefix `AlgorithmAnalysis.` is omitted from library names where applicable.
 
 ## Contents
 

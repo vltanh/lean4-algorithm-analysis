@@ -33,8 +33,8 @@ For bipartiteness an edge flips parity. A path from one copy of a vertex to its 
 Lowlink.correct, Lowlink.solve, Lowlink.byDeletion\_exact, Search.odd, Search.conflict}
 
 \subsection{One pass for strong components}
-For an adjacency list with $n$ vertices and $m$ entries, the Tarjan
-search charges $3n+m$ events. The outer loop tests each vertex once.
+For an adjacency list with $n$ vertices and $M$ entries, the Tarjan
+search charges $3n+M$ events. The outer loop tests each vertex once.
 The first visit assigns a discovery number and pushes the vertex.
 A component root pops a whole suffix. The proof represents a stack
 by discovery numbers on seen vertices that have no final label.

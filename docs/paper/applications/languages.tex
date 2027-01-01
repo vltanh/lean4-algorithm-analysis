@@ -26,10 +26,10 @@ word visits distinct pairs along all its prefixes, including the empty
 prefix. Repetition would allow the intervening symbols to be removed.
 Thus a witness, if one exists, has length less than $pq$.
 More generally, replacing the first machine by a labeled multigraph
-with $E$ adjacency entries yields exactly $qE$ product entries. Each
+with $M$ adjacency entries yields exactly $qM$ product entries. Each
 original entry has one successor for each automaton state. Lifting
 and projecting walks preserves length. The BFS ledger consequently
-bounds scanned entries by $qE$ and pops plus level changes by $1+2qE$
+bounds scanned entries by $qM$ and pops plus level changes by $1+2qM$
 from a single start. The witness theorem proves existence from labels.
 \src{ProductWalk.answer, ProductWalk.size, ProductWalk.visits,
 DFACompare.short, DFACompare.distinguish}

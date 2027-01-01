@@ -83,7 +83,7 @@ Graph algorithms:
       scope: Product labels characterize admissible walks within any hop limit. Parallel entries count separately.
       cost:
         kind: upper
-        bound: qE
+        bound: qM
         unit: Scanned adjacency entries for q automaton states.
         proof: *id091
       target: 125
@@ -183,7 +183,7 @@ Graph algorithms:
       scope: A zero count enqueues a source exactly once. The emitted order and blocked remainder meet the same specification as source scanning, including repeated arcs.
       cost:
         kind: upper
-        bound: 4V+2E
+        bound: 4n+2M
         unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
         proof: Indegree.linear
         highlight: Kahn with a queue
@@ -286,7 +286,7 @@ Graph algorithms:
       scope: The active stack consists of unlabelled discoveries ordered by discovery number. At a root the full suffix is popped. An edge into a completed component is ignored. Labels agree exactly on mutually reachable pairs, allowing loops and repeated entries.
       cost:
         kind: exact
-        bound: 3n+m
+        bound: 3n+M
         unit: One outer test, push and pop per vertex and one examination per adjacency entry. Sets describe membership flags and popped suffixes.
         proof: Tarjan.tarjan
         highlight: Tarjan SCC
@@ -528,7 +528,7 @@ Graph algorithms:
       scope: Synchronous layers handle signed weights, negative cycles and repeated arcs.
       cost:
         kind: exact
-        bound: k(V+E)
+        bound: k(n+M)
         unit: Vertex and incoming adjacency visits for k rounds.
         proof: *id089
       target: 82
@@ -698,8 +698,8 @@ Graph algorithms:
       scope: Signed arc costs. Each active vertex has a slot, even with infinite distance. A successful potential check gives the Floyd matrix. Failure is equivalent to a negative closed walk. Every relaxation resets a leaf, including an unchanged one.
       cost:
         kind: exact
-        bound: n(2^h-1+(n+m)h)
-        unit: Tournament combines on success for h = ceil(log₂ n), including n builds, n² deletions and nm arc updates. Add (n−1)m potential relaxations and m feasibility checks, also on rejection, when no tournament runs. Adjacency lists and indexed array accesses are assumed.
+        bound: n(2^h-1+(n+M)h)
+        unit: Tournament combines on success for $h=L(n)$, including $n$ builds, $n^2$ deletions and $nM$ arc updates. Both outcomes charge $(n-1)M$ potential relaxations and $M$ feasibility visits. Rejection skips the tournament. Row construction and array access are separate.
         proof: *id096
       related:
       - Ordered.oneRow
@@ -1310,8 +1310,8 @@ Graph algorithms:
       scope: Undirected loopless edges on a finite vertex set. A matching is a disjoint union of pairs and holes. Alternating forests of factor-critical blocks grow or absorb an even ear, with an inductive expansion for each exposed choice. Exhaustion certifies optimality by counting odd intersections. The proof constructs a relational run from any matching.
       cost:
         kind: upper
-        bound: (\lfloor n/2\rfloor+1)(n+1)m
-        unit: Adjacency entries examined if the list of m entries is scanned anew at each stage, including the last unsuccessful search. At most n grows and contractions combined per phase. Representation and matching reconstruction work are separate.
+        bound: (\lfloor n/2\rfloor+1)(n+1)M
+        unit: Adjacency entries examined if each stage scans the entire list of $M$ entries, including the last unsuccessful search. At most n grows and contractions combined per phase. Representation and matching reconstruction work are separate.
         proof: *id085
       related:
       - Blossom.factor
@@ -1704,8 +1704,8 @@ Graph algorithms:
       scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
       cost:
         kind: exact
-        bound: 2E
-        unit: Neighbor inspections in the two scans for each vertex.
+        bound: 2m
+        unit: Neighbor inspections. Each edge appears once in the ordered rows, which are scanned twice.
         proof: *id123
       target: 111
     Goemans–Williamson hyperplane rounding:

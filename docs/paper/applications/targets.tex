@@ -118,10 +118,10 @@ therefore satisfies the minimum premise of the label-setting
 invariant, including when no remaining vertex is reachable.
 
 On a successful potential check, every one of $n$ runs builds the
-tree, deletes $n$ winners and rewrites a path for each of $m$
-arcs. We deliberately include failed relaxations. Each run uses
-exactly $2^h-1+(n+m)h$ tournament combines. The potential phase
-charges $(n-1)m$ relaxations for $n\ge1$ and $m$ checks, independent
+tree, deletes $n$ winners and rewrites a path for each of $M$
+arcs, even when a relaxation leaves the label unchanged. Each run uses
+exactly $2^h-1+(n+M)h$ tournament combines. The potential phase
+charges $(n-1)M$ relaxations for $n\ge1$ and $M$ checks, independent
 of success. A negative closed walk is equivalent to rejection,
 and otherwise restoring labels gives the Floyd matrix. These are
 counts on adjacency lists with indexed label and membership flags.

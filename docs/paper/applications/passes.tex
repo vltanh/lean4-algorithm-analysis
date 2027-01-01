@@ -23,10 +23,10 @@ If $A$ is the set reachable from $U$, put $p=|U|+\sum_{x\in A}\deg^+(x)$. Prices
 Closure.potential\_feasible\_iff, Bounds.pricedSigned\_exact}
 
 \subsection{A bound on the number of arcs}
-For a signed graph with $V$ vertices and $E$ incoming adjacency entries,
+For a signed graph with $n$ vertices and $M$ incoming adjacency entries,
 the synchronous shortest-walk table retains the old label and tries
 every final arc. Induction on the layer number allows negative cycles
-because the number of arcs is bounded. Exactly $k(V+E)$ entries are
+because the number of arcs is bounded. Exactly $k(n+M)$ entries are
 charged over $k$ rounds.
 \src{HopLimit.exact, HopLimit.cost}
 

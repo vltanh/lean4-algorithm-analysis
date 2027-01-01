@@ -91,7 +91,8 @@ def notation(link):
         "* **‡ Upstream** links the RAM program to a [pinned graph proof](verification.md) "
         "for loopless undirected multigraphs with at least two vertices.", "",
         "### Notation", "",
-        r"* $n$ counts vertices or input entries, $m$ counts edges, $s$ counts starts "
+        r"* Unless a row specifies otherwise, $n$ counts vertices or input entries, "
+        r"$m$ counts edges with multiplicity, $s$ counts starts "
         r"including repetitions, $M$ counts stored arcs and $D$ counts distinct directed "
         r"arcs. $M_R$ counts stored arcs leaving reached vertices. For a matrix, count "
         r"only present arcs in $M$. For flow, $A$ counts "
@@ -307,8 +308,9 @@ def render(locations):
         "[pinned development](verification.md). These cut programs use loopless "
         "undirected multigraphs on at least two vertices.", "",
         "A cost is measured in the indicated operations. A proof about the value alone "
-        "leaves the cost unspecified. In graph problems `n` counts vertices, `m` edges "
-        "and `M` stored arcs. For a list `n` denotes its length. "
+        "leaves the cost unspecified. Unless a row specifies otherwise, `n` counts "
+        "vertices or input entries, `m` edges with multiplicity, `M` stored arcs and "
+        "`D` distinct directed arcs. "
         "The prefix `AlgorithmAnalysis.` is omitted from library names where applicable.", "",
         "## Contents", "", *contents, "", *body,
     ]
