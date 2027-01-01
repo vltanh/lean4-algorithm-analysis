@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.Sequences.MonotoneWindow
+public meta import AlgorithmAnalysis.Sequences.MonotoneWindow
 public import AlgorithmAnalysis.DataStructures.SparseTable
 public meta import AlgorithmAnalysis.DataStructures.SparseTable
 public import AlgorithmAnalysis.Sequences.Windows
@@ -20,6 +22,27 @@ counts back from today until the first strictly higher price or the start. -/
 #guard (Windows.maxima 3 prices).value == [100, 80, 70, 75, 85, 85].map some
 #guard (Neighbors.stockSpans prices).value == [1, 1, 1, 2, 1, 4, 6, 7]
 #guard (Windows.minima 9 prices).value == []
+
+/- Keep the latest copy of a tied price. Deque compaction and key
+comparisons have separate counters. -/
+def rolling := MonotoneWindow.maxima 3 prices
+#eval rolling.report [.test,.copy]
+#guard rolling.value == (Windows.maxima 3 prices).value
+#guard rolling.cost .test == 9
+#guard rolling.cost .copy == 1
+
+/-- For width four, an older low point is replaced just as it expires. -/
+def plateaus := [0,1,1,0,1,1,0,1]
+def lowPoints := MonotoneWindow.minima 4 plateaus
+#eval lowPoints.report [.test,.copy]
+#guard lowPoints.cost .test == 11
+#guard lowPoints.cost .test == MonotoneWindow.limit 4 plateaus.length
+#guard (MonotoneWindow.minima 1 plateaus).cost .test == 0
+#guard (MonotoneWindow.minima 0 plateaus).value == []
+
+theorem substitute (w : ℕ) (xs : List ℤ) :
+    (MonotoneWindow.maxima w xs).value = (Windows.maxima w xs).value :=
+  (MonotoneWindow.agrees w xs).2
 
 /- Concatenation exposes any reversal of a window at a queue transfer. -/
 def pieces := ["a", "b", "c", "d", "e"]

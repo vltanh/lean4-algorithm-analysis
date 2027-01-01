@@ -160,6 +160,7 @@ import all AlgorithmAnalysis.Core.Tabulate
 import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
 import all AlgorithmAnalysis.DataStructures.BinaryHeap
+import all AlgorithmAnalysis.DataStructures.Deque
 import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
@@ -357,6 +358,7 @@ import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.Majority
 import all AlgorithmAnalysis.Sequences.MaxSegment
+import all AlgorithmAnalysis.Sequences.MonotoneWindow
 import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern

@@ -184,7 +184,7 @@ Laaksonen, Competitive Programmer’s Handbook:
     entries: [Nearest smaller on the left]
   Sliding window minimum (section 8.3):
     url: https://cses.fi/book/book.pdf#page=91
-    entries: [Sliding window minimum, Sliding window maximum, Sliding window aggregation]
+    entries: [Sliding minimum with a monotone deque, Sliding maximum with a monotone deque, Sliding window minimum, Sliding window maximum, Sliding window aggregation]
   Static queries (section 9.1):
     url: https://cses.fi/book/book.pdf#page=94
     entries: [Prefix sums, Static range sum, Static range minima and Euler tour LCA, Sparse table construction, Sparse table range minimum and maximum]
@@ -263,7 +263,7 @@ Laaksonen, Competitive Programmer’s Handbook:
 Morin, Open Data Structures:
   Array-based lists (chapter 2):
     url: https://opendatastructures.org/newhtml/ods/latex/arrays.html
-    entries: [Dynamic array doubling]
+    entries: [Dynamic array doubling, Array deque with insertion at the back]
   Skip lists (chapter 4):
     url: https://opendatastructures.org/newhtml/ods/latex/skiplists.html
     entries: [Capped skip lists]

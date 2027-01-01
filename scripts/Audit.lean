@@ -160,6 +160,7 @@ import all AlgorithmAnalysis.Core.Tabulate
 import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
 import all AlgorithmAnalysis.DataStructures.BinaryHeap
+import all AlgorithmAnalysis.DataStructures.Deque
 import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
@@ -357,6 +358,7 @@ import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.Majority
 import all AlgorithmAnalysis.Sequences.MaxSegment
+import all AlgorithmAnalysis.Sequences.MonotoneWindow
 import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
 import all AlgorithmAnalysis.Sequences.Pattern
@@ -807,6 +809,19 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Fractional.Certified.optimal
 #print axioms AlgorithmAnalysis.Fractional.solve_spec
 #print axioms AlgorithmAnalysis.Fractional.bounds_pack
+
+#print axioms AlgorithmAnalysis.Deque.compact_spec
+#print axioms AlgorithmAnalysis.Deque.run_spec
+#print axioms AlgorithmAnalysis.Deque.slots
+#print axioms AlgorithmAnalysis.MonotoneWindow.insert_spec
+#print axioms AlgorithmAnalysis.MonotoneWindow.Valid.capacity
+#print axioms AlgorithmAnalysis.MonotoneWindow.run_spec
+#print axioms AlgorithmAnalysis.MonotoneWindow.agrees
+#print axioms AlgorithmAnalysis.MonotoneWindow.scaled
+#print axioms AlgorithmAnalysis.MonotoneWindow.bound
+#print axioms AlgorithmAnalysis.MonotoneWindow.sharp
+#print axioms AlgorithmAnalysis.MonotoneWindow.max_bound
+#print axioms AlgorithmAnalysis.MonotoneWindow.max_sharp
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

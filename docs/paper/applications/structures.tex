@@ -55,6 +55,26 @@ at a power of two.
 \src{Queue.step\_spec, simulate, run\_spec, run\_bound, worst\_iff,
 BinaryCounter.increment\_spec, run\_spec, from\_zero, from\_zero\_sharp}
 
+\subsection{Compacting an array deque}\label{ss:array-deque}
+Use an array of length $a$ with live suffix starting at $j$. Appending
+an entry or removing the last one uses the back of the array. To remove
+the first entry, advance $j$. After a removal, if the unused prefix is
+longer than the live suffix, copy the suffix into a fresh array and
+reset $j$ to zero. Removing from an empty deque leaves it empty.
+The invariant $2j\le a$ gives $a\le2(a-j)$, so the array length is at
+most twice the number of live entries.
+
+If a compaction copies $c$ entries then $c$ is at most the unused
+prefix length before the copy. Thus the number of explicit copies plus
+the final value of $j$ is at most the initial $j$ plus the number of
+front removal requests. This covers a compaction triggered by a rear
+deletion as well. In Section~\ref{ss:monotone-queue} the deque starts
+empty, at most $w$ entries are live, and each full window allows at
+most one front removal. The counter excludes automatic resizing
+and allocation.
+\src{Deque.slots, compact\_spec, popFront\_spec, popBack\_spec, run\_spec,\\
+MonotoneWindow.Valid.capacity, MonotoneWindow.run\_spec}
+
 \subsection{Dynamic array doubling}
 Write $C$ for capacity after $n$ appends from capacity one. The number
 of old entries copied is $C-1$. A resize from $C$ to $2C$ adds $C$,

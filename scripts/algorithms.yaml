@@ -2300,6 +2300,30 @@ Sequences and strings:
         bound: '3n'
         unit: Lifted maximum operations for positive width, including stack transfers.
         proof: Windows.maxima_spec
+    Sliding minimum with a monotone deque:
+      example: Windows
+      code: MonotoneWindow.minima
+      related: [MonotoneWindow.run, MonotoneWindow.insert, MonotoneWindow.expire, MonotoneWindow.limit]
+      proof: [MonotoneWindow.minima_spec, MonotoneWindow.agrees, MonotoneWindow.insert_spec, MonotoneWindow.Valid.remove]
+      scope: Report each full window in input order. A later key discards older equal keys. The indexed deque agrees with the aggregate queue at every width. A width larger than the input still scans it.
+      cost:
+        kind: sharp
+        bound: '2d-\lceil d/(w-1)\rceil'
+        unit: Key comparisons for width $w>1$ and $d=\max(0,n-1)$. Zero for smaller widths. A binary input attains the bound at every length and width. Explicit compaction copies at most one entry per full window on average.
+        proof: [MonotoneWindow.bound, MonotoneWindow.sharp, MonotoneWindow.scaled, MonotoneWindow.pattern_cost, MonotoneWindow.minima_spec, MonotoneWindow.Valid.capacity]
+        highlight: Sliding minimum with a deque
+        order: 'n'
+        summary: Key comparisons. The sharp maximum depends on the width.
+    Sliding maximum with a monotone deque:
+      example: Windows
+      code: MonotoneWindow.maxima
+      proof: [MonotoneWindow.maxima_spec, MonotoneWindow.agrees]
+      scope: Reverse the key order to report each full window maximum. Width zero and widths larger than the list return no answers.
+      cost:
+        kind: sharp
+        bound: '2d-\lceil d/(w-1)\rceil'
+        unit: Key comparisons for width $w>1$ and $d=\max(0,n-1)$. Zero for smaller widths. A binary input attains the bound at every length and width. Copies during compaction are separate.
+        proof: [MonotoneWindow.max_bound, MonotoneWindow.max_sharp, MonotoneWindow.maxima_spec]
   Maximum subarray:
     Kadane with an empty segment:
       example: Intervals
@@ -2958,6 +2982,16 @@ Data structures:
         bound: \max(0,2n-1)
         unit: Requests and transfers for $n$ operations starting empty.
         proof: [Queue.run_bound, Queue.worst_iff]
+    Array deque with insertion at the back:
+      code: Deque.run
+      related: [Deque.push, Deque.front, Deque.back, Deque.popFront, Deque.popBack, Deque.compact]
+      proof: [Deque.run_spec, Deque.apply_spec, Deque.front_eq, Deque.back_eq, Deque.slots]
+      scope: Insert at the back and remove from either end. Compact the array when discarded entries outnumber live entries. The logical array length is at most twice the number of live entries.
+      cost:
+        kind: amortized
+        bound: f
+        unit: Explicit copies from an empty deque with $f$ front removal requests. The first live index stores the remaining credit. Runtime resizing and allocation are separate.
+        proof: [Deque.run_spec, Deque.compact_spec, Deque.popFront_spec, Deque.popBack_spec]
     Binary counter:
       related: [BinaryCounter.increment]
       code: BinaryCounter.run

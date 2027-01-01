@@ -368,9 +368,10 @@ def roadmap(targets, readings):
         "## Textbooks", "",
         "Each chapter links to the book, its contents, a companion site or course material. "
         "Each algorithm links to a Lean definition. The [catalog](algorithms.md) states "
-        "the exact variant and hypotheses. For example, the sliding minimum uses a "
-        "[queue of aggregates](algorithms.md#sliding-windows) and the handbook uses "
-        "a monotone queue. Check the [cost unit](complexity.md) before comparing bounds.",
+        "the exact variant and hypotheses. For example, the [sliding minimum](algorithms.md#sliding-windows) "
+        "can use the handbook’s monotone deque or a queue of aggregates. The "
+        "[comparison table](complexity.md#sliding-windows) distinguishes key comparisons "
+        "from calls to a lifted operation.",
         "", *readings, "## Questions", "",
         " · ".join(f"[{area}](#{anchor(area)})" for area in groups), "",
         "Each number identifies a question. The model describes the claim proved in Lean. "

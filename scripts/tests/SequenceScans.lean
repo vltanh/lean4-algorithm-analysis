@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.Sequences.MonotoneWindow
+public meta import AlgorithmAnalysis.Sequences.MonotoneWindow
 public import AlgorithmAnalysis.Sequences.Neighbors
 public import AlgorithmAnalysis.Sequences.TwoPointers
 public import AlgorithmAnalysis.Sequences.Windows
@@ -28,6 +30,25 @@ def checkScans (xs : List ℤ) : IO Unit := do
     unless lo.value == windows.map List.min? && hi.value == windows.map List.max? &&
         words.value == windows.map some && lo.cost ≤ 3*n && hi.cost ≤ 3*n && words.cost ≤ 3*n do
       throw (IO.userError s!"windows {xs} {w}")
+    let lower := MonotoneWindow.minima w xs
+    let upper := MonotoneWindow.maxima w xs
+    let cap := MonotoneWindow.limit w n
+    unless lower.value == lo.value && upper.value == hi.value &&
+        lower.cost .test ≤ cap && upper.cost .test ≤ cap &&
+        lower.cost .copy ≤ windows.length && upper.cost .copy ≤ windows.length do
+      throw (IO.userError s!"monotone deque {xs} width {w}")
+
+/-- Compute the maximum over all binary lists, independently of the witness generator. -/
+def checkPeak (n w : Nat) : IO Unit := do
+  let mut high := 0
+  let mut low := 0
+  for code in [:2^n] do
+    let xs := (List.range n).map fun i => (code / 2^i) % 2
+    low := max low ((MonotoneWindow.minima w xs).cost .test)
+    high := max high ((MonotoneWindow.maxima w xs).cost .test)
+  let predicted := MonotoneWindow.limit w n
+  unless low == predicted && high == predicted do
+    throw (IO.userError s!"deque peak length {n}, width {w}, got {low}/{high}, predicted {predicted}")
 
 def checkSums (xs : List ℤ) : IO Unit := do
   let pairs := xs.sublistsLen 2
@@ -53,4 +74,8 @@ def main : IO Unit := do
       let xs := (List.range n).map fun i => Int.ofNat ((code / 3^i) % 3) - 1
       checkScans xs
       if xs == xs.mergeSort then checkSums xs
+  for n in [:10] do
+    for w in [:n+3] do checkPeak n w
+  checkScans (List.range 33 |>.map Int.ofNat)
+  checkScans (List.range 33 |>.reverse.map Int.ofNat)
   checkSums [-15,-4,-1,0,2,2,4,8,20]

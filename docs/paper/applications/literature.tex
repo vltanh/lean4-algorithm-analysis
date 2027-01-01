@@ -97,8 +97,12 @@ bound on space for the output.
 
 Laaksonen~\cite[Sections 8.3 and 9.1]{handbook} treats sliding
 minima with a monotone queue and static minima with overlapping
-blocks. The queue in Section~\ref{sec:patterns} retains the order
-of the input and uses only associativity. The overlap argument in
+blocks. Theorem~\ref{thm:deque} counts key comparisons for a single
+extremum when expiration follows each report. Lemire~\cite{lemire}
+computes both extrema together with at most three comparisons per
+input element. The aggregate queue in Section~\ref{sec:patterns}
+retains the order of the input and uses only associativity.
+The overlap argument in
 Section~\ref{ss:sparse-table} needs idempotence as well. On a window
 of strings, for example, the queue can compute concatenation, but
 combining overlapping blocks would repeat characters.

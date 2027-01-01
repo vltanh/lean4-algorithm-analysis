@@ -43,6 +43,64 @@ Minimum and maximum are instances. Section~\ref{ss:sparse-table}
 treats arbitrary queries on a fixed sequence.
 \src{Windows.reduce\_append, aggregate\_spec, slices\_get, minima\_spec, maxima\_spec}
 
+\subsection{A sharp comparison count for sliding extrema}\label{ss:monotone-queue}
+For minima there is another way to use the order of arrival. Store
+indices in a deque, with both indices and keys strictly increasing
+from front to back. Before inserting $x$, remove rear keys at least
+as large as $x$. Append $x$ with its index and report the front key
+if the window is full. After reporting, remove the front if it is
+the index about to leave the window. Thus an expired key cannot
+participate in the next insertion.
+
+\begin{theorem}\label{thm:deque}
+The deque and the aggregate queue report the same minima for every
+width $w$. Let $d=(n-1)_+$. For $w>1$ the maximum number of key
+comparisons on length $n$ over any linearly ordered alphabet with
+at least two keys is
+\[
+                 2d-\left\lceil\frac{d}{w-1}\right\rceil .
+\]
+The count is zero for $w\le1$. Reversing the order gives the same
+maximum for sliding maxima.
+\end{theorem}
+\begin{proof}
+For each suffix of the current window keep the invariant that
+restricting the deque to that suffix preserves the minimum.
+An older discarded entry can only be in a suffix also containing
+the new key. In that suffix the new key is at least as good.
+Removing the expired index preserves the invariant on the remaining
+suffixes. The front therefore answers the query. A positive width
+greater than $n$ still processes the input but makes no reports.
+
+Suppose $w=k+1$ with $k>0$ and $n>0$. After each step write $s$
+for the queue length and $f$ for its first index, starting at zero.
+Assign the queue the value $P=ks+f$. If an insertion makes $c$
+comparisons and leaves an older candidate, it discards $c-1$ rear
+entries and appends one. The first index stays fixed. If the insertion
+clears the queue, it discards $c$ entries, appends one and advances
+$f$ by at most $k$. In either case $kc+P_{\rm new}\le 2k+P_{\rm old}$.
+Expiration decreases $ks$ by $k$ and can advance $f$ by at most $k$,
+so it preserves the inequality.
+
+The first insertion is free and gives $P=k$. At the end $P\ge k+d$.
+Indeed the last index $d$ is present. If it stands alone then $f=d$,
+and otherwise $s\ge2$ and $f+k\ge d$. Thus $C$ comparisons satisfy
+$kC+d\le2kd$. Rounding down gives the claimed upper bound.
+
+For equality put a low key at multiples of $k$ and a high key at
+the remaining positions. The entry immediately after each low key
+takes one comparison. Every other entry after the first takes two,
+either replacing the previous high key or clearing both candidates
+when the next low key arrives. There are $\lceil d/k\rceil$ entries
+of the first kind. For $k=1$ every arrival after the first is of
+that kind. A singleton window empties after each report and width
+zero returns immediately.
+\end{proof}
+For $w=4$ the sequence $0,1,1,0,1,1,0,1$ uses $11$ comparisons.
+Section~\ref{ss:array-deque} accounts for compaction separately.
+\src{MonotoneWindow.agrees, minima\_spec, maxima\_spec, scaled, bound, sharp,\\
+pattern\_cost, max\_bound, max\_sharp}
+
 \subsection{Maximum subarray}
 In a list of integers, a segment means a contiguous sublist.
 Allowing the empty segment gives a different answer on strictly

@@ -178,6 +178,10 @@ For signed deliveries `#[5, -2, 7, -1, 3]`, the sum over `[1,4)` is 4. A prefix 
 
 For prices, ask whether the window width is fixed. [`Windows.maxima`](Windows.lean) emits a result only after a full window. A stock span includes today and runs back to the day after the last strictly higher price, or to the start. On the final equal prices `85, 85` the rolling high stays at 85 while the span grows from 6 to 7. The concatenation example shows how to apply the same window rule when order matters.
 
+The same [example](Windows.lean) compares a [monotone deque](../AlgorithmAnalysis/Sequences/MonotoneWindow.lean) with the aggregate queue on `[100,80,60,70,60,75,85,85]` at width 3. Each reports `[100,80,70,75,85,85]`. The queue uses 20 calls to the lifted maximum operation. The deque uses 9 key comparisons and copies one entry during compaction. A call with an empty aggregate can avoid comparing any keys, so the counters measure different work.
+
+To test the maximum comparison count, take `[0,1,1,0,1,1,0,1]` and width 4. Each arrival after a zero takes one comparison. Other arrivals after the first take two. The total is 11, exactly `MonotoneWindow.limit 4 8`. The proof applies to all lengths and widths.
+
 For many arbitrary queries on fixed prices, [`SparseTable.build`](../AlgorithmAnalysis/DataStructures/SparseTable.lean) stores blocks of power-of-two lengths. The example uses 13 combinations and stores 21 cells. Querying `[2,5)` combines `[2,4)` and `[3,5)`. Their shared price is harmless because `max x x = x`. Indexing this way for ordinary sums would add the shared price twice. [`same_windows`](Windows.lean) proves agreement with the window scan for every associative, idempotent operation and every full window.
 
 ## Recover an increasing subsequence

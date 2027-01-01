@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.DataStructures.Deque
+public meta import AlgorithmAnalysis.DataStructures.Deque
 public import AlgorithmAnalysis.DataStructures.Queue
 public meta import AlgorithmAnalysis.DataStructures.Queue
 
@@ -45,7 +47,24 @@ def compareCounter (k n : Nat) : IO Unit := do
     unless r.cost == cost && (n == 0 || ((r.cost == 2*n-1) == (want.count true == 1))) do
       throw <| IO.userError s!"endpoint {n}"
 
+def checkDeque (n : Nat) : IO Unit := do
+  let ops := List.range n
+  for code in [:4^n] do
+    let edits : List (Deque.Op Bool) := ops.map fun i =>
+      match (code / 4^i) % 4 with
+      | 0 => .add false
+      | 1 => .add true
+      | 2 => .removeFront
+      | _ => .removeBack
+    let result := Deque.run Deque.empty edits
+    let q := result.value
+    let model := edits.foldl Deque.edit []
+    unless q.entries == model && q.front == model.head? && q.back == model.getLast? &&
+        q.data.size ≤ 2 * model.length && result.cost + q.first ≤ (edits.map Deque.credit).sum do
+      throw (IO.userError s!"deque {code} of length {n}")
+
 def checks : IO Unit := do
+  for len in List.range 8 do checkDeque len
   for len in List.range 8 do
     for ops in opLists len do
       checkQueue ⟨[],[],[]⟩ ops

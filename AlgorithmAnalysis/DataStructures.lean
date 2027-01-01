@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.DataStructures.BinaryHeap
+public import AlgorithmAnalysis.DataStructures.Deque
 public import AlgorithmAnalysis.DataStructures.Fenwick
 public import AlgorithmAnalysis.DataStructures.HeapBounds
 public import AlgorithmAnalysis.DataStructures.Leftist
