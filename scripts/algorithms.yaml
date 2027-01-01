@@ -1975,6 +1975,19 @@ Search and ordering:
         unit: Expected comparisons with one per nonpivot key.
         proof: *id013
       target: 14
+    Array heapsort:
+      code: BinaryHeap.sort
+      related: [BinaryHeap.drain]
+      proof: [BinaryHeap.sort_spec, BinaryHeap.agrees]
+      scope: Build a binary min-heap in an array and extract into a separate ascending list. The result agrees with mergesort.
+      cost:
+        kind: upper
+        bound: 'n-\operatorname{popcount}(n)+n(1+\ell(n))'
+        unit: Exchanges, including every root-to-end swap. Array conversion and list allocation are separate.
+        proof: BinaryHeap.sort_spec
+        highlight: 'Array heapsort'
+        order: 'n\log(n+1)'
+        summary: 'Array exchanges with separate output storage.'
     Leftist heapsort:
       related: [Leftist.Heap.load, Leftist.Heap.drain]
       code: Leftist.Heap.sort
@@ -3285,6 +3298,35 @@ Data structures:
       - StaticMin.budget
       target: 52
   Priority queues:
+    Floyd heap construction in an array:
+      code: BinaryHeap.build
+      related: [BinaryHeap.sift]
+      proof: [BinaryHeap.build_spec, BinaryHeap.sift_spec, HeapPaths.floyd]
+      scope: Reorder an array into a binary min-heap. The heap contains exactly the input keys, including duplicates.
+      cost:
+        kind: upper
+        bound: 'n-\operatorname{popcount}(n)'
+        unit: Downward exchanges for bottom-up sifting. Popcount counts set bits.
+        proof: BinaryHeap.build_spec
+    Binary heap insertion:
+      code: BinaryHeap.insert
+      related: [BinaryHeap.rise]
+      proof: BinaryHeap.insert_spec
+      scope: Append and sift up. The new array is a min-heap containing the inserted key and the original keys.
+      cost:
+        kind: upper
+        bound: '\ell(n+1)'
+        unit: Upward exchanges from the appended position.
+        proof: BinaryHeap.insert_spec
+    Binary heap extract-min:
+      code: BinaryHeap.extract
+      proof: [BinaryHeap.extract_spec, BinaryHeap.extract_empty]
+      scope: Return a minimum and a heap containing the remaining keys. An empty heap returns none at zero cost.
+      cost:
+        kind: upper
+        bound: '1+\ell(n-1)'
+        unit: Exchanges on a nonempty heap, including the singleton root-to-end swap.
+        proof: BinaryHeap.extract_spec
     Bottom-up heap construction:
       code: HeapBuild.back
       proof: &id049

@@ -154,6 +154,7 @@ import all AlgorithmAnalysis.Core.Predicates
 import all AlgorithmAnalysis.Core.Tabulate
 import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
+import all AlgorithmAnalysis.DataStructures.BinaryHeap
 import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
@@ -329,6 +330,7 @@ import all AlgorithmAnalysis.RAM.Model
 import all AlgorithmAnalysis.RAM.Notation
 import all AlgorithmAnalysis.RAM.Rename
 import all AlgorithmAnalysis.Sequences
+import all AlgorithmAnalysis.Sequences.ArrayHeapSort
 import all AlgorithmAnalysis.Sequences.Boundary
 import all AlgorithmAnalysis.Sequences.Coding
 import all AlgorithmAnalysis.Sequences.Coding.Huffman

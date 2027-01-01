@@ -2306,6 +2306,36 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Boundary.Tree.capacity`](../AlgorithmAnalysis/Core/Threshold.lean#L156)
 * [`AlgorithmAnalysis.Boundary.optimal`](../AlgorithmAnalysis/Core/Threshold.lean#L189)
 
+## [`AlgorithmAnalysis.DataStructures.BinaryHeap`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean)
+
+* [`AlgorithmAnalysis.BinaryHeap.Child.lt`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L23)
+* [`AlgorithmAnalysis.BinaryHeap.smaller_child`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L39)
+* [`AlgorithmAnalysis.BinaryHeap.smaller_le`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L43)
+* [`AlgorithmAnalysis.BinaryHeap.swap_size`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L60)
+* [`AlgorithmAnalysis.BinaryHeap.swap_perm`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L63)
+* [`AlgorithmAnalysis.BinaryHeap.swap_key`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L67)
+* [`AlgorithmAnalysis.BinaryHeap.Repair.perm`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L84)
+* [`AlgorithmAnalysis.BinaryHeap.Repair.heap`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L85)
+* [`AlgorithmAnalysis.BinaryHeap.Repair.fixed`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L86)
+* [`AlgorithmAnalysis.BinaryHeap.Repair.raised`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L87)
+* [`AlgorithmAnalysis.BinaryHeap.Repair.lower`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L88)
+* [`AlgorithmAnalysis.BinaryHeap.sift_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L154)
+* [`AlgorithmAnalysis.BinaryHeap.buildFrom_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L182)
+* [`AlgorithmAnalysis.BinaryHeap.build_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L208)
+* [`AlgorithmAnalysis.BinaryHeap.root_min`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L214)
+* [`AlgorithmAnalysis.BinaryHeap.smallest`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L224)
+* [`AlgorithmAnalysis.BinaryHeap.shrink_size`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L234)
+* [`AlgorithmAnalysis.BinaryHeap.shrink_perm`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L238)
+* [`AlgorithmAnalysis.BinaryHeap.shrink_ready`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L260)
+* [`AlgorithmAnalysis.BinaryHeap.sift_root`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L274)
+* [`AlgorithmAnalysis.BinaryHeap.extract_empty`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L288)
+* [`AlgorithmAnalysis.BinaryHeap.extract_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L291)
+* [`AlgorithmAnalysis.BinaryHeap.Rising.inside`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L304)
+* [`AlgorithmAnalysis.BinaryHeap.Rising.ordered`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L305)
+* [`AlgorithmAnalysis.BinaryHeap.Rising.bridge`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L306)
+* [`AlgorithmAnalysis.BinaryHeap.rise_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L352)
+* [`AlgorithmAnalysis.BinaryHeap.insert_spec`](../AlgorithmAnalysis/DataStructures/BinaryHeap.lean#L383)
+
 ## [`AlgorithmAnalysis.DataStructures.Fenwick`](../AlgorithmAnalysis/DataStructures/Fenwick.lean)
 
 * [`AlgorithmAnalysis.Fenwick.bits_step`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L44)
@@ -4460,6 +4490,12 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RAM.AgreeOff.trans`](../AlgorithmAnalysis/RAM/Rename.lean#L290)
 * [`AlgorithmAnalysis.RAM.AgreeOff.mono`](../AlgorithmAnalysis/RAM/Rename.lean#L296)
 * [`AlgorithmAnalysis.RAM.AgreeOff.comap_eq`](../AlgorithmAnalysis/RAM/Rename.lean#L302)
+
+## [`AlgorithmAnalysis.Sequences.ArrayHeapSort`](../AlgorithmAnalysis/Sequences/ArrayHeapSort.lean)
+
+* [`AlgorithmAnalysis.BinaryHeap.drain_spec`](../AlgorithmAnalysis/Sequences/ArrayHeapSort.lean#L27)
+* [`AlgorithmAnalysis.BinaryHeap.sort_spec`](../AlgorithmAnalysis/Sequences/ArrayHeapSort.lean#L48)
+* [`AlgorithmAnalysis.BinaryHeap.agrees`](../AlgorithmAnalysis/Sequences/ArrayHeapSort.lean#L56)
 
 ## [`AlgorithmAnalysis.Sequences.Boundary`](../AlgorithmAnalysis/Sequences/Boundary.lean)
 

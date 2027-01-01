@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.Sequences.ArrayHeapSort
 public import AlgorithmAnalysis.Sequences.Boundary
 public import AlgorithmAnalysis.Sequences.Coding
 public import AlgorithmAnalysis.Sequences.Delimiters

@@ -1,4 +1,7 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Priority queues (section 2.4):
+    url: https://algs4.cs.princeton.edu/24pq/
+    entries: [Array heapsort, Floyd heap construction in an array, Binary heap insertion, Binary heap extract-min, Bottom-up heap construction]
   Common substring problem (suffix-array approach):
     url: https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/LongestCommonSubstring.html
     entries: [Longest common substring]
@@ -73,6 +76,9 @@ Erickson, Algorithms:
     url: https://jeffe.cs.illinois.edu/teaching/algorithms/book/03-dynprog.pdf
     entries: [Word segmentation, Longest increasing subsequence length, Levenshtein edit distance]
 Cormen, Leiserson, Rivest and Stein, Introduction to Algorithms (4th ed.):
+  Heapsort (chapter 6):
+    url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
+    entries: [Array heapsort, Floyd heap construction in an array, Binary heap insertion, Binary heap extract-min, Bottom-up heap construction]
   Sorting and selection (chapters 7 to 9):
     url: https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/
     entries: [Randomized quicksort, LSD radix sort, Median of medians, Counting sort, Bucket sort]
