@@ -104,6 +104,7 @@ import all AlgorithmAnalysis.Advanced.Reservoir
 import all AlgorithmAnalysis.Advanced.Rounding
 import all AlgorithmAnalysis.Advanced.SampleForest
 import all AlgorithmAnalysis.Advanced.SampleSelect
+import all AlgorithmAnalysis.Advanced.ScalePaths
 import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.Sequence23

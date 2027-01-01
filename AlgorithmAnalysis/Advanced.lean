@@ -101,6 +101,7 @@ public import AlgorithmAnalysis.Advanced.Reservoir
 public import AlgorithmAnalysis.Advanced.Rounding
 public import AlgorithmAnalysis.Advanced.SampleForest
 public import AlgorithmAnalysis.Advanced.SampleSelect
+public import AlgorithmAnalysis.Advanced.ScalePaths
 public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling
 public import AlgorithmAnalysis.Advanced.Sequence23

@@ -4334,3 +4334,36 @@ Advanced algorithms:
       - DynamicPath.cut
       - DynamicPath.aggregate
       - DynamicPath.reverse
+  Negative lengths:
+    Scaling shortest paths with randomized separators:
+      code: ScalePaths.scales
+      proof: &id114
+      - ScalePaths.simple
+      - ScalePaths.phase
+      - ScalePaths.base_phase
+      - ScalePaths.bellman
+      - ScalePaths.improvements
+      - ScalePaths.scale
+      - ScalePaths.shorter
+      - ScalePaths.fix
+      - ScalePaths.crossings
+      - ScalePaths.layer
+      - ScalePaths.repeated
+      - ScalePaths.smaller
+      - ScalePaths.reduction
+      - ScalePaths.all_scales
+      - ScalePaths.width
+      - ScalePaths.bit_range
+      - ScalePaths.prepared
+      - ScalePaths.shortest
+      scope: No negative closed walk. Integral arc weights, weak-diameter separator oracle with topological component numbers and per-edge marginal bound K, and nonnegative closure with H work per vertex batch. C accounts for separation and ordering. The charges concern the reduction, with fixed outdegree for logarithmic H. Final nonnegative SSSP is separate.
+      cost:
+        kind: upper
+        bound: r(2nH+(1+\lfloor\log_2 n\rfloor)(C+n(2K+2)H))
+        unit: Expected work over r binary scales. With K logarithmic squared, H logarithmic, C near-linear and polynomial weights the reduction is near-linear. Phase labels are mathematical minima, with only strict improvements charged after initialization.
+        proof: *id114
+      related:
+      - ScalePaths.finish
+      - ScalePaths.patch
+      - ScalePaths.expense
+      - ScalePaths.changes
