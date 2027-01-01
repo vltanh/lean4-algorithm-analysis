@@ -13,6 +13,7 @@ public import AlgorithmAnalysis.Sequences.Radix
 public import AlgorithmAnalysis.Sequences.Selection
 public import AlgorithmAnalysis.Sequences.ShellSort
 public import AlgorithmAnalysis.Sequences.Subsequence
+public import AlgorithmAnalysis.Sequences.Substring
 public import AlgorithmAnalysis.Sequences.TwoPointers
 public import AlgorithmAnalysis.Sequences.Windows
 

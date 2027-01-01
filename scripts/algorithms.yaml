@@ -2332,6 +2332,35 @@ Sequences and strings:
       - Strip.blocks
       target: 23
   Pattern matching:
+    Naive substring search:
+      code: Substring.naive
+      related: [Substring.search]
+      proof: [Substring.naive_spec, Substring.occurs_iff]
+      scope: Test each possible start from left to right. Return the first match, zero for an empty pattern, or none if absent.
+      cost:
+        kind: upper
+        bound: 'm\max(0,n+1-m)'
+        unit: Character comparisons for a pattern of length $m$ in a text of length $n$.
+        proof: Substring.naive_spec
+    Bad-character table:
+      code: Substring.prepare
+      proof: Substring.prepare_spec
+      scope: For each symbol store the last position plus one, or zero for an absent symbol.
+      cost:
+        kind: exact
+        bound: 'r+m'
+        unit: Writes for an alphabet of size $r$ and a pattern of length $m$.
+        proof: Substring.prepare_spec
+    Boyer–Moore with bad-character shifts:
+      code: Substring.boyerMoore
+      related: [Substring.badCharacter]
+      proof: [Substring.boyerMoore_spec, Substring.Last.safe, Substring.boyerMoore_disjoint]
+      scope: Compare from the right. Every skipped start is impossible. With disjoint alphabets and $m>0$ the exact charge is $\lfloor n/m\rfloor$.
+      cost:
+        kind: upper
+        bound: 'm\max(0,n+1-m)'
+        unit: Character comparisons on text length $n$ and pattern length $m$. Table writes are accounted for separately.
+        proof: Substring.boyerMoore_spec
     Failure table construction:
       code: Pattern.build
       proof: [Pattern.build_bound, Pattern.build_sharp]
@@ -2502,6 +2531,25 @@ Sequences and strings:
       - Kasai.lcp
       - Kasai.tests
       target: 38
+  Run length coding:
+    Run-length encoding:
+      code: RunLength.encode
+      proof: [RunLength.encode_spec, RunLength.Canonical.unique]
+      scope: Produce the unique sequence of maximal positive runs that decodes to the input.
+      cost:
+        kind: exact
+        bound: 'n-1'
+        unit: Adjacent-symbol tests. An empty input requires none.
+        proof: RunLength.encode_spec
+    Run-length decoding:
+      code: RunLength.decode
+      proof: [RunLength.decode_spec, RunLength.Canonical.roundtrip]
+      scope: Expand each run. Re-encoding recovers the stream when run lengths are positive and neighboring symbols differ.
+      cost:
+        kind: exact
+        bound: '\sum_i k_i'
+        unit: Emitted symbols for run lengths $k_i$.
+        proof: RunLength.decode_spec
   Prefix coding:
     Huffman by linear selection:
       code: Huffman.huffman
@@ -2680,6 +2728,44 @@ Data structures:
         unit: Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$.
         proof: *id053
       target: 39
+  String dictionaries:
+    Trie lookup:
+      code: Trie.lookup
+      related: [Trie.bytes]
+      proof: [Trie.lookup_spec, Trie.empty_spec]
+      scope: Read the value stored at a finite-alphabet key, including the empty word. A successful lookup meets the bound.
+      cost:
+        kind: upper
+        bound: 'm+1'
+        unit: Visited positions including the root for a key of length $m$.
+        proof: Trie.lookup_spec
+    Trie insertion:
+      code: Trie.insert
+      proof: Trie.insert_spec
+      scope: Insert or overwrite a key and preserve all other bindings, including shorter and longer keys on its path.
+      cost:
+        kind: exact
+        bound: 'm+1'
+        unit: Path positions for a key of length $m$. Excludes child-array allocation and copying.
+        proof: Trie.insert_spec
+    Trie erasure:
+      code: Trie.erase
+      proof: Trie.erase_spec
+      scope: Clear only the requested binding. The search path remains allocated.
+      cost:
+        kind: exact
+        bound: 'm+1'
+        unit: Path positions for a key of length $m$. Excludes child-array allocation and copying.
+        proof: Trie.erase_spec
+    Longest stored prefix:
+      code: Trie.longest
+      proof: Trie.longest_spec
+      scope: Return the longest bound prefix and its value. Return none exactly when the word has no bound prefix.
+      cost:
+        kind: upper
+        bound: 'm+1'
+        unit: Visited positions for an input word of length $m$.
+        proof: Trie.longest_spec
   Binary search trees:
     Lookup:
       code: SearchTree.search

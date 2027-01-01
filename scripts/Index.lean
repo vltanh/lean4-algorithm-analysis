@@ -160,6 +160,7 @@ import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums
 import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
+import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
 import all AlgorithmAnalysis.DynamicProgramming.Grid
@@ -321,6 +322,7 @@ import all AlgorithmAnalysis.Sequences
 import all AlgorithmAnalysis.Sequences.Boundary
 import all AlgorithmAnalysis.Sequences.Coding
 import all AlgorithmAnalysis.Sequences.Coding.Huffman
+import all AlgorithmAnalysis.Sequences.Coding.RunLength
 import all AlgorithmAnalysis.Sequences.Coding.TwoQueue
 import all AlgorithmAnalysis.Sequences.Distribution
 import all AlgorithmAnalysis.Sequences.Flag
@@ -334,6 +336,7 @@ import all AlgorithmAnalysis.Sequences.Radix
 import all AlgorithmAnalysis.Sequences.Selection
 import all AlgorithmAnalysis.Sequences.ShellSort
 import all AlgorithmAnalysis.Sequences.Subsequence
+import all AlgorithmAnalysis.Sequences.Substring
 import all AlgorithmAnalysis.Sequences.TwoPointers
 import all AlgorithmAnalysis.Sequences.Windows
 import all Palomar.Applications.Solution

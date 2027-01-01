@@ -2411,6 +2411,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SegmentTree.query_worst`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L272)
 * [`AlgorithmAnalysis.SegmentTree.query_after_set`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean#L281)
 
+## [`AlgorithmAnalysis.DataStructures.Trie`](../AlgorithmAnalysis/DataStructures/Trie.lean)
+
+* [`AlgorithmAnalysis.Trie.branches_link`](../AlgorithmAnalysis/DataStructures/Trie.lean#L39)
+* [`AlgorithmAnalysis.Trie.child_empty`](../AlgorithmAnalysis/DataStructures/Trie.lean#L42)
+* [`AlgorithmAnalysis.Trie.empty_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L49)
+* [`AlgorithmAnalysis.Trie.lookup_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L59)
+* [`AlgorithmAnalysis.Trie.set_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L82)
+* [`AlgorithmAnalysis.Trie.insert_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L102)
+* [`AlgorithmAnalysis.Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107)
+* [`AlgorithmAnalysis.Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Cutting`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean)
 
 * [`AlgorithmAnalysis.Cutting.cell_spec`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L104)
@@ -4381,6 +4392,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Huffman.realize_code`](../AlgorithmAnalysis/Sequences/Coding/Huffman.lean#L571)
 * [`AlgorithmAnalysis.Huffman.huffman_prefix_optimal`](../AlgorithmAnalysis/Sequences/Coding/Huffman.lean#L589)
 
+## [`AlgorithmAnalysis.Sequences.Coding.RunLength`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean)
+
+* [`AlgorithmAnalysis.RunLength.decode_spec`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L36)
+* [`AlgorithmAnalysis.RunLength.push_spec`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L55)
+* [`AlgorithmAnalysis.RunLength.encode_spec`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L71)
+* [`AlgorithmAnalysis.RunLength.encode_run`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L94)
+* [`AlgorithmAnalysis.RunLength.Canonical.roundtrip`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L109)
+* [`AlgorithmAnalysis.RunLength.Canonical.unique`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L117)
+
 ## [`AlgorithmAnalysis.Sequences.Coding.TwoQueue`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean)
 
 * [`AlgorithmAnalysis.Huffman.TwoQueue.sorted_bound`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L99)
@@ -4604,6 +4624,26 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Subsequence.put_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L479)
 * [`AlgorithmAnalysis.Subsequence.step_repeat`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L485)
 * [`AlgorithmAnalysis.Subsequence.repeat_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L503)
+
+## [`AlgorithmAnalysis.Sequences.Substring`](../AlgorithmAnalysis/Sequences/Substring.lean)
+
+* [`AlgorithmAnalysis.Substring.occurs_iff`](../AlgorithmAnalysis/Sequences/Substring.lean#L21)
+* [`AlgorithmAnalysis.Substring.inspect_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L56)
+* [`AlgorithmAnalysis.Substring.Safe.inside`](../AlgorithmAnalysis/Sequences/Substring.lean#L81)
+* [`AlgorithmAnalysis.Substring.Safe.covers`](../AlgorithmAnalysis/Sequences/Substring.lean#L82)
+* [`AlgorithmAnalysis.Substring.Safe.skip`](../AlgorithmAnalysis/Sequences/Substring.lean#L83)
+* [`AlgorithmAnalysis.Substring.First.widen`](../AlgorithmAnalysis/Sequences/Substring.lean#L100)
+* [`AlgorithmAnalysis.Substring.Safe.go_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L117)
+* [`AlgorithmAnalysis.Substring.Safe.search_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L153)
+* [`AlgorithmAnalysis.Substring.naive_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L160)
+* [`AlgorithmAnalysis.Substring.Last.bounded`](../AlgorithmAnalysis/Sequences/Substring.lean#L177)
+* [`AlgorithmAnalysis.Substring.Last.seen`](../AlgorithmAnalysis/Sequences/Substring.lean#L178)
+* [`AlgorithmAnalysis.Substring.Last.covers`](../AlgorithmAnalysis/Sequences/Substring.lean#L179)
+* [`AlgorithmAnalysis.Substring.fill_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L186)
+* [`AlgorithmAnalysis.Substring.prepare_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L221)
+* [`AlgorithmAnalysis.Substring.Last.safe`](../AlgorithmAnalysis/Sequences/Substring.lean#L230)
+* [`AlgorithmAnalysis.Substring.boyerMoore_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L249)
+* [`AlgorithmAnalysis.Substring.boyerMoore_disjoint`](../AlgorithmAnalysis/Sequences/Substring.lean#L290)
 
 ## [`AlgorithmAnalysis.Sequences.TwoPointers`](../AlgorithmAnalysis/Sequences/TwoPointers.lean)
 

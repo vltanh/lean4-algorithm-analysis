@@ -43,11 +43,13 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Subsequences and alignments](#subsequences-and-alignments)
   * [Pattern matching](#pattern-matching)
   * [Suffix indexes](#suffix-indexes)
+  * [Run length coding](#run-length-coding)
   * [Prefix coding](#prefix-coding)
   * [Segmentation and line breaks](#segmentation-and-line-breaks)
   * [Automata and formal languages](#automata-and-formal-languages)
 * **[Data structures](#data-structures)**
   * [Queues and counters](#queues-and-counters)
+  * [String dictionaries](#string-dictionaries)
   * [Binary search trees](#binary-search-trees)
   * [Balanced search trees](#balanced-search-trees)
   * [Range sums and additions](#range-sums-and-additions)
@@ -510,6 +512,9 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 
 | Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
+| [Naive substring search](../AlgorithmAnalysis/Sequences/Substring.lean#L157)<br>[`Substring.search`](../AlgorithmAnalysis/Sequences/Substring.lean#L150) | Upper bound | $m\max(0,n+1-m)$ | Character comparisons for a pattern of length $m$ in a text of length $n$. | [`Substring.naive_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L160) |
+| [Bad-character table](../AlgorithmAnalysis/Sequences/Substring.lean#L219) | Exact | $r+m$ | Writes for an alphabet of size $r$ and a pattern of length $m$. | [`Substring.prepare_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L221) |
+| [Boyer–Moore with bad-character shifts](../AlgorithmAnalysis/Sequences/Substring.lean#L246)<br>[`Substring.badCharacter`](../AlgorithmAnalysis/Sequences/Substring.lean#L225) | Upper bound | $m\max(0,n+1-m)$ | Character comparisons on text length $n$ and pattern length $m$. Table writes are accounted for separately. | [`Substring.boyerMoore_spec`](../AlgorithmAnalysis/Sequences/Substring.lean#L249) |
 | [Failure table construction](../AlgorithmAnalysis/Sequences/Pattern.lean#L50) | Sharp maximum | $\max(0,2m-3)$ | Symbol comparisons for a pattern of length $m$. Binary patterns suffice. | [`Pattern.build_bound`](../AlgorithmAnalysis/Sequences/Pattern.lean#L240)<br>[`Pattern.build_sharp`](../AlgorithmAnalysis/Sequences/Pattern.lean#L433) |
 | [Knuth–Morris–Pratt (KMP)](../AlgorithmAnalysis/Sequences/Pattern.lean#L59) | Sharp maximum | $2m-3+\max(0,2n-1)$ | Symbol comparisons for pattern length $m\ge 2$ and text length $n$, including preprocessing. The maxima for $m=0,1$ are $0,n$ on a ternary alphabet. | [`Pattern.kmp_worst_le`](../AlgorithmAnalysis/Sequences/Pattern.lean#L566)<br>[`Pattern.kmp_worst_attained`](../AlgorithmAnalysis/Sequences/Pattern.lean#L574) |
 | [Rabin–Karp with verification](../AlgorithmAnalysis/Advanced/Convolution.lean#L82)<br>[`Rolling.work`](../AlgorithmAnalysis/Advanced/Convolution.lean#L100) | Sharp maximum | $(n+1-m)m$ | Symbol comparisons on hits for pattern length m. | [`Rolling.update`](../AlgorithmAnalysis/Advanced/Convolution.lean#L84)<br>[`Rolling.worst`](../AlgorithmAnalysis/Advanced/Convolution.lean#L105)<br>[`Rolling.sharp`](../AlgorithmAnalysis/Advanced/Convolution.lean#L120) |
@@ -526,6 +531,15 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Compact suffix tree](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L20)<br>[`SuffixSpace.readEdge`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L16)<br>[`SuffixSpace.radix`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L25)<br>[`SuffixSpace.nodes`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L23)<br>[`SuffixSpace.leaves`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L27) | Upper bound | $2n-1$ | Nodes for n nonempty suffixes spelling n(n+1)/2 characters. | [`SuffixSpace.compact`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L31)<br>[`SuffixSpace.storage`](../AlgorithmAnalysis/Advanced/TreeSpace.lean#L43)<br>[`SuffixSpace.separate`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L42)<br>[`SuffixSpace.branch`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L54)<br>[`SuffixSpace.create`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L74)<br>[`SuffixSpace.index`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L169) |
 | [DC3 suffix array](../AlgorithmAnalysis/Advanced/Difference.lean#L346)<br>[`Difference.finish`](../AlgorithmAnalysis/Advanced/Difference.lean#L291)<br>[`Difference.code`](../AlgorithmAnalysis/Advanced/Difference.lean#L115)<br>[`Difference.reduce`](../AlgorithmAnalysis/Advanced/Difference.lean#L118)<br>[`Difference.raw`](../AlgorithmAnalysis/Advanced/Difference.lean#L117)<br>[`Difference.budget`](../AlgorithmAnalysis/Advanced/Difference.lean#L377) | Upper bound | $576n+6B$ | Radix scatter and bucket visits plus a budget of five linear passes per level and cubic direct work below length 25. This assumes word addressing and linear scans for inverse and triple names. | [`Difference.groups`](../AlgorithmAnalysis/Advanced/Difference.lean#L84)<br>[`Difference.triples`](../AlgorithmAnalysis/Advanced/Difference.lean#L366)<br>[`Difference.location`](../AlgorithmAnalysis/Advanced/Difference.lean#L125)<br>[`Difference.transfer`](../AlgorithmAnalysis/Advanced/Difference.lean#L130)<br>[`Difference.rank_lt`](../AlgorithmAnalysis/Advanced/Difference.lean#L161)<br>[`Difference.sampled`](../AlgorithmAnalysis/Advanced/Difference.lean#L178)<br>[`Difference.invert`](../AlgorithmAnalysis/Advanced/Difference.lean#L225)<br>[`Difference.cross`](../AlgorithmAnalysis/Advanced/Difference.lean#L268)<br>[`Difference.merge_eq`](../AlgorithmAnalysis/Advanced/Difference.lean#L277)<br>[`Difference.lists`](../AlgorithmAnalysis/Advanced/Difference.lean#L297)<br>[`Difference.shrink`](../AlgorithmAnalysis/Advanced/Difference.lean#L343)<br>[`Difference.suffixes`](../AlgorithmAnalysis/Advanced/Difference.lean#L354)<br>[`Difference.linear`](../AlgorithmAnalysis/Advanced/Difference.lean#L384)<br>[`Difference.dc3`](../AlgorithmAnalysis/Advanced/Difference.lean#L399) |
 | [Kasai longest common prefixes](../AlgorithmAnalysis/Advanced/Kasai.lean#L87)<br>[`Kasai.lcp`](../AlgorithmAnalysis/Advanced/Kasai.lean#L14)<br>[`Kasai.tests`](../AlgorithmAnalysis/Advanced/Kasai.lean#L18) | Upper bound | $2n$ | Character comparisons over all n suffixes, using offsets into indexed text. | [`Kasai.linear`](../AlgorithmAnalysis/Advanced/Kasai.lean#L107) |
+
+### Run length coding
+
+[Specifications and assumptions](algorithms.md#run-length-coding)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Run-length encoding](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L51) | Exact | $n-1$ | Adjacent-symbol tests. An empty input requires none. | [`RunLength.encode_spec`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L71) |
+| [Run-length decoding](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L31) | Exact | $\sum_i k_i$ | Emitted symbols for run lengths $k_i$. | [`RunLength.decode_spec`](../AlgorithmAnalysis/Sequences/Coding/RunLength.lean#L36) |
 
 ### Prefix coding
 
@@ -570,6 +584,17 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [FIFO queue from two stacks](../AlgorithmAnalysis/DataStructures/Queue.lean#L45)<br>[`Queue.step`](../AlgorithmAnalysis/DataStructures/Queue.lean#L33) | Sharp maximum | $\max(0,2n-1)$ | Requests and transfers for $n$ operations starting empty. | [`Queue.run_bound`](../AlgorithmAnalysis/DataStructures/Queue.lean#L84)<br>[`Queue.worst_iff`](../AlgorithmAnalysis/DataStructures/Queue.lean#L143) |
 | [Binary counter](../AlgorithmAnalysis/DataStructures/Queue.lean#L186)<br>[`BinaryCounter.increment`](../AlgorithmAnalysis/DataStructures/Queue.lean#L180) | Exact | $2n-\operatorname{popcount}(n)$ | Bit flips for $n$ increments starting at zero. | [`BinaryCounter.run_spec`](../AlgorithmAnalysis/DataStructures/Queue.lean#L210) |
 | [Dynamic array doubling](../AlgorithmAnalysis/Advanced/Amortized.lean#L14) | Sharp maximum | $2n-3$ | Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$. | [`Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)<br>[`Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L36)<br>[`Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L40)<br>[`Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L50) |
+
+### String dictionaries
+
+[Specifications and assumptions](algorithms.md#string-dictionaries)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Trie lookup](../AlgorithmAnalysis/DataStructures/Trie.lean#L52)<br>[`Trie.bytes`](../AlgorithmAnalysis/DataStructures/Trie.lean#L177) | Upper bound | $m+1$ | Visited positions including the root for a key of length $m$. | [`Trie.lookup_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L59) |
+| [Trie insertion](../AlgorithmAnalysis/DataStructures/Trie.lean#L79) | Exact | $m+1$ | Path positions for a key of length $m$. Excludes child-array allocation and copying. | [`Trie.insert_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L102) |
+| [Trie erasure](../AlgorithmAnalysis/DataStructures/Trie.lean#L80) | Exact | $m+1$ | Path positions for a key of length $m$. Excludes child-array allocation and copying. | [`Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107) |
+| [Longest stored prefix](../AlgorithmAnalysis/DataStructures/Trie.lean#L119) | Upper bound | $m+1$ | Visited positions for an input word of length $m$. | [`Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144) |
 
 ### Binary search trees
 

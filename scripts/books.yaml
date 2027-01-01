@@ -1,4 +1,13 @@
 Sedgewick and Wayne, Algorithms (4th ed.):
+  Tries (section 5.2):
+    url: https://algs4.cs.princeton.edu/52trie/
+    entries: [Trie lookup, Trie insertion, Trie erasure, Longest stored prefix]
+  Substring search (section 5.3):
+    url: https://algs4.cs.princeton.edu/53substring/
+    entries: [Naive substring search, Bad-character table, Boyer–Moore with bad-character shifts, Knuth–Morris–Pratt (KMP), Rabin–Karp with verification]
+  Data compression (section 5.5):
+    url: https://algs4.cs.princeton.edu/55compression/
+    entries: [Run-length encoding, Run-length decoding]
   Analysis of algorithms (section 1.4):
     url: https://algs4.cs.princeton.edu/14analysis/
     entries: [Two-pointer pair sum, 3SUM by fixing the first key]

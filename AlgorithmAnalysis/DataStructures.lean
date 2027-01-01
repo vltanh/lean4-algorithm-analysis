@@ -6,5 +6,6 @@ public import AlgorithmAnalysis.DataStructures.RangeIndex
 public import AlgorithmAnalysis.DataStructures.RangeSums
 public import AlgorithmAnalysis.DataStructures.SearchTree
 public import AlgorithmAnalysis.DataStructures.SegmentTree
+public import AlgorithmAnalysis.DataStructures.Trie
 
 /-! Queues, counters, search trees, segment trees and leftist heaps. -/
