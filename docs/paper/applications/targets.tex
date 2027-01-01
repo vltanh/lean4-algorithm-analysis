@@ -52,6 +52,38 @@ is negative. Unreachable vertices retain $\top$.
 \src{Setting.heuristic\_route, astar\_spec, dijkstra\_spec, astar\_eq\_floyd,
 consistent\_iff\_feasible, bottleneck\_spec, bottleneck\_minimax\_iff}
 
+\subsection{Arbitrarily accurate heuristics with many reopenings}
+Set $D_0=0$, $D_{i+1}=2^i+D_i+1$, and $T=D_n+1$.
+From $v_{i+1}$ one may go directly to $v_i$ at cost $2+2^i$ or
+via $u_i$ in two unit steps. The only remaining arc goes from $v_0$
+to the goal at cost $T$. From start $v_n$, use
+\[
+ h(v_i)=2i,\qquad h(u_i)=2i+1+D_{i+1},\qquad h(\text{goal})=0 .
+\]
+The exact distances to the goal are $2i+T$ and $2i+1+T$.
+The heuristic is admissible but inconsistent on the second gate arc.
+
+Write a tentative distance at $x$ as
+$2n+T-\operatorname{dist}(x)+b$. After removing the common $2n$,
+the priority is $b$ at a main vertex, $b+D_{i+1}$ at a gate and
+$b+T$ at the goal. Expanding a main vertex first triggers the
+expensive branch, with excess $b+2^i$. Throughout its execution
+the largest normalized key popped is at most $b+2^i+D_i$.
+This is strictly less than the waiting gate key. The gate then
+improves $v_i$ to excess $b$, reopening the entire lower instance.
+Induction also verifies that every new label is strictly better
+than its predecessor and that the waiting queue has no stale copy
+of the key being inserted. The terminal is kept separately until
+it wins the queue comparison.
+Thus the non-goal expansion count satisfies
+$E_0=1$ and $E_{i+1}=2E_i+2$, giving $E_n=3\cdot 2^n-2$ on
+$2n+2$ vertices and $3n+1$ arcs. For any positive rational
+$\varepsilon$, multiply all weights and heuristic values by
+$\varepsilon/(T+1)$. The error becomes strictly smaller than
+$\varepsilon$ at every vertex. All strict comparisons persist.
+\src{Reopening.optimal, Reopening.normalize, Reopening.expand,
+Reopening.exponential, Reopening.inconsistent, Reopening.scale}
+
 \subsection{Johnson's algorithm}
 Use the all-zero initial vector and $(n-1)_+$ relaxation passes of
 Section~\ref{sec:passes} to compute $p$. The feasibility scan visits
@@ -76,3 +108,22 @@ The first coordinates follow by counting whole passes. The last
 is Theorem~\ref{thm:setting} summed over sources.
 \src{AllPairs.prepare\_exact, check\_exact, rows\_exact,
 johnson\_spec, johnson\_none\_iff, johnson\_charge}
+
+\subsection{Changing the minimum selector in Johnson's algorithm}
+A tournament over $2^h$ slots, $h=\lceil\log_2 n\rceil$, stores
+a winning pair of label and vertex at every internal node with
+an active descendant. An infinite label is still eligible. A
+deleted entry or a padding leaf cannot win. Reading the root
+therefore satisfies the minimum premise of the label-setting
+invariant, including when no remaining vertex is reachable.
+
+On a successful potential check, every one of $n$ runs builds the
+tree, deletes $n$ winners and rewrites a path for each of $m$
+arcs. We deliberately include failed relaxations. Each run uses
+exactly $2^h-1+(n+m)h$ tournament combines. The potential phase
+charges $(n-1)m$ relaxations for $n\ge1$ and $m$ checks, independent
+of success. A negative closed walk is equivalent to rejection,
+and otherwise restoring labels gives the Floyd matrix. These are
+counts on adjacency lists with indexed label and membership flags.
+\src{Ordered.smallest, Ordered.settled, Ordered.exact,
+Ordered.success, Ordered.negative}

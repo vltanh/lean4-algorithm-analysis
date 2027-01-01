@@ -1,0 +1,195 @@
+\section{Search trees and dictionary operations}\label{sec:dictionaries}
+
+\subsection{Traversal orders}
+For an arbitrary binary tree, placing the root before, between or
+after its child traversals gives preorder, inorder or postorder.
+Building the result against an arbitrary suffix gives the specified
+order by structural induction. Each traversal is a permutation of
+the inorder values. Breadth-first traversal instead keeps the current
+frontier, records its node values, and forms the next frontier with
+left children before right children for each parent. Its row at
+depth $d$ equals the left-to-right list at that depth. Both schemes
+charge exactly $n$ visits for $n$ nonempty nodes.
+\src{Traversal.visit\_spec, inorder\_spec, levelOrder\_spec}
+
+\subsection{String dictionaries}
+In an $r$-way trie a node may carry a binding independently of its
+children. The root represents the empty key. Following a word of
+length $m$ costs at most $m+1$ visits, including a final lookup or
+a missing node. Longest-prefix lookup retains the deepest binding
+on this path. A change at the terminal position, including erasure,
+visits $m+1$ positions. Induction on the key proves that a different
+word retains its binding, even if one word is a prefix of the other.
+The charge excludes initializing or copying child arrays.
+\src{Trie.lookup\_spec, insert\_spec, erase\_spec, longest\_spec}
+
+\subsection{Binary search trees}
+Height counts occupied nodes on a longest path. Validity means that
+the inorder sequence is strictly increasing. Charge one visit per
+occupied node, including successor extraction during deletion.
+
+\begin{prop}\label{prop:bst}
+Lookup, insertion and deletion each use at most the initial height
+$h$ in visits. Some successful lookup costs $h$ on each nonempty
+valid tree. Insertion raises height by at most one and deletion never
+raises it. Inserting a present key or erasing an absent key leaves
+the tree unchanged. Rebuilding by medians constructs exactly $n$
+nodes with the same inorder sequence and minimum height $L(n+1)$.
+\end{prop}
+\begin{proof}
+Strict separation at the root confines any search to one child.
+Deleting a root with nonempty right child replaces it by the least
+key of that child, taken along the left spine. This preserves
+separation and takes at most the unused portion of the path budget.
+Induction proves the set operations and the height bounds. A key on a
+deepest occupied node realizes the lookup bound. A tree of height $h$
+has at most $2^h-1$ nodes. Splitting the list at its median gives
+child lengths differing by at most one, both at most
+$2^{L(n+1)-1}-1$ for $n>0$. Induction gives the least height and
+charges one node per entry. Traversal and list splitting are excluded
+from this construction count.
+\end{proof}
+\src{SearchTree.search\_spec, search\_height, put\_spec, put\_duplicate,
+popMin\_valid, erase\_spec, erase\_absent, height\_lower, balance\_spec,
+rebalance}
+
+\subsection{Rotations on ranked tree shapes}
+Erase the key labels, select an insertion gap by inorder rank and a
+deletion by the rank of a node. In a two-child deletion the physical
+splice occurs at the successor. Recolorings and rotations are counted
+separately.
+
+In a red--black insertion the only conflict that can reach a black
+grandparent consists of a red parent and a red child with no rotations
+charged yet. A red uncle permits a color flip and propagation.
+A black uncle ends the conflict with either one or two rotations.
+For deletion, a deficit reaching the next parent has also used zero
+rotations. A red sibling first requires one rotation. The remaining
+black-sibling cases need at most two, and the new parent is red in
+the preliminary-rotation case, preventing further propagation.
+The resulting trees have black roots, equal black height along
+every branch, and no adjacent red vertices. From initial height
+$h$ the color-change bounds are $3h+1$ for insertion and $7h$
+for deletion. The two rotation maxima are attained. In particular,
+the shape in \code{RedBlack.cascade} requires three rotations and
+seven color changes on removal of its first key.
+\src{RedBlack.insertion, RedBlack.deletion,
+RedBlack.sharp\_add, RedBlack.sharp\_erase}
+
+For an AVL tree $T$, let $B(T)$ be the number of nodes with
+unequal child heights and let $H(T)$ count levels. If a deletion
+changes $T$ to $U$ with $r$ rotations, the local case analysis gives
+\[
+ r+B(U)+2H(T)\le B(T)+2+2H(U).
+\]
+Consequently deleting all $n$ nodes in any order uses at most
+$2n+B(T)-2H(T)\le 3n-2H(T)$ rotations.
+
+The mixed-update example follows Amani, Lai and Tarjan,
+\emph{Amortized rotation cost in AVL trees} (2015),
+\href{https://arxiv.org/abs/1506.03528}{arXiv:1506.03528}.
+Start with a leaf at parameter zero. Given two examples $A,B$ at
+parameter $k$ of height $2k+1$, and a valid middle tree $M$ of
+height $2k$, form $(A,(M,B))$ or its reflected arrangement.
+Deleting the designated leaf in $A$ reduces its height by one.
+One rotation gives $((A',M),B)$. Replacing the leaf at exactly
+the same rank needs no rotations and restores a member of the
+family with the opposite orientation. Induction gives arbitrarily
+many pairs at fixed size $n$, with exactly $k$ deletion rotations
+per pair and $k\le\lfloor\log_2 n\rfloor\le2k$.
+\src{AVL.repair, AVL.total, AVL.all\_deleted, AVL.cycle, AVL.repeated}
+
+\subsection{The cost of treap insertion}
+Consider a fixed missing key with $L$ smaller keys and $R$ larger
+ones. Give all keys, including the new one, a uniform random
+permutation of priorities. In a Cartesian tree the best priority
+is at the root. List each side in order from the outside toward
+the gap. A visited key wins the minimum of its suffix on that side.
+The root removes all entries through itself from its side, proving
+the correspondence by induction. A key remains an ancestor after
+insertion precisely when it also beats the new priority. Each lost
+ancestor accounts for one upward rotation.
+
+Put $H_m=\sum_{j=1}^m 1/j$. On the two sides the expected numbers of
+visited keys add to $H_L+H_R$, by symmetry of the minimum.
+Including the new priority shifts both denominators by one.
+Subtracting the resulting expected depth gives
+\[
+  \mathbb E[\text{rotations}]
+   =2-\frac1{L+1}-\frac1{R+1}<2.
+\]
+This calculation allows dependence between successive records.
+\src{Treap.exists\_path, Treap.account, Treap.uniform,
+Treap.record\_mean, Treap.exact}
+
+\subsection{Paying for a full subtree rebuild}
+On returning from an update, rebuild each subtree whose larger
+child holds more than two thirds of the nodes. This eager variant
+uses stored sizes and counts a visit to a node, an entry in an
+inorder traversal, and a median construction on an indexed segment
+as one unit each. With child sizes $l,r$, store credit
+$6\max(0,|l-r|-1)$. At a violation this covers both passes,
+$2(l+r+1)$, and splitting into halves leaves zero credit at
+every node of the rebuilt subtree. A single edit changes a child
+size by at most one, so at each visited node the increase before
+rebuilding is at most six. The deletion proof includes the walk
+to extract the successor. For height $h$ and size $n$ the verified
+bounds are
+\[
+  2^h\le(n+1)^3,\qquad
+  \text{cost}+\Delta\Phi\le 7h+1\le21\lceil\log_2(n+1)\rceil+1.
+\]
+Here $\Phi$ is the total credit. Computing sizes by traversing
+linked lists at each recursive call would change the cost model.
+\src{Rebuild.funded, Rebuild.height\_bound, Rebuild.update, Rebuild.lookup}
+
+\subsection{Sequential access in a splay tree}
+A left chain can force $n-1$ rotations on the first search. Yet a
+complete increasing scan from any nonempty shape uses at most
+$(11n-2)/2$ rotations. We follow Kakimura and Terai, \emph{A refined
+analysis of the sequential access theorem for splay trees}, ISAAC
+2026, Article 44, doi:10.4230/LIPIcs.ISAAC.2026.44.
+
+Omit the already visited keys from the state. A temporary root below
+all keys makes every search a descent to the minimum of its right
+subtree. The first search would use one fewer rotation without that
+root and leave the same unvisited subtree. Peel off the minimum and
+combine successive pairs of ancestors from the bottom up. Writing
+$[L,R]$ for a node, if peeling $T$ leaves $U$, a double rotation
+on $[[T,R],S]$ leaves $[U,[R,S]]$. The last step is a zig or a
+zig-zag. The size decreases by one per search.
+
+We double the potential and use existential colorings of the
+remaining tree. Unexposed subtrees cost eleven per vertex. A red
+node with red right-spine length $g$ (including itself) and left
+child's red right-spine length $h\le g$ costs
+$h^2+\alpha(g-h)$, where $\alpha(0)=10$ and
+$\alpha(i)=2\max(3-i,0)$ for $i>0$. On the top right spine the
+charge is $\max(2,4h-4)$. Exposing a fresh left spine releases at
+least seven units at its bottom, enough for the change at its parent.
+For a double rotation the inequality
+\[
+ \alpha(x+y)+\alpha(y+1)+6\le\alpha(x)+\alpha(y)+2x
+\]
+pays for the change in the quadratic terms. The first such pair,
+including the removed minimum, releases at least twelve units.
+Each later pair releases at least four. The top-spine cases then
+pay twice the total number of single rotations. Summing these
+inequalities leaves the initial budget of at most $11n$. Removing
+the temporary root saves the first two units.
+\src{Sequential.activate, Sequential.bottom, Sequential.peel,
+Sequential.access, Sequential.sequential}
+
+\subsection{A capped skip list}
+Trace a predecessor search backwards through $k$ independent rounds
+of fair promotion. Among $i$ predecessors, the expected number
+promoted is $i/2$. Moving from right to left, the expected distance
+to the first promotion or the sentinel is $1-2^{-i}$. Linearity
+gives an expected search cost at most $2k+i/2^k$ including vertical
+moves. Counting one forward slot per present key and sentinel, the
+expected storage on $n$ keys is $(2-2^{-k})n+k+1$. For
+$k=\lceil\log_2 n\rceil$ the two bounds are $2k+1$ moves and $3n+1$
+slots. A realization with no promotions attains the deterministic
+maximum of $i+k$ moves.
+\src{Skip.realize, Skip.affine, Skip.moves, Skip.links,
+Skip.worst, Skip.capped}

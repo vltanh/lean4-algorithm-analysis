@@ -1,0 +1,166 @@
+\section{Priority queues and the cost of deletion}\label{sec:priority}
+
+\subsection{The cost of two heap constructions}
+\begin{prop}
+Bottom-up sifting on a binary heap of size $n$ uses at most
+$n-\operatorname{popcount}(n)$ downward exchanges. Inserting the keys
+$n,n-1,\ldots,1$ into a min-heap uses exactly
+$\sum_{i=1}^n\lfloor\log_2 i\rfloor$ upward exchanges.
+\end{prop}
+\begin{proof}
+In one-based indexing, $d$ downward steps from $i$ require
+$2^d i\le n$. The number of paths of length at least $d$ is therefore
+at most $\lfloor n/2^d\rfloor$. Summing for $d\ge1$ gives the first
+claim, since a set bit in position $j$ contributes $2^j-1$. The
+implementation compares children before exchanging with the smaller
+one. Its path satisfies the inequality regardless of when it stops.
+
+On descending insertions the new key is strictly smaller than every
+ancestor. Moving each parent down by one place along this path
+preserves heap order and installs the new minimum at the root. The
+number of exchanges from index $i$ obeys $r(1)=0$ and
+$r(i)=1+r(\lfloor i/2\rfloor)$ for $i>1$. Even the final
+$n-\lfloor n/2\rfloor$ insertions alone cost at least
+$(n-\lfloor n/2\rfloor)\lfloor\log_2\lfloor n/2\rfloor\rfloor$
+for $n\ge2$.
+\end{proof}
+\src{HeapPaths.budget, HeapBuild.bottom\_up, HeapBuild.ascend,
+HeapBuild.run, HeapBuild.repeated}
+
+\subsection{An array implementation}\label{ss:array-heap}
+The array stores a minimum heap. A sift exchanges its current
+key with the smaller child only if that child is strictly smaller
+than the key. At entry the subtrees below the current position are
+heaps. A swap places a lower bound for both child subtrees at their
+parent and leaves only the chosen child to repair. The array remains
+a permutation, including when child keys tie. Processing the internal
+positions from right to left thus establishes the heap property with
+the bottom-up exchange budget above.
+
+Appending a new key and sifting up takes at most $\ell(n+1)$ exchanges
+from a heap of size $n$. For $n>0$ the root is a minimum by the parent
+inequalities. Removing it and sifting the replacement down preserves
+the multiset of remaining elements and costs at most $1+\ell(n-1)$
+exchanges. An empty heap reports absence. Draining the heap into a
+separate list consequently sorts in at most
+\[
+ n-\operatorname{popcount}(n)+n(1+\ell(n))
+\]
+exchanges. The list equals the result of merge sort by uniqueness
+of a sorted permutation. Neither copying nor key comparisons enter
+this exchange count.
+\src{BinaryHeap.sift\_spec, build\_spec, insert\_spec, extract\_spec,
+sort\_spec, agrees}
+
+\subsection{Meldable priority queues}
+A leftist heap is heap ordered and its right child has rank no larger
+than its left child. Rank is the length of the right spine. The
+empty heap has rank zero. Meld compares the roots, recurses down
+the right of the smaller one and restores the rank inequality by
+exchanging children as needed.
+
+\begin{prop}\label{prop:leftist}
+Melding heaps of ranks $a,b$ yields a valid heap on their multiset
+union and uses at most $(a+b-1)_+$ key comparisons. The rank of an
+$n$-node heap is at most $\lfloor\log_2(n+1)\rfloor$. Both estimates
+are sharp. Inserting $n$ keys into an empty heap and then repeatedly
+extracting a minimum sorts in at most
+$3n\lfloor\log_2(n+1)\rfloor$ key comparisons.
+\end{prop}
+\begin{proof}
+Each comparison decreases the remaining sum of ranks by one,
+and comparisons stop when a heap is empty. The smaller root bounds
+all remaining keys from below. Reconstruction maintains the multiset
+and the rank rule. Both children of a rank $d>0$ heap have rank at
+least $d-1$, so there are at least $2^d-1$ keys. Perfect trees give
+equality. Assign the keys $x+2j$ and $x+1+2j$ at depth $j$ in
+two perfect trees of equal positive rank. The right spines interleave until
+only one node remains between them. Insertion melds a singleton
+and extraction melds the children. The respective bounds per call
+are one and two times $\lfloor\log_2(n+1)\rfloor$ at size at most $n$.
+\end{proof}
+Rank arithmetic and child swaps are uncharged.
+\src{Leftist.Heap.rank\_bound, meld\_bound, rank\_sharp, meld\_sharp,
+insert\_spec, extractMin\_spec, sort\_bound, sort\_eq\_mergeSort}
+
+\subsection{Binomial heap links}
+For successive binomial heap insertions, each equal-rank link decreases
+the number of trees by one. Rank occupancy after $n$ insertions is the
+binary representation of $n$, giving $n-\operatorname{popcount}(n)$
+links. This argument concerns rank occupancy alone.
+\src{RankCarry.build\_exact}
+
+\subsection{Fibonacci heap potentials}
+In the Fibonacci heap model, an incoming edge carries the mark.
+A child with $j$ older surviving siblings was linked at degree
+at least $j$ and has since lost at most one child. Induction on
+the children in attachment order gives at least $F_{d+2}$ nodes
+below a root of degree $d$, including the root. Hence at size $n$
+the degree array needs only $w=2\lfloor\log_2 n\rfloor+2$ slots.
+
+Charge twice the number of roots and four times the number of
+marks as potential. A decrease with $k$ cuts creates $k$ roots,
+clears at least $k-1$ marks, and sets at most one. Charging one
+unit for the operation and one per cut gives amortized cost at
+most nine. Insertion costs three. On deleting the distinguished
+minimum root the model charges removal, promotions, root visits,
+equal-degree links, and $w$ slots. Each link eliminates one root.
+At most $w$ remain, giving amortized cost at most $5w-4$.
+By contrast, a single deletion from $n$ singleton roots costs
+at least $n$. This is a structural analysis with direct handles
+and a degree array. The separate hollow heap development charges
+the instructions of a RAM program.
+\src{FibHeap.weight, FibHeap.cascade, FibHeap.decrease,
+FibHeap.deletion, FibHeap.expensive}
+
+\subsection{What the pairing-heap count implies}
+\label{sec:pairing-audit}
+Xiaoyang Xu and Robert E.\ Tarjan, \emph{Efficiency of the Pairing
+Heap}, arXiv:2612.27212v1 (16 December 2026), announce a tight
+$O(\log\log n)$ amortized decrease-key bound in the abstract. The
+introduction and Section~6 defer its proof. Theorem~5.16 of that
+version gives $O((\log\log n)^2\log\log\log n)$ per decrease,
+$O(\log n)$ per deletion and $O(1)$ per insert or meld.
+The following calculation isolates the role of the rank budget.
+The concrete two-pass heap has a separate unconditional analysis
+in the main paper.
+
+For the positive-rank case of Lemma~5.14, suppose the pre-link
+rank $v$ and post-link ranks $u,w$ satisfy
+$2^w\le2^v-2^u$ and $v-u\le1$. Then $2^u\ge2^{v-1}$ and
+$w\le v-1$. The Lean proof also checks the threshold count for
+nonnegative weights on any finite set. A subset has size at most
+the total weight on the whole set plus the number of subset
+elements of weight below one.
+
+Let $A,M,D,Z$ count insertions, melds, decreases and deletions.
+Let $L,H$ accumulate the log-log size charges on decreases and
+log size charges on deletions, respectively, with the size
+conventions of the source. Denote the group count by $G$, the
+shifted rank sum by $S$, the number of real inner pass-two links
+by $P$, the inner and outer pairing counts by $I,O$, and the
+total link count by $T$. The following are \emph{inputs} to the
+formal implication. They come from Corollary~4.13, Theorem~5.13,
+Lemma~5.14 and threshold counting, Lemmas~5.2 and 3.3, and the
+final two-pass count, respectively.
+\[
+\begin{aligned}
+ G&\le 12L+9D+39H+37Z,& S&\le I/8+B,\\
+ P&\le S+3L+D+7H+8Z,& I&\le 4P+4G+5A+8D,\\
+ O&\le I+6G+A+D,& T&\le A+M+D+2(I+O).
+\end{aligned}
+\]
+Eliminating the intermediate counts in \texttt{Pairing.transfer}
+gives
+\[
+ T\le32B+624L+495D+1940H+1884Z+43A+M .
+\]
+Thus a bound $B=O(L+H+D+Z)$ would suffice for the announced rate.
+A quadratic allowance already permits $D=1$, $L=\ell$, $B=\ell^2$,
+$S=P=2\ell^2$, $I=O=8\ell^2$, $T=32\ell^2$ and all other
+counts zero in these inequalities. For any $c\ge0$ one can take
+$\ell=c+1$ to exceed $c(L+D)$. This is an algebraic witness to
+the missing implication. It makes no claim that such counts arise
+in a heap. The audit establishes neither a counterexample to the
+announced bound nor a formal derivation of the source's group
+and rank hypotheses from heap histories.

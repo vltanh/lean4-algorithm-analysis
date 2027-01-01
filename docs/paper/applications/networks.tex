@@ -1,0 +1,66 @@
+\section{Level graphs and preflows}\label{sec:networks}
+
+\subsection{Blocking a level graph}
+Start a depth-first search from the sink along incoming arcs of
+the level graph. An unsuccessful descent discards the arc permanently.
+A successful descent updates residual capacities on return. The
+invariant is that the remaining rows contain every forward residual
+arc with a tail reachable from the source in the level graph.
+Success can create residual arcs only in the reverse direction.
+A recursive call on a predecessor cannot consume its caller's arc
+since all the rows it changes have strictly smaller levels.
+
+Let $q,q'$ count the remaining slots before and after one attempt
+at a vertex of level $d$. The charge for the stopping test,
+descents and returns is at most
+\[
+  1+3(q-q')+2d\,{\bf 1}\{\text{success}\}.
+\]
+Each success saturates a fresh level arc. Thus from $E$ oriented
+slots a phase costs at most $1+(2n+4)E$ events. After a failed
+attempt at the sink, any residual path tying the old sink distance
+would consist of level arcs exclusively, contradicting the invariant.
+With distinct terminals there are at most $n-1$ successful phases.
+There is one additional breadth-first search for the final cut.
+\src{Blocking.preserve, Blocking.search, Blocking.blocking,
+Blocking.increase, Blocking.complete, Blocking.dinic}
+
+\subsection{An accounting argument for generic preflow push}
+Use $n$ vertices and $E$ oriented pairs of distinct vertices
+with positive capacity in at least one direction. Saturate the
+source arcs. A vertex with positive excess other than the source
+or sink is live. Labels start at $n$ for the source and zero
+elsewhere. A residual arc $ij$ requires $h_i\le h_j+1$.
+Any live vertex can push down a unit label difference, or raise
+its label by any positive amount preserving these inequalities.
+
+A missing integer label defines a cut consisting of vertices
+strictly above it. Every outgoing arc is saturated. If a live
+vertex had height at least $2n$, a missing label in $[n,2n]$
+would give such a cut excluding the source and containing that
+vertex. The sum of divergences inside would be strictly negative,
+contradicting its equality to the capacity. This also bounds new
+labels because raising a label leaves the excess unchanged.
+At termination a missing label in $[0,n]$ separates the source
+and sink and certifies optimality.
+
+Give each oriented pair $ij$ credit
+\[
+  2(h_i+h_j)+{\bf 1}\{h_i=h_j+1,\ f_{ij}=c_{ij}\}.
+\]
+A relabel gains at least the degree of the vertex in total credit.
+A saturating push earns one unit and its reverse indicator was
+already zero. Write $R$ for the sum of degrees at relabels,
+$S$ for saturations and $P$ for the remaining pushes.
+The sum of live labels drops by at least one on a nonsaturating
+push and rises by at most $2n$ on any other step. Thus
+\[
+ R+S\le (8n+1)E,\qquad P\le 2n(R+S).
+\]
+With excess counters and an active list, a skipped arc stays
+unusable until its tail is relabelled. The current-arc scan
+therefore requires at most $E+R$ skipped slots, allowing the
+initial rows. These counts concern an adjacency implementation.
+They do not price a dense search through all vertices per push.
+\src{Discharge.sealed\_cut, Discharge.cursor, Discharge.bounds,
+Discharge.finish}

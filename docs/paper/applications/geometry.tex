@@ -1,0 +1,41 @@
+\section{Geometric costs and projections}\label{sec:geometry}
+
+\subsection{Discrete Fr\'echet distance}
+For discrete Fr\'echet distance a cell combines the local dissimilarity
+with the minimum of three possible continuation costs by taking their
+maximum. Empty paired tails have cost zero. A single empty tail has
+cost infinity. For every threshold, induction proves that the answer is
+at most that threshold exactly when the two sequences admit a monotone
+coupling staying within it. There are $mn$ interior combinations, even
+for dissimilarities that violate the triangle inequality.
+\src{Frechet.exact}
+
+\subsection{A sign projection with two exponential tails}
+For a vector $v$ with $M=\|v\|^2$, write $Z$ for the inner product
+with independent fair signs. For either sign of $t$, if
+$|t|M\le1/4$, the formal estimate is
+\[
+ \mathbb E e^{tZ^2}\le \exp(tM+2t^2M^2).
+\]
+Indeed, averaging a sign with coefficient $a$ and remaining sum
+$B$ gives
+\[
+ e^{t(a^2+B^2)}\cosh(2taB)
+ \le e^{ta^2}\exp\bigl((t+2t^2a^2)B^2\bigr).
+\]
+Writing $s=a^2$ and $u=M-s$, we have
+$|t+2t^2s|u\le |t|(u+s/2)$. This preserves the induction domain
+and leaves sufficient quadratic slack for the extra $2t^2su$.
+
+For $k$ independent rows use the exponential estimates at
+$t=\pm\varepsilon/(4M)$ and divide the projected coordinates by
+$\sqrt{k}$. The probability of relative squared-distance error
+exceeding $0<\varepsilon\le1$ for one nonzero difference is at
+most $2e^{-k\varepsilon^2/8}$. Zero differences remain zero.
+The same matrix is applied to all $n$ points. Each failing pair
+contributes in both orders to the off-diagonal count, giving
+failure probability at most $n(n-1)e^{-k\varepsilon^2/8}$.
+A dense application to one point uses $k$ dot products and
+$k$ normalizations.
+\src{Projection.two, Projection.shrink, Projection.row,
+Projection.fixed, Projection.simultaneous, Projection.jl}

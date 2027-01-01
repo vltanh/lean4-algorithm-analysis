@@ -1,4 +1,4 @@
-\section{Trails, permutations and assignments}\label{sec:trails}
+\section{Trails, tours and finite search}\label{sec:trails}
 
 \subsection{Using each arc once}
 For a directed multigraph keep the unused arc identities $E$.
@@ -63,6 +63,56 @@ This attains $P(n-1)$ exactly. The measure counts the tests, including
 the terminal test, independently of list erasure and membership costs.
 \src{Permute.Rule.solve\_spec, Rule.exhaustive, factorial\_lower,
 budget\_slack, Hamilton.solve\_spec, Hamilton.sharp}
+
+\subsection{Traveling salesman by subsets}
+For Held--Karp, a state consists of a current city and a subset of the
+other cities still to visit. At the empty subset the route takes the
+arc home. For a nonempty subset, try each remaining city, pay for the
+arc and prepend that city to the route already stored for the smaller
+subset. Induction in order of increasing cardinality proves that all
+returned routes are possible and no valid tour costs less. Signed
+weights are allowed. With a fixed home, there are at most $2^{n-1}$
+masks, $n$ current cities and $n$ trials per state. This counts
+successor trials separately from sorting masks, retrieving rows and
+copying route witnesses.
+\src{HeldKarp.possible, HeldKarp.cell\_spec, HeldKarp.build\_spec, HeldKarp.exact}
+
+\subsection{Two metric tour estimates}
+Use a complete symmetric rational metric and describe a minimum
+spanning tree in growth order. Deleting the closing edge of any
+competitor gives a growth order of a spanning path. Thus the tree
+price is at most the competitor's price. Starting at the root, splice
+an out-and-back trip whenever a fresh vertex is attached. Every
+attachment adds two edges and twice its price. Keeping the root
+and one occurrence of each other vertex gives a tour. The triangle
+inequality makes deleting each intermediate vertex nonincreasing,
+which proves the factor two.
+\src{MetricTours.tree\_bound, MetricTours.splice, MetricTours.circuit,
+MetricTours.shorten, MetricTours.twice}
+
+For the stronger estimate, assume a minimum-weight perfect matching
+on the odd-degree tree vertices and an Euler circuit of the combined
+multigraph. Filter a competing tour to just the odd vertices.
+The cycle cannot become more expensive, including when the original
+starting vertex is deleted. Since a perfect matching is supplied, this
+filtered list has even size. Pair consecutive vertices, then repeat
+after rotating by one. The two prices sum to the filtered cycle
+price. The supplied matching costs at most half of that sum.
+The circuit certificate allows reversal of any edge and preserves
+every edge instance. Shortcutting therefore costs at most three halves
+of the competitor's price. This estimate leaves construction of the
+weighted general matching and the Euler circuit as separate tasks.
+\src{MetricTours.cycle\_cut, MetricTours.alternating, MetricTours.half,
+MetricTours.weight, MetricTours.christofides}
+
+\subsection{A color class that dominates}
+For coloring, discard loops and count a neighbor if either orientation occurs. Process the vertex list from right to left. At $v$, the colors on processed neighbors form a set $S$. The least unused natural number is at most $|S|\le\deg(v)$. Every edge has differently colored ends because its later assignment avoids the earlier color. Every vertex assigned a positive color had a neighbor colored zero. Hence the zero class is independent and dominates its complement, which proves maximality. The independent set need not have maximum cardinality.
+First-fit tests every possible neighbor of each vertex, for $n^2$
+neighbor tests. Reading off the zero class requires no additional
+neighbor tests. The count omits set operations and the search for
+a free color.
+\src{Coloring.firstFit\_spec, independent\_spec, measuredFirstFit\_exact,
+measuredIndependent\_exact}
 
 \subsection{Finite domains and conflicting pairs}
 Let $a_1,\ldots,a_n$ enumerate variables and $D_i$ be a list of

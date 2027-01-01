@@ -12,13 +12,14 @@ For graph representations and priority scans use
 heap instructions. The source comparison checks these programs and
 the heap code against the pinned upstream revision.
 
-The source catalog in \code{docs/algorithms.md} links each procedure
-to its definition and proof. For a runnable example, execute
+For a runnable example, execute
 \code{lake env lean examples/Preprocessing.lean} after building the
 library. The file applies Proposition~\ref{prop:batch} to a concrete
 list and proves a strict comparison bound for arbitrary input keys.
-The file \code{examples/Reachability.lean} separates building an
-input representation from using it across requests.
+The file \repo{examples/Reachability.lean} separates building an
+input representation from using it across requests. For a choice
+among range indexes, \repo{examples/RangeSums.lean} compares queries
+on fixed data with requests interleaved with updates.
 
 The independent statements in \code{Palomar.Applications.Challenge} have placeholder proofs. The corresponding proofs in \code{Palomar.Applications.Solution} import only the library. The comparator checks the declarations named in \code{Palomar/Applications/comparator.json}. The axiom audit traverses the declarations of all library and solution modules and allows only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.
 
@@ -109,9 +110,24 @@ possible splits. Separate tests exercise families attaining comparison
 bounds, including repeated keys, long border chains and queue ties.
 The tests measure the events of the programs they invoke.
 
+For example, \repo{scripts/tests/ZAlgorithm.lean} compares each array
+entry with a prefix scan and each occurrence list with a search
+at every offset. The sparse table tests in
+\repo{scripts/tests/SparseTable.lean} include the associative,
+idempotent operation $x\star y=x$. Unlike minimum and maximum, it
+detects a reversal of the blocks. The heap tests in
+\repo{scripts/tests/BinaryHeap.lean} compare the multiset of keys
+and the parent inequalities after each edit. The interval tests in
+\repo{scripts/tests/IntervalTables.lean} compare palindromes against
+enumeration and game scores against alternating maximum and minimum
+over all legal plays.
+
 \subsubsection*{What to inspect}
-The catalog in \code{docs/algorithms.md} groups algorithms by problem
-and links to the definitions and proofs. The result guide in
-\code{docs/results.md} separates algorithm theorems from witness checks. The generated index in \code{docs/theorems.md} links theorem names to source locations. The example in \code{scripts/Example.lean} proves a bound for a batch
-of graph queries. The independent client in \code{scripts/Client.lean}
+Start with \repo{docs/roadmap.md} for textbook chapters or
+\repo{docs/algorithms.md} for a problem and its algorithms.
+The result guide in \repo{docs/results.md} separates algorithm
+theorems from witness checks. The index in \repo{docs/theorems.md}
+links theorem names to source locations. The example in
+\repo{scripts/Example.lean} proves a bound for a batch of graph
+queries. The independent client in \repo{scripts/Client.lean}
 proves counting and asymptotic properties of a user-defined procedure.

@@ -1,0 +1,70 @@
+\section{Spanning forests by contraction and pruning}\label{sec:spanning}
+
+\subsection{Component contraction in Bor\r{u}vka's algorithm}
+In a Bor\r{u}vka round each active component picks an edge to a
+different component. Contracting all these edges gives every new
+component at least two old members. If $s$ components were active,
+at most $\lfloor s/2\rfloor$ remain active. Thus at most
+$\lfloor\log_2 n\rfloor$ rounds inspect at most $m$ edge entries
+each, and at most $2n$ component visits suffice overall. This count
+leaves the cost of maintaining labels to the representation.
+\src{Boruvka.half, Boruvka.scans, Boruvka.total}
+
+\subsection{Reducing the remaining forest before sampling}
+Index edges by their priority order, breaking equal weights once.
+This is a convention for the proof. At each recursive call let
+$k$ be the number of edges in the remaining minimum spanning forest
+and $m$ the number of available edges. An edge is light with
+respect to a sample when there is a cut separating its endpoints
+that crosses no earlier sample edge. The cut respects all contracted
+components. The sample forest gives the same light predicate as
+the whole sample. Indeed, the first sample edge across any cut
+is in the sample forest. Filtering preserves the full forest.
+
+Contracting a forest edge removes exactly that edge from the
+canonical answer. To see why, take a witnessing cut for a surviving
+edge. If it crosses the contracted edge, that edge must be later.
+Taking the symmetric difference with its own witness removes the
+unwanted crossing without changing any earlier crossing. In one
+Bor\r{u}vka round the chosen edges touch every active component.
+Their endpoint labels therefore suffice for the remaining forest,
+and at least $k/2$ edges are chosen. Two rounds leave $k'\le k/4$.
+
+The event that an edge is light is independent of its own coin.
+Consequently $p$ times the expected number of light edges equals
+the expected size of the sample forest, at most $k'$. This proof
+allows disconnected graphs and loops. With half sampling, the two
+recursive calls have expected edge counts at most $m/2$ and $2k'$.
+Inductively the bound $2m+4k$ pays for both calls and a local
+charge of $m+k$. This unit presupposes a fixed number of linear
+passes, including a linear-time forest verification and filtering
+routine. The result does not implement that primitive. Correctness
+holds for every sample schedule. The expected cost uses independent
+coins.
+\src{SampleForest.contract, SampleForest.quarter, SampleForest.sampling,
+SampleForest.linear, SampleForest.full}
+
+\subsection{Pruning a Steiner forest}
+Call a current component active when it contains one endpoint of a
+demand whose other endpoint is elsewhere. Grow all active cut prices
+at the same rate. For each crossing edge let its rate be the number
+of active incident components. Subtract the largest common growth
+that leaves residual prices nonnegative, and contract a newly tight
+edge. On return keep this edge only when needed. Each contraction
+removes at least one component and reverse pruning gives a minimal
+feasible forest.
+
+At any level each active component needs an incident crossing edge
+in every feasible comparison solution. In the pruned solution an
+inactive component of positive degree must have degree at least
+two. Otherwise any cut after removing its sole edge could assign
+the inactive component to the side of its neighbor without changing
+which demands it separates. This contradicts minimality. The
+degree sum of a forest on its incident components is at most
+twice their number. Subtracting the inactive degrees bounds the
+sum of the active degrees by twice the number of active components.
+Thus the cost restored at this level is at most twice the restored
+comparison cost. Induction yields the factor two, also for zero
+weights and tied growth events.
+\src{Steiner.internal, Steiner.degree, Steiner.approx,
+Steiner.guarantee, Steiner.paths}

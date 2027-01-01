@@ -2,6 +2,22 @@
 
 A matching is represented by oriented edge pairs, with at most one incidence at each vertex. A loop would contribute two and is excluded automatically. The intended input to the general matching implementation is a symmetric adjacency predicate. The verifier itself needs only the permitted orientations.
 
+\subsection{From a maximal matching to a cover}
+\begin{theorem}[Greedy matching and endpoint cover]\label{thm:pair}
+Visit the ordered pairs of a Boolean adjacency matrix in reverse enumeration order. Accept a nonloop edge if both endpoints are free. For the resulting matching $F$ and occupied set $U$, the set $U$ covers every nonloop edge and
+\[
+           |U|=2|F|,\qquad |F'|\le 2|F|,\qquad |U|\le2|U'|
+\]
+for every matching $F'$ and every vertex cover $U'$.
+\end{theorem}
+\begin{proof}
+Accepted edges have disjoint endpoints. Every skipped nonloop edge already has an occupied endpoint, and occupancy persists. For any matching and any cover, charge each matching edge to an incident vertex in the cover. Disjointness bounds the number of charges by the cover size. Apply this inequality to $F',U$ and to $F,U'$.
+\end{proof}
+The pass takes exactly $n^2$ acceptance decisions, including the
+diagonal. This count excludes operations on the occupied set.
+\src{Matching.greedy\_spec, Matching.measuredGreedy\_exact}
+
+\subsection{Checking optimality}
 \begin{theorem}[Vertex and odd-set certificate]\label{thm:matching}
 Let $U$ be a vertex set and $\mathcal B$ a list of vertex sets. Every permitted nonloop edge must touch $U$ or have both ends in some $B\in\mathcal B$. Then every matching $M$ satisfies
 \[
@@ -61,3 +77,135 @@ criterion~\cite{hall}. Counting augmentations excludes the cost of
 locating and applying an augmentation.
 \src{Bipartite.solve\_spec, solve\_exact, hall\_deficiency, hall\_witness,
 hall\_iff, assignment\_spec, marriage}
+
+\subsection{A square-root bound and the effect of the first matching}
+In the bipartite network with $N$ vertices, each internal vertex
+has total incoming or outgoing capacity one. Conservation bounds
+the sum of positive flow entries by $2N$, including the source.
+For any two feasible skew flows $f,g$, write $d$ for the residual
+distance from the source under $f$, capped at $N$. If $g_{ij}>f_{ij}$,
+then $d_j-d_i\le 1$. Reversing the indices handles a negative
+difference. Summing over ordered pairs and using conservation gives
+\[
+  2d_t(\operatorname{val}g-\operatorname{val}f)
+  = \sum_{i,j}(g_{ij}-f_{ij})(d_j-d_i) \le 8N .
+\]
+A blocking phase raises distance strictly. Once distance reaches
+$2(\lfloor\sqrt N\rfloor+1)$, the remaining integral gain is
+less than $2(\lfloor\sqrt N\rfloor+1)$. The same inequality bounds
+the total length of successful searches within one phase. There are
+at most $4\lfloor\sqrt N\rfloor+2$ successful phases and at most
+$4M+8N+1$ search events per phase, where $M$ counts the directed
+support entries. Layer construction is charged separately, including
+the unsuccessful final test. These bounds use adjacency lists.
+Reading a dense board first costs one scan of its cells.
+
+On a path with $4k^2$ vertices, choose the first maximal matching
+to leave positions $i(i+2)$ exposed for $0\le i<2k$. Consecutive
+positions differ by $2i+3$, so each intervening open interval tiles
+with matched pairs. A greedy first phase can take these pairs by
+visiting their left endpoints first and preferring the assigned
+neighbor. On a path the only augmenting intervals join consecutive
+exposed vertices. The leftmost one is uniquely shortest. Flipping
+it removes two exposed positions, leaving the remaining gaps intact.
+Thus $k$ more phases are necessary. Taking the consecutive perfect
+pairing first requires none. The path proof works with maximal
+tilings and consecutive gaps, independently of the network encoding.
+\src{UnitNetwork.gap, UnitNetwork.phase, UnitNetwork.matching,
+PathPhases.two\_orders}
+
+\subsection{Why shrinking an odd cycle preserves search}
+In \texttt{Blossom}, a matching on $T$ partitions its vertices
+into edges and $d$ exposed singletons. Minimize $d$. An outer block
+admits a perfect matching after deletion of any one vertex. Start
+one tree at each exposed singleton. A grow operation adds an inner
+vertex and its mate as a new outer block. Every outer vertex can
+be exposed with the same number of holes by changing the pairs
+along its tree path.
+
+Consider an edge joining different outer blocks. During the
+induction it generalizes to an ear with an even set $W$ of internal
+vertices. The internal vertices admit a perfect matching on their
+own, and also together with both distinct endpoints. Removing
+one internal vertex permits matching the rest together with one
+endpoint. These are the three expansion rules of
+\texttt{Blossom.Ear}. Peeling a grow step from one end extends the
+ear by one block and its inner vertex, preserving the rules.
+Unrelated grows can be reattached. Reaching a separate root
+matches two formerly exposed vertices. Returning to a common block
+absorbs the ear and preserves the ability to expose any vertex of
+the enlarged block. For a bare edge between distinct blocks this
+strictly decreases the outer block count when no augmentation
+occurs. This is the induction in \texttt{Blossom.shrink}.
+
+At exhaustion every edge out of a block reaches an inner vertex.
+For any rival matching, count the outer blocks whose intersection
+with a given subset is odd. This count is subadditive under
+disjoint union. Each singleton contributes at most one and each
+edge contributes at most its number of inner endpoints.
+Consequently the rival needs at least as many holes as the number
+of outer blocks less the number of inner vertices, exactly $d$.
+
+A grow removes two unseen vertices and adds one block. A contraction
+leaves the unseen count unchanged and removes at least one block.
+Thus there are at most $n$ such steps per search. Starting with
+no edges gives at most $\lfloor n/2\rfloor+1$ searches, including
+the last failure. The relational construction allows a complete
+scan of $m$ adjacency entries at each stage, for at most
+$(\lfloor n/2\rfloor+1)(n+1)m$ entries. It leaves data structure
+costs for representatives and matching reconstruction separate.
+
+\subsection{Maintaining slacks in weighted assignment}
+Use a partial assignment on a set of rows and fix an unused
+column as the root. A reached column carries a list of substitutions
+that frees it in place of the root. For each unreached row keep
+a column witnessing its least slack among reached columns. Finding
+the smallest such slack takes one scan. Raise the prices of reached
+columns by this amount and lower the prices of reached rows by the
+same amount. This preserves dual feasibility and tightness of the
+matching. Every old candidate for an unreached row loses exactly
+the same slack. If the chosen row is matched, reaching its column
+therefore requires just one new comparison per unreached row.
+
+A free row closes the path. The substitutions cover every previously
+used column and the root, so cardinality gives injectivity. With
+$k$ matched rows there are at most $k+1$ choices before the search
+must finish. Thus there are at most $n(n+1)/2$ rounds and as many
+path writes in total. Each kind of dense per-round scan visits at
+most $n^2(n+1)/2$ entries. The final feasible prices are tight on a
+permutation, proving optimality. This analysis is for the functional
+search with shared lists, separate from the array candidate checker.
+\src{Hungarian.raise, Hungarian.extended, Hungarian.augment,
+Hungarian.phases, Hungarian.cubic}
+
+\subsection{Deferred acceptance and stable matching}
+\begin{prop}\label{prop:deferred-proposals}
+With complete strict preferences on two sides of size $n\ge1$,
+sequential deferred acceptance makes at most $n^2-n+1$ proposals.
+Every completed run gives the proposer-optimal stable assignment.
+\end{prop}
+\begin{proof}
+Keep the set of distinct offers. Each recipient holds its favorite
+offer so far. A free proposer offers to its favorite untried recipient,
+so no proposer is held twice. If every recipient has seen an offer,
+the holders determine an injection between two sets of the same
+cardinality. It is surjective, leaving nobody free. Before any proposal
+some recipient therefore has an empty column. The history then has
+at most $n(n-1)$ entries. Each step adds exactly one, and whenever a
+proposer is free an untried recipient exists. This proves termination
+and the bound.
+
+A proposer favoring a different recipient must have already tried
+that recipient, who holds an offer at least as good. This proves
+stability. Fix any other stable matching. Inductively no recipient has
+seen an offer strictly preferable to its partner in that matching.
+Indeed, a newly offering proposer cannot have previously tried its
+own stable partner, since that partner would still be holding the
+offer by induction and strictness. If the new recipient differs from
+the stable partner, the proposer strictly prefers the new recipient.
+Stability forces that recipient to prefer its stable partner. This
+preserves the invariant. At termination every proposer holds a match
+at least as good as its partner in the fixed stable matching.
+\end{proof}
+\src{Deferred.invariant, Deferred.before\_last, Deferred.proposals,
+Deferred.terminate, Deferred.no\_rejection, Deferred.proposer\_optimal}

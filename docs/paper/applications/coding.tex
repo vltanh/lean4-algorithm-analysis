@@ -1,4 +1,6 @@
-\section{Binary prefix coding}\label{sec:coding}
+\section{Prefix codes and run lengths}\label{sec:coding}
+
+\subsection{Minimum-weight prefix codes}
 
 Give every occurrence of a label $a$ a natural weight $w(a)$.
 Occurrences may share a label or a weight. A code assigns a binary
@@ -78,3 +80,16 @@ not prescribe a unique tree in the presence of ties. Neither count
 includes computing masses, copying queues or emitting words.
 \src{Huffman.TwoQueue.sorted\_best, sorted\_bound, sorted\_sharp,
 encode\_bound, agrees}
+
+\subsection{Canonical runs}
+Run-length coding stores a symbol and a positive length for each
+maximal constant block. Decode by repeating each symbol the stated
+number of times. The charge is the sum of lengths. To encode, work
+from the tail. If its first run shares the next symbol, increase the
+length. Otherwise prepend a singleton run. This takes exactly
+$(n-1)_+$ symbol comparisons. The result decodes to the input and
+has no adjacent equal symbols. Conversely, on any positive run list
+with unequal neighbors, encoding the decoded word recovers that
+list by induction on the runs. Therefore every word has a unique
+canonical representation.
+\src{RunLength.encode\_spec, decode\_spec, Canonical.roundtrip, Canonical.unique}

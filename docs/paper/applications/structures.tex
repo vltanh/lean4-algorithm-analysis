@@ -1,4 +1,25 @@
-\section{Data structures and amortized costs}\label{sec:structures}
+\section{Linear structures and range queries}\label{sec:structures}
+
+\subsection{List reversal and trailing pointers}
+Concatenation of immutable lists copies the left spine and shares
+the right list. Reversing a list by appending its first element to the
+reversed tail of length $n-1$ adds $n$ cells, including the singleton.
+The total is $\binom{n+1}2$. An accumulator begins with
+any list $y$ and prepends each element of $x$ to that list.
+Induction gives $\operatorname{reverse}(x)$ followed by $y$ using
+exactly $|x|$ new cells. Taking $y$ empty saves $\binom n2$ cells
+over reversal by appending, as in the exercise in~\cite{sicp}.
+
+For queries that leave both lists intact, count tail advances.
+A fast cursor taking two steps for each slow step selects index
+$\lfloor n/2\rfloor$ in $3\lfloor n/2\rfloor$ advances. This gives the
+right middle when $n$ is even and absence on empty input. To select
+offset $k$ from the end, advance the leading cursor $k+1$ steps or
+stop at the end. In the former case advance both until the leader
+reaches the end. The result is the entry at index $k$ in the reversed
+list, including absence for $k\ge n$, at cost $n+(n-k-1)_+$.
+\src{LinkedList.append\_spec, byAppend\_spec, onto\_spec, savings,
+middle\_spec, fromEnd\_spec}
 
 \subsection{Stack transfers and bit flips}
 A FIFO queue has state $(F,R)$ with contents $F$ followed by the
@@ -34,66 +55,77 @@ at a power of two.
 \src{Queue.step\_spec, simulate, run\_spec, run\_bound, worst\_iff,
 BinaryCounter.increment\_spec, run\_spec, from\_zero, from\_zero\_sharp}
 
-\subsection{Binary search trees}
-Height counts occupied nodes on a longest path. Validity means that
-the inorder sequence is strictly increasing. Charge one visit per
-occupied node, including successor extraction during deletion.
+\subsection{Dynamic array doubling}
+Write $C$ for capacity after $n$ appends from capacity one. The number
+of old entries copied is $C-1$. A resize from $C$ to $2C$ adds $C$,
+preserving the identity. For $n\ge2$ the last resize occurred at or
+before $n$, so $C\le2(n-1)$. The bound $2n-3$ is attained when
+$n=2^j+1$. The final append then accounts for $2^j$ copies.
+\src{Doubling.invariant, Doubling.spike}
 
-\begin{prop}\label{prop:bst}
-Lookup, insertion and deletion each use at most the initial height
-$h$ in visits. Some successful lookup costs $h$ on each nonempty
-valid tree. Insertion raises height by at most one and deletion never
-raises it. Inserting a present key or erasing an absent key leaves
-the tree unchanged. Rebuilding by medians constructs exactly $n$
-nodes with the same inorder sequence and minimum height $L(n+1)$.
+\subsection{Static and changing sums}\label{ss:fenwick}
+On a signed array of length $n$ let $S_k$ denote the sum of the
+first $k$ entries. Forming the prefix table takes $n$ additions and
+returning $S_r-S_l$ for $0\le l\le r\le n$ takes two table reads.
+The difference representation reverses the choice of operation.
+To add $\delta$ on $[l,r)$, increment position $l$ by $\delta$ and
+position $r$ by $-\delta$ in a difference array of size $n+1$.
+The final cell admits the endpoint $n$. Only prefixes with length
+in $(l,r]$ change, so a scan using $n$ additions recovers all values
+after any sequence of such updates.
+\src{RangeSums.build\_spec, Table.query\_spec,
+Difference.rangeAdd\_spec, Difference.recover\_spec}
+
+Write $p(k)$ for the number of set bits of $k$ and $b(k)$ for its
+binary length, with $b(0)=0$. In the recursive layout of Fenwick's
+tree~\cite{fenwick}, keep the elements at even zero-based positions.
+The next level represents the sums of the complete adjacent pairs.
+
+\begin{prop}\label{prop:fenwick}
+The layout has $n$ cells. Construction uses $n-p(n)$ pair additions.
+A query on $[l,r)$ reads $p(l)+p(r)$ cells. A point increment writes
+at most $b(n)$ cells, with equality at index zero for $n>0$.
 \end{prop}
 \begin{proof}
-Strict separation at the root confines any search to one child.
-Deleting a root with nonempty right child replaces it by the least
-key of that child, taken along the left spine. This preserves
-separation and takes at most the unused portion of the path budget.
-Induction proves the set operations and the height bounds. A key on a
-deepest occupied node realizes the lookup bound. A tree of height $h$
-has at most $2^h-1$ nodes. Splitting the list at its median gives
-child lengths differing by at most one, both at most
-$2^{L(n+1)-1}-1$ for $n>0$. Induction gives the least height and
-charges one node per entry. Traversal and list splitting are excluded
-from this construction count.
+A level stores $\lceil n/2\rceil$ singletons and constructs
+$\lfloor n/2\rfloor$ pairs. The cell count follows by induction.
+The addition count follows from
+$p(n)=p(\lfloor n/2\rfloor)+(n\bmod 2)$.
+For a prefix, read the last unpaired element precisely when $k$ is
+odd and recurse on $\lfloor k/2\rfloor$ pairs. The same digit identity
+gives $p(k)$ reads. A point increment affects at most one singleton
+and propagates into at most one pair at each level. Index zero
+affects a singleton at every nonempty level.
 \end{proof}
-\src{SearchTree.search\_spec, search\_height, put\_spec, put\_duplicate,
-popMin\_valid, erase\_spec, erase\_absent, height\_lower, balance\_spec,
-rebalance}
+Using the tree on the difference array allows a range addition with
+at most $2b(n+1)$ writes followed by a query at position $k<n$ with
+$p(k+1)$ reads.
+\src{Fenwick.Represents.storage, build\_spec, Represents.prefix\_spec,
+Represents.query\_spec, Represents.add\_spec, Pending.rangeAdd\_spec,
+Pending.point\_spec}
 
-\subsection{Meldable priority queues}
-A leftist heap is heap ordered and its right child has rank no larger
-than its left child. Rank is the length of the right spine. The
-empty heap has rank zero. Meld compares the roots, recurses down
-the right of the smaller one and restores the rank inequality by
-exchanging children as needed.
+\subsection{Overlapping blocks for static queries}\label{ss:sparse-table}
+Suppose a binary operation is associative and idempotent. A sparse
+table stores every complete block of length $2^k$ in level $k$.
+Copy level zero. Each higher entry combines adjacent half-blocks.
+Writing $h=\ell(n)$, this takes exactly
+\[
+ C=\sum_{k=1}^{h}(n+1-2^k)=h(n+1)+2-2^{h+1}
+\]
+combinations and stores $n+C$ entries. For a nonempty query of
+length $d$, the first and last blocks of length $2^{\ell(d)}$ cover
+the interval. Their overlap occurs twice in sequence. If $a,b,c$
+are the reductions of the left part, overlap and right part, the
+answer follows from $(ab)(bc)=a(bb)c=abc$. Empty parts have the
+adjoined identity. The argument preserves order throughout.
 
-\begin{prop}\label{prop:leftist}
-Melding heaps of ranks $a,b$ yields a valid heap on their multiset
-union and uses at most $(a+b-1)_+$ key comparisons. The rank of an
-$n$-node heap is at most $\lfloor\log_2(n+1)\rfloor$. Both estimates
-are sharp. Inserting $n$ keys into an empty heap and then repeatedly
-extracting a minimum sorts in at most
-$3n\lfloor\log_2(n+1)\rfloor$ key comparisons.
-\end{prop}
-\begin{proof}
-Each comparison decreases the remaining sum of ranks by one,
-and comparisons stop when a heap is empty. The smaller root bounds
-all remaining keys from below. Reconstruction maintains the multiset
-and the rank rule. Both children of a rank $d>0$ heap have rank at
-least $d-1$, so there are at least $2^d-1$ keys. Perfect trees give
-equality. Assign the keys $x+2j$ and $x+1+2j$ at depth $j$ in
-two perfect trees of equal positive rank. The right spines interleave until
-only one node remains between them. Insertion melds a singleton
-and extraction melds the children. The respective bounds per call
-are one and two times $\lfloor\log_2(n+1)\rfloor$ at size at most $n$.
-\end{proof}
-Rank arithmetic and child swaps are uncharged.
-\src{Leftist.Heap.rank\_bound, meld\_bound, rank\_sharp, meld\_sharp,
-insert\_spec, extractMin\_spec, sort\_bound, sort\_eq\_mergeSort}
+After clipping to the array, a nonempty query costs one combination
+and an empty query costs zero. Index arithmetic and finding the level
+are separate. Minimum and maximum meet the hypotheses. Ordinary
+addition fails idempotence, so an overlapping sum would require a
+correction.
+\src{SparseTable.overlap, build\_spec, storage, Represents.query\_spec,
+range\_min, range\_max}
 
 \subsection{Ordered range products}
 At each internal node of a perfect segment tree store the product
@@ -122,3 +154,9 @@ bound at $h\ge2$. A prefix suffices at smaller heights.
 \end{proof}
 \src{SegmentTree.build\_spec, set\_spec, query\_spec, query\_after\_set,
 query\_cost, prefix\_sharp, suffix\_sharp, query\_sharp, query\_worst}
+
+In a persistent segment tree the charged event is a new constructor. Updating a leaf at
+depth $h$ needs $h+1$ constructors, retaining the sibling at each
+level. An interval query in each of the two versions costs at
+most $2\max(0,2h-1)$ monoid products in total.
+\src{SegmentTree.path\_copy, SegmentTree.versions}

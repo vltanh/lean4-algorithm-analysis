@@ -1,0 +1,113 @@
+\section{Randomized selection and the distribution of comparisons}\label{sec:selection}
+
+\subsection{Uniform selection has no fixed linear cutoff}
+With $N$ distinct keys, a uniform pivot and target rank $k$ (starting
+at zero), the surviving subproblem has size $N-1-i$ if the pivot
+rank $i$ is below $k$, size $i$ if above it and size zero on a hit.
+Adding these sizes over the pivot ranks gives at most $3N^2/4$ by
+completing the square in $k$. Induction on the remaining depth
+bounds the expected comparison count by $4N$ for every rank.
+
+Fix an integer $C\ge0$, put $j=3C+1$, and take $N\ge4j$. In each of
+the first $j$ steps require the pivot to be among the smallest
+$m=\lfloor N/(2j)\rfloor$ remaining keys. The starting median rank
+$\lfloor N/2\rfloor$ is at least $jm$. Each step removes at most
+$m$ keys below the target, so all these steps are possible. Each
+uses at least $\lfloor N/2\rfloor$ comparisons. Their total exceeds
+$CN$, and each conditional probability is at least $m/N\ge1/(4j)$.
+Hence
+\[
+ \Pr(T_N>CN)\ge (4j)^{-j}.
+\]
+This finite lower bound gives a positive lower limit without invoking
+weak convergence. Both estimates use the same recursion on test
+functions of the comparison count.
+\src{QuickTail.law, QuickTail.shrink, QuickTail.expected,
+QuickTail.streak, QuickTail.median}
+
+\subsection{Uniform convergence of median tails}
+Write $F_n(x)=\Pr(T_n>nx)$. In the same pivot model the Lean
+proof gives, for every real $x\ge0$,
+\[
+  F_n(x)\longrightarrow F(x)\ge (4j)^{-j}>0,
+  \qquad j=3\lceil x\rceil+1.
+\]
+Convergence is uniform over $x\ge0$. The distributional limit is
+classical. See R.~Gr\"ubel and U.~R\"osler, \emph{Advances in
+Applied Probability} 28 (1996), 252--269, and J.~A.~Fill and
+W.-C.~Hung, \emph{Density functions for QuickQuant and QuickVal},
+arXiv:2109.14749, for stronger information on the density.
+Here is a direct proof by finite sums. It requires neither the
+density nor a construction of a random process on the continuum.
+
+Let $Q_{l,r}f$ be the expectation of $f$ applied to the number of
+comparisons, with $l$ smaller and $r$ larger keys than the requested
+key. For $n=l+r+1$ and $f_s(c)=f(s+c)$, reindex the uniform pivot
+by the number of survivors on its side. This gives
+\[
+ n Q_{l,r}f=f(n-1)+
+   \sum_{i<l}Q_{i,r}f_{n-1}+
+   \sum_{i<r}Q_{l,i}f_{n-1}.
+\]
+The two sums are symmetric. Recursion terminates in at most $n$
+steps. The following two estimates hold uniformly in the statistic
+under their stated hypotheses.
+
+\emph{Short intervals.}
+Suppose $0\le f\le1$ and every consecutive finite sum of its values
+is at most $w$, a positive integer. For each $a>0$ there exists
+$K$ such that $Q_{l,r}f\le a$ whenever $n\ge Kw$. Start with
+$a=1$. To improve a bound $a$ to $31a/32$, put
+$p=\lfloor n/8\rfloor$ and take $n\ge16$. For a first child
+$(i,r)$ with $i\ge p$, single out the next pivots leaving
+$j<p$ keys on that same side. Their contribution to the numerator is
+\[
+ M_i=\sum_{j<p} Q_{j,r} f_{n-1+i+r}.
+\]
+In the other terms the previous bound applies except for at most
+$2Kw$ small children and the pivot hit. As
+$p\le i+r+1\le 16p$, the child expectation is at most
+$15a/16+(M_i+1+2Kw)/p$. For $i<p$ add $a/16$ to this bound
+and for $i<Kw$ add one. Exchanging the two sums gives
+$\sum_{i<l}M_i\le pw$ since $Q_{j,r}$ is independent of $i$.
+Adding both sides of the recursion gives
+\[
+ n Q_{l,r}f \le \frac{15}{16}na+\frac{2p}{16}a+(35+66K)w.
+\]
+Taking $n$ sufficiently large relative to $w/a$ proves the
+improvement. Iteration proves the estimate. In particular it
+applies to the indicator of any interval of $w$ integers.
+
+\emph{Refinement.}
+Compare $n$ keys with $dn$ keys at their respective median ranks.
+Subdivide each pivot position into $d$ positions. After matching a
+coarse child $i$ to a fine child $j$ with $\lfloor j/d\rfloor=i$,
+each side size differs from its scaled coarse counterpart by at
+most $d$. Thus each comparison total shifts by at most $2d$ per
+matched level after scaling. For fixed depth $t$ and $\eta>0$,
+uniformly over positive integers $d,u$ and integer thresholds $T$,
+the resulting bound for all sufficiently large $n$ is
+\[
+ \left|\Pr(T_n>T)-\Pr(T_{dn}>dT)\right|
+ \le a+t\eta+16(3/4)^t n/u,
+ \qquad K(u+2t)\le n .
+\]
+For detail, shift the coarse threshold by $u+2t$ and apply the
+short-interval estimate on that side. At depth zero the expected
+comparison bound on the two grids pays at most $16n/u$ for
+mismatched answers beyond the shift. Each recursive step multiplies
+the coefficient of $n/u$ by $3/4$ since the sum of child sizes is
+at most $3n^2/4$. If the preceding estimate requires $N$ coarse
+keys, unmatched positions and children too small to invoke the
+induction cost at most $(5+2N)/n$. Choose the new size threshold
+so that this is at most $\eta$. Applying the argument also to the
+complement gives the absolute value.
+
+Take $u=\lfloor n/(2K+2)\rfloor$, then choose $t$ large and
+$\eta$ small. Rounding $nx$ down costs at most another $a$ by
+the single-point case of the first estimate. Comparing sizes
+$n$ and $m$ via the common refinement $nm$ proves the uniform
+Cauchy criterion. The finite streak bound at $\lceil x\rceil$
+passes to the limit.
+\src{QuickLimit.smoothing, QuickLimit.compare\_prob,
+QuickLimit.uniform\_tail, QuickLimit.positive\_limit}

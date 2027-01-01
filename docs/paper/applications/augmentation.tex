@@ -54,3 +54,85 @@ Even when the iteration counter reaches zero, a reachable sink would give one mo
 
 The matrix implementation scans possible predecessors. A sparse representation and a full instruction count for those scans remain to be verified.
 \src{Flow.good\_pred, Flow.route\_spec, Flow.step, Flow.search\_spec, Flow.finish}
+
+\subsection{How path selection affects Ford--Fulkerson}
+In a directed diamond with arcs $sa,sb,at,bt$ of capacity $U\ge1$
+and cross arc $ab$ of capacity one, both straight paths saturate in
+two augmentations. From equal outer flows $i<U$ and zero cross flow,
+the paths $sabt$ and $sbat$ successively use and cancel the cross arc.
+Each pushes one and the outer flows become $i+1$. Thus $2U$ steps
+are possible. Conservation and capacity give value at most $2U$, and
+each positive integral augmentation increases the value by at least
+one. No first path carries more than $U$. This proves both extrema
+over all choices of simple augmenting paths in this network.
+\src{Diamond.augment, Diamond.bound, Diamond.extremes}
+
+\subsection{An infinite sequence of full augmentations}
+\begin{prop}
+On an eight-vertex network of maximum flow value $30$, Ford--Fulkerson
+can produce a sequence of feasible flows converging on every arc to
+a feasible flow of value $(3+\sqrt{5})/2<3$.
+\end{prop}
+\begin{proof}
+Put $r=(\sqrt5-1)/2$, so $r^2=1-r$. Besides the source and sink use
+three pairs $L_i,R_i$ indexed modulo three. The arcs $L_i\to R_i$
+have capacities $1,r,1$ in index order. All remaining arcs have
+capacity ten. They are
+\[
+ s\to L_i,\quad L_i\to t,\quad R_i\to L_{i+1},\quad
+ R_i\to R_{i+1},\quad R_2\to t,
+\]
+where the last arc occurs once. The three paths through the $L_i$
+alone saturate the source cut, giving the optimum.
+
+First send one unit through $L_2,R_2$. Give the three pairs roles
+$(x,y,z)=(0,1,2)$. In round $n$, starting at zero, the three forward
+residual capacities in role order are $(r^n,r^{n+1},0)$. Choose
+the path
+\[
+ s,L_x,R_x,L_y,R_y,R_z,L_z,t .
+\]
+Its reverse traversal of the saturated third pair permits at least
+$r$. Every large arc carries at most the current flow value, which
+stays below three by the geometric sum below. The bottleneck is
+therefore exactly $r^{n+1}$. After sending it the residuals are
+$(r^{n+2},0,r^{n+1})$. Replacing the roles by $(z,x,y)$ restores
+the invariant. This proves inductively that after $n$ rounds the
+value is
+\[
+ 1+r+\cdots+r^n=\frac{1-r^{n+1}}{1-r}<3 .
+\]
+The three critical residuals tend to zero. On each other arc the
+flow is nondecreasing and bounded. Taking limits preserves every
+capacity constraint and conservation equation, and the value tends
+to $1/(1-r)$. Thus the limit itself is feasible and strictly
+suboptimal.
+\end{proof}
+\src{InfiniteFlow.initial, InfiniteFlow.bottleneck, InfiniteFlow.legal,
+InfiniteFlow.optimum, InfiniteFlow.suboptimal, InfiniteFlow.converge}
+
+\subsection{Charging the residual searches}
+For the integer program take $E$ to count both orientations of
+every supported pair in a loopless network. A residual arc $ij$
+implies $c_{ij}+c_{ji}>0$ by skew symmetry and feasibility.
+Thus filtering the indexed support in increasing order gives exactly
+the old residual rows and the same first valid predecessors. Assume
+indexed capacities, flows and reverse entries. The initial dense to
+sparse conversion is outside the bound.
+
+The selected path has minimum residual length, and its smallest
+residual capacity is attained and equals the increase in source
+divergence. A search reserves three vertex sweeps and two support
+scans. The queue costs at most $1+2E$ pops and level changes, and
+at most $E$ adjacency entries are visited. Backtracking, finding the
+minimum and pushing take at most $3V$ further path steps. With $B$
+the initial potential budget and $F$ the returned cut capacity, the
+entire charge, including the initial potential search and terminal
+search, is bounded by
+\[
+ (\min(B,F)+2)(6V+5E+1)+E .
+\]
+Since $B\le VE$, the active case $V\le 2E$ costs at most $55VE^2$
+in these units.
+\src{Augment.augmentation, SparseFlow.live\_eq, SparseFlow.parent\_eq,
+SparseFlow.adaptive, SparseFlow.active\_bound}

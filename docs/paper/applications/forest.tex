@@ -72,3 +72,53 @@ coordinates.
 \end{proof}
 \src{Disjoint.select\_eq, SortedForest.sort\_spec,
 SortedForest.kruskal\_spec, kruskal\_charge, kruskal\_price}
+
+\subsection{Quick-find and the cost of successful unions}
+Consider $m$ union requests on $n$ initially isolated vertices.
+Let $c$ be the number of components at the end, including isolated
+vertices. Quick-find stores a component label at each vertex.
+A request reads the two labels. If they differ, a scan replaces each
+occurrence of one label by the other. A same-label request leaves the
+partition unchanged. Otherwise only the requested classes merge.
+Induction therefore identifies label equality with connectivity in
+the undirected graph of requests and with equality of the roots
+found by the weighted forest.
+
+Every successful merge reduces the number of classes by one, so the
+construction uses exactly
+\[
+                    2m+n(n-c)
+\]
+label reads. A connectivity query then costs two reads. This formula
+excludes writes and initialization. It explains why repeated requests
+within the same component can be cheap even in the eager representation.
+\src{QuickFind.unite\_spec, build\_spec, connected\_spec, agrees}
+
+\subsection{Full path compression}
+For disjoint sets use stored component size $s$ and rank
+$x=1+\lfloor\log_2 s\rfloor$. Ranks strictly increase at each
+nonroot parent step. Define $A_0(x)=x+1$ and $A_{k+1}(x)$ by
+applying $A_k$ to $x$ successively $x+1$ times. Choose the least
+positive $a$ such that $A_a(1)>1+\lfloor\log_2 n\rfloor$.
+At a nonroot with parent rank $y$, let $k$ be the largest
+level satisfying $A_k(x)\le y$, and let $j$ be the largest count
+of iterations of $A_k$ from $x$ that still reaches at most $y$.
+Then $k<a$ and $1\le j\le x$. Assign $ax-kx-j$ credits to
+this vertex and $ax$ to a root.
+
+Compression cannot increase credits. If a higher nonroot has
+level at least $k$, the shortcut reaches at least $A_k(y)$ and
+earns one additional iteration or a higher level. The exceptions
+are strict records when reading levels back down the path, so
+there are at most $a$ of them. Only the surviving root can gain
+credit in a size-based link, and its rank rises by at most one.
+Using twice the credit sum as potential pays for both reads and
+writes. From $n$ singletons a stream of $q$ finds and $u$ unions
+thus uses at most
+\[
+ 2na+(2a+2)q+(6a+5)u
+\]
+parent accesses. Each subsequent operation reads the table with
+all previous shortcuts installed.
+\src{Compression.gain, Compression.walk, Compression.merge,
+Compression.stream, Compression.total}

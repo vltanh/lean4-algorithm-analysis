@@ -1,0 +1,73 @@
+\section{Automata, segmentation and parsing}\label{sec:languages}
+
+\subsection{What a deterministic state remembers}
+\begin{prop}\label{prop:suffix-language}
+For every $k\ge1$ there is a binary language accepted by an NFA on
+$k+1$ states whose smallest DFA has $2^k$ states.
+\end{prop}
+\begin{proof}
+Accept when the $k$th symbol from the right is one. One state can
+wait through every symbol. On seeing a one it can also enter a chain
+of $k$ states. Exactly $k-1$ further symbols lead to its last state,
+the only accepting state. A deterministic shift register keeps the
+last $k$ bits, initially zero. Induction on appending a symbol proves
+that its set bits are exactly the reachable chain states.
+
+Feed each of the $2^k$ binary histories to any equivalent DFA.
+Number positions from the right, beginning with zero. If histories
+differ at $i$, appending $k-1-i$ zeros exposes that bit in the test
+position. The two states reached before the suffix must differ.
+\end{proof}
+\src{LastBit.simulation, LastBit.readout, LastBit.lower, LastBit.sharp}
+
+Two deterministic machines with $p$ and $q$ states can instead be
+compared on a product with $pq$ states. A shortest distinguishing
+word visits distinct pairs along all its prefixes, including the empty
+prefix. Repetition would allow the intervening symbols to be removed.
+Thus a witness, if one exists, has length less than $pq$.
+More generally, replacing the first machine by a labeled multigraph
+with $E$ adjacency entries yields exactly $qE$ product entries. Each
+original entry has one successor for each automaton state. Lifting
+and projecting walks preserves length. The BFS ledger consequently
+bounds scanned entries by $qE$ and pops plus level changes by $1+2qE$
+from a single start. The witness theorem proves existence from labels.
+\src{ProductWalk.answer, ProductWalk.size, ProductWalk.visits,
+DFACompare.short, DFACompare.distinguish}
+
+\subsection{Finding a least-cost segmentation}
+In the prefix segmentation table, each reachable prefix stores a score
+and a preceding cut. Trying all $j$ earlier cuts for prefix $j$ gives
+$n(n+1)/2$ interval trials. An interval can be forbidden or have a
+signed price. Taking unit prices on dictionary words gives the fewest
+words and detects the absence of a segmentation.
+\src{Breaks.exact, Breaks.segment}
+
+\subsection{Stack recognition and evaluation}
+The delimiter grammar admits the empty word and a matching pair
+around a balanced word followed by another balanced word. The stack
+records outstanding labels in reverse opening order. A successful
+scan from the empty stack has a first return to that stack after any
+initial opening. Splitting there gives the grammar decomposition.
+Conversely, a balanced word preserves any initial stack. A mismatch
+or a closing token on an empty stack stops the computation.
+
+For postfix evaluation, the stack represents a list of completed
+expression trees. A binary operator needs two trees. The first pop
+supplies its right operand. Replacing the pair by their parent
+preserves the concatenated postfix encoding of the consumed input.
+Acceptance requires a single final tree. This proves that the
+returned value is exactly the value of a tree with the given encoding,
+without a commutativity assumption. Both scans read at most $n$
+tokens and read exactly $n$ on success.
+\src{Delimiters.check\_spec, scan\_completion, Postfix.eval\_spec, eval\_code}
+
+\subsection{Counting split trials in a CYK chart}
+A rectangular CYK chart uses $vn^2$ Boolean slots for $v$ nonterminals
+and $n$ symbols. Row $k$ is for length $k+1$. For each of $n$ start
+positions, every binary rule tries $k$ splits. Each successful test
+combines two shorter derivations, and every binary derivation has
+such a split. Given the terminal table, this yields exactly
+$g_2n\binom n2$ binary tests for $g_2$ binary rules. The rectangular
+layout pads cells that extend beyond the input. A triangular layout
+would have a different exact count.
+\src{CYK.cell\_ok, CYK.exact, CYK.storage}

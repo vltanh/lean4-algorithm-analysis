@@ -1,0 +1,138 @@
+\section{Hash tables, filters and allocation}\label{sec:hashing}
+
+\subsection{The cost of a negative Bloom query}
+Fix a table with $x$ occupied slots out of $m>0$ and draw $k$
+independent uniform addresses for an absent key. A positive response
+requires $k$ hits. Probe $j+1$ is executed exactly when the first $j$
+addresses hit. Counting address tuples and then averaging over the
+independent table seed gives, for random occupied fraction $X$,
+\[
+ \Pr(\mathrm{positive})=\mathbb E[X^k],\qquad
+ \mathbb E[\mathrm{probes}]=\sum_{j=0}^{k-1}\mathbb E[X^j].
+\]
+For example, let the table be empty or full with equal probabilities.
+At $k=3$ these values are $1/2$ and $2$. Replacing occupancy by its
+mean inside each power would give $1/8$ and $7/4$.
+The Lean statements clear the common denominators, and also apply to
+zero probes.
+\src{Bloom.correct, Bloom.totals, Bloom.mixture}
+
+\subsection{A constant number of probes after retries}
+For $n$ stored keys draw a universal hash into $n$ buckets and let
+$D$ count ordered pairs of distinct keys in the same bucket. For
+bucket sizes $s_b$, the identity $\sum_b s_b^2=n+D$ follows by
+counting pairs including the diagonal. Universality gives
+$\mathbb E D\le n$. Reject when $D>2n$. Within each surviving
+bucket use a fresh universal hash into $2s_b^2$ slots, retrying on any
+collision. The probability of rejecting one seed is at most one half
+at either level, by the ordered-pair bound. Empty buckets have no
+slots. Key equality is checked on lookup, including for an absent key.
+
+For a trial with cost $c$ and $b$ bad seeds out of $m$ equiprobable
+seeds, write $p=b/m$. The finite retry expectation capped at $r$
+trials is exactly $(1-p^r)c/(1-p)$. Independent sampling bounds the
+probability of $r$ consecutive rejections by $2^{-r}$. Charging one
+unit per initialized slot and per inserted key gives at most $4n$
+expected units at the first level. For every accepted first seed,
+the second level costs at most $2(6n+n)$ expected units. There are
+at most $7n$ headers and secondary slots together, and lookup reads
+one header and at most one slot. These counts assume direct indexing
+and constant-cost hash evaluation.
+\src{PerfectHash.energy, PerfectHash.first, PerfectHash.second,
+PerfectHash.retry, PerfectHash.expected, PerfectHash.realize}
+
+\subsection{Linear probing with and without deliberate tombstones}
+Here the model is the stationary random-hashing limit. The
+assumptions are finite second moments, stationarity of the first
+two workload moments and fresh arrival moments. They do not
+assert that a particular finite hash family realizes this model.
+With $Q$ the incoming workload and $Z$ arrivals minus service, put
+$Q'=\max(0,Q+Z)$, $E Z=-\delta$, $E Z^2=v$. Squaring gives
+$2\delta E Q\le v$. For unit service the only negative value of
+$Q+Z$ is $-1$. Reflection preserves the polynomial $y^2+y$, so
+$2\delta E Q=v-\delta$ exactly.
+
+Starting with $R_0=Q+1$, serve one slot at a time and stop at zero.
+Write $T_j$ for the expected number of active steps through a
+truncation at $j$. The two telescope identities are
+\[
+ E R_j+\delta T_j=E R_0,\qquad
+ E R_j^2+2\delta\sum_{i<j} E R_i=E R_0^2+v T_j .
+\]
+The supremum of $T_j$ is $E R_0/\delta$. A smaller upper bound
+would keep every $E R_j$ bounded away from zero and contradict
+the second identity. This avoids assuming a finite stopping time
+in advance. For ordinary probing the Poisson rate is $1-1/x$,
+so $\delta=1/x$ and $v=1-1/x+1/x^2$. The resulting insertion
+cost is exactly $(1+x^2)/2$.
+
+For the graveyard policy of Bender, Kuszmaul and Kuszmaul
+(\href{https://arxiv.org/abs/2107.01250}{arXiv:2107.01250},
+Section 8), take integral $x>1$ and one primitive marker at the
+end of every block of $2x$ slots. A window of $n/(4x)$ operations
+has at most this many insertions. Charge all of them, ignoring
+space freed by deletions. In the block model the window demand
+has Poisson mean $1/2$ and original plus window traffic has
+mean $2x-3/2$. The physical queue reserves one place for the
+marker. Its mean backlog is at most $2x-1/2$. The queue serving
+one primitive marker per block has mean backlog $1/4$, so the
+expected number of blocks to the first spare marker is $5/2$.
+
+The ordered scan interface requires distinct earlier claimants
+for all markers passed, drawn from the carry and insertions up
+to the respective marker. It charges the initial physical carry
+and at most the block length plus the records hashing into each
+visited block. The first condition is the prefix counting argument
+in \texttt{Probing.capacity} and \texttt{domination}. The second
+allows a charge of conditional mean at most $4x$ per block.
+A block is reached based on earlier blocks, so correlation between
+traffic and marker demand within one block is harmless. This
+gives $12x-1/2$ expected scan units uniformly in the truncation,
+plus $4cx$ amortized units for a rebuild at $c$ units per slot.
+This proves the comparison in the queue model. A coupling to a
+finite circular table is outside the theorem.
+
+\subsection{One more probe changes the maximum load}
+Let $H_i$ count bins with load at least $i$. A uniform draw $u$
+measured from the heavy end realizes the lighter of $c$ choices
+by assigning it load at least $i$ exactly when $u<(H_i/n)^c$.
+Indeed all $c$ choices must hit those bins. The load determines
+the update of the entire histogram even when the bin identities
+are tied. The finite model permits a common rational grid containing
+the histogram cutoffs and every threshold used below. The proofs
+only require the appropriate moments on these fixed intervals.
+The mean is exactly one after $n$ placements and the probe count
+is $cn$.
+
+For a lower bound use $k$ blocks of $m=\lfloor n/k\rfloor$
+placements, with $1\le k\le n/2$. Take $q=1/(8k)$, so
+$4qn\le m$. Set $a_0=1$, $a_{i+1}=qa_i^c$. If the fraction above
+level $i$ is at least $a_i$ at the start of its block, each rank
+in $[a_{i+1}^c,a_i^c)$ raises a bin from $i$ to $i+1$ until
+the new threshold is met. A variance bound for the number of such
+ranks gives
+\[
+ \Pr[H_k=0]\le 2k/(na_k),\qquad
+ a_k=q^k\ (c=1),\qquad a_k=q^{2^k-1}\ (c=2).
+\]
+Taking $k=\lfloor\log n/(3\log\log n)\rfloor$ for one choice or
+$k=\lfloor(\log_2\log n)/2\rfloor$ for two makes each bound
+vanish. For one choice the upper tail is at most $n/k!$ by counting
+$k$ arrivals to one bin. The elementary inequality
+$k!\ge(k/2)^{\lfloor k/2\rfloor}$ suffices with
+$k=\lceil 4\log n/\log\log n\rceil$.
+
+For two choices define $b_i=2^{-1-2^i}$. Conservation gives
+$H_4\le n/4$. While $H_{4+i}\le nb_i$, progress at the next
+level requires a rank below $b_i^2$. The threshold doubles that
+expected count. If $nb_i^2\ge M>0$ for every $i<k$, the variance
+bound and two final first-moment estimates give, for $z>0$,
+\[
+ \Pr[H_{6+k}>0]\le k/M+b_k^2/z+nz^2 .
+\]
+Choose the first $k$ with $b_k\le n^{-1/3}$, then $M$ of order
+$n^{1/3}$ and $z$ of order $n^{-7/12}$, rounding both down to
+positive dyadic values. The bound tends to zero and
+$k=\log_2\log n+O(1)$. These substitutions explain the orders
+from the finite inequalities \texttt{Choices.lower\_max},
+\texttt{one\_max} and \texttt{two\_max}.

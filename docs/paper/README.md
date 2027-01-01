@@ -28,9 +28,16 @@ Start with [the read and write example](sections/introduction.tex). It shows why
 The [source](supporting_results.tex) orders the files in [applications](applications/). Each section specifies the input representation, the result and the operations at issue. Lean names following a proof can be located in the [theorem index](../theorems.md).
 
 * [Composition and potentials](applications/calculus.tex) supply proof rules. The [real RAM](applications/ram.tex) accounts for individual instructions.
-* [Traversal](applications/exploration.tex), [paths](applications/paths.tex), [forests](applications/forest.tex), [cuts](applications/cut.tex), [augmentation](applications/augmentation.tex) and [matching](applications/matching.tex) concern graph problems.
-* [Sorting and search](applications/sorting.tex), [strings](applications/patterns.tex), [data structures](applications/structures.tex), [coding](applications/coding.tex) and [table recurrences](applications/tables.tex) illustrate other cost units.
-* [State counts and exact charges](applications/advanced.tex) treats median selection tails, graph counterexamples, randomized estimates and the pairing heap audit.
+* Graph problems
+  * Start with [traversal](applications/exploration.tex), [DFS forests](applications/routes.tex), [components and separators](applications/separation.tex), [successors](applications/functions.tex) and [topological order](applications/peel.tex).
+  * Compare [Dijkstra](applications/paths.tex), [Floyd–Warshall](applications/matrix.tex), [Bellman–Ford](applications/passes.tex), [goal-directed search](applications/targets.tex) and [path counts and schedules](applications/objectives.tex).
+  * For spanning forests, see [Prim](applications/prim.tex), [Kruskal and disjoint sets](applications/forest.tex) and [Borůvka](applications/spanning.tex). For cuts, see [Stoer–Wagner](applications/cut.tex), [sparse certificates](applications/sparse.tex) and [repair](applications/repair.tex).
+  * [Augmentation](applications/augmentation.tex), [level graphs and preflows](applications/networks.tex) and [flow witnesses](applications/flow.tex) lead to [matching and assignment](applications/matching.tex). See [tours](applications/trails.tex), [rounding](applications/rounding.tex) and [checked solvers](applications/total.tex) for other search problems.
+* [Sorting and search](applications/sorting.tex) and [selection](applications/selection.tex) count probes, comparisons and partition work.
+* [Subsequences and string matching](applications/patterns.tex), [parsing and automata](applications/languages.tex) and [coding](applications/coding.tex) study sequences.
+* [Linear structures and ranges](applications/structures.tex), [dictionaries](applications/dictionaries.tex), [indexes](applications/indexes.tex), [hashing](applications/hashing.tex) and [priority queues](applications/priority.tex) compare query and update costs.
+* [Dynamic programming and scheduling](applications/tables.tex) construct optimal witnesses. [Covering, clustering and linear optimization](applications/optimization.tex) analyze bounds on solutions and search steps.
+* [Arithmetic and transforms](applications/arithmetic.tex), [geometry](applications/geometry.tex) and [streaming and online decisions](applications/streaming.tex) cover products, distance queries, sampling and regret.
 * [Related work](applications/literature.tex), [checks](applications/checks.tex) and [references](applications/references.tex) describe earlier results, external dependencies and verification.
 
 [Palomar alignment](../../Palomar/Applications/formalization.yaml) · [Independent statements](../../Palomar/Applications/Challenge.lean) · [Proofs](../../Palomar/Applications/Solution.lean)

@@ -21,3 +21,88 @@ Relaxation commutes with the pointwise minimum over starting sources, since addi
 If $A$ is the set reachable from $U$, put $p=|U|+\sum_{x\in A}\deg^+(x)$. Prices $a,b\ge0$ in natural units per relaxation attempt and per stack removal give exactly $a nM+b p\le a nM+b(n+M)$. This excludes matrix-to-list conversion and the comparisons that form $U$.
 \src{Closure.bellmanFord\_exact, Closure.bellmanFord\_neg\_iff,\\
 Closure.potential\_feasible\_iff, Bounds.pricedSigned\_exact}
+
+\subsection{A bound on the number of arcs}
+For a signed graph with $V$ vertices and $E$ incoming adjacency entries,
+the synchronous shortest-walk table retains the old label and tries
+every final arc. Induction on the layer number allows negative cycles
+because the number of arcs is bounded. Exactly $k(V+E)$ entries are
+charged over $k$ rounds.
+\src{HopLimit.exact, HopLimit.cost}
+
+\subsection{A sparse queue with quadratic scan cost}
+\begin{prop}
+For every $r\ge0$ there is a positive-weight directed acyclic graph
+with $2r+2$ vertices and $3r+1$ arcs on which FIFO label correction
+scans exactly $r^2+3r+1$ arcs.
+\end{prop}
+\begin{proof}
+Use vertices $v_r,\ldots,v_0$, a hub and $r$ leaves. From $v_i$ list
+the arc to the hub of weight $2i+1$ first, followed for $i>0$ by
+a unit arc to $v_{i-1}$. The hub has one unit arc to each leaf.
+Start at $v_r$. The source label is zero and $2r+3$ serves as the
+initial upper bound elsewhere.
+
+When $v_i$ is removed, any other pending vertices are leaves.
+Its label $r-i$ proposes $r+i+1$ at the hub, one less than the
+previous proposal for $i<r$. The old leaves leave the queue before
+the hub, so every hub scan improves and requeues every leaf.
+When $i>0$ these new leaves follow $v_{i-1}$. Induction gives
+$r+1$ hub scans of $r$ arcs each and one inspection of each of the
+$2r+1$ chain and hub-entry arcs. Leaves have no outgoing arcs.
+\end{proof}
+\src{QueuePaths.dag, QueuePaths.closed, QueuePaths.spread,
+QueuePaths.rounds, QueuePaths.quadratic, QueuePaths.unique}
+
+\subsection{Scaling signed lengths using a separator}
+The reduction in \texttt{ScalePaths} follows Bernstein, Nanongkai
+and Wulff-Nilsen (\href{https://arxiv.org/abs/2203.03456}
+{arXiv:2203.03456}, Sections 3--5). It assumes no negative closed
+walk. This version adds $B$ to every edge of a graph
+with $w\ge-2B$. Write $u=w+B$. Give every vertex a zero-cost
+source arc. The shortest labels $q$ for $u$ lie in $[-nB,0]$ by
+cycle removal. They satisfy $q(y)\le q(x)+u(x,y)$, so the
+reweighted original lengths are at least $-B$.
+
+Suppose minimizing paths have length at most $2d$. Use an external
+separator on $u^+=\max(0,u)$ at weak diameter $dB$. Inside a
+component, a return walk of clipped cost at most $dB$ closes any
+path of nonpositive $u$-cost. Nonnegativity of the original closed
+walk bounds its forward part by $d$ edges. Recurse once on the
+disjoint union of induced components. Subtract $(n+1)B$ times
+the topological component number from the resulting prices.
+Every unmarked arc then has nonnegative reduced length. The
+absolute temporary price is at most $(n+1)^2 B$.
+
+The separator interface requires the marginal marking probability
+of each edge to be at most $K u^+(e)/(dB)+1/n$. For a fixed
+minimizing simple path $P$, its clipped weight is at most $2dB$.
+The expected number of marks is at most $2K+1$. No independence
+among marks is required. The labels admitting at most $j+1$
+marked arcs arise from one marked relaxation of the previous
+labels and closure under unmarked arcs. This is the maximal
+feasible-label characterization in \texttt{ScalePaths.bellman}.
+A vertex with $j$ marks on its chosen optimum changes at most
+$j$ times after initialization.
+
+Charge $C$ per level for separation and ordering, and $H$ per
+vertex batch for nonnegative closure and incident scans. With
+$r$ binary scales, the expected work is at most
+\[
+ r\{2nH+(1+\lfloor\log_2 n\rfloor)[C+n(2K+2)H]\}.
+\]
+The directed separator and the incremental queue implementation
+are primitive interfaces in this result. With bounded outdegree,
+$H=O(\log n)$, $K=O(\log^2 n)$ and $C=O(n\log^3 n)$,
+the bound is $O(rn\log^4 n)$.
+
+Multiply the original weights by $n+1$ and start at
+$2^r\ge(n+1)\max_e |w(e)|$. Accumulated prices have magnitude
+at most $n(2^r-1)$. Each shift of two quantities with bounds
+$2^j$ costs at most one additional magnitude bit when the prices
+share a sign. The bounds on temporary prices and simple path
+lengths therefore require $O(r+\log(n+1))$ bits. After the last
+scale add one to every reduced length and use nonnegative SSSP.
+A simple competitor has at most $n$ edges, so the extra unit per
+edge cannot overturn a strict integral cost advantage. The
+theorem \texttt{ScalePaths.shortest} verifies this last conversion.

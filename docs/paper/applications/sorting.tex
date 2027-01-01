@@ -76,6 +76,56 @@ and preservation of multiplicities, which determine the result.
 selectionSort\_spec, bubbleSort\_spec, mergeSort\_comparisons,
 quickSort\_spec, quickSort\_increasing, agree, passes\_agree}
 
+\subsection{Gapped insertion and equal keys}
+In Shellsort~\cite{shell}, a gap $d>0$ defines the chains of positions
+congruent modulo $d$. Inserting the head after sorting the tail
+changes only its own chain. It preserves the permutation and establishes
+order on every chain. Each comparison in that insertion reaches at
+least another $d$ positions into the tail. Thus multiplying the cost
+of the pass by $d$ gives at most $B=\binom n2$. An arbitrary schedule
+of positive preliminary gaps followed by insertion sort uses at most
+\[
+                 B+\sum_d \lfloor B/d\rfloor
+\]
+comparisons, counting repeated gaps with multiplicity. The final gap
+one supplies global order. For successive floor halves of $n$ down to
+two, the sum is at most $B$. Indeed the total budget at parameter $m$
+plus $2\lfloor B/m\rfloor$ is at most $2B$ for $m\ge2$, by induction
+at $\lfloor m/2\rfloor$. Walking past intervening keys in a list is
+outside this comparison bound.
+\src{ShellSort.pass\_spec, sortWith\_spec, halving\_budget, sort\_spec}
+
+The Dutch national flag algorithm~\cite{swbook} maintains consecutive
+blocks of smaller, equal, unclassified and larger keys. On a smaller
+key it exchanges with the first position of the equal block and moves
+both left boundaries forward. On a larger key it exchanges with the
+last unknown key and leaves the scanning position in place. An equal
+key extends the middle block. Every step reduces the unclassified
+length by one, giving exactly $n$ inspections on an array of length
+$n$. An inspection can use more than one comparison.
+
+Using the first key as a pivot and partitioning the remaining $n-1$
+keys gives a three-way quicksort. Only the strict blocks recurse.
+For their lengths $u,v$ we have $u+v\le n-1$, so
+$n-1+\binom u2+\binom v2\le\binom n2$.
+On a nonempty constant input the whole sort takes $n-1$ inspections.
+\src{Flag.partition\_spec, pieces, quickSort\_spec, uniform}
+
+\subsection{Uniform pivot ranks}
+Condition on a uniform pivot rank among $n$ distinct keys. The
+partition makes $n-1$ comparisons and the child sizes are $i$ and
+$n-1-i$. Reflection permutes the ranks. Therefore the expected
+comparison counts obey
+\[
+ nC_n=n(n-1)+2\sum_{i<n} C_i,\qquad C_0=0 .
+\]
+For $H_n=\sum_{j=1}^n1/j$ put $f_n=2(n+1)H_n-4n$.
+The identity $2\sum_{i<n}f_i=nf_n-n(n-1)$ follows by induction
+using $H_{n+1}=H_n+1/(n+1)$. A second induction gives $C_n=f_n$.
+This calculation concerns the uniform-rank recursion. It assumes no
+particular pseudorandom generator.
+\src{PivotMean.prefix\_sum, PivotMean.reflect, PivotMean.exact}
+
 \subsection{When to build an index}
 Consider $q$ requests for the multiplicities of keys in a list of
 length $n$. A comparison tests equality or order between two keys.
@@ -159,3 +209,44 @@ The count excludes digit arithmetic, the implementation of bucket
 updates and the cost of copying lists.
 \src{Radix.distribute\_spec, Stable.combine, Stable.eq\_mergeSort,
 pass\_spec, sort\_spec}
+
+\subsection{Counting and bucket sorting}
+For keys in $\{0,\ldots,r-1\}$ the histogram records the multiplicity
+of every key. Emitting copies in increasing key order yields the
+sorted permutation. Initializing the counters and incrementing them
+costs $r+n$ events. Scanning the counters and emitting the keys costs
+another $r+n$.
+
+A monotone bucket map can send unequal keys to the same bucket.
+Every key in an earlier bucket is at most every key in a later one.
+Insertion sort within each bucket therefore suffices. For bucket
+sizes $n_i$ the budget is
+\[
+                n+r+\sum_{i=0}^{r-1}\binom{n_i}{2}.
+\]
+The first terms charge distribution and the sum charges comparisons.
+The estimate uses the observed bucket sizes without a probabilistic
+assumption on the keys.
+\src{Distribution.histogram\_spec, countingSort\_spec, gather\_spec,
+bucketSort\_spec}
+
+\subsection{Searching a path of catalogs}
+Augment each catalog with every second key from the next augmented
+catalog. With $N$ input keys and $k$ catalogs, the sum of the
+augmented sizes plus the first size is at most $2N$. Indeed, adding
+an original catalog of size $a$ before an augmented array of length
+$b$ increases that quantity by $2(a+\lfloor b/2\rfloor)-b\le 2a$.
+Store two ranks per augmented slot and per end sentinel. The arrays
+and ranks take at most $6N+2k$ words, excluding array headers.
+
+At a query's lower bound, the first key at least the query has
+exactly the query's strict rank in both constituent sets of entries.
+Otherwise a constituent key in the gap would contradict the lower
+bound. This remains true for repeated keys. If $p$ sampled keys
+precede the query, the full rank in the next augmented array is
+either $2p$ or $2p+1$. One comparison distinguishes them. The query
+uses at most $\lceil\log_2(N+1)\rceil+\max(0,k-1)$ comparisons.
+The tables here are specified using full rank computations during
+construction. The query estimate excludes this preprocessing.
+\src{Cascade.bridge, Cascade.gap, Cascade.adjust, Cascade.space,
+Cascade.storage, Cascade.search}

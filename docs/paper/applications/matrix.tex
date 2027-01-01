@@ -99,3 +99,41 @@ The checker rejects a row containing $-\infty$. If a row fails, \code{Closure.ce
 The nonnegative real RAM procedure in Section~\ref{sec:paths} and the in-place integer Bellman--Ford procedure in Section~\ref{sec:passes} have direct correctness proofs. Neither depends on this checker. For the DAG pass, a proof that the supplied order is topological suffices.
 \src{Closure.sound, Closure.certify, Closure.apsp, Closure.signedRow, Total.dag,\\
 Bounds.checkRow\_spec}
+
+\subsection{Recovering from two loop permutations}
+Hide, Kumabe and Maehara (2019, arXiv:1904.01210) proved the tight
+pass bounds below. Their shortcut argument can be expressed in
+ordered derivations. For a graph without negative cycles, a
+Floyd--Warshall derivation with rank $r$ uses an initial entry or
+a final join at some $k<r$, with two children of rank $k$.
+Such a derivation exists for every attainable upper bound on a
+distance. This follows by expanding the last permitted pivot and
+ruling out the negative-loop branch by the walk invariant.
+
+Number the in-place updates from zero. The triple $(i,a,b)$ has
+timestamp $n(ni+a)+b$. Its middle index is the destination in IJK
+order and the pivot in IKJ order. Every entry remains an attainable
+bound, and any established bound persists. The following induction
+records when a rank-$r$ derivation for $i,j$ is available.
+\begin{itemize}
+\item In IKJ order the first pass suffices by time $n(ni+r)$ when
+$r\le i$. For a join at $k$, the left child is available within
+row $i$ before pivot $k$. The right child was processed in row
+$k<i$. On the second pass the right child is already available
+from pass one, and the restriction on $i$ disappears.
+\item In IJK order the first pass suffices by the end of block
+$(i,j)$ when $r\le i,j$. The left child comes from an earlier
+destination, the right from an earlier row. On the second pass
+either inequality suffices, since one child is available from the
+first pass. On the third pass both children are available from
+the second pass.
+\end{itemize}
+For sharpness take directed unit paths with vertex orders
+$(0,2,1,3)$ and $(0,1,3,2,5,6,4)$, respectively. To certify the
+missing entry one pass early, label every pair with an earliest
+allowed update time. At each scheduled update, if both operands
+are allowed then the destination must be allowed one tick later.
+The kernel checks all of these local inequalities. The target pairs
+remain unavailable after 64 and 686 updates, respectively.
+\src{LoopOrder.span, LoopOrder.locate, LoopOrder.ikj, LoopOrder.ijk,
+LoopOrder.exact, LoopOrder.two\_needed, LoopOrder.three\_needed}

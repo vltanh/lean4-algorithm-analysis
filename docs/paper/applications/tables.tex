@@ -82,6 +82,78 @@ admits an insertion-only alignment of cost $n-m$.
 edit\_spec, Align.compose, edit\_zero\_iff, edit\_symm, edit\_triangle,
 edit\_sublist\_iff, edit\_lcs}
 
+\subsection{Contiguous matches and paths on a grid}
+For the longest common substring, keep at each pair of suffixes
+the longest common prefix and a longest common block anywhere in
+those suffixes. Unequal heads give the empty prefix. Equal heads
+extend the diagonal prefix by one. Every common block either begins
+at both heads or omits at least one head, so the best of the current
+prefix and the two neighboring block answers is optimal. Each block
+carries its length. This computes a witness in $mn$ interior
+combinations for strings of lengths $m,n$. For example, the strings
+\texttt{ABCD} and \texttt{ABxCD} have a common subsequence of length
+four but a longest common substring of length two.
+\src{CommonSubstring.solve\_spec}
+
+The same grid rule works on an $m$ by $n$ array of optional integer
+rewards. An absent reward blocks a cell. A path begins at the first
+cell and moves right or down to the last cell. At an open terminal
+the empty move sequence contributes one path with the terminal
+reward. Elsewhere the first move partitions paths into disjoint
+classes. Add the two counts and extend a highest-reward available
+continuation by the current cell. A blocked cell has count zero and
+no optimum. This distinguishes an unreachable goal from a reachable
+one whose best reward is negative. The table gives the exact count
+and a maximizing route if one exists, in $mn$ interior combinations.
+Arithmetic and the size of counts are separate costs.
+\src{GridPaths.solve\_spec, distinct, count\_spec, best\_spec}
+
+\subsection{A rule for interval tables}\label{ss:intervals}
+For an interval of length at least two, the local rule sees the
+endpoints and answers obtained by dropping the first, the last,
+or both. Empty and singleton intervals have their own base rules.
+Induction over successive rows proves any predicate preserved by
+these rules. The charge counts each nonsingleton interval once.
+There are $\binom n2$ choices of two distinct endpoint positions.
+The cost inside the combination need not be constant.
+\src{Intervals.Local.table\_spec, Local.solve\_spec}
+
+\begin{prop}\label{prop:palindrome}
+For a word of length $n$, one interval computation returns an integer
+$e$, a longest palindromic subsequence of length $n-e$ and a shortest
+palindromic supersequence of length $n+e$.
+\end{prop}
+\begin{proof}
+The base cost for length at most one is zero. A move that skips an
+endpoint deletes it in the short witness and places a matching pair
+around the long witness for the remaining interval. Its cost is one
+plus the smaller interval's cost. When the endpoints agree, both
+witnesses may instead enclose the interior answer at no extra cost.
+Choose a move minimizing the cost. Each construction preserves both
+length identities.
+
+A competing palindromic subsequence either omits an endpoint or uses
+both, in which case they agree and its interior competes on the
+interior interval. For a supersequence, remove the matching outer
+pair and inspect an embedding of the given word. If the embedding
+uses both outer positions, the endpoints agree. If it uses at most
+one, the inner palindrome still contains the input with one endpoint
+removed. Induction bounds each competitor by the corresponding move.
+\end{proof}
+\src{Palindrome.rule\_spec, solve\_spec, longest\_spec, shortest\_spec,
+edit\_counts}
+
+\subsubsection*{Optimal play at the endpoints}
+Players alternate taking a leftmost or rightmost integer, keeping
+the value taken. If an interval has sum $S$ and the two resulting
+intervals give the next player guaranteed scores $u,v$, the value
+for the current player is $S-\min(u,v)$. This follows because every
+play splits the same total between the players. The table stores
+both the sum and the score, including on negative inputs. For every
+integer $t$, the first player can guarantee at least $t$ exactly
+when the returned score is at least $t$.
+\src{Removal.rule\_spec, score\_spec}
+
 \subsection{Using a table of earlier answers}\label{ss:history}
 Several optimizations can use any strictly smaller subproblem.
 At index $k$, a step receives the vector $(x_0,\ldots,x_{k-1})$
@@ -203,6 +275,41 @@ pseudopolynomial in the usual binary representation.
 \src{Packing.table\_spec, pack\_spec, pack\_mono, pack\_perm, subsetSum\_spec,
 partition\_cost, partition\_spec, balance\_spec, partition\_iff\_balance}
 
+\subsection{Knapsack by value scaling}
+A choice of index can make capacity disappear from a knapsack table.
+The algorithm below uses the existing exact capacity solver. Its
+input is the collection of items to \emph{discard}. The roles of
+profit and weight are exchanged.
+
+\begin{prop}\label{prop:knapsack-scaling}
+Consider $n$ items of nonnegative integral weight and profit. Remove
+individually infeasible items before counting $n$. For every integer
+$d\ge1$, a table with at most $n(n^2d+1)$ charged cells suffices to
+return a feasible sublist of profit at least $(1-1/d)\mathrm{OPT}$.
+\end{prop}
+\begin{proof}
+Let $P$ be the largest remaining profit. Empty inputs and $P=0$ are
+immediate. Write $p_i$ for the profit of item $i$ and put
+$v_i=\lfloor ndp_i/P\rfloor$. Each $v_i\le nd$, so the sum of scaled
+values is at most $n^2d$. For each budget $j$ up to that sum, maximize
+the discarded weight subject to discarding scaled value at most $j$.
+At the first budget for which the discarded weight is sufficient, keep
+the complement. The discarded part of any feasible competitor could
+have been considered at its own scaled budget, so the retained set $S$
+maximizes scaled value among feasible sets. This argument counts
+multiplicities when items coincide.
+
+For an optimal sublist $T$, summing the rounding inequalities gives
+\[
+ nd\,p(T)\le P v(T)+nP\le P v(S)+nP\le nd\,p(S)+nP.
+\]
+An item of profit $P$ is feasible, hence $P\le p(T)$. Rearranging
+proves the claim. The cell count excludes the initial filtering,
+the scan for the first feasible budget and the list difference.
+\end{proof}
+\src{ProfitScaling.inverse\_exact, ProfitScaling.rounding,
+ProfitScaling.approximation}
+
 \subsection{Compatible intervals}
 Jobs have natural start and finish times with start at most finish.
 An earlier job in a schedule must finish by the start of each later
@@ -239,3 +346,21 @@ so any such schedule occurs in the respective sorted order.
 \end{proof}
 \src{Scheduling.greedy\_spec, greedy\_positive, next\_spec, table\_spec,
 solve\_spec, solve\_positive, table\_cost, solve\_budget, solve\_sharp}
+
+\subsection{Assigning every booking to a room}\label{ss:rooms}
+For a fixed list of positive-length, half-open bookings, suppose every
+booking must be accommodated. This changes the objective from
+selecting a compatible sublist to minimizing the number of rooms.
+Read bookings by increasing start time. Reuse the first room whose
+last booking has finished or open a room if none is available.
+
+The assignments in each room are compatible and their multiset union
+is the input. On opening the last room, all earlier rooms are active
+at the incoming start time. Thus the algorithm exhibits an instant at
+which simultaneous demand equals the room count. Any feasible schedule
+must provide a different room for each booking at that instant.
+This is the depth argument of Kleinberg and Tardos~\cite{kt}.
+The empty input requires no rooms. At request $j$ the scan makes at
+most $j-1$ availability tests, giving $\binom n2$ overall. Identical
+positive-length requests attain this bound. Presorting is excluded.
+\src{Rooms.depth\_bound, partition\_spec, repeated, schedule\_spec}

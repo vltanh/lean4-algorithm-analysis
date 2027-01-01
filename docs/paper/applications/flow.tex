@@ -19,3 +19,48 @@ Compression checks feasibility of each flow and its negation in their respective
 
 For example, flows of values seven from $a$ to $b$ and five from $b$ to $c$ certify a lower bound of five from $a$ to $c$. The check still needs a separating side of capacity five to declare this exact. The per-query theorem holds even for a malformed parent table. A proof that the constructor always produces a valid cut tree in $n-1$ calls with no query fallback is open in this development.
 \src{Flow.verified, Flow.maxFlow, Flow.chain\_bound, Flow.certified, Total.pairCut}
+
+\subsection{Components and output length in a flow}
+Take a finite network with nonnegative rational arc flows, no source
+inflow and no sink outflow. While positive arcs remain, start at
+the source if possible. Otherwise total balance forces zero sink
+inflow, so any positive starting edge will do. Follow positive arcs
+until reaching the sink or repeating an arrival vertex. In the
+second case retain only the closing cycle. Conservation guarantees
+continuation at every other vertex. Distinct arrivals bound each
+component length by $V$.
+Subtract its minimum positive arc value along the component.
+The divergence changes only at the path endpoints, and a cycle
+has zero divergence. The positive support strictly shrinks.
+With $E$ initially positive arcs one obtains at most $E$ weighted
+components and at most $VE$ recorded arc occurrences. These are
+output bounds, independent of the time spent locating the next
+component.
+\src{FlowPieces.extend, FlowPieces.divergence, FlowPieces.remove,
+FlowPieces.decompose}
+
+\subsection{An undirected cut-value tree}
+Recursively choose distinct terminals $s,t$ from a group and split
+the group by an $s,t$ minimum cut $A$ in the original symmetric
+network, with $s\in A$. Recurse with $s,t$ as roots of their
+respective parts and join them by a link of weight $c(A)$.
+For $x\in A$ and $y\notin A$, the cut value satisfies
+\[
+ \lambda(x,y)=\min\{\lambda(x,s),c(A),\lambda(y,t)\},
+ \qquad\lambda(x,x)=+\infty .
+\]
+Indeed, consider a cut $B$ containing $x$ but excluding $s$.
+If $t\in B$, its capacity is at least $c(A)$. Otherwise $A\cup B$
+separates $s,t$ and $A\cap B$ separates $x,y$. Submodularity gives
+$c(B)\ge c(A\cap B)$. This proves the required bound for the
+first term. Complementation gives the third. For the converse,
+a separating cut must separate a consecutive pair along $x,s,t,y$.
+
+The recursive construction therefore represents all values as path
+minima. On $n\ge1$ vertices it uses $n-1$ verified flow calls and
+$n-1$ link insertions, with at most $(n-1)(n-2)$ side probes in
+the two partition filters. The implementation sums each cut to
+obtain the link weight. The proof makes no claim about recovering
+a minimum partition by deleting a link.
+\src{CutValues.uncross, CutValues.crossing, CutValues.construction,
+CutValues.all\_pairs}

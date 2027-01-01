@@ -19,20 +19,19 @@ comparison is therefore meaningful only alongside a description of
 the representation and the operation counted.
 
 \subsection{Reading the results}
-The measurement rules in Section~\ref{sec:analysis} apply to arbitrary
-inputs and outputs. The operational semantics in
-Sections~\ref{sec:ram} to~\ref{sec:units} give a separate route to
-machine bounds, including the cost of the priority queue. We use the
-machine and heap from the verification of Nagamochi and
-Ibaraki~\cite{up}. Results about graph problems are grouped by
-reachability, path costs, spanning forests, cuts, flows and
-matching. Section~\ref{sec:total} describes the guarantees of
-interfaces that check a proposed answer.
-Sections~\ref{sec:sorting} to~\ref{sec:tables} give comparison,
-amortization and table arguments. The nested list in \code{README.md}
-links each algorithm to its definition. The catalog
-\code{docs/algorithms.md} links each result to its proof. The tables in
-\code{docs/complexity.md} give the counts and assumptions by problem.
+Section~\ref{sec:analysis} gives rules for arbitrary inputs and
+outputs. Sections~\ref{sec:ram} to~\ref{sec:units} derive machine
+bounds using the RAM and heap from the verification of Nagamochi
+and Ibaraki~\cite{up}. The graph sections distinguish direct
+algorithms from the checked interfaces in Section~\ref{sec:total}.
+For sequences and data structures, start at
+Sections~\ref{sec:sorting} and~\ref{sec:structures}. For optimization,
+arithmetic, geometry and sampling, see Sections~\ref{sec:tables}
+to~\ref{sec:streaming}. The
+\href{https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/algorithms.md}{\emph{catalog}}
+links problems to Lean definitions and proofs. The
+\href{https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/complexity.md}{\emph{complexity tables}}
+give the units and hypotheses for each bound.
 
 Unless specified otherwise, $n$ counts vertices, $m$ counts edges
 with multiplicity, $M$ counts stored arcs and $\lambda$ denotes
@@ -48,8 +47,9 @@ and running the executable examples.
 An equality in the table gives the cost on each input. A maximum
 is a worst case over the indicated inputs. For the traversal rows
 $s$ is the length of the source list, $M_R$ counts arcs leaving
-reached vertices and $D$ counts distinct ordered pairs. Write
-$L(n)=\lceil\log_2 n\rceil$ for $n>0$ and $L(0)=0$.
+reached vertices and $D$ counts distinct arc endpoint pairs. Write
+$L(n)=\lceil\log_2 n\rceil$ for $n>0$ and $L(0)=0$. Write $p(i)$ for
+the number of set bits of $i$.
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.15}
@@ -59,7 +59,9 @@ Algorithm & Charge & Count & Section\\
 \midrule
 Depth-first search & Stack pops & $=s+M_R$ & \ref{sec:bucket}\\
 Breadth-first search & Pops and level changes & $\le s+2M_R$ & \ref{sec:bucket}\\
-Kahn & Source tests, maximum & $n(n+1)/2$ & \ref{sec:peel}\\
+Kahn by scanning & Source tests, maximum & $n(n+1)/2$ & \ref{sec:peel}\\
+Kahn with a queue & Counters and FIFO events & $\le4n+2M$ & \ref{sec:peel}\\
+DAG path counting & Vertices and entries & $=n+M$ & \ref{sec:objectives}\\
 Kosaraju & DFS requests & $=4n+M+D$ & \ref{sec:routes}\\
 Dijkstra & Real RAM steps & $\le 303M+265n+92n\ell(n)+39$ & \ref{sec:paths}\\
 Floyd--Warshall & Matrix instructions & $=11n^3+10n^2+9n+4$ & \ref{sec:floyd}\\
@@ -71,15 +73,21 @@ Binary search & Probes, maximum & $L(n+1)$ & \ref{sec:sorting}\\
 Mergesort & Key comparisons & $\le nL(n)+1-2^{L(n)}$ & \ref{sec:sorting}\\
 First-pivot quicksort & Comparisons, maximum & $n(n-1)/2$ & \ref{sec:sorting}\\
 Kadane & Comparisons & $=2n$ & \ref{sec:patterns}\\
+Z-array & Comparisons, maximum & $(2n-3)_+$ & \ref{sec:patterns}\\
+Heap construction & Array exchanges & $\le n-p(n)$ & \ref{sec:priority}\\
+Fenwick sum $[i,j)$ & Cell reads & $=p(i)+p(j)$ & \ref{sec:structures}\\
 Segment tree query & Joins, maximum & $\max(0,2h-1)$ & \ref{sec:structures}\\
+Binary powering & Products & $=(\ell(n)+p(n)-1)_+$ & \ref{sec:arithmetic}\\
 Matrix chain & Split trials & $=(n^3-n)/6$ & \ref{sec:tables}\\
 Knapsack & Table cells & $=n(c+1)$ & \ref{sec:tables}\\
 \bottomrule
 \end{tabular}
 \end{center}
-Kahn's procedure scans the pending list afresh at each step.
+The scanning version of Kahn's algorithm tests pending vertices
+afresh. The queue version updates indegrees.
 Kosaraju's count excludes building the transpose. The Bellman--Ford
 row excludes propagation from improved vertices. Kruskal uses
 union by size and charges sorting comparisons separately. Kadane's
-scan permits an empty segment. The segment tree has height $h$,
+scan permits an empty segment. The Z-array maximum needs at least
+two symbols. For powering $n$ is the exponent. The tree has height $h$,
 the chain contains $n$ matrices and the knapsack has capacity $c$.

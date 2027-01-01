@@ -52,3 +52,25 @@ Outer guard & $1$\\
 \end{center}
 The identity partition uses $3n+3$ steps. Adding the table for $k=n,\ldots,2$ and the final guard proves Theorem~\ref{thm:sw}. Monotonicity gives its simpler bound. This proof counts stored arcs with multiplicity throughout.
 \src{SW.History.next, FlatArcs.load\_spec, SW.round\_spec, SW.verified}
+
+\subsection{Survival under random contraction}
+\begin{prop}
+In an undirected multigraph on $n\ge2$ vertices with positive minimum
+cut value, a trial of uniform edge contraction down to two vertices
+preserves any fixed minimum cut with probability at least $2/(n(n-1))$.
+\end{prop}
+\begin{proof}
+Keep the original edge indices, discarding an index exactly when
+the two endpoints have the same current label. A surviving cut of
+size $\lambda$ is constant on each current block. Contracting a
+noncrossing edge removes exactly one block and preserves this property.
+At $r$ blocks every singleton block defines a nontrivial original cut
+of size at least $\lambda$. Summing these degrees counts every live
+edge twice, so $2m_r\ge r\lambda$ for the number $m_r$ of live indices.
+The next step survives with probability at least $(r-2)/r$. Applying
+the same argument separately in each surviving child gives the
+telescoping product from $r=n$ down through $3$. No independence
+between successive survival events is required.
+\end{proof}
+\src{Contraction.shrink, Contraction.safe, Contraction.degree\_sum,
+Contraction.edges, Contraction.karger, Contraction.initial}

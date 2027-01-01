@@ -26,9 +26,11 @@ and counter proofs above use one simulation rule with an exact
 potential balance. The resulting equalities identify the worst
 request sequences. For disjoint sets, Chargu\'eraud and
 Pottier~\cite{unionfind} use separation logic and time credits for
-a union-find implementation with path compression. Here a sequence
-of unions uses the size-doubling invariant. The compression theorem
-concerns reads on one path and the state immediately afterwards.
+a union-find implementation with path compression. Section~\ref{sec:kruskal}
+uses size doubling to bound the length of a parent path. To charge
+a sequence of finds and unions with full compression, it tracks how
+far each shortcut raises the rank of a parent. This gives a bound on
+reads and writes in the forest that persists between requests.
 
 Cremer~\cite{cremer} verifies maximum segment sum in Isabelle for
 linearly ordered groups. The
@@ -77,3 +79,34 @@ Proposition~\ref{prop:matrixchain} with $n=N+1$ matrices.
 The table here stores the tree and work together. A common proof
 of optimality for restricted choices applies to both recurrences.
 The charges count trials, excluding table access and arithmetic.
+
+\subsection{How the representation affects a textbook bound}
+Sedgewick and Wayne~\cite[Section 1.5]{swbook} compare quick-find
+and weighted quick-union. In the first representation the number of
+successful unions determines the cost of relabeling. In the second,
+the depths of the endpoints matter even for unsuccessful unions.
+The agreement theorem in Section~\ref{sec:kruskal} lets a client
+compare these costs on the same requests.
+
+For heapsort, Cormen et al.~\cite[Chapter 6]{clrsbook} shrink the
+active part of a max-heap and leave the extracted keys in the array.
+The min-heap in Section~\ref{ss:array-heap} delivers successive
+minima to an output list. The height argument for bottom-up sifting
+applies to either representation. An exchange count alone gives no
+bound on space for the output.
+
+Laaksonen~\cite[Sections 8.3 and 9.1]{handbook} treats sliding
+minima with a monotone queue and static minima with overlapping
+blocks. The queue in Section~\ref{sec:patterns} retains the order
+of the input and uses only associativity. The overlap argument in
+Section~\ref{ss:sparse-table} needs idempotence as well. On a window
+of strings, for example, the queue can compute concatenation, but
+combining overlapping blocks would repeat characters.
+
+The palindrome exercises of Erickson~\cite[Chapter 3]{erickson} ask
+how many letters one can keep in order, or how few one must insert.
+Proposition~\ref{prop:palindrome} constructs both witnesses using
+the same interval choices. Similarly, the acyclic path recurrence
+in Laaksonen~\cite[Section 16.2]{handbook} admits distinct local
+operations for counting and maximizing. Section~\ref{ss:dag-table}
+charges visits to the same predecessor lists in each case.

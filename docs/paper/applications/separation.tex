@@ -32,6 +32,48 @@ For bipartiteness an edge flips parity. A path from one copy of a vertex to its 
 \src{Search.reach\_iff, Search.scc\_verified, Search.measuredCycle\_spec,\\
 Lowlink.correct, Lowlink.solve, Lowlink.byDeletion\_exact, Search.odd, Search.conflict}
 
+\subsection{One pass for strong components}
+For an adjacency list with $n$ vertices and $m$ entries, the Tarjan
+search charges $3n+m$ events. The outer loop tests each vertex once.
+The first visit assigns a discovery number and pushes the vertex.
+A component root pops a whole suffix. The proof represents a stack
+by discovery numbers on seen vertices that have no final label.
+The low value returned from a call either closes a suffix or gives
+a path to an older live vertex. In the latter case the return
+invariant keeps a witness for each pending vertex. Completed vertices
+form a forward-closed set, so a later edge into that set cannot
+lower a live vertex's number. When a suffix closes, its members
+reach the root and the root reaches them. No previously closed
+vertex can join them. At the end the stack is empty and label
+equality is equivalent to mutual reachability. Charging one event
+to each adjacency entry permits loops and repeated entries.
+\src{Tarjan.scanned, Tarjan.finish, Tarjan.tarjan}
+
+\subsection{Low values in an undirected depth-first tree}
+Take a DFS tree of a connected component. Name vertices by reversed
+tree addresses and store each non-tree edge at its deeper endpoint.
+The low value of $x$ is the minimum of its depth and the depths
+reached by non-tree edges from its subtree. The postorder recurrence
+takes this minimum over the local row and the children's results.
+For a child $y$ of $x$, the tree edge is a bridge precisely when
+$\operatorname{low}(y)>\operatorname{depth}(x)$. A non-root
+vertex is a cut vertex when some child satisfies the weak inequality.
+The root needs two children. The difference between strict and weak
+is the possibility of a detour ending at the parent itself.
+
+For each edge, start at its deeper endpoint and inherit its parent's
+label unless the weak inequality holds, in which case begin a new
+label. To check this rule, remove any vertex and consider all binary
+colorings constant along surviving edges. If the test fails, a
+back edge bypasses the parent and preserves every such color on
+the surviving representatives. If it succeeds, the subtree indicator
+is a separating coloring after deleting the parent. Consequently
+label equality is equivalent to membership in the same edge block.
+The accounting charges two vertex events, both adjacency entries,
+one low contribution and a push and pop for each edge when retaining
+an edge stack. It assumes the DFS orientation as input.
+\src{CutsDFS.postorder, CutsDFS.connected, CutsDFS.report, CutsDFS.scans}
+
 \subsection{Component order, parity and satisfiability}\label{sec:rank}
 
 Consider a graph with two isolated vertices. Each has exactly one predecessor when we include the vertex itself. Counting predecessors alone would give both vertices the same number. For a directed path, on the other hand, the counts strictly increase. The following construction retains this increase and separates unrelated components.
@@ -104,3 +146,17 @@ describes what that failure proves.
 \src{Postorder.model\_spec, sat\_spec, twoColor\_spec, consequences\_spec,
 extendModel\_spec, extendModel\_nearest, literal\_forced\_false,
 literal\_forced\_true}
+
+\subsection{Indexing both implications}
+For $m$ binary clauses on $n$ variables, write the two implications
+of each clause into both adjacency indexes, preserving duplicates.
+Number the $2n$ vertices once in reverse finishing order. A second
+forest on the reverse graph assigns each vertex the first reachable
+key in that order. These keys coincide with the component ranks of
+the specification. Equality of complementary keys exhibits a
+contradiction. Otherwise choosing the later key in each pair
+satisfies every implication by monotonicity in the two orientations.
+Each forest takes exactly $4n+2m$ stack pops. Including the reserved
+input, index and output passes gives $23n+13m$ indexed events.
+\src{ImplicationIndex.size, ImplicationIndex.keys\_eq,
+ImplicationIndex.answer, ImplicationIndex.linear}

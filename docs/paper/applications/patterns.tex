@@ -1,5 +1,48 @@
 \section{Segments, subsequences and pattern occurrences}\label{sec:patterns}
 
+\subsection{Pairs and triples in sorted input}
+On a nondecreasing sequence, compare the sum at the two current
+endpoints with a target. A sum below the target eliminates every
+pair using the left endpoint. A sum above it eliminates the right
+endpoint. Stop before the positions coincide. Thus equal values can
+contribute twice when they occupy distinct positions. The predicate
+is exact and the number of endpoint probes is at most $(n-1)_+$.
+Fixing a first position and searching its strict suffix for the
+remaining sum gives at most $\binom{n-1}{2}$ probes for triples
+when $n\ge1$, with zero probes on empty input. An all-zero sequence
+and target one attain both bounds. The representation uses a reversed
+list for the right cursor. Reversal is outside the count.
+\src{TwoPointers.pairSum\_spec, pairSum\_sharp, threeSum\_spec, threeSum\_sharp}
+
+\subsection{Previous neighbors and moving windows}
+A monotone stack keeps earlier candidates with their indices. For a
+nearest strictly smaller predecessor, pop precisely those keys at
+least as large as the current key. Every such key is hidden by the
+current one for any subsequent query that could have used it.
+The stack therefore gives the same answer as a backward scan.
+Reversing the order finds the nearest strictly greater predecessor.
+Its distance gives the stock span, including today and all preceding
+consecutive prices no higher than today's price.
+
+For $n\ge2$ the first two items cost one comparison. Each remaining
+item pops some candidates and has at most one successful test.
+A potential of $(s-2)_+$ for stack size $s$ bounds the amortized
+cost of each remaining step by two. The bound $2n-3$ is attained
+by a zero followed by ones for the smaller predecessor, or a one
+followed by zeros for stock spans.
+\src{Neighbors.scan\_spec, comparisons, backward\_get, nearest\_spec,
+nearest\_sharp, stockSpans\_spec, stockSpans\_sharp}
+
+For a fixed positive width, a FIFO queue stores suffix aggregates on
+the front stack and a total for the back stack. Combining the front
+and back in that order preserves even a noncommutative associative
+operation. Every item enters once and transfers at most once, and
+there is at most one report per item. Thus the queue emits the
+reduction of every full window using at most $3n$ lifted combinations.
+Minimum and maximum are instances. Section~\ref{ss:sparse-table}
+treats arbitrary queries on a fixed sequence.
+\src{Windows.reduce\_append, aggregate\_spec, slices\_get, minima\_spec, maxima\_spec}
+
 \subsection{Maximum subarray}
 In a list of integers, a segment means a contiguous sublist.
 Allowing the empty segment gives a different answer on strictly
@@ -90,6 +133,81 @@ The empty list realizes the remaining case.
 \src{Subsequence.Minimal.update, tails\_spec, lis\_spec, lis\_fixed,
 repeat\_first, repeat\_last}
 
+\subsubsection*{Recovering a longest increasing subsequence}
+The minimal tails need not themselves occur in order. For
+$(3,4,5,1,1)$ they are $(1,4,5)$. Attach to each tail of rank $i$
+a reversed witness of length $i-1$ that preceded it. When $x$ replaces
+the tail of rank $i>1$, the binary search certifies that the preceding
+rank ends below $x$. Link $x$ to its chain. For rank one use an empty
+chain. All other entries retain their witnesses, even when a tail on
+which they once depended is replaced.
+
+Projecting to the final keys commutes with each update. Thus every
+binary search has the same input and comparison cost as the
+length-only algorithm. The final chain is a longest increasing
+subsequence. At output length $k$ it takes at most $nL(k+1)$ key
+comparisons to compute. This statement excludes list access, storage
+and reversing the final chain.
+\src{Increasing.keys\_update, build\_spec, recover\_spec, recover\_bound}
+
+\subsection{Comparing alignments from opposite ends}
+Consider a pattern of length $m$ and a text of length $n$. A comparison
+policy specifies an order of inspection and a positive shift after
+failure. If a mismatch excludes every alignment skipped by the shift,
+induction on the remaining starts shows that the first successful
+alignment is the leftmost occurrence. Failure rules out every start.
+Each policy uses at most $m(n+1-m)_+$ symbol comparisons.
+
+The naive policy moves one place. The bad-character variant of
+Boyer--Moore~\cite{bm} scans from the right. Write $b(c)$ for one
+plus the last index of $c$ in the pattern, or zero if absent.
+A mismatch at index $j$ against $c$ permits shift
+$\max(1,j+1-b(c))$. Any smaller positive shift would have to place
+$c$ beyond its last occurrence in the pattern. Initializing the
+table and filling it from left to right costs $r+m$ writes over an
+alphabet of size $r$. If the alphabets are disjoint and $m>0$,
+each alignment fails on the last symbol and advances by $m$, giving
+exactly $\lfloor n/m\rfloor$ comparisons.
+\src{Substring.Safe.search\_spec, naive\_spec, prepare\_spec, Last.safe,
+boyerMoore\_spec, boyerMoore\_disjoint}
+
+\subsection{Prefix matches at every offset}\label{ss:z}
+For a word $x$ of length $n$, let $Z_i$ be the longest prefix length
+that matches at offset $i>0$. Set $Z_0=0$ when the word is nonempty.
+The Z-algorithm~\cite{gusstrings} maintains a previously matched
+interval $[l,r)$ with largest right endpoint. For $i<r$ take
+$k=\min(Z_{i-l},r-i)$. The prefix agrees for $k$ symbols by transitivity
+of the two known matches. If $i+k<r$, the mismatch at offset $i-l$
+also lies inside the known match, so the copied value is final.
+Otherwise resume comparisons at $i+k$. For $i\ge r$ start at $k=0$.
+
+\begin{prop}\label{prop:z}
+For $n\ge2$ the maximum comparison count over an alphabet with at
+least two symbols is $2n-3$. The time charged here excludes integer
+tests and indexing.
+\end{prop}
+\begin{proof}
+Initially set $r=1$. Each successful comparison extends the right
+endpoint. At most one mismatch occurs per start. If the scan reaches
+$n$ it saves that mismatch. With $R=\min(r,n-1)$ the charge at a
+start is therefore at most $1+R_{\rm after}-R_{\rm before}$.
+Summing over $n-1$ starts gives $2n-3$. In the word $a^{n-1}b$
+with $a\ne b$, offset one uses $n-1$ comparisons. Every later
+offset reaches the known right boundary and fails on $b$, adding
+$n-2$ comparisons.
+\end{proof}
+
+For a nonempty pattern $p$, build the array on the concatenation
+$pt$. There is a match at text offset $i$ precisely when
+$Z_{|p|+i}\ge |p|$, taking a missing entry as zero. No separator
+is needed. For an empty pattern every boundary is a match.
+Adding $|p|$ to a reported start gives exactly the corresponding
+KMP end position, including overlapping occurrences. For a period
+$d$ of $x$ the condition is $0<d\le n$ and $Z_d\ge n-d$,
+with the same convention at $d=n$.
+\src{ZAlgorithm.Valid.seed\_spec, step\_spec, build\_spec, sharp,
+occurrences\_spec, agrees\_kmp, periods\_spec}
+
 \subsection{Exact pattern matching}
 For a pattern $p$ and a text $t$ write $m=|p|$ and $n=|t|$. A
 border of a nonempty word is a proper prefix which is also a suffix,
@@ -145,3 +263,69 @@ List indexing, updates to the failure table and construction of the
 output lists are outside these comparison counts.
 \src{Pattern.advance\_below, build\_bound, scan\_from, kmp\_iff,
 kmp\_empty, kmp\_single, kmp\_joint, kmp\_worst\_le, kmp\_worst\_attained}
+
+\subsection{One failure link can save many comparisons}
+The Aho--Corasick state after a text prefix is the longest suffix
+that is a prefix of some pattern, with the root always available.
+The failure link removes at least one symbol. For a node $va$, where
+$v$ is nonempty and $a$ is a symbol, its failure link is the
+transition on $a$ from the failure link of $v$. Every table entry
+therefore depends only on trie children and rows at smaller depth.
+With alphabet size $\sigma$ and total pattern length $L$, at most
+$(\sigma+2)(L+1)$ fields store the transitions, failure links and
+output heads. A terminal adds one cell to the shared output list
+of its failure link. Pattern identifiers here name distinct words.
+
+In a sparse scan let $p$ count child probes for one symbol and
+let $d,d'$ be the depths before and after the symbol. A success
+increases depth by one. Every failed probe except a final miss
+at the root decreases it by at least one. Thus $p+d'\le d+2$.
+On a length-$n$ text the scan pays at most $2n$ probes,
+$n+1$ visits to boundaries and $z$ reports, including the empty
+word at every boundary if present. Lists specify state spellings.
+The accounting uses indexed nodes and shared output cells.
+\src{Aho.row, Aho.built, Aho.setup, Aho.search, Aho.linear}
+
+\subsection{A wildcard on either side}
+Let zero denote a wildcard. For pattern $x$ of positive length $m$
+and text $y$ of length $n$, the score at offset $\ell$ is
+\[
+ \sum_{i<m} x_i y_{\ell+i}(x_i-y_{\ell+i})^2 .
+\]
+Every term is a nonnegative integer. Its three expanded monomials
+require three correlations. Set $k=1+\lceil\log_2 m\rceil$ and
+$N=2^k$, so $2m\le N\le4m$. In each block use a zero-padded pattern
+and $N$ text positions, extending the text arbitrarily after its end.
+The field has characteristic zero and supports exact equality. Assume
+tables of coherent primitive dyadic roots and their inverses.
+
+For the two arrays $a,b$, transform $a$ with $\zeta$ and $b$ with
+$\zeta^{-1}$, multiply pointwise and transform with $\zeta$ once more.
+At local offset $h<m$ the coefficient of $a_i b_t$ is
+$\sum_{j<N}(\zeta^{i+h}\zeta^{-t})^j$. This is $N$ for $i+h=t$
+and zero otherwise, by the finite geometric sum. The padding prevents
+wraparound for $i<m$. The same nonzero factor $N$ appears in all
+three correlations, so testing the scaled score needs no division.
+Each valid $\ell$ has a slot in block $\lfloor\ell/m\rfloor$ at
+$h=\ell\bmod m$. For a block we charge nine transforms of $kN/2$
+butterflies at three operations each, at most $15N$ operations for
+powers and pointwise products and $4m$ operations for scores and
+zero tests. The $\lfloor n/m\rfloor$ blocks together use at most
+$118nk$ operations.
+\src{Wildcard.match\_iff, FastWildcard.orthogonal, FastWildcard.recover,
+FastWildcard.match\_iff, FastWildcard.total}
+
+\subsection{Kasai's longest common prefixes}
+The input to Kasai's scan provides indexed predecessor access in
+lexicographic suffix order, with the empty suffix as sentinel.
+Write $L(s)$ for the length of the longest common prefix of suffix
+$s$ and its predecessor. If the two start with the same letter,
+removing the letter preserves strict order and leaves two suffixes
+with at least $L(s)-1$ common letters. Every suffix between them has
+that same prefix. Thus $L(\operatorname{tail}(s))\ge L(s)-1$.
+Carrying $k$ certified letters into a scan costs at most $L(s)-k+1$
+new comparisons and passes $\max(0,L(s)-1)$ to the next suffix.
+Summation gives at most $2n$ comparisons. On a unary word the output
+sum is $n(n-1)/2$. This is a comparison count with direct indexing,
+independent of the cost of constructing the suffix array.
+\src{Kasai.interval, Kasai.carry, Kasai.amortized, Kasai.quadratic}

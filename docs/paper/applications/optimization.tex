@@ -1,0 +1,94 @@
+\section{Covering, clustering and linear optimization}\label{sec:optimization}
+
+\subsection{Exact harmonic loss in set cover}
+Let $G$ be a comparison cover and $U$ the uncovered elements. Give
+an offer $S$ of weight $w_S$ the potential $w_SH_{|S\cap U|}$,
+where $H_0=0$. Suppose a greedy step pays $p$ per newly covered
+element and removes $b$ elements from the $a+b$ still uncovered in
+$S$. Then $p(a+b)\le w_S$ and
+\[
+  pb\le w_S(H_{a+b}-H_a).
+\]
+This follows by bounding the $b$ new harmonic summands below by
+$1/(a+b)$ when $b>0$. Summing over $G$ covers the whole payment.
+Telescoping proves the $H_d$ bound for sets of size at most $d$.
+It is attained under adverse ties. Offer the whole universe of $d$
+elements for one and its singletons at prices $1,1/2,\ldots,1/d$.
+At $j$ remaining elements the cheapest remaining singleton and the
+whole universe have the same price $1/j$ per uncovered element.
+Choosing that singleton each time costs $H_d$. In particular,
+$H_{2^k}\ge1+k/2$.
+\src{SetCover.harmonic\_gain, SetCover.ratio, SetCover.tight,
+SetCover.logarithmic}
+
+\subsection{Farthest-first clustering}
+For farthest-first clustering, one sweep updates every distance to
+the set of selected centers. This costs exactly $nk$ distance
+evaluations for $k$ choices, including the initial one. If the final
+radius were greater than twice the radius of a competing cover, the
+centers together with a farthest client would form $k+1$ points at
+pairwise distances larger than the diameter of any competing ball.
+Assigning each to its covering ball would inject $k+1$ indices into
+$k$. This proof uses symmetry and the triangle inequality.
+\src{Centers.run\_spec, Centers.approximation}
+
+\subsection{Dual certificates and vertex cover}
+For a dense primal and dual LP certificate the
+count is $2mn+m+n$ scalar multiplications. Expanding the
+bilinear form in both orders proves weak duality, so equality of feasible
+objectives certifies optimality. Thresholding a fractional
+vertex cover at one half preserves every edge and at most doubles each
+nonnegative weighted contribution.
+\src{LinearCertificate.weak, LinearCertificate.optimal, LinearCertificate.exact\_cost, HalfCover.cover}
+
+\subsection{Exponential simplex traversal}
+Set $F_0=0$. For $i=1,\ldots,d$ impose
+\[
+ x_i+s_i=5^i-4F_{i-1},\qquad x_i,s_i\ge0,\qquad
+ F_i=2F_{i-1}+x_i
+\]
+and maximize $F_d$. A basis bit indicates whether $x_i$ or its slack
+$s_i$ is zero. At every basis $0\le F_i\le5^i$ and the width in
+the next row is strictly positive. The same inequalities hold
+throughout an edge by linear interpolation. Hence higher rows cannot
+block a pivot before its own opposite bound.
+
+Substituting a higher row multiplies each lower coefficient by
+$2$ or $-2$. The new coefficient is $1$ or $-1$. Dantzig's rule
+therefore prefers an improving lower pivot whenever one exists, with
+the direction reversed for a tight upper bound. Write $L_r(b)$
+for the number of remaining pivots with sign bit $r$ and highest
+basis bit first. With $L_r(\varnothing)=0$ the countdown is
+\[
+ L_r(xb)=L_{r\mathbin{\mathrm{xor}}x}(b)
+             +[r=x]\,2^{|b|}.
+\]
+The two directions sum to $2^{|b|}-1$. Using that identity at a
+change of highest bit shows that every pivot decreases the countdown
+by one. Starting at zero the objective increases strictly through
+$2^d$ distinct bases, ending with every reduced coefficient negative.
+This counts $2^d-1$ pivots without pricing rational arithmetic.
+\src{PivotCube.positive, PivotCube.segment, PivotCube.dantzig,
+PivotCube.gain, PivotCube.exponential}
+
+\subsection{A volume argument for central cuts}
+In dimension $n\ge1$, express the current ellipsoid as the affine
+image of the Euclidean unit ball. The separating oracle provides
+coordinates on the same ellipsoid with the retained half given by
+$x_1\ge0$. Shift the unit center by $1/(n+1)$ along the first
+axis, shrink that axis by $a=n/(n+1)$ and scale perpendicular
+axes by $b=\sqrt{1+1/(n^2-1)}$ for $n>1$. The normalized squared
+radius is at most one, as witnessed by the slack
+$2(n+1)x_1(1-x_1)/n^2$ when all the remaining squared length
+is used. In dimension one keep the right half interval.
+
+The actual volume ratio is $ab^{n-1}$ by the linear image law
+for Lebesgue measure. Applying $\log u\le u-1$ to $a$ and $b^2$
+gives log ratio at most $-1/(2(n+1))$. A target between an inner
+ball of radius $r>0$ and an outer ball of radius $R$ therefore
+admits at most $2n(n+1)\log(R/r)$ consecutive separating cuts.
+One further call suffices. This is an exact-real query bound.
+The cost of coordinate transformations and finite-precision
+rounding is outside the statement.
+\src{Ellipsoid.enclosure, Ellipsoid.contraction, Ellipsoid.iterations,
+Ellipsoid.feasible}

@@ -22,6 +22,7 @@
   {\raggedright\noindent\interlinepenalty=10000 \footnotesize
   \textit{Lean.} \texttt{#1}\par}}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\repo}[1]{\href{https://github.com/vltanh/lean4-algorithm-analysis/blob/main/#1}{\code{#1}}}
 \newcommand{\gith}[3]{\href{https://github.com/#1/tree/#2}{\texttt{#3}}}
 \renewcommand{\thepart}{\Roman{part}}
 \setcounter{tocdepth}{1}
@@ -58,6 +59,7 @@ the cost unit and the corresponding Lean declarations.
 
 \part{Methods and cost models}
 \input{applications/introduction}
+\clearpage
 \input{applications/calculus}
 \input{applications/ram}
 \input{applications/heap}
@@ -81,25 +83,40 @@ the cost unit and the corresponding Lean declarations.
 \part{Spanning forests and global cuts}
 \input{applications/prim}
 \input{applications/forest}
+\input{applications/spanning}
 \input{applications/cut}
 \input{applications/sparse}
 \input{applications/repair}
 
 \part{Flows, matchings and combinatorial search}
 \input{applications/augmentation}
+\input{applications/networks}
 \input{applications/flow}
 \input{applications/matching}
 \input{applications/trails}
+\input{applications/rounding}
 \input{applications/total}
 
-\part{Sequences, structures and optimization}
+\part{Search, ordering and strings}
 \input{applications/sorting}
+\input{applications/selection}
 \input{applications/patterns}
-\input{applications/structures}
+\input{applications/languages}
 \input{applications/coding}
-\input{applications/tables}
 
-\input{applications/advanced}
+\part{Data structures}
+\input{applications/structures}
+\input{applications/dictionaries}
+\input{applications/indexes}
+\input{applications/hashing}
+\input{applications/priority}
+
+\part{Optimization and numerical algorithms}
+\input{applications/tables}
+\input{applications/optimization}
+\input{applications/arithmetic}
+\input{applications/geometry}
+\input{applications/streaming}
 
 \part{Related work and verification}
 \input{applications/literature}

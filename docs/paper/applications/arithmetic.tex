@@ -1,0 +1,138 @@
+\section{Arithmetic, products and transforms}\label{sec:arithmetic}
+
+\subsection{Recursive and iterative Fibonacci numbers}
+The naive Fibonacci evaluator has $C_0=C_1=1$ and
+$C_{i+2}=1+C_i+C_{i+1}$, hence $C_i=2F_{i+1}-1$.
+Keeping two consecutive entries requires $\max(0,i-1)$ additions.
+\src{FibTable.naive\_exact, FibTable.tabulate\_exact}
+
+\subsection{Fast doubling and the division threshold}
+For $(a,b)=(F_j,F_{j+1})$, set $c=a(b+b-a)$ and $d=b^2+a^2$.
+The doubling identities give $(F_{2j},F_{2j+1})=(c,d)$, hence the
+pair for index $2j+1$ is $(d,c+d)$. Halving the index until it is
+zero or one and applying the corresponding update computes $F_n$
+in exactly $3\ell(n)$ integer multiplications. This count assigns
+no cost to addition or to the bit lengths of the operands.
+\src{Fibonacci.double\_spec, pair\_spec, fast\_spec}
+
+Fibonacci numbers describe an extremal input for Euclid's
+algorithm~\cite{sicp}. For natural inputs $a,b$, write $D(a,b)$
+for the number of remainders, including the last zero remainder.
+
+\begin{prop}\label{prop:euclid}
+The algorithm returns $\gcd(a,b)$ in at most $2\ell(b)+1$
+divisions. For any $k,B\ge0$,
+\[
+   \bigl(\exists a,b\,:\ b\le B,\ D(a,b)\ge k+1\bigr)
+       \quad\Longleftrightarrow\quad F_{k+2}\le B .
+\]
+\end{prop}
+\begin{proof}
+At $b=0$ return $a$ without division. Otherwise the pair
+$(b,a\bmod b)$ has the same common divisors and smaller second
+argument. When $b>0$ and $q=D(a,b)$, induction gives
+$b\ge F_{q+1}$ and, if $a>b$, $a\ge F_{q+2}$. For a zero remainder
+these follow from $b\ge1$ and $a\ge2$ in the strict case. For a
+positive remainder $r<b$ apply the induction hypothesis to $(b,r)$.
+In the strict case $a\ge b+r$ gives the next Fibonacci number.
+Since $F_{q+1}\ge2^{\lfloor q/2\rfloor}$ by induction in steps of
+two, the logarithmic estimate follows. Conversely the pair
+$(F_{k+3},F_{k+2})$ takes $k+1$ divisions. Its first nonzero
+remainder is the preceding Fibonacci number, and $(2,1)$ takes
+one division.
+\end{proof}
+\src{Euclid.threshold, fib\_growth, compute\_spec, consecutive, worst\_case}
+
+\subsection{Powering in a monoid}
+For $n>0$ a product of $n$ copies of $x$ uses $n-1$ multiplications.
+Both algorithms return the identity at zero. In the binary algorithm
+start with the leading set bit. Each further digit contributes one
+square, and each further set bit contributes one multiplication by
+$x$. The identities $x^{2j}=x^jx^j$ and $x^{2j+1}=x^jx^jx$ preserve
+order even in a noncommutative monoid. The exact count at $n>0$ is
+\[
+        \ell(n)+\operatorname{popcount}(n)-1
+        \ \le\ \min\{2\ell(n),n-1\}.
+\]
+For the second inequality, use the recurrence
+$C(n)=C(\lfloor n/2\rfloor)+1+(n\bmod 2)$ for $n\ge2$.
+For $2^k$ the count is $k$ and for $2^{k+1}-1$ it is $2k$.
+Increasing the exponent can therefore decrease the charge.
+\src{Power.linear\_spec, binary\_spec, products\_bounds, compare,
+single\_bit, all\_bits}
+
+\subsection{Block multiplication and radix-two evaluation}
+Over a ring, a two-by-two block product admits Strassen's seven
+subproducts. Expanding each output entry requires distributivity and
+additive cancellation, with no exchange of factors. Lifting the
+procedure through $k$ block levels verifies the full product with
+$7^k$ scalar multiplications. In radix-two polynomial evaluation the
+two recursive outputs feed a shared butterfly at each pair of opposite
+points. Squaring these points gives the grid for the two smaller calls.
+The number of butterflies satisfies $B_0=0$ and
+$B_{k+1}=2B_k+2^k$, hence $2B_k=k2^k$.
+\src{Strassen.lift\_exact, Strassen.exact\_count,
+RadixTwo.parity, RadixTwo.correct, RadixTwo.cost}
+
+\subsection{Verifying matrix products}
+\begin{prop}\label{prop:freivalds}
+For square matrices of order $n$ over any ring with identity, $r$
+independent uniform binary trials of Freivalds' test require $3rn^2$
+scalar multiplications in the dense model. A correct product always
+passes. A false product passes all trials with probability at most
+$2^{-r}$.
+\end{prop}
+\begin{proof}
+Test $A(Bx)=Cx$. Each of the three matrix-vector products uses all
+$n^2$ entries. For $D=AB-C\ne0$, choose a nonzero column $j$.
+Flipping bit $j$ is an involution of the sample space. If both partners
+passed, subtracting the equations in the order that yields $De_j$
+would give zero for column $j$. Thus the number of passing vectors is
+at most half the total. The passing tuples form a Cartesian power,
+so raising both counts to the $r$th power proves the assertion.
+\end{proof}
+\src{Trials.repeat\_exact, Trials.pair\_bound, Freivalds.cost,
+Freivalds.complete, Freivalds.sound}
+
+For polynomial equality testing, Mathlib's
+Schwartz--Zippel theorem handles one trial. Taking Cartesian powers of the
+passing set bounds false acceptance by $(D/q)^r$ for $r$ independent
+trials, difference degree $D$ and a sample set of size $q>0$ in an
+integral domain.
+\src{IdentityTest.transcripts, IdentityTest.sound}
+
+\subsection{Counting the accepting residues of the strong primality test}
+For odd $n>2$ write $n-1=d2^s$ with $d$ odd. In the first class
+$x^d=1$. In class $i+1$ we have $x^{d2^i}=-1$ for $0\le i<s$.
+Squaring shows these classes are disjoint modulo any divisor
+greater than two. Over a prime field a nonzero base must enter
+one class, since the only square roots of one are the two signs.
+
+For each odd factor greater than one, each individual class occupies
+at most half the residues. Negation takes the first class out of
+itself. Multiplication by any member of a later class carries
+that class injectively to residues with the corresponding power
+equal to one. Chinese remaindering requires a common class on all
+factors. Three pairwise coprime factors suffice for a quarter bound
+by using the half bound twice and summing disjoint classes on the
+third. For $n=pq$ with primes $p<q$, all accepting residues modulo
+$q$ satisfy $x^{n-1}=1$. A generator fails this equation since
+$q-1$ does not divide $p-1$. Translating the entire union by the
+generator supplies the second factor of two.
+
+Finally let $n=pr$ with $p$ prime dividing $r$. The $p$ elements
+$1+ir$ for $0\le i<p$ have $n$th power one since $r^2=0$ modulo
+$n$. Multiplying an accepting residue by one of these elements
+gives a unit whose $n$th power recovers that residue. Consequently
+$p$ times the accepting count is at most $\varphi(n)\le(p-1)r$.
+In all cases four times the count is at most $n$, hence at most
+$n-1$ by parity. Independent uniform draws among the nonzero
+residues give error at most $4^{-r}$ for $r$ rounds.
+
+The module \texttt{Primality} verifies leading-bit binary powering
+and the successive squares. Each round uses at most
+$2\lfloor\log_2 n\rfloor$ modular products. At $b$ bits the
+double-and-add budget allows $2b$ reduced additions per product,
+each with three passes over $b+1$ positions. Including equality
+tests gives at most $13(b+1)^3$ bit positions per round. Drawing
+the bases and extracting the odd part are separate operations.

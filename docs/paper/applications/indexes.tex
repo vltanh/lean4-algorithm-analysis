@@ -1,0 +1,139 @@
+\section{Integer indexes and dynamic forests}\label{sec:indexes}
+
+\subsection{Two word RAM predecessor indexes}
+For sorted $w$-bit keys, sample a representative from each full
+stratum of $w$ ranks. The incomplete tail needs none. At depth $d$
+group the representatives by their quotient on division by $2^d$.
+Store the last representative rank plus one before and through each
+occupied group, using zero when there is no predecessor. Binary search
+for the least $d$ at which the query's group is occupied. If $d>0$,
+the query's half of this group is empty, so its next bit chooses
+between the two stored answers. At $d=0$ take the inclusive answer.
+An empty sample gives zero. Starting there, a window of at most
+$2w$ keys contains the remaining candidates. This follows from the
+preceding full stratum of each sufficiently late rank. The argument
+works for every choice within each stratum. There are at most $3n$
+key and prefix records. A query uses at most
+$\lfloor\log_2 w\rfloor+\lfloor\log_2(2w)\rfloor+3$ prefix probes
+and array comparisons together. The time consequence assumes constant
+expected dictionary probes per lookup and concerns a static index.
+\src{FastTrie.longest, FastTrie.small, FastTrie.gap, FastTrie.predecessor}
+
+A different index uses a packed fusion node. Keep all positions that
+are the highest differing bit of a pair of separators. For a particular
+row, mask out positions that do not separate that key from any other
+key at the corresponding branch. A wildcard match exists by resolving
+the branches from high bits to low bits. Switching to a different key
+at the current branch preserves every earlier decision. The selected
+key $y$ shares a longest prefix with the query $q$. Otherwise a closer
+key would force a mismatch in a required position.
+
+Let $d$ be the bit length of $q$ XOR $y$. A second parallel equality
+test, retaining only positions at least $d$, identifies the interval
+of keys with the same quotient by $2^d$ as $y$. All of them compare
+the same way against $q$. A closer key would be necessary for a
+different comparison. The two extreme matching positions thus give
+the exact insertion rank, including ties.
+
+For $w\ge16$ take $B=2^{\lfloor(\log_2 w)/4\rfloor}$. A node uses
+at most $B(B^2+1)\le w$ bits per packed register. Parallel bit
+extraction gathers the relevant positions. Multiplication broadcasts
+the sketch to disjoint fields. XOR and AND implement masked
+mismatches. For a field of $s$ data bits add $2^s-1$ with a spare
+guard bit. Exactly the nonzero fields set their guards and no carry
+escapes. Masking the complemented guards and taking first or last
+set bit gives the extreme row numbers by field indexing. This
+word model includes parallel bit extraction, shifts, bit scans,
+multiplication and integer division. The Lean proof specifies
+extracted fields by their bits and checks the packed addition.
+With cached separators, there are at most
+$8(\lfloor\log_w n\rfloor+1)+1$ node visits because $w<B^8$.
+\src{Fusion.leaf, Fusion.closest, Fusion.route, Fusion.packed,
+Fusion.fits, Fusion.tuning, Fusion.fusion}
+
+\subsection{Counting bits in both directories}
+For $2^{2t^4}\le n<2^{32t^4}$ with $t\ge2$, keep the original
+$n$ bits. For rank store a prefix count every $t^8$ positions
+and its relative change every $t^4$ positions. For select sample
+the position of every $t^8$-th one and a relative position every
+$t^2$ ones. A large select group of span at least $t^{16}$
+stores all its absolute answers. Within the other large groups,
+a small group of span at least $t^4$ stores its answers relative
+to the large group. All other queries use a table on $t^4$-bit
+slices. Positions beyond the last one saturate at $n$.
+
+Let $G_d=1+\lfloor n/d\rfloor$. We reserve six absolute fields of
+$32t^4$ bits per large group, and four relative fields of $16t$ bits
+per small group, including pool indices and tags. Group spans
+telescope to at most $n$ at each scale. Thus the two explicit
+answer pools use at most
+$(n/t^{16})t^8(32t^4)+(n/t^4)t^2(16t)$ bits. The two shared
+tables together cost $2^{t^4}(t^4+1)8t$ bits. Including the
+directories with $G_{t^8}$ and $G_{t^2}$ entries, the total excess
+is at most $600n/t$. The permitted parameter ranges cover every
+$n\ge2^{32}$ and force $t$ to grow without bound. Hence the
+combined representation uses $n+o(n)$ bits. Smaller instances can
+use direct tables. The query model counts cached accesses with
+constant-time extraction of packed fields.
+\src{Succinct.ranking, Succinct.selection, Succinct.disjoint,
+Succinct.tune, Succinct.sublinear}
+
+\subsection{Changing a forest by editing a tour}
+Store each component as a cyclic Euler walk. A vertex has one
+permanent loop marker. An edge has two different directed leaves.
+To link disjoint components, rotate their markers to the front and
+splice the two walks with opposite directed edges. To cut, split
+at those two handles and remove them. A separating cut for the
+deleted edge is constant on each remaining walk and takes opposite
+values on the two walks. This proves that their markers are disjoint
+and that each remaining edge has its reverse in the same walk.
+The connectivity query compares the roots of the sequences containing
+two vertex markers.
+
+A leaf-oriented 2--3 tree stores the order. Join descends the taller
+tree until heights match and returns one or two trees per level.
+At a split there are at most two siblings on either side. Joining
+them to a partial answer of height $i$ at level $h$ costs at most
+$h-i+1$ level visits when the side is nonempty. The output height
+is then at least $h$. Summing these differences on both sides,
+including one traversal event per ancestor, gives at most $5H$
+visits at height $H$. The minimum leaf count is $2^H$. Each tour
+edit needs a bounded number of splits and joins, with no scan to
+find a marker in the stable-handle model.
+\src{EulerTrees.linking, EulerTrees.cutAt, EulerTrees.component,
+Sequence23.join, Sequence23.handle}
+
+\subsection{Exposing a path across many auxiliary trees}
+A vertex carries weight one plus the sizes of its virtual children.
+Each auxiliary search tree lists its preferred path in order from
+root to leaf. Let $r$ be the floor of the binary logarithm of
+auxiliary subtree mass. Use twice the sum of ranks plus two per
+vertex whose preferred suffix weighs at most its own weight.
+This includes the bottom vertex. The latter count on one path is
+at most the top rank plus one, since moving past each such vertex
+toward the root at least doubles the nonempty suffix mass.
+
+For two disjoint nonempty subtrees the sum of their ranks is at
+most twice the enclosing rank minus one. Applying this to a
+double rotation pays for both rotations, up to six times the
+accessed vertex's rank increase. A final single rotation adds at
+most one. The zipper proof preserves inorder and mass.
+
+Expose proceeds from the target toward the root. At a splayed
+vertex, exchange the old preferred suffix for the path $B$ just
+exposed. Transfer the difference of their masses to the virtual
+weight. The theorem \texttt{DynamicPath.representation} checks
+that the solid and virtual arcs together are unchanged. Only the
+vertex at the splice can change its extra two credits. If $B$
+weighs more than half the entire auxiliary tree, those credits
+are released. Otherwise the rank increases by at least one for
+nonempty $B$. This pays for the splice and the possible single
+rotation. Summing leaves at most $10\lfloor\log_2 n\rfloor+4$
+amortized rotations and splices for an entire expose.
+
+The model uses stable handles and path-parent pointers. Reversal
+is lazy with both directions of the monoid product cached.
+Endpoint splaying, linking two distinct trees, cutting above a
+non-root endpoint and rerooting each have the same logarithmic
+order. For $k$ primitives the mixed trace satisfies
+$W+\Phi_{\rm end}\le\Phi_{\rm start}+k(10\lfloor\log_2 n\rfloor+5)$.
