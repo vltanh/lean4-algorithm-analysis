@@ -641,3 +641,61 @@ Each forest takes exactly $4n+2m$ stack pops. Including the reserved
 input, index and output passes gives $23n+13m$ indexed events.
 \src{ImplicationIndex.size, ImplicationIndex.keys\_eq,
 ImplicationIndex.answer, ImplicationIndex.linear}
+
+\subsection{Two metric tour estimates}
+Use a complete symmetric rational metric and describe a minimum
+spanning tree in growth order. Deleting the closing edge of any
+competitor gives a growth order of a spanning path. Thus the tree
+price is at most the competitor's price. Starting at the root, splice
+an out-and-back trip whenever a fresh vertex is attached. Every
+attachment adds two edges and twice its price. Keeping the root
+and one occurrence of each other vertex gives a tour. The triangle
+inequality makes deleting each intermediate vertex nonincreasing,
+which proves the factor two.
+\src{MetricTours.tree\_bound, MetricTours.splice, MetricTours.circuit,
+MetricTours.shorten, MetricTours.twice}
+
+For the stronger estimate, assume a minimum-weight perfect matching
+on the odd-degree tree vertices and an Euler circuit of the combined
+multigraph. Filter a competing tour to just the odd vertices.
+The cycle cannot become more expensive, including when the original
+starting vertex is deleted. Since a perfect matching is supplied, this
+filtered list has even size. Pair consecutive vertices, then repeat
+after rotating by one. The two prices sum to the filtered cycle
+price. The supplied matching costs at most half of that sum.
+The circuit certificate allows reversal of any edge and preserves
+every edge instance. Shortcutting therefore costs at most three halves
+of the competitor's price. This estimate leaves construction of the
+weighted general matching and the Euler circuit as separate tasks.
+\src{MetricTours.cycle\_cut, MetricTours.alternating, MetricTours.half,
+MetricTours.weight, MetricTours.christofides}
+
+\subsection{Exponential simplex traversal}
+Set $F_0=0$. For $i=1,\ldots,d$ impose
+\[
+ x_i+s_i=5^i-4F_{i-1},\qquad x_i,s_i\ge0,\qquad
+ F_i=2F_{i-1}+x_i
+\]
+and maximize $F_d$. A basis bit indicates whether $x_i$ or its slack
+$s_i$ is zero. At every basis $0\le F_i\le5^i$ and the width in
+the next row is strictly positive. The same inequalities hold
+throughout an edge by linear interpolation. Hence higher rows cannot
+block a pivot before its own opposite bound.
+
+Substituting a higher row multiplies each lower coefficient by
+$2$ or $-2$. The new coefficient is $1$ or $-1$. Dantzig's rule
+therefore prefers an improving lower pivot whenever one exists, with
+the direction reversed for a tight upper bound. Write $L_r(b)$
+for the number of remaining pivots with sign bit $r$ and highest
+basis bit first. With $L_r(\varnothing)=0$ the countdown is
+\[
+ L_r(xb)=L_{r\mathbin{\mathrm{xor}}x}(b)
+             +[r=x]\,2^{|b|}.
+\]
+The two directions sum to $2^{|b|}-1$. Using that identity at a
+change of highest bit shows that every pivot decreases the countdown
+by one. Starting at zero the objective increases strictly through
+$2^d$ distinct bases, ending with every reduced coefficient negative.
+This counts $2^d-1$ pivots without pricing rational arithmetic.
+\src{PivotCube.positive, PivotCube.segment, PivotCube.dantzig,
+PivotCube.gain, PivotCube.exponential}

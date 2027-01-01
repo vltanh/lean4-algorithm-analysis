@@ -3040,3 +3040,62 @@ Advanced algorithms:
       - ImplicationIndex.load
       - ImplicationIndex.keys
       - ImplicationIndex.charge
+    Doubling a metric spanning tree:
+      code: MetricTours.doubleTree
+      proof:
+      - MetricTours.tree_bound
+      - MetricTours.first
+      - MetricTours.last
+      - MetricTours.cut
+      - MetricTours.shorten
+      - MetricTours.splice
+      - MetricTours.circuit
+      - MetricTours.twice
+      scope: Given a minimum tree in growth order, splice one out-and-back detour per edge. The resulting closed walk uses twice the number of tree edges. Shortcutting yields a tour costing at most twice any competing tour.
+      cost: correctness
+      related:
+      - MetricTours.detour
+      - MetricTours.doubled
+      - MetricTours.shortcut
+    Christofides tour guarantee:
+      code: MetricTours.shortcut
+      proof:
+      - MetricTours.cycle_cut
+      - MetricTours.degree_sum
+      - MetricTours.exact_pairs
+      - MetricTours.alternating
+      - MetricTours.matching_bound
+      - MetricTours.half
+      - MetricTours.weight
+      - MetricTours.christofides
+      scope: For any minimum spanning tree, minimum weight perfect matching on its odd vertices and Euler circuit certificate for the combined multigraph, the resulting tour costs at most three halves of any competing tour. Matching and circuit construction time are separate.
+      cost: correctness
+      related:
+      - MetricTours.odd
+      - MetricTours.pairs
+      - MetricTours.MinimumMatching
+      - MetricTours.Circuit
+    Klee Minty simplex path:
+      code: PivotCube.vertices
+      proof: &id066
+      - PivotCube.box
+      - PivotCube.positive
+      - PivotCube.moved
+      - PivotCube.segment
+      - PivotCube.complement
+      - PivotCube.terminal
+      - PivotCube.dantzig
+      - PivotCube.gain
+      - PivotCube.run
+      - PivotCube.exponential
+      scope: Triangular rational dictionaries with powers of five on the right. Dantzig selects a largest positive reduced coefficient. The walk from the all-zero basis has distinct vertices, ends with no improving edge and takes one fewer pivot than vertices.
+      cost:
+        kind: exact
+        bound: 2^d
+        unit: Distinct bases on the full path in dimension d, excluding arithmetic bit costs.
+        proof: *id066
+      related:
+      - PivotCube.value
+      - PivotCube.pick
+      - PivotCube.left
+      - PivotCube.trace

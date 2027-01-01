@@ -462,6 +462,30 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.MaxCut.random_row`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L89)
 * [`AlgorithmAnalysis.MaxCut.expectation`](../AlgorithmAnalysis/Advanced/MaxCut.lean#L113)
 
+## [`AlgorithmAnalysis.Advanced.MetricTours`](../AlgorithmAnalysis/Advanced/MetricTours.lean)
+
+* [`AlgorithmAnalysis.MetricTours.Metric.diag`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L16)
+* [`AlgorithmAnalysis.MetricTours.Metric.nonneg`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L17)
+* [`AlgorithmAnalysis.MetricTours.Metric.symm`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L18)
+* [`AlgorithmAnalysis.MetricTours.Metric.triangle`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L19)
+* [`AlgorithmAnalysis.MetricTours.path_tree`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L47)
+* [`AlgorithmAnalysis.MetricTours.tree_bound`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L63)
+* [`AlgorithmAnalysis.MetricTours.first`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L83)
+* [`AlgorithmAnalysis.MetricTours.last`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L90)
+* [`AlgorithmAnalysis.MetricTours.cut`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L97)
+* [`AlgorithmAnalysis.MetricTours.cycle_cut`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L107)
+* [`AlgorithmAnalysis.MetricTours.shorten`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L121)
+* [`AlgorithmAnalysis.MetricTours.splice`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L139)
+* [`AlgorithmAnalysis.MetricTours.circuit`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L169)
+* [`AlgorithmAnalysis.MetricTours.twice`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L192)
+* [`AlgorithmAnalysis.MetricTours.degree_sum`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L215)
+* [`AlgorithmAnalysis.MetricTours.exact_pairs`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L221)
+* [`AlgorithmAnalysis.MetricTours.alternating`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L230)
+* [`AlgorithmAnalysis.MetricTours.matching_bound`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L242)
+* [`AlgorithmAnalysis.MetricTours.half`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L263)
+* [`AlgorithmAnalysis.MetricTours.weight`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L285)
+* [`AlgorithmAnalysis.MetricTours.christofides`](../AlgorithmAnalysis/Advanced/MetricTours.lean#L301)
+
 ## [`AlgorithmAnalysis.Advanced.MinHash`](../AlgorithmAnalysis/Advanced/MinHash.lean)
 
 * [`AlgorithmAnalysis.MinHash.unique`](../AlgorithmAnalysis/Advanced/MinHash.lean#L18)
@@ -523,6 +547,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 * [`AlgorithmAnalysis.SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)
 * [`AlgorithmAnalysis.SegmentTree.versions`](../AlgorithmAnalysis/Advanced/Persistence.lean#L40)
+
+## [`AlgorithmAnalysis.Advanced.PivotCube`](../AlgorithmAnalysis/Advanced/PivotCube.lean)
+
+* [`AlgorithmAnalysis.PivotCube.box`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L24)
+* [`AlgorithmAnalysis.PivotCube.positive`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L32)
+* [`AlgorithmAnalysis.PivotCube.moved`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L45)
+* [`AlgorithmAnalysis.PivotCube.segment`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L58)
+* [`AlgorithmAnalysis.PivotCube.complement`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L88)
+* [`AlgorithmAnalysis.PivotCube.transfer`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L94)
+* [`AlgorithmAnalysis.PivotCube.terminal`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L98)
+* [`AlgorithmAnalysis.PivotCube.dantzig`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L116)
+* [`AlgorithmAnalysis.PivotCube.gain`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L158)
+* [`AlgorithmAnalysis.PivotCube.run`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L172)
+* [`AlgorithmAnalysis.PivotCube.exponential`](../AlgorithmAnalysis/Advanced/PivotCube.lean#L201)
 
 ## [`AlgorithmAnalysis.Advanced.Product`](../AlgorithmAnalysis/Advanced/Product.lean)
 

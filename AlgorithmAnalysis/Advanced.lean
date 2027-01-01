@@ -45,12 +45,14 @@ public import AlgorithmAnalysis.Advanced.Kasai
 public import AlgorithmAnalysis.Advanced.Knuth
 public import AlgorithmAnalysis.Advanced.Layered
 public import AlgorithmAnalysis.Advanced.MaxCut
+public import AlgorithmAnalysis.Advanced.MetricTours
 public import AlgorithmAnalysis.Advanced.MinHash
 public import AlgorithmAnalysis.Advanced.Multiway
 public import AlgorithmAnalysis.Advanced.NutsBolts
 public import AlgorithmAnalysis.Advanced.Paging
 public import AlgorithmAnalysis.Advanced.PerfectHash
 public import AlgorithmAnalysis.Advanced.Persistence
+public import AlgorithmAnalysis.Advanced.PivotCube
 public import AlgorithmAnalysis.Advanced.Product
 public import AlgorithmAnalysis.Advanced.QueuePaths
 public import AlgorithmAnalysis.Advanced.QuickMean

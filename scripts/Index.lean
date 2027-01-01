@@ -48,12 +48,14 @@ import all AlgorithmAnalysis.Advanced.Kasai
 import all AlgorithmAnalysis.Advanced.Knuth
 import all AlgorithmAnalysis.Advanced.Layered
 import all AlgorithmAnalysis.Advanced.MaxCut
+import all AlgorithmAnalysis.Advanced.MetricTours
 import all AlgorithmAnalysis.Advanced.MinHash
 import all AlgorithmAnalysis.Advanced.Multiway
 import all AlgorithmAnalysis.Advanced.NutsBolts
 import all AlgorithmAnalysis.Advanced.Paging
 import all AlgorithmAnalysis.Advanced.PerfectHash
 import all AlgorithmAnalysis.Advanced.Persistence
+import all AlgorithmAnalysis.Advanced.PivotCube
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.QueuePaths
 import all AlgorithmAnalysis.Advanced.QuickMean
