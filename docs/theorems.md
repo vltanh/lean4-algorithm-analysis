@@ -70,6 +70,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Centers.run_spec`](../AlgorithmAnalysis/Advanced/Centers.lean#L41)
 * [`AlgorithmAnalysis.Centers.approximation`](../AlgorithmAnalysis/Advanced/Centers.lean#L71)
 
+## [`AlgorithmAnalysis.Advanced.ChainQueries`](../AlgorithmAnalysis/Advanced/ChainQueries.lean)
+
+* [`AlgorithmAnalysis.ChainQueries.layout`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L50)
+* [`AlgorithmAnalysis.ChainQueries.endpoints`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L74)
+* [`AlgorithmAnalysis.ChainQueries.singleton`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L79)
+* [`AlgorithmAnalysis.ChainQueries.extract`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L84)
+* [`AlgorithmAnalysis.ChainQueries.ranges`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L121)
+* [`AlgorithmAnalysis.ChainQueries.path_product`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L136)
+* [`AlgorithmAnalysis.ChainQueries.two_sides`](../AlgorithmAnalysis/Advanced/ChainQueries.lean#L152)
+
 ## [`AlgorithmAnalysis.Advanced.Clauses`](../AlgorithmAnalysis/Advanced/Clauses.lean)
 
 * [`AlgorithmAnalysis.Clauses.reduction`](../AlgorithmAnalysis/Advanced/Clauses.lean#L24)
@@ -369,6 +379,23 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Paging.compare`](../AlgorithmAnalysis/Advanced/Paging.lean#L94)
 * [`AlgorithmAnalysis.Paging.competitive`](../AlgorithmAnalysis/Advanced/Paging.lean#L118)
 
+## [`AlgorithmAnalysis.Advanced.PerfectHash`](../AlgorithmAnalysis/Advanced/PerfectHash.lean)
+
+* [`AlgorithmAnalysis.PerfectHash.collisions`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L25)
+* [`AlgorithmAnalysis.PerfectHash.perfect`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L38)
+* [`AlgorithmAnalysis.PerfectHash.energy`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L48)
+* [`AlgorithmAnalysis.PerfectHash.threshold`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L69)
+* [`AlgorithmAnalysis.PerfectHash.first`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L77)
+* [`AlgorithmAnalysis.PerfectHash.second`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L93)
+* [`AlgorithmAnalysis.PerfectHash.retry`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L119)
+* [`AlgorithmAnalysis.PerfectHash.accept`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L137)
+* [`AlgorithmAnalysis.PerfectHash.linear_space`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L152)
+* [`AlgorithmAnalysis.PerfectHash.address`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L172)
+* [`AlgorithmAnalysis.PerfectHash.construct`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L188)
+* [`AlgorithmAnalysis.PerfectHash.expected`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L204)
+* [`AlgorithmAnalysis.PerfectHash.realize`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L236)
+* [`AlgorithmAnalysis.PerfectHash.space`](../AlgorithmAnalysis/Advanced/PerfectHash.lean#L278)
+
 ## [`AlgorithmAnalysis.Advanced.Persistence`](../AlgorithmAnalysis/Advanced/Persistence.lean)
 
 * [`AlgorithmAnalysis.SegmentTree.path_copy`](../AlgorithmAnalysis/Advanced/Persistence.lean#L19)
@@ -407,6 +434,22 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.PivotMean.prefix_sum`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L29)
 * [`AlgorithmAnalysis.PivotMean.reflect`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L40)
 * [`AlgorithmAnalysis.PivotMean.exact`](../AlgorithmAnalysis/Advanced/QuickMean.lean#L45)
+
+## [`AlgorithmAnalysis.Advanced.Regex`](../AlgorithmAnalysis/Advanced/Regex.lean)
+
+* [`AlgorithmAnalysis.Regex.count`](../AlgorithmAnalysis/Advanced/Regex.lean#L56)
+* [`AlgorithmAnalysis.Regex.degree`](../AlgorithmAnalysis/Advanced/Regex.lean#L59)
+* [`AlgorithmAnalysis.Regex.entry`](../AlgorithmAnalysis/Advanced/Regex.lean#L67)
+* [`AlgorithmAnalysis.Regex.closed`](../AlgorithmAnalysis/Advanced/Regex.lean#L69)
+* [`AlgorithmAnalysis.Regex.push`](../AlgorithmAnalysis/Advanced/Regex.lean#L114)
+* [`AlgorithmAnalysis.Regex.pull`](../AlgorithmAnalysis/Advanced/Regex.lean#L133)
+* [`AlgorithmAnalysis.Regex.language`](../AlgorithmAnalysis/Advanced/Regex.lean#L174)
+* [`AlgorithmAnalysis.Regex.pool_size`](../AlgorithmAnalysis/Advanced/Regex.lean#L182)
+* [`AlgorithmAnalysis.Regex.transition`](../AlgorithmAnalysis/Advanced/Regex.lean#L188)
+* [`AlgorithmAnalysis.Regex.terminal`](../AlgorithmAnalysis/Advanced/Regex.lean#L210)
+* [`AlgorithmAnalysis.Regex.search`](../AlgorithmAnalysis/Advanced/Regex.lean#L216)
+* [`AlgorithmAnalysis.Regex.simulation`](../AlgorithmAnalysis/Advanced/Regex.lean#L286)
+* [`AlgorithmAnalysis.Regex.compilation`](../AlgorithmAnalysis/Advanced/Regex.lean#L304)
 
 ## [`AlgorithmAnalysis.Advanced.Reservoir`](../AlgorithmAnalysis/Advanced/Reservoir.lean)
 
@@ -448,6 +491,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 * [`AlgorithmAnalysis.Strassen.lift_exact`](../AlgorithmAnalysis/Advanced/Strassen.lean#L34)
 * [`AlgorithmAnalysis.Strassen.exact_count`](../AlgorithmAnalysis/Advanced/Strassen.lean#L58)
+
+## [`AlgorithmAnalysis.Advanced.SuffixIndex`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean)
+
+* [`AlgorithmAnalysis.SuffixSpace.Correct.representative`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L35)
+* [`AlgorithmAnalysis.SuffixSpace.Correct.nonempty`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L36)
+* [`AlgorithmAnalysis.SuffixSpace.Correct.endpoint`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L37)
+* [`AlgorithmAnalysis.SuffixSpace.Correct.valid`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L38)
+* [`AlgorithmAnalysis.SuffixSpace.Correct.count`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L39)
+* [`AlgorithmAnalysis.SuffixSpace.Correct.spells`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L40)
+* [`AlgorithmAnalysis.SuffixSpace.separate`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L42)
+* [`AlgorithmAnalysis.SuffixSpace.branch`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L54)
+* [`AlgorithmAnalysis.SuffixSpace.create`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L74)
+* [`AlgorithmAnalysis.SuffixSpace.index`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L169)
 
 ## [`AlgorithmAnalysis.Advanced.Tables`](../AlgorithmAnalysis/Advanced/Tables.lean)
 

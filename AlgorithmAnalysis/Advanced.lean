@@ -7,6 +7,7 @@ public import AlgorithmAnalysis.Advanced.Breaks
 public import AlgorithmAnalysis.Advanced.Butterfly
 public import AlgorithmAnalysis.Advanced.CYK
 public import AlgorithmAnalysis.Advanced.Centers
+public import AlgorithmAnalysis.Advanced.ChainQueries
 public import AlgorithmAnalysis.Advanced.Clauses
 public import AlgorithmAnalysis.Advanced.Coloring
 public import AlgorithmAnalysis.Advanced.Contraction
@@ -40,15 +41,18 @@ public import AlgorithmAnalysis.Advanced.MinHash
 public import AlgorithmAnalysis.Advanced.Multiway
 public import AlgorithmAnalysis.Advanced.NutsBolts
 public import AlgorithmAnalysis.Advanced.Paging
+public import AlgorithmAnalysis.Advanced.PerfectHash
 public import AlgorithmAnalysis.Advanced.Persistence
 public import AlgorithmAnalysis.Advanced.Product
 public import AlgorithmAnalysis.Advanced.QueuePaths
 public import AlgorithmAnalysis.Advanced.QuickMean
+public import AlgorithmAnalysis.Advanced.Regex
 public import AlgorithmAnalysis.Advanced.Reservoir
 public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling
 public import AlgorithmAnalysis.Advanced.SetCover
 public import AlgorithmAnalysis.Advanced.Strassen
+public import AlgorithmAnalysis.Advanced.SuffixIndex
 public import AlgorithmAnalysis.Advanced.Tables
 public import AlgorithmAnalysis.Advanced.Tape
 public import AlgorithmAnalysis.Advanced.TreeSpace

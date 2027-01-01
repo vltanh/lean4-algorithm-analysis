@@ -2155,16 +2155,30 @@ Advanced algorithms:
         bound: 1+n/m
         unit: Expected probes including the bucket access.
         proof: *id022
-    First level of perfect hashing:
-      code: Hashing.slots
+    Two level perfect hashing:
+      code: PerfectHash.lookup
       proof: &id023
+      - PerfectHash.collisions
+      - PerfectHash.energy
+      - PerfectHash.first
+      - PerfectHash.second
+      - PerfectHash.retry
+      - PerfectHash.accept
+      - PerfectHash.construct
+      - PerfectHash.expected
+      - PerfectHash.address
+      - PerfectHash.realize
+      - PerfectHash.space
       - Hashing.fks
-      scope: Expected secondary slots for n keys in m buckets. A complete construction and retry analysis remain open.
+      scope: Independent universal seeds, n headers and twice the squared bucket size in slots. At most $7n$ records in total and at most two reads per lookup. A trial charges slot initialization and key insertion.
       cost:
         kind: upper
-        bound: n(1+(n-1)/m)
-        unit: Mean sum of squared bucket sizes.
+        bound: 18n
+        unit: Expected construction units. The bound holds uniformly over accepted first seeds for the secondary cost.
         proof: *id023
+      related:
+      - PerfectHash.construction
+      - PerfectHash.cells
     Count Min sketch:
       code: Hashing.estimate
       proof: &id024
@@ -2285,16 +2299,26 @@ Advanced algorithms:
         proof: *id030
       related:
       - Rolling.work
-    Heavy light paths:
-      code: Heavy.lightCount
-      proof:
+    Heavy light decomposition:
+      code: ChainQueries.solve
+      proof: &id031
+      - ChainQueries.layout
+      - ChainQueries.extract
+      - ChainQueries.ranges
+      - ChainQueries.path_product
+      - ChainQueries.two_sides
       - Heavy.bound
       - Heavy.sharp
-      - Heavy.query
-      - Heavy.path
       - Heavy.chain_count
-      scope: The size inequality is sharp. Binary tree descent uses largest-child tie breaking. The combined query price assumes a separate bound per chain. General trees and interval extraction remain open.
-      cost: correctness
+      scope: Given the heavy-first numbering and head, parent and size arrays, head jumps extract the intervals on each side of the common ancestor. Each side returns its ordered product.
+      cost:
+        kind: upper
+        bound: 2(2h+1)\lfloor\log_2(n+1)\rfloor
+        unit: Segment tree products including fragment joins over the two ancestor paths in a height h index. The common ancestor is counted in each side.
+        proof: *id031
+      related:
+      - ChainQueries.pieces
+      - ChainQueries.evaluate
     MinHash:
       code: MinHash.collision
       proof:
@@ -2305,7 +2329,7 @@ Advanced algorithms:
       cost: correctness
     Misra Gries:
       code: MisraGries.run
-      proof: &id031
+      proof: &id032
       - MisraGries.invariant
       - MisraGries.heavy
       scope: All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state.
@@ -2313,10 +2337,10 @@ Advanced algorithms:
         kind: upper
         bound: k-1
         unit: Live counters after every prefix, for positive k.
-        proof: *id031
+        proof: *id032
     Two table cuckoo lookup:
       code: Cuckoo.find
-      proof: &id032
+      proof: &id033
       - Cuckoo.lookup
       - Cuckoo.impossible
       - Cuckoo.rebuild
@@ -2325,11 +2349,11 @@ Advanced algorithms:
         kind: sharp
         bound: '2'
         unit: Table probes.
-        proof: *id032
+        proof: *id033
   Parsing and optimization:
     CYK chart:
       code: CYK.chart
-      proof: &id033
+      proof: &id034
       - CYK.cell_ok
       - CYK.exact
       - CYK.storage
@@ -2338,10 +2362,10 @@ Advanced algorithms:
         kind: exact
         bound: n\binom{n}{2}g_2
         unit: Split tests for $g_2$ binary rules.
-        proof: *id033
+        proof: *id034
     Merge inversion count:
       code: InversionCount.count
-      proof: &id034
+      proof: &id035
       - InversionCount.spec
       - InversionCount.correct
       - InversionCount.decreasing
@@ -2350,10 +2374,10 @@ Advanced algorithms:
         kind: upper
         bound: n\lceil\log_2 n\rceil
         unit: Key comparisons in merging.
-        proof: *id034
+        proof: *id035
     Held Karp tour:
       code: HeldKarp.solve
-      proof: &id035
+      proof: &id036
       - HeldKarp.possible
       - HeldKarp.cell_spec
       - HeldKarp.build_spec
@@ -2363,7 +2387,7 @@ Advanced algorithms:
         kind: upper
         bound: n^2 2^{n-1}
         unit: Successor trials for n cities including the fixed home.
-        proof: *id035
+        proof: *id036
     Earliest due date:
       code: DueDates.schedule
       proof:
@@ -2374,7 +2398,7 @@ Advanced algorithms:
       cost: correctness
     Array heap construction:
       code: HeapBuild.back
-      proof: &id036
+      proof: &id037
       - HeapBuild.path
       - HeapBuild.account
       - HeapBuild.bottom_up
@@ -2388,14 +2412,14 @@ Advanced algorithms:
         kind: upper
         bound: n-\operatorname{popcount}(n)
         unit: Downward edges in bottom-up construction.
-        proof: *id036
+        proof: *id037
       related:
       - HeapBuild.sift
       - HeapBuild.descending
       - HeapBuild.up
     Farthest first centers:
       code: Centers.run
-      proof: &id037
+      proof: &id038
       - Centers.far
       - Centers.run_spec
       - Centers.approximation
@@ -2404,10 +2428,10 @@ Advanced algorithms:
         kind: exact
         bound: nk
         unit: Distance evaluations on n clients with k positive.
-        proof: *id037
+        proof: *id038
     Weighted Max Cut:
       code: MaxCut.greedy
-      proof: &id038
+      proof: &id039
       - MaxCut.expectation
       - MaxCut.guarantee
       scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
@@ -2415,24 +2439,31 @@ Advanced algorithms:
         kind: exact
         bound: 2E
         unit: Neighbor inspections in the two scans for each vertex.
-        proof: *id038
+        proof: *id039
   Storage and matching:
-    Compact suffix tree storage:
-      code: SuffixSpace.nodes
-      proof: &id039
+    Compact suffix tree:
+      code: SuffixSpace.walk
+      proof: &id040
       - SuffixSpace.compact
       - SuffixSpace.storage
-      scope: One interval per incoming edge and one leaf per suffix of a terminated text. The storage theorem assumes that representation. Construction and suffix membership remain open.
+      - SuffixSpace.separate
+      - SuffixSpace.branch
+      - SuffixSpace.create
+      - SuffixSpace.index
+      scope: For every nonempty text with a unique terminator, a tree with explicit intervals spells every nonempty suffix exactly once and has distinct first symbols at each branch. This is a storage bound.
       cost:
         kind: upper
         bound: 2n-1
-        unit: Nodes for n suffixes with no unary branch.
-        proof: *id039
+        unit: Nodes for n nonempty suffixes spelling n(n+1)/2 characters.
+        proof: *id040
       related:
+      - SuffixSpace.readEdge
+      - SuffixSpace.radix
+      - SuffixSpace.nodes
       - SuffixSpace.leaves
     Red black height:
       code: RedBlackHeight.height
-      proof: &id040
+      proof: &id041
       - RedBlackHeight.bounds
       - RedBlackHeight.logarithmic
       scope: Height under equal black height and no consecutive red nodes. The rotation budgets for updates remain open.
@@ -2440,12 +2471,12 @@ Advanced algorithms:
         kind: upper
         bound: 2\lfloor\log_2(n+1)\rfloor
         unit: Levels in a valid tree with black root.
-        proof: *id040
+        proof: *id041
       related:
       - RedBlackHeight.size
     B tree lookup:
       code: BlockTree.search
-      proof: &id041
+      proof: &id042
       - BlockTree.exact
       - BlockTree.capacity
       - BlockTree.logarithmic
@@ -2454,10 +2485,10 @@ Advanced algorithms:
         kind: upper
         bound: 2+\lfloor\log_B n\rfloor
         unit: Block reads for n records, B at least two.
-        proof: *id041
+        proof: *id042
     Gale Shapley proposals:
       code: Deferred.holds
-      proof: &id042
+      proof: &id043
       - Deferred.invariant
       - Deferred.before_last
       - Deferred.proposals
@@ -2468,13 +2499,13 @@ Advanced algorithms:
         kind: upper
         bound: n^2-n+1
         unit: Distinct proposals for n participants on each side.
-        proof: *id042
+        proof: *id043
       related:
       - Deferred.free
   Approximation and verification:
     Polynomial identity testing:
       code: IdentityTest.passes
-      proof: &id043
+      proof: &id044
       - IdentityTest.complete
       - IdentityTest.transcripts
       - IdentityTest.sound
@@ -2483,10 +2514,10 @@ Advanced algorithms:
         kind: upper
         bound: (d/q)^r
         unit: False acceptance probability for r independent trials.
-        proof: *id043
+        proof: *id044
     Value scaled knapsack:
       code: ProfitScaling.solve
-      proof: &id044
+      proof: &id045
       - ProfitScaling.inverse_exact
       - ProfitScaling.rounding
       - ProfitScaling.approximation
@@ -2495,11 +2526,11 @@ Advanced algorithms:
         kind: upper
         bound: n(n^2d+1)
         unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
-        proof: *id044
+        proof: *id045
   Terminal separation:
     Minimum isolating cuts:
       code: Isolation.separate
-      proof: &id045
+      proof: &id046
       - Isolation.codes
       - Isolation.submodular
       - Isolation.symmetric
@@ -2513,7 +2544,7 @@ Advanced algorithms:
         kind: upper
         bound: \lceil\log_2 k\rceil+1
         unit: Minimum cut queries in the oracle reduction.
-        proof: *id045
+        proof: *id046
       related:
       - Isolation.region
       - Isolation.cut
@@ -2529,7 +2560,7 @@ Advanced algorithms:
   Sampling and contraction:
     Uniform reservoir:
       code: Reservoir.step
-      proof: &id046
+      proof: &id047
       - Reservoir.stored
       - Reservoir.reverse_step
       - Reservoir.uniform
@@ -2540,7 +2571,7 @@ Advanced algorithms:
         kind: exact
         bound: k
         unit: Stored indices, excluding the stream counter and a random draw.
-        proof: *id046
+        proof: *id047
       related:
       - Reservoir.ways
       - Reservoir.histories
@@ -2560,7 +2591,7 @@ Advanced algorithms:
       - Contraction.merge
     Boruvka edge scans:
       code: Boruvka.budget
-      proof: &id047
+      proof: &id048
       - Boruvka.half
       - Boruvka.cost
       - Boruvka.scans
@@ -2570,10 +2601,10 @@ Advanced algorithms:
         kind: upper
         bound: m\lfloor\log_2 n\rfloor
         unit: Edge inspections, with at most m entries per round and n initially active components.
-        proof: *id047
+        proof: *id048
     Nearest neighbor by split planes:
       code: KDTree.query
-      proof: &id048
+      proof: &id049
       - KDTree.unit
       - KDTree.inside
       - KDTree.distinct
@@ -2586,12 +2617,12 @@ Advanced algorithms:
         kind: exact
         bound: 2^h-1
         unit: Point distances for a perfect tree of height h.
-        proof: *id048
+        proof: *id049
       related:
       - KDTree.build
     LRU and optimal paging:
       code: Paging.faults
-      proof: &id049
+      proof: &id050
       - Paging.tick
       - Paging.capacity
       - Paging.resident
@@ -2603,14 +2634,14 @@ Advanced algorithms:
         kind: upper
         bound: km+b-p
         unit: LRU misses against a schedule with m misses and capacity k.
-        proof: *id049
+        proof: *id050
       related:
       - Paging.touch
       - Paging.cache
   Sequence and packing bounds:
     Kasai longest common prefixes:
       code: Kasai.scan
-      proof: &id050
+      proof: &id051
       - Kasai.offset
       - Kasai.interval
       - Kasai.carry
@@ -2622,7 +2653,7 @@ Advanced algorithms:
         kind: upper
         bound: 2n
         unit: Character comparisons over all n suffixes, using offsets into indexed text.
-        proof: *id050
+        proof: *id051
       related:
       - Kasai.lcp
       - Kasai.tests
@@ -2656,7 +2687,7 @@ Advanced algorithms:
       - FirstFit.price
     Nuts and bolts:
       code: NutsBolts.expected
-      proof: &id051
+      proof: &id052
       - NutsBolts.split
       - NutsBolts.exists_matching
       - NutsBolts.correct
@@ -2670,13 +2701,13 @@ Advanced algorithms:
         kind: exact
         bound: 4(n+1)H_n-7n
         unit: Expected cross comparisons on n matched pairs.
-        proof: *id051
+        proof: *id052
       related:
       - NutsBolts.nuts
       - NutsBolts.bolts
     Groups of five:
       code: Five.work
-      proof: &id052
+      proof: &id053
       - Five.rank
       - Five.group
       - Five.groups
@@ -2692,13 +2723,13 @@ Advanced algorithms:
         kind: upper
         bound: 30n-3
         unit: Worst-case comparisons for nonempty inputs in this implementation of median of medians.
-        proof: *id052
+        proof: *id053
       related:
       - Five.left
       - Five.right
     FIFO relaxation on a positive DAG:
       code: QueuePaths.relax
-      proof: &id053
+      proof: &id054
       - QueuePaths.dag
       - QueuePaths.distinct
       - QueuePaths.closed
@@ -2711,7 +2742,31 @@ Advanced algorithms:
         kind: exact
         bound: r^2+3r+1
         unit: Arc scans on 2r+2 vertices and 3r+1 positive arcs.
-        proof: *id053
+        proof: *id054
       related:
       - QueuePaths.graph
       - QueuePaths.initial
+  Automaton simulation:
+    Regular expression simulation:
+      code: Regex.simulate
+      proof: &id055
+      - Regex.count
+      - Regex.degree
+      - Regex.closed
+      - Regex.push
+      - Regex.pull
+      - Regex.language
+      - Regex.pool_size
+      - Regex.search
+      - Regex.simulation
+      - Regex.compilation
+      scope: The continuation automaton for an expression of size r has r+1 state entries and at most 2r arcs. Each state at each input offset is expanded at most once even with nullable stars.
+      cost:
+        kind: upper
+        bound: 3(r+1)(n+1)+1
+        unit: Worklist pops for an input of length n, including pops of previously marked states.
+        proof: *id055
+      related:
+      - Regex.states
+      - Regex.next
+      - Regex.explore
