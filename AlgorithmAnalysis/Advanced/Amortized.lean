@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.Core.Binary
 public import AlgorithmAnalysis.Core.Cost
 public import Mathlib.Tactic.Linarith
 
@@ -77,10 +78,6 @@ def ones : List Bool → ℕ
   | [] => 0
   | x :: xs => ones xs + x.toNat
 
-def pop : ℕ → ℕ
-  | 0 => 0
-  | n+1 => pop ((n+1)/2) + (n+1)%2
-
 theorem pop_mass (xs : List Bool) : pop (mass xs) = ones xs := by
   induction xs with
   | nil => exact pop.eq_1
@@ -110,7 +107,7 @@ def build : ℕ → Measured Links (List Bool)
 
 theorem build_exact (n : ℕ) : mass (build n).value = n ∧ (build n).cost + pop n = n := by
   induction n with
-  | zero => exact ⟨rfl, by simp [build, pop]⟩
+  | zero => exact ⟨rfl, by simp [build]⟩
   | succ n ih =>
     obtain ⟨a,b⟩ := insert_exact (build n).value
     rw [ih.1] at a

@@ -1,6 +1,6 @@
 module
 public import AlgorithmAnalysis.DataStructures.RangeSums
-public import Mathlib.Data.Nat.Log
+public import AlgorithmAnalysis.Core.Binary
 
 /-!
 # Fenwick trees for signed sums
@@ -14,7 +14,7 @@ reads during queries, and cell writes during updates.
 
 @[expose] public section
 namespace AlgorithmAnalysis.Fenwick
-open Measured Finset RangeSums
+open Measured Finset RangeSums RankCarry
 
 inductive Tree where
   | empty
@@ -40,13 +40,6 @@ def cells : Tree → ℕ
   | .level odd even => odd.size + cells even
 
 def bits (n : ℕ) := if n = 0 then 0 else Nat.log 2 n + 1
-
-def ones (n : ℕ) : ℕ :=
-  if n = 0 then 0 else ones (n / 2) + n % 2
-termination_by n
-decreasing_by omega
-
-@[simp] theorem ones_zero : ones 0 = 0 := by rw [ones]; rfl
 
 theorem bits_step {n : ℕ} (hn : 0 < n) : bits n = bits (n / 2) + 1 := by
   by_cases h : n < 2
@@ -87,27 +80,29 @@ theorem Represents.storage (ok : Represents t n x) : cells t = n := by
   | level _ size _ _ ih => rw [cells, size, ih]; omega
 
 theorem buildFrom_spec (n : ℕ) (x : ℕ → ℤ) :
-    Represents (buildFrom n x).value n x ∧ (buildFrom n x).cost + ones n = n := by
-  rw [buildFrom, ones]
-  split
+    Represents (buildFrom n x).value n x ∧ (buildFrom n x).cost + pop n = n := by
+  rw [buildFrom]
+  by_cases z : n = 0
   · subst n
+    rw [pop_zero]
     exact ⟨.empty _, rfl⟩
-  · let a := Array.ofFn (fun j : Fin (n / 2) => pairs x j.val)
-    obtain ⟨rep, count⟩ := buildFrom_spec (n / 2) (readArray a)
-    simp only [Measured.bind, Measured.map, pay, Array.size_ofFn]
-    refine ⟨.level (by omega) Array.size_ofFn ?_ (rep.congr ?_), ?_⟩
-    · intro j hj
-      simp [hj]
-    · intro j hj
-      simp [readArray, a, hj]
-    · change n / 2 + (buildFrom (n / 2) (readArray a)).cost + _ = n
-      omega
+  rw [ite_eq_right z, pop_step z]
+  let a := Array.ofFn (fun j : Fin (n / 2) => pairs x j.val)
+  obtain ⟨rep, count⟩ := buildFrom_spec (n / 2) (readArray a)
+  simp only [Measured.bind, Measured.map, pay, Array.size_ofFn]
+  refine ⟨.level (by omega) Array.size_ofFn ?_ (rep.congr ?_), ?_⟩
+  · intro j hj
+    simp [hj]
+  · intro j hj
+    simp [readArray, a, hj]
+  · change n / 2 + (buildFrom (n / 2) (readArray a)).cost + _ = n
+    omega
 termination_by n
 decreasing_by omega
 
 theorem build_spec (a : Array ℤ) :
     Represents (build a).value a.size (readArray a) ∧
-    (build a).cost = a.size - ones a.size := by
+    (build a).cost = a.size - pop a.size := by
   obtain ⟨ok, c⟩ := buildFrom_spec a.size (readArray a)
   exact ⟨ok, by unfold build; omega⟩
 
@@ -132,7 +127,7 @@ theorem sum_pairs (x : ℕ → ℤ) (k : ℕ) :
 
 theorem Represents.prefix_spec (ok : Represents t n x) {k : ℕ} (hk : k ≤ n) :
     (prefixSum t k).value = ∑ i ∈ range k, x i ∧
-    (prefixSum t k).cost = ones k ∧ ones k ≤ bits n := by
+    (prefixSum t k).cost = pop k ∧ pop k ≤ bits n := by
   induction ok generalizing k with
   | empty =>
     obtain rfl : k = 0 := by omega
@@ -140,11 +135,13 @@ theorem Represents.prefix_spec (ok : Represents t n x) {k : ℕ} (hk : k ≤ n) 
   | @level n odd even x pos size eq _ ih =>
     obtain ⟨v, c, b⟩ := ih (show k / 2 ≤ n / 2 by omega)
     rw [sum_pairs] at v
-    rw [prefixSum, ones, bits_step pos]
+    rw [prefixSum, bits_step pos]
     split
     · subst k
       simp [Measured.pure]
-    · split
+    · rename_i ne
+      rw [pop_step ne]
+      split
       · refine ⟨v.trans ?_, by rw [c]; omega, by omega⟩
         rw [show 2 * (k / 2) = k by omega]
       · simp only [Measured.bind, tick, Measured.map, readArray, eq (k / 2) (by omega),
@@ -155,7 +152,7 @@ theorem Represents.prefix_spec (ok : Represents t n x) {k : ℕ} (hk : k ≤ n) 
 theorem Represents.query_spec (ok : Represents t n x) {l r : ℕ}
     (hl : l ≤ r) (hr : r ≤ n) :
     (query t l r).value = ∑ i ∈ Ico l r, x i ∧
-    (query t l r).cost = ones l + ones r ∧ (query t l r).cost ≤ 2 * bits n := by
+    (query t l r).cost = pop l + pop r ∧ (query t l r).cost ≤ 2 * bits n := by
   obtain ⟨a, ca, ba⟩ := ok.prefix_spec (hl.trans hr)
   obtain ⟨b, cb, bb⟩ := ok.prefix_spec hr
   simp only [query, Measured.bind, Measured.map, a, b, ca, cb, sum_Ico_eq_sub _ hl]
@@ -207,7 +204,7 @@ def start (n : ℕ) := build (RangeSums.empty n)
 
 theorem start_spec (n : ℕ) :
     Pending (start n).value n (fun _ => 0) ∧
-    (start n).cost = n + 1 - ones (n + 1) := by
+    (start n).cost = n + 1 - pop (n + 1) := by
   obtain ⟨size, zero⟩ := empty_spec n
   obtain ⟨rep, c⟩ := build_spec (RangeSums.empty n)
   rw [size] at rep c
@@ -227,7 +224,7 @@ theorem Pending.rangeAdd_spec (ok : Pending t n x) {l r : ℕ} (hl : l ≤ r) (�
 def point (t : Tree) (k : ℕ) := prefixSum t (k + 1)
 
 theorem Pending.point_spec (ok : Pending t n x) {k : ℕ} (hk : k < n) :
-    (point t k).value = x k ∧ (point t k).cost = ones (k + 1) ∧
+    (point t k).value = x k ∧ (point t k).cost = pop (k + 1) ∧
     (point t k).cost ≤ bits (n + 1) := by
   obtain ⟨d, valid, effect⟩ := ok
   obtain ⟨v, c, b⟩ := valid.prefix_spec (show k + 1 ≤ n + 1 by omega)

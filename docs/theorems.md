@@ -65,13 +65,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.Advanced.Amortized`](../AlgorithmAnalysis/Advanced/Amortized.lean)
 
-* [`AlgorithmAnalysis.Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L20)
-* [`AlgorithmAnalysis.Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L36)
-* [`AlgorithmAnalysis.Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L40)
-* [`AlgorithmAnalysis.Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L50)
-* [`AlgorithmAnalysis.RankCarry.pop_mass`](../AlgorithmAnalysis/Advanced/Amortized.lean#L84)
-* [`AlgorithmAnalysis.RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L101)
-* [`AlgorithmAnalysis.RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L111)
+* [`AlgorithmAnalysis.Doubling.invariant`](../AlgorithmAnalysis/Advanced/Amortized.lean#L21)
+* [`AlgorithmAnalysis.Doubling.strict`](../AlgorithmAnalysis/Advanced/Amortized.lean#L37)
+* [`AlgorithmAnalysis.Doubling.full`](../AlgorithmAnalysis/Advanced/Amortized.lean#L41)
+* [`AlgorithmAnalysis.Doubling.spike`](../AlgorithmAnalysis/Advanced/Amortized.lean#L51)
+* [`AlgorithmAnalysis.RankCarry.pop_mass`](../AlgorithmAnalysis/Advanced/Amortized.lean#L81)
+* [`AlgorithmAnalysis.RankCarry.insert_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L98)
+* [`AlgorithmAnalysis.RankCarry.build_exact`](../AlgorithmAnalysis/Advanced/Amortized.lean#L108)
 
 ## [`AlgorithmAnalysis.Advanced.Assignment`](../AlgorithmAnalysis/Advanced/Assignment.lean)
 
@@ -903,11 +903,8 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.Advanced.HeapPaths`](../AlgorithmAnalysis/Advanced/HeapPaths.lean)
 
-* [`AlgorithmAnalysis.HeapPaths.depth`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L19)
-* [`AlgorithmAnalysis.HeapPaths.budget`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L26)
-* [`AlgorithmAnalysis.HeapPaths.floyd`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L64)
-* [`AlgorithmAnalysis.HeapPaths.log_cost`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L74)
-* [`AlgorithmAnalysis.HeapPaths.insertion`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L84)
+* [`AlgorithmAnalysis.HeapPaths.log_cost`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L20)
+* [`AlgorithmAnalysis.HeapPaths.insertion`](../AlgorithmAnalysis/Advanced/HeapPaths.lean#L30)
 
 ## [`AlgorithmAnalysis.Advanced.Heavy`](../AlgorithmAnalysis/Advanced/Heavy.lean)
 
@@ -2125,6 +2122,11 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Assign.Rule.complete`](../AlgorithmAnalysis/Core/Assign.lean#L157)
 * [`AlgorithmAnalysis.Assign.Rule.exhaustive`](../AlgorithmAnalysis/Core/Assign.lean#L174)
 
+## [`AlgorithmAnalysis.Core.Binary`](../AlgorithmAnalysis/Core/Binary.lean)
+
+* [`AlgorithmAnalysis.RankCarry.pop_zero`](../AlgorithmAnalysis/Core/Binary.lean#L14)
+* [`AlgorithmAnalysis.RankCarry.pop_step`](../AlgorithmAnalysis/Core/Binary.lean#L16)
+
 ## [`AlgorithmAnalysis.Core.Choice`](../AlgorithmAnalysis/Core/Choice.lean)
 
 * [`AlgorithmAnalysis.Measured.cheaper_spec`](../AlgorithmAnalysis/Core/Choice.lean#L20)
@@ -2306,20 +2308,25 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 
 ## [`AlgorithmAnalysis.DataStructures.Fenwick`](../AlgorithmAnalysis/DataStructures/Fenwick.lean)
 
-* [`AlgorithmAnalysis.Fenwick.ones_zero`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L49)
-* [`AlgorithmAnalysis.Fenwick.bits_step`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L51)
-* [`AlgorithmAnalysis.Fenwick.Represents.congr`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L73)
-* [`AlgorithmAnalysis.Fenwick.Represents.storage`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L84)
-* [`AlgorithmAnalysis.Fenwick.buildFrom_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L89)
-* [`AlgorithmAnalysis.Fenwick.build_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L108)
-* [`AlgorithmAnalysis.Fenwick.sum_pairs`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L125)
-* [`AlgorithmAnalysis.Fenwick.Represents.prefix_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L133)
-* [`AlgorithmAnalysis.Fenwick.Represents.query_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L155)
-* [`AlgorithmAnalysis.Fenwick.pairs_bump`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L164)
-* [`AlgorithmAnalysis.Fenwick.Represents.add_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L180)
-* [`AlgorithmAnalysis.Fenwick.start_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L208)
-* [`AlgorithmAnalysis.Fenwick.Pending.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L219)
-* [`AlgorithmAnalysis.Fenwick.Pending.point_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L229)
+* [`AlgorithmAnalysis.Fenwick.bits_step`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L44)
+* [`AlgorithmAnalysis.Fenwick.Represents.congr`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L66)
+* [`AlgorithmAnalysis.Fenwick.Represents.storage`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L77)
+* [`AlgorithmAnalysis.Fenwick.buildFrom_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L82)
+* [`AlgorithmAnalysis.Fenwick.build_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L103)
+* [`AlgorithmAnalysis.Fenwick.sum_pairs`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L120)
+* [`AlgorithmAnalysis.Fenwick.Represents.prefix_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L128)
+* [`AlgorithmAnalysis.Fenwick.Represents.query_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L152)
+* [`AlgorithmAnalysis.Fenwick.pairs_bump`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L161)
+* [`AlgorithmAnalysis.Fenwick.Represents.add_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L177)
+* [`AlgorithmAnalysis.Fenwick.start_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L205)
+* [`AlgorithmAnalysis.Fenwick.Pending.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L216)
+* [`AlgorithmAnalysis.Fenwick.Pending.point_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L226)
+
+## [`AlgorithmAnalysis.DataStructures.HeapBounds`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean)
+
+* [`AlgorithmAnalysis.HeapPaths.depth`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L16)
+* [`AlgorithmAnalysis.HeapPaths.budget`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L23)
+* [`AlgorithmAnalysis.HeapPaths.floyd`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L61)
 
 ## [`AlgorithmAnalysis.DataStructures.Leftist`](../AlgorithmAnalysis/DataStructures/Leftist.lean)
 

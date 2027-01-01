@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.DataStructures.Fenwick
+public import AlgorithmAnalysis.DataStructures.HeapBounds
 public import AlgorithmAnalysis.DataStructures.Leftist
 public import AlgorithmAnalysis.DataStructures.Queue
 public import AlgorithmAnalysis.DataStructures.RangeIndex

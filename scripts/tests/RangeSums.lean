@@ -11,7 +11,7 @@ def main : IO Unit := do
     let pref := RangeSums.build a
     let idx := Fenwick.build a
     unless pref.cost == n && Fenwick.cells idx.value == n &&
-        idx.cost == n - Fenwick.ones n do throw (IO.userError s!"build {n}")
+        idx.cost == n - RankCarry.pop n do throw (IO.userError s!"build {n}")
     let mut d := RangeSums.empty n
     let mut t := (Fenwick.start n).value
     let mut expected := Array.replicate n (0 : ℤ)
@@ -24,7 +24,7 @@ def main : IO Unit := do
         let q := Fenwick.query idx.value l r
         let p := RangeSums.query pref.value l r
         unless q.value == reference && p.value == reference && p.cost == 2 &&
-            q.cost == Fenwick.ones l + Fenwick.ones r &&
+            q.cost == RankCarry.pop l + RankCarry.pop r &&
             (Fenwick.query changed.value l r).value == reference - (if l < r then 4 else 0) do
           throw (IO.userError s!"query {n} {l} {r}")
         let δ := Int.ofNat ((n + r * l) % 7) - 3
@@ -40,5 +40,5 @@ def main : IO Unit := do
           throw (IO.userError s!"batch {n} {l} {r}")
         for k in [:n] do
           let got := Fenwick.point t k
-          unless got.value == expected[k]! && got.cost == Fenwick.ones (k + 1) do
+          unless got.value == expected[k]! && got.cost == RankCarry.pop (k + 1) do
             throw (IO.userError s!"point {n} {l} {r} {k}")

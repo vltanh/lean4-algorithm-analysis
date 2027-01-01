@@ -135,6 +135,7 @@ import all AlgorithmAnalysis.Advanced.Universe
 import all AlgorithmAnalysis.Advanced.Weights
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Assign
+import all AlgorithmAnalysis.Core.Binary
 import all AlgorithmAnalysis.Core.Choice
 import all AlgorithmAnalysis.Core.Comparison
 import all AlgorithmAnalysis.Core.Complexity
@@ -154,6 +155,7 @@ import all AlgorithmAnalysis.Core.Tabulate
 import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
 import all AlgorithmAnalysis.DataStructures.Fenwick
+import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
 import all AlgorithmAnalysis.DataStructures.Queue
 import all AlgorithmAnalysis.DataStructures.RangeIndex

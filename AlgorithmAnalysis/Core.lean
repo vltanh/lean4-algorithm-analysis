@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.Core.Assign
+public import AlgorithmAnalysis.Core.Binary
 public import AlgorithmAnalysis.Core.Choice
 public import AlgorithmAnalysis.Core.Comparison
 public import AlgorithmAnalysis.Core.Complexity
