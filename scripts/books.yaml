@@ -27,7 +27,7 @@ Laaksonen, Competitive Programmer’s Handbook:
     entries: [Kadane with an empty segment, Coin change, Longest increasing subsequence length, Levenshtein edit distance]
   Range queries (chapter 9):
     url: https://cses.fi/book/book.pdf#page=93
-    entries: [Segment tree construction, Point update, Range query]
+    entries: [Segment tree construction, Point update, Range query, Prefix sums, Static range sum, Difference array range addition, Difference array recovery, Fenwick tree construction, Fenwick range sum, Fenwick point addition, Fenwick range addition, Fenwick point query]
   Graph search and paths (chapters 12 and 13):
     url: https://cses.fi/book/book.pdf#page=5
     entries: [Depth-first search (DFS), Breadth-first search (BFS), Bellman–Ford, Dijkstra with a hollow heap, Floyd–Warshall closure]

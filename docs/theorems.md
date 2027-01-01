@@ -2304,6 +2304,23 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Boundary.Tree.capacity`](../AlgorithmAnalysis/Core/Threshold.lean#L156)
 * [`AlgorithmAnalysis.Boundary.optimal`](../AlgorithmAnalysis/Core/Threshold.lean#L189)
 
+## [`AlgorithmAnalysis.DataStructures.Fenwick`](../AlgorithmAnalysis/DataStructures/Fenwick.lean)
+
+* [`AlgorithmAnalysis.Fenwick.ones_zero`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L49)
+* [`AlgorithmAnalysis.Fenwick.bits_step`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L51)
+* [`AlgorithmAnalysis.Fenwick.Represents.congr`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L73)
+* [`AlgorithmAnalysis.Fenwick.Represents.storage`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L84)
+* [`AlgorithmAnalysis.Fenwick.buildFrom_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L89)
+* [`AlgorithmAnalysis.Fenwick.build_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L108)
+* [`AlgorithmAnalysis.Fenwick.sum_pairs`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L125)
+* [`AlgorithmAnalysis.Fenwick.Represents.prefix_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L133)
+* [`AlgorithmAnalysis.Fenwick.Represents.query_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L155)
+* [`AlgorithmAnalysis.Fenwick.pairs_bump`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L164)
+* [`AlgorithmAnalysis.Fenwick.Represents.add_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L180)
+* [`AlgorithmAnalysis.Fenwick.start_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L208)
+* [`AlgorithmAnalysis.Fenwick.Pending.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L219)
+* [`AlgorithmAnalysis.Fenwick.Pending.point_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L229)
+
 ## [`AlgorithmAnalysis.DataStructures.Leftist`](../AlgorithmAnalysis/DataStructures/Leftist.lean)
 
 * [`AlgorithmAnalysis.Leftist.Heap.keys_length`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L65)
@@ -2348,6 +2365,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RangeIndex.Represents.set_spec`](../AlgorithmAnalysis/DataStructures/RangeIndex.lean#L66)
 * [`AlgorithmAnalysis.RangeIndex.read_map`](../AlgorithmAnalysis/DataStructures/RangeIndex.lean#L88)
 * [`AlgorithmAnalysis.RangeIndex.update_map`](../AlgorithmAnalysis/DataStructures/RangeIndex.lean#L94)
+
+## [`AlgorithmAnalysis.DataStructures.RangeSums`](../AlgorithmAnalysis/DataStructures/RangeSums.lean)
+
+* [`AlgorithmAnalysis.RangeSums.scan_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L33)
+* [`AlgorithmAnalysis.RangeSums.build_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L48)
+* [`AlgorithmAnalysis.RangeSums.Table.query_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L55)
+* [`AlgorithmAnalysis.RangeSums.sum_bump`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L66)
+* [`AlgorithmAnalysis.RangeSums.Effects.update`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L75)
+* [`AlgorithmAnalysis.RangeSums.empty_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L86)
+* [`AlgorithmAnalysis.RangeSums.increment_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L97)
+* [`AlgorithmAnalysis.RangeSums.Difference.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L110)
+* [`AlgorithmAnalysis.RangeSums.Difference.recover_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L124)
 
 ## [`AlgorithmAnalysis.DataStructures.SearchTree`](../AlgorithmAnalysis/DataStructures/SearchTree.lean)
 

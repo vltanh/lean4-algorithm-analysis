@@ -2763,6 +2763,98 @@ Data structures:
       - Skip.run
       - Skip.fair
       target: 47
+  Range sums and additions:
+    Prefix sums:
+      code: RangeSums.build
+      related: [RangeSums.scan]
+      proof: RangeSums.build_spec
+      scope: Store the sums of all prefixes of a signed array, including the empty prefix.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Additions during construction.
+        proof: RangeSums.build_spec
+    Static range sum:
+      code: RangeSums.query
+      proof: RangeSums.Table.query_spec
+      scope: Subtract the prefix sums at valid endpoints of $[l,r)$.
+      cost:
+        kind: exact
+        bound: '2'
+        unit: Table reads after construction.
+        proof: RangeSums.Table.query_spec
+        highlight: 'Static range sum'
+        order: '1'
+    Difference array range addition:
+      code: RangeSums.rangeAdd
+      related: [RangeSums.empty]
+      proof: [RangeSums.empty_spec, RangeSums.Difference.rangeAdd_spec]
+      scope: Accumulate signed changes on $[l,r)$ with a sentinel at $n$.
+      cost:
+        kind: exact
+        bound: '2'
+        unit: Endpoint writes per interval, including empty intervals.
+        proof: RangeSums.Difference.rangeAdd_spec
+    Difference array recovery:
+      code: RangeSums.recover
+      proof: RangeSums.Difference.recover_spec
+      scope: Read accumulated changes at positions $k$ from cells $k+1$ of the resulting prefix table.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Additions to recover the whole array.
+        proof: RangeSums.Difference.recover_spec
+    Fenwick tree construction:
+      code: Fenwick.build
+      related: [Fenwick.pairs]
+      proof: [Fenwick.build_spec, Fenwick.Represents.storage]
+      scope: Pair adjacent cells recursively, storing exactly $n$ signed sums without padding.
+      cost:
+        kind: exact
+        bound: 'n-\operatorname{popcount}(n)'
+        unit: Pair additions. Popcount counts the set bits of its argument.
+        proof: Fenwick.build_spec
+    Fenwick range sum:
+      code: Fenwick.query
+      related: [Fenwick.prefixSum]
+      proof: [Fenwick.Represents.query_spec, Fenwick.Represents.prefix_spec]
+      scope: Subtract the sums of prefixes ending at $r$ and $l$ for $0\le l\le r\le n$.
+      cost:
+        kind: exact
+        bound: '\operatorname{popcount}(l)+\operatorname{popcount}(r)'
+        unit: Stored sums read. Each set bit contributes a read. Tree traversal is separate.
+        proof: [Fenwick.Represents.query_spec, Fenwick.Represents.prefix_spec]
+        highlight: 'Fenwick range sum'
+        order: '\log(n+1)'
+        summary: 'Stored sums read for a half-open interval.'
+    Fenwick point addition:
+      code: Fenwick.add
+      proof: Fenwick.Represents.add_spec
+      scope: Add a signed increment at a zero-based index. Index zero attains the maximum on nonempty arrays.
+      cost:
+        kind: sharp
+        bound: '\lfloor\log_2 n\rfloor+1'
+        unit: Cell writes for $n>0$. An empty tree incurs no writes.
+        proof: Fenwick.Represents.add_spec
+    Fenwick range addition:
+      code: Fenwick.rangeAdd
+      related: [Fenwick.start]
+      proof: [Fenwick.start_spec, Fenwick.Pending.rangeAdd_spec]
+      scope: Store a difference array in a Fenwick tree and change the endpoints of $[l,r)$.
+      cost:
+        kind: upper
+        bound: '2(\lfloor\log_2(n+1)\rfloor+1)'
+        unit: Cell writes including the sentinel.
+        proof: Fenwick.Pending.rangeAdd_spec
+    Fenwick point query:
+      code: Fenwick.point
+      proof: Fenwick.Pending.point_spec
+      scope: Read the accumulated change at $k<n$ between range additions.
+      cost:
+        kind: exact
+        bound: '\operatorname{popcount}(k+1)'
+        unit: Stored sums read in the difference tree.
+        proof: Fenwick.Pending.point_spec
   Segment trees:
     Range products on a list:
       code: RangeIndex.build

@@ -153,9 +153,11 @@ import all AlgorithmAnalysis.Core.Predicates
 import all AlgorithmAnalysis.Core.Tabulate
 import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
+import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.Leftist
 import all AlgorithmAnalysis.DataStructures.Queue
 import all AlgorithmAnalysis.DataStructures.RangeIndex
+import all AlgorithmAnalysis.DataStructures.RangeSums
 import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
 import all AlgorithmAnalysis.DynamicProgramming
@@ -599,6 +601,13 @@ run_cmd do
 #print axioms ApplicationChallenge.matchingBound
 #print axioms ApplicationChallenge.greedyPair
 #print axioms ApplicationChallenge.amortized
+#print axioms AlgorithmAnalysis.RangeSums.Table.query_spec
+#print axioms AlgorithmAnalysis.RangeSums.Difference.rangeAdd_spec
+#print axioms AlgorithmAnalysis.Fenwick.build_spec
+#print axioms AlgorithmAnalysis.Fenwick.Represents.query_spec
+#print axioms AlgorithmAnalysis.Fenwick.Represents.add_spec
+#print axioms AlgorithmAnalysis.Fenwick.Pending.point_spec
+
 namespace Manuscript
 open AlgorithmAnalysis.Profile
 
