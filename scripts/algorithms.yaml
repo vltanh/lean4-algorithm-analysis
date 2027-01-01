@@ -2310,6 +2310,7 @@ Sequences and strings:
         proof: [MaxSegment.query_spec, MaxSegment.build_spec, MaxSegment.replace_spec]
   Subsequences and alignments:
     Longest increasing subsequence length:
+      example: Increasing
       code: Subsequence.lis
       proof: [Subsequence.lis_spec, Subsequence.lis_fixed, Subsequence.repeat_first, Subsequence.repeat_last]
       scope: Maintain least possible tails by binary search. Tight lower and upper probe counts for fixed input and output lengths.
@@ -2318,6 +2319,17 @@ Sequences and strings:
         bound: \sum_{j=1}^{k}L(j)+(n-k)L(k+1)
         unit: Tail probes with optimum length $k$. Repeating the last key of a strictly increasing prefix attains the bound.
         proof: [Subsequence.lis_fixed, Subsequence.repeat_last]
+    Longest increasing subsequence reconstruction:
+      example: Increasing
+      code: Increasing.recover
+      related: [Increasing.build]
+      proof: [Increasing.recover_spec, Increasing.build_spec, Increasing.recover_bound]
+      scope: Store the predecessor chain for each minimal tail. Return a longest strictly increasing sublist with precisely the same comparison count as the length algorithm.
+      cost:
+        kind: upper
+        bound: 'nL(k+1)'
+        unit: Key comparisons for output length $k$. Excludes list indexing, storage and reversing the final chain.
+        proof: [Increasing.recover_bound, Increasing.recover_spec]
     Longest common subsequence (LCS):
       example: Strings
       code: Grid.lcs

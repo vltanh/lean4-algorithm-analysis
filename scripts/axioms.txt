@@ -335,3 +335,6 @@
 'AlgorithmAnalysis.ZAlgorithm.occurrences_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.ZAlgorithm.agrees_kmp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'AlgorithmAnalysis.ZAlgorithm.periods_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Increasing.build_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Increasing.recover_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'AlgorithmAnalysis.Increasing.recover_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

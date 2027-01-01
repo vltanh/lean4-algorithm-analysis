@@ -163,7 +163,7 @@ Laaksonen, Competitive Programmer’s Handbook:
     entries: [Coin change]
   Increasing subsequences (section 7.2):
     url: https://cses.fi/book/book.pdf#page=80
-    entries: [Longest increasing subsequence length]
+    entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]
   Paths in a grid (section 7.3):
     url: https://cses.fi/book/book.pdf#page=81
     entries: [Maximum reward grid path]
@@ -330,6 +330,9 @@ Harold Abelson and Gerald Jay Sussman with Julie Sussman, Structure and Interpre
     url: https://sicp.sourceacademy.org/chapters/1.2.5.html
     entries: [Euclidean algorithm]
 CP Algorithms, Algorithms for Competitive Programming:
+  Recovering increasing subsequences:
+    url: https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html
+    entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]
   Fast doubling:
     url: https://cp-algorithms.com/algebra/fibonacci-numbers.html#fast-doubling-method
     entries: [Fibonacci by fast doubling]

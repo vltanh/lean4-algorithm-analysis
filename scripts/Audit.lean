@@ -346,6 +346,7 @@ import all AlgorithmAnalysis.Sequences.Distribution
 import all AlgorithmAnalysis.Sequences.Flag
 import all AlgorithmAnalysis.Sequences.Frequency
 import all AlgorithmAnalysis.Sequences.HeapSort
+import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.MaxSegment
 import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
@@ -730,6 +731,10 @@ run_cmd do
 #print axioms AlgorithmAnalysis.ZAlgorithm.occurrences_spec
 #print axioms AlgorithmAnalysis.ZAlgorithm.agrees_kmp
 #print axioms AlgorithmAnalysis.ZAlgorithm.periods_spec
+
+#print axioms AlgorithmAnalysis.Increasing.build_spec
+#print axioms AlgorithmAnalysis.Increasing.recover_spec
+#print axioms AlgorithmAnalysis.Increasing.recover_bound
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

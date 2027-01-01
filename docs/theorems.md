@@ -4629,6 +4629,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Leftist.Heap.sort_spec`](../AlgorithmAnalysis/Sequences/HeapSort.lean#L31)
 * [`AlgorithmAnalysis.Leftist.Heap.sort_eq_mergeSort`](../AlgorithmAnalysis/Sequences/HeapSort.lean#L37)
 
+## [`AlgorithmAnalysis.Sequences.Increasing`](../AlgorithmAnalysis/Sequences/Increasing.lean)
+
+* [`AlgorithmAnalysis.Increasing.keys_update`](../AlgorithmAnalysis/Sequences/Increasing.lean#L31)
+* [`AlgorithmAnalysis.Increasing.Valid.extend`](../AlgorithmAnalysis/Sequences/Increasing.lean#L48)
+* [`AlgorithmAnalysis.Increasing.Valid.update`](../AlgorithmAnalysis/Sequences/Increasing.lean#L59)
+* [`AlgorithmAnalysis.Increasing.atLeast_eq`](../AlgorithmAnalysis/Sequences/Increasing.lean#L92)
+* [`AlgorithmAnalysis.Increasing.build_spec`](../AlgorithmAnalysis/Sequences/Increasing.lean#L104)
+* [`AlgorithmAnalysis.Increasing.Valid.finish`](../AlgorithmAnalysis/Sequences/Increasing.lean#L124)
+* [`AlgorithmAnalysis.Increasing.recover_spec`](../AlgorithmAnalysis/Sequences/Increasing.lean#L134)
+* [`AlgorithmAnalysis.Increasing.recover_bound`](../AlgorithmAnalysis/Sequences/Increasing.lean#L145)
+
 ## [`AlgorithmAnalysis.Sequences.MaxSegment`](../AlgorithmAnalysis/Sequences/MaxSegment.lean)
 
 * [`AlgorithmAnalysis.MaxSegment.Optimum.union`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L39)

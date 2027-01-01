@@ -24,6 +24,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
 | When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
 | Where does a pattern match? | [Dictionary and text search](TextSearch.lean) | Remove a prefix or include a multibyte symbol. |
+| Do I need the length or the actual increasing sequence? | [Heights](Increasing.lean) | Lower a late value and inspect the minimal tails. |
 | May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
 | Do I need to accept every booking? | [Schedules](Schedules.lean) | Vary a finish time or a dependency. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
@@ -142,6 +143,14 @@ For signed deliveries `#[5, -2, 7, -1, 3]`, the sum over `[1,4)` is 4. A prefix 
 * For batches of interval credits, mark the endpoints and recover daily totals at the end. To ask for one day's credit between updates, store the differences in a Fenwick tree.
 
 For prices, ask whether the window width is fixed. [`Windows.maxima`](Windows.lean) emits a result only after a full window. A stock span includes today and runs back to the day after the last strictly higher price, or to the start. On the final equal prices `85, 85` the rolling high stays at 85 while the span grows from 6 to 7. The concatenation example shows how to apply the same window rule when order matters.
+
+## Recover an increasing subsequence
+
+```bash
+lake env lean examples/Increasing.lean
+```
+
+For `[3,4,5,1,1]` the smallest attainable last keys for increasing lengths are `[1,4,5]`. No 1 occurs before the 4. The [reconstruction](Increasing.lean) follows saved predecessors and returns `[3,4,5]`. Both versions use 7 comparisons. Use `Subsequence.lis` for the length and `Increasing.recover` when a caller needs an actual witness.
 
 ## Choose a string specification
 
