@@ -51,6 +51,7 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Parsing with stacks](#parsing-with-stacks)
   * [Automata and formal languages](#automata-and-formal-languages)
 * **[Data structures](#data-structures)**
+  * [Singly linked lists](#singly-linked-lists)
   * [Queues and counters](#queues-and-counters)
   * [String dictionaries](#string-dictionaries)
   * [Binary tree traversal](#binary-tree-traversal)
@@ -616,6 +617,18 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | [Single-tape simulation](../AlgorithmAnalysis/Advanced/Tape.lean#L29) | Sharp maximum | $t+1$ | Distinct visited cells in t transitions, including the initial head. | [`Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)<br>[`Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66) |
 
 ## Data structures
+
+### Singly linked lists
+
+[Specifications and assumptions](algorithms.md#singly-linked-lists)
+
+| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [List concatenation](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L21)<br>[Worked example](../examples/LinkedList.lean) | Exact | $n$ | Cons cells constructed for a left list of length $n$. | [`LinkedList.append_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L25) |
+| [Reversal by appending](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L31)<br>[Worked example](../examples/LinkedList.lean) | Exact | $\binom{n+1}{2}$ | Cons cells constructed, including the singleton at each step. | [`LinkedList.byAppend_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L36) |
+| [Accumulator reversal](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L59)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.onto`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L47) | Exact | $n$ | Cons cells constructed. | [`LinkedList.reverse_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L61) |
+| [Middle of a linked list](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L95)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.race`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L73) | Exact | $3\lfloor n/2\rfloor$ | Tail advances. | [`LinkedList.middle_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L97) |
+| [Selection from the end](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L143)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.lead`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L101)<br>[`LinkedList.together`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L121) | Exact | $n+\max(0,n-k-1)$ | Tail advances for a zero-based offset $k$ from the end. | [`LinkedList.fromEnd_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L149) |
 
 ### Queues and counters
 

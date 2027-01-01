@@ -329,6 +329,12 @@ Harold Abelson and Gerald Jay Sussman with Julie Sussman, Structure and Interpre
   Greatest common divisors (section 1.2.5):
     url: https://sicp.sourceacademy.org/chapters/1.2.5.html
     entries: [Euclidean algorithm]
+  List operations (exercise 2.18):
+    url: https://sicp.sourceacademy.org/chapters/2.2.1.html
+    entries: [List concatenation, Reversal by appending, Accumulator reversal]
+  Reversing by folds (exercise 2.39):
+    url: https://sicp.sourceacademy.org/chapters/2.2.3.html
+    entries: [Reversal by appending, Accumulator reversal]
 CP Algorithms, Algorithms for Competitive Programming:
   Recovering increasing subsequences:
     url: https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html

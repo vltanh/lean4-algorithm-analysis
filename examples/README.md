@@ -21,6 +21,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |
+| Can a traversal avoid copying part of a list? | [Linked lists](LinkedList.lean) | Compare append, reverse and a fused traversal. |
 | Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
 | When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
 | Where does a pattern match? | [Dictionary and text search](TextSearch.lean) | Remove a prefix or include a multibyte symbol. |
@@ -128,6 +129,14 @@ For daily net changes `[-5,4,-3,6,-8,5]`, the best contiguous gain is 7, from `[
 | Query `[2,5)` after the correction | 8 | 16 |
 
 Here a scan is cheaper for a single request. The shorter interval crosses a boundary and takes more work in the tree than the full query. For longer inputs the index guarantees a logarithmic comparison bound for every query or update after construction. In [`revise_spec`](Intervals.lean), the update proof supplies the input invariant for the query proof through `Measured.Ensures.bind`.
+
+## Avoid copying a reversed list
+
+```bash
+lake env lean examples/LinkedList.lean
+```
+
+A stack stores pending records in reverse order. Reversing `[4,3,2,1]` by appending singletons builds 10 cells. An accumulator uses 4. If the next step appends `[5,6]`, start the accumulator at `[5,6]`. The [`fuse` proof](LinkedList.lean) shows exactly how many copies this saves for any pair of lists. The middle and end queries count tail advances instead of cell constructions.
 
 ## Choose a range query
 

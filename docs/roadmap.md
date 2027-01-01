@@ -150,6 +150,8 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Tree recursion (section 1.2.2)](https://sicp.sourceacademy.org/chapters/1.2.2.html) · [Recursive Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L14), [Iterative Fibonacci](../AlgorithmAnalysis/Advanced/Tables.lean#L48)
 * [Exponentiation (section 1.2.4)](https://sicp.sourceacademy.org/chapters/1.2.4.html) · [Repeated multiplication](../AlgorithmAnalysis/Arithmetic/Power.lean#L21), [Exponentiation by squaring](../AlgorithmAnalysis/Arithmetic/Power.lean#L37)
 * [Greatest common divisors (section 1.2.5)](https://sicp.sourceacademy.org/chapters/1.2.5.html) · [Euclidean algorithm](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L20)
+* [List operations (exercise 2.18)](https://sicp.sourceacademy.org/chapters/2.2.1.html) · [List concatenation](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L21), [Reversal by appending](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L31), [Accumulator reversal](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L59)
+* [Reversing by folds (exercise 2.39)](https://sicp.sourceacademy.org/chapters/2.2.3.html) · [Reversal by appending](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L31), [Accumulator reversal](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L59)
 
 ### CP Algorithms
 

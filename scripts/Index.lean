@@ -162,6 +162,7 @@ import all AlgorithmAnalysis.DataStructures.BinaryHeap
 import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
+import all AlgorithmAnalysis.DataStructures.LinkedList
 import all AlgorithmAnalysis.DataStructures.Queue
 import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums

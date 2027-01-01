@@ -162,6 +162,7 @@ import all AlgorithmAnalysis.DataStructures.BinaryHeap
 import all AlgorithmAnalysis.DataStructures.Fenwick
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.Leftist
+import all AlgorithmAnalysis.DataStructures.LinkedList
 import all AlgorithmAnalysis.DataStructures.Queue
 import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums
@@ -735,6 +736,13 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Increasing.build_spec
 #print axioms AlgorithmAnalysis.Increasing.recover_spec
 #print axioms AlgorithmAnalysis.Increasing.recover_bound
+
+#print axioms AlgorithmAnalysis.LinkedList.append_spec
+#print axioms AlgorithmAnalysis.LinkedList.byAppend_spec
+#print axioms AlgorithmAnalysis.LinkedList.reverse_spec
+#print axioms AlgorithmAnalysis.LinkedList.savings
+#print axioms AlgorithmAnalysis.LinkedList.middle_spec
+#print axioms AlgorithmAnalysis.LinkedList.fromEnd_spec
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

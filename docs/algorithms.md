@@ -53,6 +53,7 @@ A cost is measured in the indicated operations. A proof about the value alone le
   * [Parsing with stacks](#parsing-with-stacks)
   * [Automata and formal languages](#automata-and-formal-languages)
 * **[Data structures](#data-structures)**
+  * [Singly linked lists](#singly-linked-lists)
   * [Queues and counters](#queues-and-counters)
   * [String dictionaries](#string-dictionaries)
   * [Binary tree traversal](#binary-tree-traversal)
@@ -602,6 +603,18 @@ A cost is measured in the indicated operations. A proof about the value alone le
 | [Single-tape simulation](../AlgorithmAnalysis/Advanced/Tape.lean#L29) | A deterministic transition reads and writes the current cell, then moves one cell or stays put. Moving right at every step attains the bound. | [`Tape.budget`](../AlgorithmAnalysis/Advanced/Tape.lean#L37)<br>[`Tape.tight`](../AlgorithmAnalysis/Advanced/Tape.lean#L66) |
 
 ## Data structures
+
+### Singly linked lists
+
+[Complexity table](complexity.md#singly-linked-lists)
+
+| Algorithm and source | Correctness and cost | Proof or certificate |
+| --- | --- | --- |
+| [List concatenation](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L21)<br>[Worked example](../examples/LinkedList.lean) | Copy the left list and reuse the right list in an immutable representation.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, List operations (exercise 2.18)](https://sicp.sourceacademy.org/chapters/2.2.1.html) | [`LinkedList.append_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L25) |
+| [Reversal by appending](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L31)<br>[Worked example](../examples/LinkedList.lean) | Append a singleton after reversing the tail. Each append copies the reversed tail.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, List operations (exercise 2.18)](https://sicp.sourceacademy.org/chapters/2.2.1.html) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Reversing by folds (exercise 2.39)](https://sicp.sourceacademy.org/chapters/2.2.3.html) | [`LinkedList.byAppend_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L36)<br>[`LinkedList.savings`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L65) |
+| [Accumulator reversal](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L59)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.onto`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L47) | Prepend each element to the accumulating list. Save exactly $\binom n2$ cell constructions compared with appending.<br>Reading · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, List operations (exercise 2.18)](https://sicp.sourceacademy.org/chapters/2.2.1.html) · [Harold Abelson and Gerald Jay Sussman with Julie Sussman, Reversing by folds (exercise 2.39)](https://sicp.sourceacademy.org/chapters/2.2.3.html) | [`LinkedList.reverse_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L61)<br>[`LinkedList.savings`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L65) |
+| [Middle of a linked list](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L95)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.race`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L73) | Advance the fast cursor twice for each slow step. Return the right middle element at even lengths and none on empty input. | [`LinkedList.middle_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L97) |
+| [Selection from the end](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L143)<br>[Worked example](../examples/LinkedList.lean)<br>[`LinkedList.lead`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L101)<br>[`LinkedList.together`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L121) | Keep the leading cursor $k+1$ positions ahead. At offset zero return the final entry. An offset at least the length returns none. | [`LinkedList.fromEnd_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L149) |
 
 ### Queues and counters
 

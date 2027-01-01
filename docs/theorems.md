@@ -2403,6 +2403,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Leftist.Heap.rank_sharp`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L270)
 * [`AlgorithmAnalysis.Leftist.Heap.meld_sharp`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L277)
 
+## [`AlgorithmAnalysis.DataStructures.LinkedList`](../AlgorithmAnalysis/DataStructures/LinkedList.lean)
+
+* [`AlgorithmAnalysis.LinkedList.append_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L25)
+* [`AlgorithmAnalysis.LinkedList.byAppend_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L36)
+* [`AlgorithmAnalysis.LinkedList.onto_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L51)
+* [`AlgorithmAnalysis.LinkedList.reverse_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L61)
+* [`AlgorithmAnalysis.LinkedList.savings`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L65)
+* [`AlgorithmAnalysis.LinkedList.race_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L79)
+* [`AlgorithmAnalysis.LinkedList.middle_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L97)
+* [`AlgorithmAnalysis.LinkedList.lead_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L108)
+* [`AlgorithmAnalysis.LinkedList.together_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L127)
+* [`AlgorithmAnalysis.LinkedList.fromEnd_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L149)
+
 ## [`AlgorithmAnalysis.DataStructures.Queue`](../AlgorithmAnalysis/DataStructures/Queue.lean)
 
 * [`AlgorithmAnalysis.Queue.step_spec`](../AlgorithmAnalysis/DataStructures/Queue.lean#L48)

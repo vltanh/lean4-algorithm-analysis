@@ -2866,6 +2866,60 @@ Sequences and strings:
       target: 5
 
 Data structures:
+  Singly linked lists:
+    List concatenation:
+      example: LinkedList
+      code: LinkedList.append
+      proof: LinkedList.append_spec
+      scope: Copy the left list and reuse the right list in an immutable representation.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Cons cells constructed for a left list of length $n$.
+        proof: LinkedList.append_spec
+    Reversal by appending:
+      example: LinkedList
+      code: LinkedList.byAppend
+      proof: [LinkedList.byAppend_spec, LinkedList.savings]
+      scope: Append a singleton after reversing the tail. Each append copies the reversed tail.
+      cost:
+        kind: exact
+        bound: '\binom{n+1}{2}'
+        unit: Cons cells constructed, including the singleton at each step.
+        proof: LinkedList.byAppend_spec
+    Accumulator reversal:
+      example: LinkedList
+      code: LinkedList.reverse
+      related: [LinkedList.onto]
+      proof: [LinkedList.reverse_spec, LinkedList.savings]
+      scope: Prepend each element to the accumulating list. Save exactly $\binom n2$ cell constructions compared with appending.
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Cons cells constructed.
+        proof: LinkedList.reverse_spec
+    Middle of a linked list:
+      example: LinkedList
+      code: LinkedList.middle
+      related: [LinkedList.race]
+      proof: LinkedList.middle_spec
+      scope: Advance the fast cursor twice for each slow step. Return the right middle element at even lengths and none on empty input.
+      cost:
+        kind: exact
+        bound: '3\lfloor n/2\rfloor'
+        unit: Tail advances.
+        proof: LinkedList.middle_spec
+    Selection from the end:
+      example: LinkedList
+      code: LinkedList.fromEnd
+      related: [LinkedList.lead, LinkedList.together]
+      proof: LinkedList.fromEnd_spec
+      scope: Keep the leading cursor $k+1$ positions ahead. At offset zero return the final entry. An offset at least the length returns none.
+      cost:
+        kind: exact
+        bound: 'n+\max(0,n-k-1)'
+        unit: Tail advances for a zero-based offset $k$ from the end.
+        proof: LinkedList.fromEnd_spec
   Queues and counters:
     FIFO queue from two stacks:
       related: [Queue.step]
