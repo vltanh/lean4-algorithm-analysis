@@ -1545,3 +1545,39 @@ holds for every sample schedule. The expected cost uses independent
 coins.
 \src{SampleForest.contract, SampleForest.quarter, SampleForest.sampling,
 SampleForest.linear, SampleForest.full}
+
+\subsection{Counting the accepting residues of the strong primality test}
+For odd $n>2$ write $n-1=d2^s$ with $d$ odd. In the first class
+$x^d=1$. In class $i+1$ we have $x^{d2^i}=-1$ for $0\le i<s$.
+Squaring shows these classes are disjoint modulo any divisor
+greater than two. Over a prime field a nonzero base must enter
+one class, since the only square roots of one are the two signs.
+
+For each odd factor greater than one, each individual class occupies
+at most half the residues. Negation takes the first class out of
+itself. Multiplication by any member of a later class carries
+that class injectively to residues with the corresponding power
+equal to one. Chinese remaindering requires a common class on all
+factors. Three pairwise coprime factors suffice for a quarter bound
+by using the half bound twice and summing disjoint classes on the
+third. For $n=pq$ with primes $p<q$, all accepting residues modulo
+$q$ satisfy $x^{n-1}=1$. A generator fails this equation since
+$q-1$ does not divide $p-1$. Translating the entire union by the
+generator supplies the second factor of two.
+
+Finally let $n=pr$ with $p$ prime dividing $r$. The $p$ elements
+$1+ir$ for $0\le i<p$ have $n$th power one since $r^2=0$ modulo
+$n$. Multiplying an accepting residue by one of these elements
+gives a unit whose $n$th power recovers that residue. Consequently
+$p$ times the accepting count is at most $\varphi(n)\le(p-1)r$.
+In all cases four times the count is at most $n$, hence at most
+$n-1$ by parity. Independent uniform draws among the nonzero
+residues give error at most $4^{-r}$ for $r$ rounds.
+
+The module \texttt{Primality} verifies leading-bit binary powering
+and the successive squares. Each round uses at most
+$2\lfloor\log_2 n\rfloor$ modular products. At $b$ bits the
+double-and-add budget allows $2b$ reduced additions per product,
+each with three passes over $b+1$ positions. Including equality
+tests gives at most $13(b+1)^3$ bit positions per round. Drawing
+the bases and extracting the odd part are separate operations.

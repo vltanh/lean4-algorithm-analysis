@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **122 proved, 0 partial, 8 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **123 proved, 0 partial, 7 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -188,6 +188,7 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Segment events](docs/algorithms.md#segment-events)** · [Segment intersections by vertical sweep](AlgorithmAnalysis/Advanced/Sweep.lean#L137)
   * **[Incremental triangulation](docs/algorithms.md#incremental-triangulation)** · [Delaunay conflict lists](AlgorithmAnalysis/Advanced/Delaunay.lean#L23)
   * **[Supporting lines](docs/algorithms.md#supporting-lines)** · [Jarvis Graham and Chan](AlgorithmAnalysis/Advanced/PlanarHull.lean#L295)
+  * **[Strong probable prime testing](docs/algorithms.md#strong-probable-prime-testing)** · [Miller Rabin](AlgorithmAnalysis/Advanced/Primality.lean#L360)
 
 ## Using the library
 

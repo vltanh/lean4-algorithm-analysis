@@ -4183,3 +4183,35 @@ Advanced algorithms:
       - PlanarHull.candidates
       - PlanarHull.trial
       - PlanarHull.attempts
+  Strong probable prime testing:
+    Miller Rabin:
+      code: Primality.round
+      proof: &id109
+      - Primality.after
+      - Primality.prime_round
+      - Primality.disjoint_levels
+      - Primality.half
+      - Primality.crt
+      - Primality.three
+      - Primality.two
+      - Primality.repeated
+      - Primality.composite
+      - Primality.quarter
+      - Primality.independent
+      - Primality.powering
+      - Primality.sequence
+      - Primality.implements
+      - Primality.arithmetic
+      - Primality.bit_budget
+      scope: Odd n greater than two and n−1=d·2^s for odd d. The strong test accepts every nonzero base for a prime. For a composite at most one quarter of all nonzero residues pass. Independent uniform draws give error at most 4 to the power minus r. The analysis excludes generation of the random bases.
+      cost:
+        kind: upper
+        bound: 2r\lfloor\log_2 n\rfloor
+        unit: Modular products with binary powering. With b bits per residue the double-and-add model also gives at most 13r(b+1)^3 bit positions processed, charging three passes per reduced addition.
+        proof: *id109
+      related:
+      - Primality.power
+      - Primality.squares
+      - Primality.products
+      - Primality.probability
+      - Primality.bits

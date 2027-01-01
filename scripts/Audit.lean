@@ -85,6 +85,7 @@ import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.PivotCube
 import all AlgorithmAnalysis.Advanced.PlanarHull
 import all AlgorithmAnalysis.Advanced.Polygon
+import all AlgorithmAnalysis.Advanced.Primality
 import all AlgorithmAnalysis.Advanced.Product
 import all AlgorithmAnalysis.Advanced.Projection
 import all AlgorithmAnalysis.Advanced.QueuePaths
