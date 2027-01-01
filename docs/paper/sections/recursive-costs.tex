@@ -35,6 +35,35 @@ to Lean's integer multiplication, division or allocation.
 \src{\code{Karatsuba.halves}, \code{Karatsuba.correct} and
 \code{Karatsuba.count} in \code{AlgorithmAnalysis.Advanced.Karatsuba}.}
 
+\paragraph{A fixed-size bit-cell realization.}
+A ripple cell reads five bits, a sign and a carry $r$. It emits the
+low bit of $z=a+b+c+d\pm e+r$ and forwards $\lfloor z/2\rfloor$.
+Since $-1\le r\le4$ implies $-2\le z\le9$, all cells use the same
+finite truth table. Induction on the word length identifies the output
+as the low word plus its signed carry times the radix. To compute an
+absolute difference of two $w$-bit halves, run both subtraction orders
+and select the nonnegative result with $w$ one-bit multiplexers. The
+high carry distinguishes the orders. For recombination feed the five
+shifted words
+\[
+ L,\quad BL,\quad BH,\quad B^2H,\quad BD
+\]
+to a $4w$-cell ripple, where $L,H,D$ are the low, high and absolute
+difference products. The two subtraction signs determine the last
+input's sign. The reconstructed value is $xy<B^4$, so the final
+carry vanishes. Slicing and shifting are wiring. With one cell for
+each sign combination and each one-bit product, the two differences
+and recombination give
+\[
+ T_0=1,\qquad T_{k+1}=3T_k+10\cdot 2^k+1,\qquad
+ 2T_k+20\cdot 2^k+1=23\cdot 3^k .
+\]
+Padding a positive bit length $n$ to the least $2^k\ge n$ gives
+$2^k<2n$ and hence $O(n^{\log_2 3})$ fixed-size cells.
+\src{\code{BinaryProduct.carry}, \code{BinaryProduct.scan},
+\code{BinaryProduct.difference}, \code{BinaryProduct.combine} and
+\code{BinaryProduct.verified} in \code{AlgorithmAnalysis.Advanced.BinaryProduct}.}
+
 \subsection{When both branches survive}\label{sec:kd-both}
 Tree height measures the cost of following one path. For an exact
 nearest-neighbor query the number of surviving paths matters as well.

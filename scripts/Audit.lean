@@ -4,6 +4,7 @@ import all AlgorithmAnalysis
 import all AlgorithmAnalysis.Advanced
 import all AlgorithmAnalysis.Advanced.Amortized
 import all AlgorithmAnalysis.Advanced.Augment
+import all AlgorithmAnalysis.Advanced.BinaryProduct
 import all AlgorithmAnalysis.Advanced.Blocks
 import all AlgorithmAnalysis.Advanced.Bloom
 import all AlgorithmAnalysis.Advanced.Boruvka
@@ -22,6 +23,7 @@ import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Determinization
 import all AlgorithmAnalysis.Advanced.Duality
 import all AlgorithmAnalysis.Advanced.DueDates
+import all AlgorithmAnalysis.Advanced.FastWildcard
 import all AlgorithmAnalysis.Advanced.FirstFit
 import all AlgorithmAnalysis.Advanced.Five
 import all AlgorithmAnalysis.Advanced.FlowChoice
@@ -60,6 +62,7 @@ import all AlgorithmAnalysis.Advanced.ScaledPacking
 import all AlgorithmAnalysis.Advanced.Scheduling
 import all AlgorithmAnalysis.Advanced.SetCover
 import all AlgorithmAnalysis.Advanced.Shifts
+import all AlgorithmAnalysis.Advanced.SparseFlow
 import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.SuffixIndex
 import all AlgorithmAnalysis.Advanced.Tables

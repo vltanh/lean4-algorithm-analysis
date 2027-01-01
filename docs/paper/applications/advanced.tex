@@ -92,6 +92,35 @@ $B_{k+1}=2B_k+2^k$, hence $2B_k=k2^k$.
 \src{Strassen.lift\_exact, Strassen.exact\_count,
 RadixTwo.parity, RadixTwo.correct, RadixTwo.cost}
 
+\subsection{A wildcard on either side}
+Let zero denote a wildcard. For pattern $x$ of positive length $m$
+and text $y$ of length $n$, the score at offset $\ell$ is
+\[
+ \sum_{i<m} x_i y_{\ell+i}(x_i-y_{\ell+i})^2 .
+\]
+Every term is a nonnegative integer. Its three expanded monomials
+require three correlations. Set $k=1+\lceil\log_2 m\rceil$ and
+$N=2^k$, so $2m\le N\le4m$. In each block use a zero-padded pattern
+and $N$ text positions, extending the text arbitrarily after its end.
+The field has characteristic zero and supports exact equality. Assume
+tables of coherent primitive dyadic roots and their inverses.
+
+For the two arrays $a,b$, transform $a$ with $\zeta$ and $b$ with
+$\zeta^{-1}$, multiply pointwise and transform with $\zeta$ once more.
+At local offset $h<m$ the coefficient of $a_i b_t$ is
+$\sum_{j<N}(\zeta^{i+h}\zeta^{-t})^j$. This is $N$ for $i+h=t$
+and zero otherwise, by the finite geometric sum. The padding prevents
+wraparound for $i<m$. The same nonzero factor $N$ appears in all
+three correlations, so testing the scaled score needs no division.
+Each valid $\ell$ has a slot in block $\lfloor\ell/m\rfloor$ at
+$h=\ell\bmod m$. For a block we charge nine transforms of $kN/2$
+butterflies at three operations each, at most $15N$ operations for
+powers and pointwise products and $4m$ operations for scores and
+zero tests. The $\lfloor n/m\rfloor$ blocks together use at most
+$118nk$ operations.
+\src{Wildcard.match\_iff, FastWildcard.orthogonal, FastWildcard.recover,
+FastWildcard.match\_iff, FastWildcard.total}
+
 \begin{prop}\label{prop:advanced-freivalds}
 For square matrices of order $n$ over any ring with identity, $r$
 independent uniform binary trials of Freivalds' test require $3rn^2$
@@ -139,6 +168,32 @@ each positive integral augmentation increases the value by at least
 one. No first path carries more than $U$. This proves both extrema
 over all choices of simple augmenting paths in this network.
 \src{Diamond.augment, Diamond.bound, Diamond.extremes}
+
+\subsection{Charging the residual searches}
+For the integer program take $E$ to count both orientations of
+every supported pair in a loopless network. A residual arc $ij$
+implies $c_{ij}+c_{ji}>0$ by skew symmetry and feasibility.
+Thus filtering the indexed support in increasing order gives exactly
+the old residual rows and the same first valid predecessors. Assume
+indexed capacities, flows and reverse entries. The initial dense to
+sparse conversion is outside the bound.
+
+The selected path has minimum residual length, and its smallest
+residual capacity is attained and equals the increase in source
+divergence. A search reserves three vertex sweeps and two support
+scans. The queue costs at most $1+2E$ pops and level changes, and
+at most $E$ adjacency entries are visited. Backtracking, finding the
+minimum and pushing take at most $3V$ further path steps. With $B$
+the initial potential budget and $F$ the returned cut capacity, the
+entire charge, including the initial potential search and terminal
+search, is bounded by
+\[
+ (\min(B,F)+2)(6V+5E+1)+E .
+\]
+Since $B\le VE$, the active case $V\le 2E$ costs at most $55VE^2$
+in these units.
+\src{Augment.augmentation, SparseFlow.live\_eq, SparseFlow.parent\_eq,
+SparseFlow.adaptive, SparseFlow.active\_bound}
 
 \subsection{An infinite sequence of full augmentations}
 \begin{prop}

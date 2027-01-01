@@ -1,6 +1,7 @@
 module
 public import AlgorithmAnalysis.Advanced.Amortized
 public import AlgorithmAnalysis.Advanced.Augment
+public import AlgorithmAnalysis.Advanced.BinaryProduct
 public import AlgorithmAnalysis.Advanced.Blocks
 public import AlgorithmAnalysis.Advanced.Bloom
 public import AlgorithmAnalysis.Advanced.Boruvka
@@ -19,6 +20,7 @@ public import AlgorithmAnalysis.Advanced.DeferredAcceptance
 public import AlgorithmAnalysis.Advanced.Determinization
 public import AlgorithmAnalysis.Advanced.Duality
 public import AlgorithmAnalysis.Advanced.DueDates
+public import AlgorithmAnalysis.Advanced.FastWildcard
 public import AlgorithmAnalysis.Advanced.FirstFit
 public import AlgorithmAnalysis.Advanced.Five
 public import AlgorithmAnalysis.Advanced.FlowChoice
@@ -57,6 +59,7 @@ public import AlgorithmAnalysis.Advanced.ScaledPacking
 public import AlgorithmAnalysis.Advanced.Scheduling
 public import AlgorithmAnalysis.Advanced.SetCover
 public import AlgorithmAnalysis.Advanced.Shifts
+public import AlgorithmAnalysis.Advanced.SparseFlow
 public import AlgorithmAnalysis.Advanced.Strassen
 public import AlgorithmAnalysis.Advanced.SuffixIndex
 public import AlgorithmAnalysis.Advanced.Tables

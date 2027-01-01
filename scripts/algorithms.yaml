@@ -1982,35 +1982,55 @@ Advanced algorithms:
       - Karatsuba.halves
       - Karatsuba.correct
       - Karatsuba.count
-      scope: Difference form on naturals of at most $2^k$ bits. Total internal half-width is $3^k-2^k$. Bit-level implementation costs remain separate.
+      scope: Difference form on naturals of at most $2^k$ bits. Total internal half-width is $3^k-2^k$. The bit-cell implementation is analyzed separately.
       cost:
         kind: exact
         bound: 3^k
         unit: Base products at recursion depth k.
         proof: *id008
+    Karatsuba bit cells:
+      code: BinaryProduct.product
+      proof: &id009
+      - BinaryProduct.carry
+      - BinaryProduct.scan
+      - BinaryProduct.decode
+      - BinaryProduct.difference
+      - BinaryProduct.combine
+      - BinaryProduct.verified
+      scope: A full multiplier on inputs of at most 2^k bits. Each ripple step uses a fixed finite truth table with six possible carries. Shifts and slices are wiring.
+      cost:
+        kind: exact
+        bound: (23\cdot3^k-20\cdot2^k-1)/2
+        unit: Fixed-size bit cells including one-bit products, multiplexers, ripple steps and sign combinations.
+        proof: *id009
+      related:
+      - BinaryProduct.digit
+      - BinaryProduct.ripple
+      - BinaryProduct.gap
+      - BinaryProduct.join
     Recursive Fibonacci:
       code: FibTable.naive
-      proof: &id009
+      proof: &id010
       - FibTable.naive_exact
       scope: Both recursive calls are charged, including leaves.
       cost:
         kind: exact
         bound: 2F_{n+1}-1
         unit: Function invocations.
-        proof: *id009
+        proof: *id010
     Two entry Fibonacci table:
       code: FibTable.tabulate
-      proof: &id010
+      proof: &id011
       - FibTable.tabulate_exact
       scope: Compute the same number by keeping only two consecutive entries.
       cost:
         kind: exact
         bound: \max(0,n-1)
         unit: Integer additions.
-        proof: *id010
+        proof: *id011
     Word segmentation:
       code: Breaks.dictionary
-      proof: &id011
+      proof: &id012
       - Breaks.cuts
       - Breaks.segment
       scope: One dictionary lookup per candidate interval. Failure means no valid partition exists.
@@ -2018,22 +2038,22 @@ Advanced algorithms:
         kind: exact
         bound: n(n+1)/2
         unit: Dictionary calls on a string of length n.
-        proof: *id011
+        proof: *id012
       related:
       - Breaks.table
     Tree independent set:
       code: TreePacking.solve
-      proof: &id012
+      proof: &id013
       - TreePacking.solve_exact
       scope: Binary trees with signed weights. Both parent states have attainable optimal scores.
       cost:
         kind: exact
         bound: n
         unit: Score comparisons at n nonempty nodes.
-        proof: *id012
+        proof: *id013
     Line breaking:
       code: Breaks.table
-      proof: &id013
+      proof: &id014
       - Breaks.cell_spec
       - Breaks.exact
       scope: One score and preceding break per reachable prefix. Arbitrary signed interval penalties and forbidden lines are allowed.
@@ -2041,10 +2061,10 @@ Advanced algorithms:
         kind: exact
         bound: n(n+1)/2
         unit: Interval trials for n words.
-        proof: *id013
+        proof: *id014
     Radix two FFT:
       code: RadixTwo.fft
-      proof: &id014
+      proof: &id015
       - RadixTwo.parity
       - RadixTwo.correct
       - RadixTwo.cost
@@ -2053,10 +2073,10 @@ Advanced algorithms:
         kind: exact
         bound: k2^k/2
         unit: Butterflies for $2^k$ coefficients.
-        proof: *id014
+        proof: *id015
     Strassen multiplication:
       code: Strassen.tower
-      proof: &id015
+      proof: &id016
       - Strassen.lift_exact
       - Strassen.exact_count
       scope: Recursively nest two-by-two block matrices over any ring.
@@ -2064,23 +2084,23 @@ Advanced algorithms:
         kind: exact
         bound: 7^k
         unit: Scalar products at side length $2^k$.
-        proof: *id015
+        proof: *id016
       related:
       - Strassen.step
     Discrete Frechet distance:
       code: Frechet.solve
-      proof: &id016
+      proof: &id017
       - Frechet.exact
       scope: A threshold is met precisely when a monotone coupling exists. Arbitrary natural dissimilarities are allowed.
       cost:
         kind: exact
         bound: mn
         unit: Grid cells for two sequences of lengths m and n.
-        proof: *id016
+        proof: *id017
   Amortization and sharing:
     Doubling arrays:
       code: Doubling.run
-      proof: &id017
+      proof: &id018
       - Doubling.invariant
       - Doubling.strict
       - Doubling.full
@@ -2090,10 +2110,10 @@ Advanced algorithms:
         kind: sharp
         bound: 2n-3
         unit: Upper bound on copied old entries for $n\ge2$, attained at $n=2^k+1$.
-        proof: *id017
+        proof: *id018
     Binomial heap insertion:
       code: RankCarry.build
-      proof: &id018
+      proof: &id019
       - RankCarry.pop_mass
       - RankCarry.insert_exact
       - RankCarry.build_exact
@@ -2102,12 +2122,12 @@ Advanced algorithms:
         kind: exact
         bound: n-\operatorname{popcount}(n)
         unit: Equal-rank links.
-        proof: *id018
+        proof: *id019
       related:
       - RankCarry.insert
     Persistent range products:
       code: SegmentTree.set
-      proof: &id019
+      proof: &id020
       - SegmentTree.path_copy
       - SegmentTree.versions
       scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
@@ -2115,13 +2135,13 @@ Advanced algorithms:
         kind: exact
         bound: h+1
         unit: Fresh nodes under structural sharing for $2^h$ leaves.
-        proof: *id019
+        proof: *id020
       related:
       - SegmentTree.query
   Finite sample bounds:
     Freivalds verification:
       code: Freivalds.test
-      proof: &id020
+      proof: &id021
       - Freivalds.test_spec
       - Freivalds.complete
       - Freivalds.sound
@@ -2131,10 +2151,10 @@ Advanced algorithms:
         kind: exact
         bound: 3rn^2
         unit: Scalar products in three dense matrix-vector passes per trial.
-        proof: *id020
+        proof: *id021
     Bloom filter lookup:
       code: Bloom.query
-      proof: &id021
+      proof: &id022
       - Bloom.correct
       - Bloom.totals
       - Bloom.mixture
@@ -2143,10 +2163,10 @@ Advanced algorithms:
         kind: exact
         bound: \sum_{j=0}^{k-1}(x/m)^j
         unit: Mean probes until a miss or the cap k.
-        proof: *id021
+        proof: *id022
     Chained lookup:
       code: Hashing.probes
-      proof: &id022
+      proof: &id023
       - Hashing.budget
       - Hashing.chaining
       scope: Absent query against n keys under a uniform universal family with m buckets.
@@ -2154,10 +2174,10 @@ Advanced algorithms:
         kind: upper
         bound: 1+n/m
         unit: Expected probes including the bucket access.
-        proof: *id022
+        proof: *id023
     Two level perfect hashing:
       code: PerfectHash.lookup
-      proof: &id023
+      proof: &id024
       - PerfectHash.collisions
       - PerfectHash.energy
       - PerfectHash.first
@@ -2175,13 +2195,13 @@ Advanced algorithms:
         kind: upper
         bound: 18n
         unit: Expected construction units. The bound holds uniformly over accepted first seeds for the secondary cost.
-        proof: *id023
+        proof: *id024
       related:
       - PerfectHash.construction
       - PerfectHash.cells
     Count Min sketch:
       code: Hashing.estimate
-      proof: &id024
+      proof: &id025
       - Hashing.update
       - Hashing.row
       - Hashing.count_min
@@ -2191,14 +2211,14 @@ Advanced algorithms:
         kind: upper
         bound: 2^{-r}
         unit: Failure probability for a fixed key.
-        proof: *id024
+        proof: *id025
       related:
       - Hashing.counters
       - Hashing.add
   Search and optimization:
     Ford Fulkerson path choice:
       code: Diamond.bottleneck
-      proof: &id025
+      proof: &id026
       - Diamond.augment
       - Diamond.bound
       - Diamond.alternating
@@ -2208,12 +2228,12 @@ Advanced algorithms:
         kind: sharp
         bound: 2U
         unit: Successful augmentations on the four-vertex family.
-        proof: *id025
+        proof: *id026
       related:
       - Diamond.send
     Hop limited shortest walks:
       code: HopLimit.solve
-      proof: &id026
+      proof: &id027
       - HopLimit.exact
       - HopLimit.cost
       scope: Synchronous layers handle signed weights, negative cycles and repeated arcs.
@@ -2221,10 +2241,10 @@ Advanced algorithms:
         kind: exact
         bound: k(V+E)
         unit: Vertex and incoming adjacency visits for k rounds.
-        proof: *id026
+        proof: *id027
     Regular language constrained BFS:
       code: ProductWalk.bfs
-      proof: &id027
+      proof: &id028
       - ProductWalk.answer
       - ProductWalk.size
       - ProductWalk.visits
@@ -2233,10 +2253,10 @@ Advanced algorithms:
         kind: upper
         bound: qE
         unit: Scanned adjacency entries for q automaton states.
-        proof: *id027
+        proof: *id028
     Primal dual LP certificates:
       code: LinearCertificate.check
-      proof: &id028
+      proof: &id029
       - LinearCertificate.weak
       - LinearCertificate.optimal
       - LinearCertificate.exact_cost
@@ -2245,7 +2265,7 @@ Advanced algorithms:
         kind: exact
         bound: 2mn+m+n
         unit: Scalar multiplications for a dense matrix with m rows and n columns.
-        proof: *id028
+        proof: *id029
     Weighted vertex cover rounding:
       code: HalfCover.round
       proof:
@@ -2263,7 +2283,7 @@ Advanced algorithms:
   Selection and summaries:
     Uniform pivot Quicksort:
       code: PivotMean.mean
-      proof: &id029
+      proof: &id030
       - PivotMean.prefix_sum
       - PivotMean.reflect
       - PivotMean.exact
@@ -2272,7 +2292,7 @@ Advanced algorithms:
         kind: exact
         bound: 2(n+1)H_n-4n
         unit: Expected comparisons with one per nonpivot key.
-        proof: *id029
+        proof: *id030
     Subset sum by convolution:
       code: SumProduct.trim
       proof:
@@ -2283,11 +2303,36 @@ Advanced algorithms:
       code: Wildcard.score
       proof:
       - Wildcard.match_iff
-      scope: Three exact correlations characterize matches with zero as wildcard on either side. Fast batched convolution and its end-to-end complexity remain open.
+      scope: Three exact correlations characterize matches with zero as wildcard on either side.
       cost: correctness
+    Batched wildcard FFT:
+      code: FastWildcard.allBlocks
+      proof: &id031
+      - FastWildcard.grid
+      - FastWildcard.reverse_grid
+      - FastWildcard.orthogonal
+      - FastWildcard.recover
+      - FastWildcard.at_offset
+      - FastWildcard.capacity
+      - FastWildcard.butterflies
+      - FastWildcard.covered
+      - FastWildcard.match_iff
+      - FastWildcard.price
+      - FastWildcard.total
+      scope: Both sides may contain wildcards. The text is extended arbitrarily after n. A characteristic-zero field, exact equality and tables of coherent primitive dyadic roots and inverses are supplied.
+      cost:
+        kind: upper
+        bound: 118n(1+\lceil\log_2 m\rceil)
+        unit: Field operations and zero tests for all valid offsets with positive pattern length m and text length n, including padding to the next transform size.
+        proof: *id031
+      related:
+      - FastWildcard.corr
+      - FastWildcard.batch
+      - FastWildcard.block
+      - FastWildcard.depth
     Rabin Karp verification:
       code: Rolling.roll
-      proof: &id030
+      proof: &id032
       - Rolling.update
       - Rolling.worst
       - Rolling.sharp
@@ -2296,12 +2341,12 @@ Advanced algorithms:
         kind: sharp
         bound: (n+1-m)m
         unit: Symbol comparisons on hits for pattern length m.
-        proof: *id030
+        proof: *id032
       related:
       - Rolling.work
     Heavy light decomposition:
       code: ChainQueries.solve
-      proof: &id031
+      proof: &id033
       - ChainQueries.layout
       - ChainQueries.extract
       - ChainQueries.ranges
@@ -2315,7 +2360,7 @@ Advanced algorithms:
         kind: upper
         bound: 2(2h+1)\lfloor\log_2(n+1)\rfloor
         unit: Segment tree products including fragment joins over the two ancestor paths in a height h index. The common ancestor is counted in each side.
-        proof: *id031
+        proof: *id033
       related:
       - ChainQueries.pieces
       - ChainQueries.evaluate
@@ -2329,7 +2374,7 @@ Advanced algorithms:
       cost: correctness
     Misra Gries:
       code: MisraGries.run
-      proof: &id032
+      proof: &id034
       - MisraGries.invariant
       - MisraGries.heavy
       scope: All frequencies above n divided by k survive. Space counts positive entries of the abstract counter map, excluding proof state.
@@ -2337,10 +2382,10 @@ Advanced algorithms:
         kind: upper
         bound: k-1
         unit: Live counters after every prefix, for positive k.
-        proof: *id032
+        proof: *id034
     Two table cuckoo lookup:
       code: Cuckoo.find
-      proof: &id033
+      proof: &id035
       - Cuckoo.lookup
       - Cuckoo.impossible
       - Cuckoo.rebuild
@@ -2349,11 +2394,11 @@ Advanced algorithms:
         kind: sharp
         bound: '2'
         unit: Table probes.
-        proof: *id033
+        proof: *id035
   Parsing and optimization:
     CYK chart:
       code: CYK.chart
-      proof: &id034
+      proof: &id036
       - CYK.cell_ok
       - CYK.exact
       - CYK.storage
@@ -2362,10 +2407,10 @@ Advanced algorithms:
         kind: exact
         bound: n\binom{n}{2}g_2
         unit: Split tests for $g_2$ binary rules.
-        proof: *id034
+        proof: *id036
     Merge inversion count:
       code: InversionCount.count
-      proof: &id035
+      proof: &id037
       - InversionCount.spec
       - InversionCount.correct
       - InversionCount.decreasing
@@ -2374,10 +2419,10 @@ Advanced algorithms:
         kind: upper
         bound: n\lceil\log_2 n\rceil
         unit: Key comparisons in merging.
-        proof: *id035
+        proof: *id037
     Held Karp tour:
       code: HeldKarp.solve
-      proof: &id036
+      proof: &id038
       - HeldKarp.possible
       - HeldKarp.cell_spec
       - HeldKarp.build_spec
@@ -2387,7 +2432,7 @@ Advanced algorithms:
         kind: upper
         bound: n^2 2^{n-1}
         unit: Successor trials for n cities including the fixed home.
-        proof: *id036
+        proof: *id038
     Earliest due date:
       code: DueDates.schedule
       proof:
@@ -2398,7 +2443,7 @@ Advanced algorithms:
       cost: correctness
     Array heap construction:
       code: HeapBuild.back
-      proof: &id037
+      proof: &id039
       - HeapBuild.path
       - HeapBuild.account
       - HeapBuild.bottom_up
@@ -2412,14 +2457,14 @@ Advanced algorithms:
         kind: upper
         bound: n-\operatorname{popcount}(n)
         unit: Downward edges in bottom-up construction.
-        proof: *id037
+        proof: *id039
       related:
       - HeapBuild.sift
       - HeapBuild.descending
       - HeapBuild.up
     Farthest first centers:
       code: Centers.run
-      proof: &id038
+      proof: &id040
       - Centers.far
       - Centers.run_spec
       - Centers.approximation
@@ -2428,10 +2473,10 @@ Advanced algorithms:
         kind: exact
         bound: nk
         unit: Distance evaluations on n clients with k positive.
-        proof: *id038
+        proof: *id040
     Weighted Max Cut:
       code: MaxCut.greedy
-      proof: &id039
+      proof: &id041
       - MaxCut.expectation
       - MaxCut.guarantee
       scope: Under uniform independent sides the expected cut is half the edge weight. Greedy assignment attains at least that much for loopless ordered adjacency rows.
@@ -2439,11 +2484,11 @@ Advanced algorithms:
         kind: exact
         bound: 2E
         unit: Neighbor inspections in the two scans for each vertex.
-        proof: *id039
+        proof: *id041
   Storage and matching:
     Compact suffix tree:
       code: SuffixSpace.walk
-      proof: &id040
+      proof: &id042
       - SuffixSpace.compact
       - SuffixSpace.storage
       - SuffixSpace.separate
@@ -2455,7 +2500,7 @@ Advanced algorithms:
         kind: upper
         bound: 2n-1
         unit: Nodes for n nonempty suffixes spelling n(n+1)/2 characters.
-        proof: *id040
+        proof: *id042
       related:
       - SuffixSpace.readEdge
       - SuffixSpace.radix
@@ -2463,7 +2508,7 @@ Advanced algorithms:
       - SuffixSpace.leaves
     Red black height:
       code: RedBlackHeight.height
-      proof: &id041
+      proof: &id043
       - RedBlackHeight.bounds
       - RedBlackHeight.logarithmic
       scope: Height under equal black height and no consecutive red nodes. The rotation budgets for updates remain open.
@@ -2471,12 +2516,12 @@ Advanced algorithms:
         kind: upper
         bound: 2\lfloor\log_2(n+1)\rfloor
         unit: Levels in a valid tree with black root.
-        proof: *id041
+        proof: *id043
       related:
       - RedBlackHeight.size
     B tree lookup:
       code: BlockTree.search
-      proof: &id042
+      proof: &id044
       - BlockTree.exact
       - BlockTree.capacity
       - BlockTree.logarithmic
@@ -2485,10 +2530,10 @@ Advanced algorithms:
         kind: upper
         bound: 2+\lfloor\log_B n\rfloor
         unit: Block reads for n records, B at least two.
-        proof: *id042
+        proof: *id044
     Gale Shapley proposals:
       code: Deferred.holds
-      proof: &id043
+      proof: &id045
       - Deferred.invariant
       - Deferred.before_last
       - Deferred.proposals
@@ -2499,13 +2544,13 @@ Advanced algorithms:
         kind: upper
         bound: n^2-n+1
         unit: Distinct proposals for n participants on each side.
-        proof: *id043
+        proof: *id045
       related:
       - Deferred.free
   Approximation and verification:
     Polynomial identity testing:
       code: IdentityTest.passes
-      proof: &id044
+      proof: &id046
       - IdentityTest.complete
       - IdentityTest.transcripts
       - IdentityTest.sound
@@ -2514,10 +2559,10 @@ Advanced algorithms:
         kind: upper
         bound: (d/q)^r
         unit: False acceptance probability for r independent trials.
-        proof: *id044
+        proof: *id046
     Value scaled knapsack:
       code: ProfitScaling.solve
-      proof: &id045
+      proof: &id047
       - ProfitScaling.inverse_exact
       - ProfitScaling.rounding
       - ProfitScaling.approximation
@@ -2526,11 +2571,11 @@ Advanced algorithms:
         kind: upper
         bound: n(n^2d+1)
         unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
-        proof: *id045
+        proof: *id047
   Terminal separation:
     Minimum isolating cuts:
       code: Isolation.separate
-      proof: &id046
+      proof: &id048
       - Isolation.codes
       - Isolation.submodular
       - Isolation.symmetric
@@ -2544,7 +2589,7 @@ Advanced algorithms:
         kind: upper
         bound: \lceil\log_2 k\rceil+1
         unit: Minimum cut queries in the oracle reduction.
-        proof: *id046
+        proof: *id048
       related:
       - Isolation.region
       - Isolation.cut
@@ -2560,7 +2605,7 @@ Advanced algorithms:
   Sampling and contraction:
     Uniform reservoir:
       code: Reservoir.step
-      proof: &id047
+      proof: &id049
       - Reservoir.stored
       - Reservoir.reverse_step
       - Reservoir.uniform
@@ -2571,7 +2616,7 @@ Advanced algorithms:
         kind: exact
         bound: k
         unit: Stored indices, excluding the stream counter and a random draw.
-        proof: *id047
+        proof: *id049
       related:
       - Reservoir.ways
       - Reservoir.histories
@@ -2591,7 +2636,7 @@ Advanced algorithms:
       - Contraction.merge
     Boruvka edge scans:
       code: Boruvka.budget
-      proof: &id048
+      proof: &id050
       - Boruvka.half
       - Boruvka.cost
       - Boruvka.scans
@@ -2601,10 +2646,10 @@ Advanced algorithms:
         kind: upper
         bound: m\lfloor\log_2 n\rfloor
         unit: Edge inspections, with at most m entries per round and n initially active components.
-        proof: *id048
+        proof: *id050
     Nearest neighbor by split planes:
       code: KDTree.query
-      proof: &id049
+      proof: &id051
       - KDTree.unit
       - KDTree.inside
       - KDTree.distinct
@@ -2617,12 +2662,12 @@ Advanced algorithms:
         kind: exact
         bound: 2^h-1
         unit: Point distances for a perfect tree of height h.
-        proof: *id049
+        proof: *id051
       related:
       - KDTree.build
     LRU and optimal paging:
       code: Paging.faults
-      proof: &id050
+      proof: &id052
       - Paging.tick
       - Paging.capacity
       - Paging.resident
@@ -2634,14 +2679,14 @@ Advanced algorithms:
         kind: upper
         bound: km+b-p
         unit: LRU misses against a schedule with m misses and capacity k.
-        proof: *id050
+        proof: *id052
       related:
       - Paging.touch
       - Paging.cache
   Sequence and packing bounds:
     Kasai longest common prefixes:
       code: Kasai.scan
-      proof: &id051
+      proof: &id053
       - Kasai.offset
       - Kasai.interval
       - Kasai.carry
@@ -2653,7 +2698,7 @@ Advanced algorithms:
         kind: upper
         bound: 2n
         unit: Character comparisons over all n suffixes, using offsets into indexed text.
-        proof: *id051
+        proof: *id053
       related:
       - Kasai.lcp
       - Kasai.tests
@@ -2687,7 +2732,7 @@ Advanced algorithms:
       - FirstFit.price
     Nuts and bolts:
       code: NutsBolts.expected
-      proof: &id052
+      proof: &id054
       - NutsBolts.split
       - NutsBolts.exists_matching
       - NutsBolts.correct
@@ -2701,13 +2746,13 @@ Advanced algorithms:
         kind: exact
         bound: 4(n+1)H_n-7n
         unit: Expected cross comparisons on n matched pairs.
-        proof: *id052
+        proof: *id054
       related:
       - NutsBolts.nuts
       - NutsBolts.bolts
     Groups of five:
       code: Five.work
-      proof: &id053
+      proof: &id055
       - Five.rank
       - Five.group
       - Five.groups
@@ -2723,13 +2768,13 @@ Advanced algorithms:
         kind: upper
         bound: 30n-3
         unit: Worst-case comparisons for nonempty inputs in this implementation of median of medians.
-        proof: *id053
+        proof: *id055
       related:
       - Five.left
       - Five.right
     FIFO relaxation on a positive DAG:
       code: QueuePaths.relax
-      proof: &id054
+      proof: &id056
       - QueuePaths.dag
       - QueuePaths.distinct
       - QueuePaths.closed
@@ -2742,14 +2787,14 @@ Advanced algorithms:
         kind: exact
         bound: r^2+3r+1
         unit: Arc scans on 2r+2 vertices and 3r+1 positive arcs.
-        proof: *id054
+        proof: *id056
       related:
       - QueuePaths.graph
       - QueuePaths.initial
   Automaton simulation:
     Regular expression simulation:
       code: Regex.simulate
-      proof: &id055
+      proof: &id057
       - Regex.count
       - Regex.degree
       - Regex.closed
@@ -2765,14 +2810,14 @@ Advanced algorithms:
         kind: upper
         bound: 3(r+1)(n+1)+1
         unit: Worklist pops for an input of length n, including pops of previously marked states.
-        proof: *id055
+        proof: *id057
       related:
       - Regex.states
       - Regex.next
       - Regex.explore
     Dense van Emde Boas predecessor:
       code: Universe.search
-      proof: &id056
+      proof: &id058
       - Universe.square
       - Universe.cutoff
       - Universe.from_cluster
@@ -2785,13 +2830,13 @@ Advanced algorithms:
         kind: exact
         bound: 1+\log_2\log_2 U
         unit: Index records visited in a static predecessor query.
-        proof: *id056
+        proof: *id058
       related:
       - Universe.build
       - Universe.space
     Optimal binary search tree:
       code: Knuth.narrowed
-      proof: &id057
+      proof: &id059
       - Knuth.rule
       - Knuth.split
       - Knuth.quadrangle
@@ -2806,7 +2851,7 @@ Advanced algorithms:
         kind: upper
         bound: (3n^2-3n+2)/2
         unit: Candidate roots in a table of all intervals, including n singleton trials.
-        proof: *id057
+        proof: *id059
       related:
       - Knuth.trials
       - Knuth.build
@@ -2840,7 +2885,7 @@ Advanced algorithms:
       - Rounding.sat
     Shifting unit squares:
       code: Shifts.survivors
-      proof: &id058
+      proof: &id060
       - Shifts.apart
       - Shifts.small
       - Shifts.once
@@ -2854,7 +2899,7 @@ Advanced algorithms:
         kind: upper
         bound: (k^2+1)(m+1)^{k^2}
         unit: Candidate subsets per occupied cell containing m points for each shift.
-        proof: *id058
+        proof: *id060
       related:
       - Shifts.choices
       - Shifts.part
@@ -2878,7 +2923,7 @@ Advanced algorithms:
       - InfiniteFlow.bottle
     Queued Kahn sorting:
       code: Indegree.solve
-      proof: &id059
+      proof: &id061
       - Indegree.counts
       - Indegree.release_spec
       - Indegree.zero
@@ -2889,7 +2934,7 @@ Advanced algorithms:
         kind: upper
         bound: 4V+2E
         unit: Counter initialization, initial tests, increments, decrements and FIFO pushes and pops with indexed indegrees.
-        proof: *id059
+        proof: *id061
       related:
       - Indegree.release
       - Indegree.inc
@@ -2907,3 +2952,27 @@ Advanced algorithms:
       related:
       - Augment.increaseBy
       - Augment.applyPath
+    Indexed Edmonds Karp:
+      code: SparseFlow.work
+      proof: &id062
+      - SparseFlow.supported
+      - SparseFlow.live_eq
+      - SparseFlow.parent_eq
+      - SparseFlow.entries
+      - SparseFlow.arcs_le
+      - SparseFlow.pass_le
+      - SparseFlow.meter_le
+      - SparseFlow.adaptive
+      - SparseFlow.active_bound
+      scope: Loopless nonnegative integer capacities with both directions of each supported pair indexed, constant time label, capacity and reverse access. The adaptive bound also uses the cut value and initial potential. Input conversion is excluded.
+      cost:
+        kind: upper
+        bound: 55VE^2
+        unit: Vertex sweeps, arc scans, BFS queue events, reached arcs and path passes for V at most 2E with E oriented support entries.
+        proof: *id062
+      related:
+      - SparseFlow.row
+      - SparseFlow.live
+      - SparseFlow.parent
+      - SparseFlow.pass
+      - SparseFlow.meter
