@@ -8,7 +8,7 @@ Use AlgorithmAnalysis when you need to prove **what a procedure returns** and **
 
 ## Advanced algorithms
 
-The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **119 proved, 0 partial, 11 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
+The [130-target roadmap](docs/roadmap.md) tracks six phases from classical data structures through approximation algorithms. Current status is **121 proved, 0 partial, 9 open**. Each completed row links to the Lean declarations. The [complexity tables](docs/complexity.md#advanced-algorithms) specify the counted operations.
 
 * [Median of medians](AlgorithmAnalysis/Advanced/Five.lean) takes at most $30n-3$ comparisons on distinct keys in the groups-of-five model, including all small-instance comparisons.
 * [Red–black updates](AlgorithmAnalysis/Advanced/RedBlack.lean) take at most two insertion rotations or three deletion rotations. Both bounds are attained. For [AVL shapes](AlgorithmAnalysis/Advanced/Alternating.lean), interleaving reinsertions can force logarithmically many rotations on every deletion.
@@ -185,6 +185,8 @@ Follow **area → problem → algorithm**. Each algorithm links to its Lean defi
   * **[Euler tour forests](docs/algorithms.md#euler-tour-forests)** · [Balanced dynamic Euler tours](AlgorithmAnalysis/Advanced/EulerTrees.lean#L75)
   * **[Nearest pairs](docs/algorithms.md#nearest-pairs)** · [Closest pair by merging and grid rebuilding](AlgorithmAnalysis/Advanced/Closest.lean#L284)
   * **[Sampled spanning forests](docs/algorithms.md#sampled-spanning-forests)** · [Karger Klein Tarjan](AlgorithmAnalysis/Advanced/SampleForest.lean#L434)
+  * **[Segment events](docs/algorithms.md#segment-events)** · [Segment intersections by vertical sweep](AlgorithmAnalysis/Advanced/Sweep.lean#L137)
+  * **[Incremental triangulation](docs/algorithms.md#incremental-triangulation)** · [Delaunay conflict lists](AlgorithmAnalysis/Advanced/Delaunay.lean#L23)
 
 ## Using the library
 

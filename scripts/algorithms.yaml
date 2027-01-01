@@ -4103,3 +4103,56 @@ Advanced algorithms:
       - SampleForest.keep
       - SampleForest.draw
       - SampleForest.work
+  Segment events:
+    Segment intersections by vertical sweep:
+      code: Sweep.queued
+      proof: &id106
+      - Sweep.capacity
+      - Sweep.bridge
+      - Sweep.changes
+      - Sweep.ordered
+      - Sweep.first
+      - Sweep.next_event
+      - Sweep.local_step
+      - Sweep.updates
+      - Sweep.budget
+      scope: Nonvertical segments, distinct event abscissae, no endpoint incidences or triple intersections. At every regular section the next event is determined by endpoints and active neighbors. The status and queue are abstract ordered dictionaries. A trace uses one step per endpoint or crossing pair.
+      cost:
+        kind: upper
+        bound: 20n+9z
+        unit: Dictionary operations for n segments and z intersecting pairs. Each takes logarithmic work with balanced trees, and detection can stop at the first crossing.
+        proof: *id106
+      related:
+      - Sweep.edges
+      - Sweep.edits
+      - Sweep.work
+  Incremental triangulation:
+    Delaunay conflict lists:
+      code: Delaunay.active
+      proof: &id107
+      - Delaunay.defining
+      - Delaunay.killing
+      - Delaunay.creation
+      - Delaunay.incidence
+      - Delaunay.adjacent
+      - Delaunay.constant_changes
+      - Delaunay.location
+      - Delaunay.lists
+      - Delaunay.logarithmic
+      - Delaunay.fan
+      - Delaunay.redistribute
+      - Delaunay.boundary
+      - Delaunay.amortize
+      scope: Uniform insertion order, fixed enclosing triangle and general position. The interface assumes the planar edge count 3k+3 at each k-point prefix and edge records defined by at most four sites with empty incident disks. The proof covers disk redistribution, structural changes and conflict-list point location. The geometric triangulation representation is abstract.
+      cost:
+        kind: upper
+        bound: 3n+96n(1+\lfloor\log_2 n\rfloor)
+        unit: Expected incident disk conflict entries over all record creations, including initialization. At most 24 expected record creations per insertion. Reverse pointers and constant work per incident edge or conflict suffice.
+        proof: *id107
+      related:
+      - Delaunay.born
+      - Delaunay.lost
+      - Delaunay.average
+      - Delaunay.expected
+      - Delaunay.blend
+      - Delaunay.candidates

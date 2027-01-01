@@ -417,6 +417,26 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Deferred.no_rejection`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L138)
 * [`AlgorithmAnalysis.Deferred.proposer_optimal`](../AlgorithmAnalysis/Advanced/DeferredAcceptance.lean#L153)
 
+## [`AlgorithmAnalysis.Advanced.Delaunay`](../AlgorithmAnalysis/Advanced/Delaunay.lean)
+
+* [`AlgorithmAnalysis.Delaunay.Slots.small`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L21)
+* [`AlgorithmAnalysis.Delaunay.defining`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L39)
+* [`AlgorithmAnalysis.Delaunay.killing`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L52)
+* [`AlgorithmAnalysis.Delaunay.creation`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L59)
+* [`AlgorithmAnalysis.Delaunay.incidence`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L76)
+* [`AlgorithmAnalysis.Delaunay.adjacent`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L95)
+* [`AlgorithmAnalysis.Delaunay.deletions`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L120)
+* [`AlgorithmAnalysis.Delaunay.constant_changes`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L131)
+* [`AlgorithmAnalysis.Delaunay.location`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L137)
+* [`AlgorithmAnalysis.Delaunay.lists`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L155)
+* [`AlgorithmAnalysis.Delaunay.one`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L166)
+* [`AlgorithmAnalysis.Delaunay.logarithmic`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L184)
+* [`AlgorithmAnalysis.Delaunay.combo`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L208)
+* [`AlgorithmAnalysis.Delaunay.fan`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L214)
+* [`AlgorithmAnalysis.Delaunay.redistribute`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L236)
+* [`AlgorithmAnalysis.Delaunay.amortize`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L254)
+* [`AlgorithmAnalysis.Delaunay.boundary`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L275)
+
 ## [`AlgorithmAnalysis.Advanced.Determinization`](../AlgorithmAnalysis/Advanced/Determinization.lean)
 
 * [`AlgorithmAnalysis.LastBit.simulation`](../AlgorithmAnalysis/Advanced/Determinization.lean#L28)
@@ -1622,6 +1642,24 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SuffixSpace.branch`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L54)
 * [`AlgorithmAnalysis.SuffixSpace.create`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L74)
 * [`AlgorithmAnalysis.SuffixSpace.index`](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L169)
+
+## [`AlgorithmAnalysis.Advanced.Sweep`](../AlgorithmAnalysis/Advanced/Sweep.lean)
+
+* [`AlgorithmAnalysis.Sweep.edge`](../AlgorithmAnalysis/Advanced/Sweep.lean#L38)
+* [`AlgorithmAnalysis.Sweep.uniqueR`](../AlgorithmAnalysis/Advanced/Sweep.lean#L43)
+* [`AlgorithmAnalysis.Sweep.uniqueL`](../AlgorithmAnalysis/Advanced/Sweep.lean#L50)
+* [`AlgorithmAnalysis.Sweep.capacity`](../AlgorithmAnalysis/Advanced/Sweep.lean#L57)
+* [`AlgorithmAnalysis.Sweep.Patch.membership`](../AlgorithmAnalysis/Advanced/Sweep.lean#L66)
+* [`AlgorithmAnalysis.Sweep.Patch.order`](../AlgorithmAnalysis/Advanced/Sweep.lean#L67)
+* [`AlgorithmAnalysis.Sweep.bridge`](../AlgorithmAnalysis/Advanced/Sweep.lean#L70)
+* [`AlgorithmAnalysis.Sweep.changes`](../AlgorithmAnalysis/Advanced/Sweep.lean#L92)
+* [`AlgorithmAnalysis.Sweep.ordered`](../AlgorithmAnalysis/Advanced/Sweep.lean#L140)
+* [`AlgorithmAnalysis.Sweep.first`](../AlgorithmAnalysis/Advanced/Sweep.lean#L155)
+* [`AlgorithmAnalysis.Sweep.next_event`](../AlgorithmAnalysis/Advanced/Sweep.lean#L179)
+* [`AlgorithmAnalysis.Sweep.local_step`](../AlgorithmAnalysis/Advanced/Sweep.lean#L203)
+* [`AlgorithmAnalysis.Sweep.reverse_patch`](../AlgorithmAnalysis/Advanced/Sweep.lean#L226)
+* [`AlgorithmAnalysis.Sweep.updates`](../AlgorithmAnalysis/Advanced/Sweep.lean#L239)
+* [`AlgorithmAnalysis.Sweep.budget`](../AlgorithmAnalysis/Advanced/Sweep.lean#L256)
 
 ## [`AlgorithmAnalysis.Advanced.Tables`](../AlgorithmAnalysis/Advanced/Tables.lean)
 

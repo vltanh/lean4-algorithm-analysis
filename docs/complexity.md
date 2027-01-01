@@ -89,6 +89,8 @@ Compare bounds in the same unit. The source column links to the algorithm and an
   * [Euler tour forests](#euler-tour-forests)
   * [Nearest pairs](#nearest-pairs)
   * [Sampled spanning forests](#sampled-spanning-forests)
+  * [Segment events](#segment-events)
+  * [Incremental triangulation](#incremental-triangulation)
 
 ## Reading the bounds
 
@@ -955,3 +957,19 @@ Compare bounds in the same unit. The source column links to the algorithm and an
 | Algorithm and source | Result | Count | Unit and scope | Lean evidence |
 | --- | --- | --- | --- | --- |
 | [Karger Klein Tarjan](../AlgorithmAnalysis/Advanced/SampleForest.lean#L434)<br>[`SampleForest.picks`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L241)<br>[`SampleForest.keep`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L25)<br>[`SampleForest.draw`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L166)<br>[`SampleForest.work`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L397) | Upper bound | $2m+4n$ | Expected edge and forest-size units across the recursion, up to a fixed cost per unit for contraction, sampling and linear filtering. The input indexing denotes priority order and never charges a sort. | [`SampleForest.filter`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L46)<br>[`SampleForest.contract`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L70)<br>[`SampleForest.scan_order`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L96)<br>[`SampleForest.size`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L142)<br>[`SampleForest.sampling`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L315)<br>[`SampleForest.quarter`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L370)<br>[`SampleForest.recursive_step`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L384)<br>[`SampleForest.correct`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L442)<br>[`SampleForest.linear`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L404)<br>[`SampleForest.full`](../AlgorithmAnalysis/Advanced/SampleForest.lean#L459) |
+
+### Segment events
+
+[Specifications and assumptions](algorithms.md#segment-events)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Segment intersections by vertical sweep](../AlgorithmAnalysis/Advanced/Sweep.lean#L137)<br>[`Sweep.edges`](../AlgorithmAnalysis/Advanced/Sweep.lean#L34)<br>[`Sweep.edits`](../AlgorithmAnalysis/Advanced/Sweep.lean#L230)<br>[`Sweep.work`](../AlgorithmAnalysis/Advanced/Sweep.lean#L253) | Upper bound | $20n+9z$ | Dictionary operations for n segments and z intersecting pairs. Each takes logarithmic work with balanced trees, and detection can stop at the first crossing. | [`Sweep.capacity`](../AlgorithmAnalysis/Advanced/Sweep.lean#L57)<br>[`Sweep.bridge`](../AlgorithmAnalysis/Advanced/Sweep.lean#L70)<br>[`Sweep.changes`](../AlgorithmAnalysis/Advanced/Sweep.lean#L92)<br>[`Sweep.ordered`](../AlgorithmAnalysis/Advanced/Sweep.lean#L140)<br>[`Sweep.first`](../AlgorithmAnalysis/Advanced/Sweep.lean#L155)<br>[`Sweep.next_event`](../AlgorithmAnalysis/Advanced/Sweep.lean#L179)<br>[`Sweep.local_step`](../AlgorithmAnalysis/Advanced/Sweep.lean#L203)<br>[`Sweep.updates`](../AlgorithmAnalysis/Advanced/Sweep.lean#L239)<br>[`Sweep.budget`](../AlgorithmAnalysis/Advanced/Sweep.lean#L256) |
+
+### Incremental triangulation
+
+[Specifications and assumptions](algorithms.md#incremental-triangulation)
+
+| Algorithm and source | Result | Count | Unit and scope | Lean evidence |
+| --- | --- | --- | --- | --- |
+| [Delaunay conflict lists](../AlgorithmAnalysis/Advanced/Delaunay.lean#L23)<br>[`Delaunay.born`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L26)<br>[`Delaunay.lost`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L29)<br>[`Delaunay.average`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L163)<br>[`Delaunay.expected`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L181)<br>[`Delaunay.blend`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L204)<br>[`Delaunay.candidates`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L233) | Upper bound | $3n+96n(1+\lfloor\log_2 n\rfloor)$ | Expected incident disk conflict entries over all record creations, including initialization. At most 24 expected record creations per insertion. Reverse pointers and constant work per incident edge or conflict suffice. | [`Delaunay.defining`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L39)<br>[`Delaunay.killing`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L52)<br>[`Delaunay.creation`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L59)<br>[`Delaunay.incidence`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L76)<br>[`Delaunay.adjacent`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L95)<br>[`Delaunay.constant_changes`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L131)<br>[`Delaunay.location`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L137)<br>[`Delaunay.lists`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L155)<br>[`Delaunay.logarithmic`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L184)<br>[`Delaunay.fan`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L214)<br>[`Delaunay.redistribute`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L236)<br>[`Delaunay.boundary`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L275)<br>[`Delaunay.amortize`](../AlgorithmAnalysis/Advanced/Delaunay.lean#L254) |

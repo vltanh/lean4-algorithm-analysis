@@ -32,6 +32,7 @@ import all AlgorithmAnalysis.Advanced.CoverSum
 import all AlgorithmAnalysis.Advanced.CutValues
 import all AlgorithmAnalysis.Advanced.CutsDFS
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
+import all AlgorithmAnalysis.Advanced.Delaunay
 import all AlgorithmAnalysis.Advanced.Determinization
 import all AlgorithmAnalysis.Advanced.Difference
 import all AlgorithmAnalysis.Advanced.Discharge
@@ -112,6 +113,7 @@ import all AlgorithmAnalysis.Advanced.Strassen
 import all AlgorithmAnalysis.Advanced.Strip
 import all AlgorithmAnalysis.Advanced.Succinct
 import all AlgorithmAnalysis.Advanced.SuffixIndex
+import all AlgorithmAnalysis.Advanced.Sweep
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape
 import all AlgorithmAnalysis.Advanced.Tarjan

@@ -478,3 +478,61 @@ and $i$ insertions for a rebuild gives expected budget $53n$.
 This version uses floor, square root and a dictionary with constant
 expected work per operation. The two bounds are proved in
 \texttt{Closest.sorted\_scan} and \texttt{Closest.average}.
+
+\subsection{Six adjacency edits per sweep event}
+Consider nonvertical segments with distinct event abscissae,
+proper interior crossings and no triple incidence. Sample the
+vertical order strictly between successive events. A segment
+strictly between the next crossing pair would still have to be
+between them at the crossing, by continuity and absence of earlier
+events. This would yield a triple incidence. Thus the next event is
+found among the endpoints and the queued future intersections of
+neighbors (\texttt{Sweep.next\_event}).
+
+At a crossing choose just one of the two segments as a changed
+key. All comparisons among the other keys survive. The same
+description works for insertion and removal. At most two new
+oriented adjacencies contain that key. Every other new adjacency
+must bridge its old predecessor and successor, which are unique.
+Reversing the step bounds deletions too. There are at most six
+adjacency edits per event. With two initial endpoint insertions
+per segment, one extraction and at most two status edits per event,
+the resulting bound is $20n+9z$ dictionary operations for $z$
+crossing pairs. Balanced dictionaries use logarithmic time per
+operation since at most $n$ neighbor pairs are live.
+
+\subsection{Counting conflict lists by neighboring sample sizes}
+Surround the sites by a fixed triangle, with no cocircular or
+collinear degeneracies. Represent each edge by its endpoints and
+the opposite sites of the incident triangles. A boundary record
+needs only one opposite site. The combinatorial interface assumes
+$3k+3$ records for $k$ inserted sites, and describes each by at
+most four defining sites and a fixed forbidden set, the union of
+its incident open circumdisks on the input. This is a cost analysis
+of the representation. It takes the planar triangulation invariant
+as input.
+
+In a uniform $k$-subset, sum over all $k$ possible last sites.
+Every newly created record must contain that site among its
+defining sites. The average number created is at most
+$4(3k+3)/k\le24$ for $k\ge1$, and fewer records die than are
+created. For a uniform $k$-subset, sum the numbers destroyed by
+each possible next site. This counts exactly the current conflict
+entries. Reindexing by the $(k+1)$-subset and its last site gives
+at most $24(n-k)$ expected entries. Applying the defining-site
+bound again, now weighted by record list length, gives at most
+$96(n-k)/k$ expected new entries. Summation, with the three
+initial lists, gives the bound in \texttt{Delaunay.logarithmic}.
+
+Reverse pointers identify the cavity. Across a boundary edge of
+that cavity, write the two incident circle tests as normalized
+quadratics $C,D$, negative inside. At the inserted point $p$,
+$C(p)<0<D(p)$. The new test is
+$tC+(1-t)D$ with $t=D(p)/(D(p)-C(p))$. It vanishes on the
+endpoints and $p$, and its negative set lies in the union of the
+two old negative sets. Thus testing the old lists suffices. At
+the enclosing boundary let $L$ be the inward affine distance
+to the edge. The new test $C-C(p)L/L(p)$ is at least $C$ inside
+the enclosing triangle, so the single incident list suffices.
+Each destroyed record is scanned at most once, as shown by
+\texttt{Delaunay.amortize}.
