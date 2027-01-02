@@ -1,9 +1,12 @@
 import AlgorithmAnalysis.Advanced.PrefixOrder
 import AlgorithmAnalysis.Arithmetic.Bezout
+import AlgorithmAnalysis.Arithmetic.Factorials
+import AlgorithmAnalysis.Arithmetic.Mask
 import AlgorithmAnalysis.DataStructures.Distinct
 import AlgorithmAnalysis.DataStructures.LiChao
 import AlgorithmAnalysis.DynamicProgramming.Bounded
 import AlgorithmAnalysis.DynamicProgramming.Candies
+import AlgorithmAnalysis.DynamicProgramming.Digits
 import AlgorithmAnalysis.DynamicProgramming.Grundy
 import AlgorithmAnalysis.Sequences.Manacher
 
@@ -115,10 +118,47 @@ def palindromes : IO Unit := do
     unless (Manacher.longest (Manacher.witness n)).cost == Manacher.worst n do
       throw (IO.userError s!"comparison maximum {n}")
 
+section
+local instance prime7 : Fact (Nat.Prime 7) := ⟨by decide⟩
+
+def modularTables : IO Unit := do
+  let t := (Factorials.build (ZMod 7) 6).value
+  for n in List.range 7 do
+    let words := strings 3 n
+    for a in List.range (n+1) do
+      for b in List.range (n-a+1) do
+        let freq := [a,b,n-a-b]
+        let count := (words.filter (fun w => w.count 0 == a && w.count 1 == b)).length
+        unless (Factorials.arrangements t freq).value == (count : ZMod 7) do
+          throw (IO.userError s!"word multiplicities {freq}")
+  for xs in strings 3 4 do
+    for ys in strings 3 4 do
+      let make (l : List ℕ) : Mask.Dense (ZMod 7) 2 :=
+        .node (.node (.cell l[0]!) (.cell l[1]!)) (.node (.cell l[2]!) (.cell l[3]!))
+      let z := Mask.scaled 2 (make xs) (make ys)
+      for i in List.range 4 do
+        let want := (List.range 4).foldl (fun a j => a + xs[j]! * ys[i ^^^ j]!) 0
+        let bit := fun j : ℕ => decide (i / 2^(1-j) % 2 = 1)
+        unless Mask.entry z.value bit == (want : ZMod 7) do
+          throw (IO.userError s!"Walsh {xs} {ys} {i}")
+end
+
+def decimal : IO Unit := do
+  let m : Digits.Machine 2 :=
+    ⟨fun s d => if d = 0 then 1 else s,fun s => s == 0⟩
+  for u in List.range 112 do
+    for l in [0,1,9,10,30,99,100,u+1] do
+      let expected := ((List.range (u+1)).filter fun i =>
+        decide (l ≤ i) && !(toString i).contains '0').length
+      unless (Digits.interval m 10 0 l u).value == expected do
+        throw (IO.userError s!"integer interval {l} {u}")
+
 def main : IO Unit := do
+  decimal
+  modularTables
   palindromes
   tables
   ranks
   envelopes
   arithmetic
-  IO.println "Contest tables, ranks, palindromes, envelopes, games, packing and CRT passed"
+  IO.println "Contest tables, integer ranges, modular arithmetic, ranks, palindromes, envelopes, games, packing and CRT passed"

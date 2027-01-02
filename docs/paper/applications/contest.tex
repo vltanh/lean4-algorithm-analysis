@@ -150,8 +150,9 @@ against its own label. The sum counts repeated markings, excluding
 initialization and candidate tests.
 \src{Sieve.mark\_spec, pass\_spec, build\_spec, segment\_spec}
 
-\subsection{Boolean transforms over the integers}
-Split an $n$-bit table by its leading bit. After recursively
+\subsection{Boolean transforms and the role of doubling}
+Use an abelian group for the transforms and a commutative ring for
+convolution. Split an $n$-bit table by its leading bit. After recursively
 transforming its halves, use the following pointwise stages.
 \begin{center}
 \begin{tabular}{lll}
@@ -168,7 +169,8 @@ Walsh transform & $(a+b,a-b)$ & $(u+v,u-v)$\\
 A transform takes $n2^n/2$ butterflies. For OR and AND convolution,
 two forward transforms, pointwise multiplication and the reverse
 transform take $(3n+2)2^n/2$ events. For XOR the count including
-normalization is $(3n+4)2^n/2$.
+normalization is $(3n+4)2^n/2$ when exact integer division or a
+supplied inverse of $2^n$ is used.
 \end{prop}
 \begin{proof}
 The subset query includes the zero half alone for a zero output bit
@@ -180,11 +182,31 @@ The ordinary outputs are $(p,q+r+s)$ for OR, $(p+q+r,s)$ for AND
 and $(p+s,q+r)$ for XOR. Applying the indicated forward stage gives
 the products of the two transformed inputs by distributivity and
 induction. Thus the Walsh output before division is exactly $2^n$
-times the integer convolution, even for signed entries.
+times the convolution. Over the integers the division is exact even
+for signed entries. In a ring multiply by $u$ with $u2^n=1$.
 Finally $B_0=0$ and $B_{n+1}=2B_n+2^n$ for the butterfly count.
-There are $2^n$ products and, for XOR, $2^n$ exact divisions.
+There are $2^n$ products and, for XOR, $2^n$ normalizations.
 \end{proof}
-\src{Mask.zeta, inversion, diagonal, butterflies, convolution\_cost, normalized\_spec, normalized\_cost}
+\src{Mask.zeta, inversion, diagonal, butterflies, convolution\_cost, normalized\_spec, scaled\_spec}
+
+\begin{prop}
+For $n>0$ the Walsh transform is injective on an abelian group
+precisely when doubling is injective on that group.
+\end{prop}
+\begin{proof}
+Transform twice. The result is $n$ doublings of each entry, so
+injectivity of doubling suffices. Conversely, suppose $a+a=b+b$.
+Take one constant table filled with $a$ and another filled with $b$.
+Their first pairwise sums agree and all their differences vanish.
+The two images coincide, so injectivity forces $a=b$.
+\end{proof}
+For fields the condition is exactly $2\ne 0$. In characteristic
+two both outputs of every butterfly are the sum of its inputs.
+Induction makes every final entry equal to the same total sum.
+The criterion distinguishes unique recovery from the existence of
+a multiplicative scaling factor. For example, doubling on the
+integers is injective, yet two has no integer inverse.
+\src{Mask.injective\_iff, walsh\_injective, collapse, field\_spec}
 
 \subsection{Searching an aggregate in one descent}
 The segment tree case allows a noncommutative monoid. Assume a
@@ -431,8 +453,22 @@ unrestricted count for a smaller digit, the bounded count for an
 equal digit, and zero otherwise. This partitions the explicit
 enumeration by its first symbol. The resulting two counts agree with
 enumeration at every state and use exactly $dqb$ transitions. Leading
-zeros are read as symbols. A start flag can be included in the state.
-\src{Digits.table\_spec, count\_spec}
+zeros are read as symbols in this fixed-width interface.
+
+For nonnegative integers add a single state that skips leading
+zeros. Its final value is the acceptance of the one-symbol word
+$0$ from the original start state. After the first nonzero digit,
+the original machine reads all subsequent digits. In base $b\ge2$
+the $b^d$ padded words enumerate the integers from zero through
+$b^d-1$ in order. Indeed the first digit indexes a block of length
+$b^{d-1}$ and the remainder selects its offset. The quotient and
+remainder also show that lexicographic and integer comparisons
+agree. Removing padding therefore leaves exactly one canonical
+word for each integer. Subtract the total through $l-1$ from the
+total through $u$ to count $[l,u]$, omitting the lower pass for
+$l=0$ and both for $u<l$. The cost is $D(q+1)b$ transitions for
+$D$ digits across the cutoffs actually used, excluding encoding.
+\src{Digits.table\_spec, count\_spec, enumerate, leading, canonical\_spec, interval\_spec}
 
 Over a field with $N!\ne0$, form $F_i=i!$ in order. Invert $F_N$
 once and propagate $G_{i-1}=iG_i$ down to zero. Since every earlier
@@ -441,7 +477,16 @@ nonzero. Induction gives $G_i=F_i^{-1}$. The two tables cost $2N$
 multiplications and one inversion. For $k\le n\le N$, $F_nG_{n-k}G_k$
 is the field image of the binomial coefficient and uses two products.
 For $k>n$ the routine returns zero immediately.
-\src{Factorials.forward\_spec, backward\_spec, build\_spec, choose\_spec}
+For letter multiplicities $m_1,\ldots,m_d$ totaling $n$, start with
+$F_n$ and multiply by $G_{m_i}$ once per letter. The result counts
+distinct arrangements in the field. Choosing the positions of
+the first letter and applying induction to the others yields the
+multinomial recurrence. The factors for successive remaining lengths
+cancel, leaving $F_n\prod_i G_{m_i}$. The query uses exactly $d$
+products, even with zero multiplicities. For prime modulus $p$,
+$p$ divides $N!$ precisely for $N\ge p$, so $N<p$ is exactly the
+condition for this shared table of inverses.
+\src{Factorials.build\_spec, choose\_spec, arrangements\_spec, prime\_limit, prime\_tables}
 
 \subsection{Impartial games}
 For a list of $d$ successor labels, probing membership from zero

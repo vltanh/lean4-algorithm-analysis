@@ -10,12 +10,12 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | Range queries and ordered data | 6 | 4 | 5 |
 | Trees | 0 | 3 | 9 |
 | Graph algorithms | 1 | 1 | 13 |
-| Dynamic programming | 3 | 3 | 8 |
+| Dynamic programming | 5 | 1 | 8 |
 | Strings | 1 | 1 | 6 |
-| Number theory and counting | 2 | 2 | 6 |
-| Linear algebra and bit operations | 1 | 1 | 7 |
+| Number theory and counting | 3 | 1 | 6 |
+| Linear algebra and bit operations | 2 | 0 | 7 |
 | Games and geometry | 2 | 1 | 6 |
-| **Total** | **19** | **18** | **69** |
+| **Total** | **23** | **14** | **69** |
 
 ## Arrays and greedy algorithms
 
@@ -97,12 +97,12 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 
 | # | Target | Status | Proof and scope | Practice or reference |
 | ---: | --- | --- | --- | --- |
-| 57 | Digit DP | Partial | [Digits](../AlgorithmAnalysis/DynamicProgramming/Digits.lean) · General automata on fixed-width digits. Leading zeros are symbols. Integer interval conversion remains. | [CSES · Counting Numbers](https://cses.fi/problemset/task/2220) |
+| 57 | Digit DP | Covered | [Digits](../AlgorithmAnalysis/DynamicProgramming/Digits.lean) · Fixed-width words and integer intervals, with a separate state for padding and a canonical single digit for zero | [CSES · Counting Numbers](https://cses.fi/problemset/task/2220) |
 | 58 | Subset DP for elevator rides | Open |  | [CSES · Elevator Rides](https://cses.fi/problemset/task/1653) |
 | 59 | Counting perfect matchings by masks | Open |  | [AtCoder DP O - Matching](https://atcoder.jp/contests/dp/tasks/dp_o) |
 | 60 | Hamiltonian path counting | Open |  | [CSES · Hamiltonian Flights](https://cses.fi/problemset/task/1690) |
 | 61 | Broken-profile tiling DP | Open |  | [CSES · Counting Tilings](https://cses.fi/problemset/task/2181) |
-| 62 | Sum over subsets DP | Partial | [Mask](../AlgorithmAnalysis/Arithmetic/Mask.lean) · Integer transforms and inverses. General additive groups remain. | [CSES · SOS Bit Problem](https://cses.fi/problemset/task/1654) |
+| 62 | Sum over subsets DP | Covered | [Mask](../AlgorithmAnalysis/Arithmetic/Mask.lean) · Subset and superset transforms and inversion over any abelian group with exact butterfly counts | [CSES · SOS Bit Problem](https://cses.fi/problemset/task/1654) |
 | 63 | Submask enumeration | Covered | [Enumeration](../AlgorithmAnalysis/Sequences/Enumeration.lean) · Distinct masks and exact count for nested visits | [CP-Algorithms](https://cp-algorithms.com/algebra/all-submasks.html) |
 | 64 | Bounded knapsack | Partial | [Bounded](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean) · Binary grouping with a minimum bundle count. The monotone-queue version remains. | [CP-Algorithms](https://cp-algorithms.com/dynamic_programming/knapsack.html) |
 | 65 | DP with sliding prefix sums | Covered | [Candies](../AlgorithmAnalysis/DynamicProgramming/Candies.lean) · Exact and modular counts with a sliding prefix row | [AtCoder DP M - Candies](https://atcoder.jp/contests/dp/tasks/dp_m) |
@@ -134,7 +134,7 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | 81 | Extended Euclid and modular inverse | Covered | [Bezout](../AlgorithmAnalysis/Arithmetic/Bezout.lean) · Euclidean witnesses, inverse or impossibility and exact quotient count | [CP-Algorithms · Extended Euclid](https://cp-algorithms.com/algebra/extended-euclid-algorithm.html) |
 | 82 | Chinese remainder merging | Covered | [Bezout](../AlgorithmAnalysis/Arithmetic/Bezout.lean) · Full class modulo a supplied lcm, including inconsistent and zero-modulus cases | [CP-Algorithms](https://cp-algorithms.com/algebra/chinese-remainder-theorem.html) |
 | 83 | Totient and Möbius sieves | Open |  | [CSES · Counting Coprime Pairs](https://cses.fi/problemset/task/2417) |
-| 84 | Factorials and inverse factorials | Partial | [Factorials](../AlgorithmAnalysis/Arithmetic/Factorials.lean) · General field with nonzero final factorial. Multinomial applications remain. | [CSES · Binomial Coefficients](https://cses.fi/problemset/task/1079) |
+| 84 | Factorials and inverse factorials | Covered | [Factorials](../AlgorithmAnalysis/Arithmetic/Factorials.lean) · Prime modulus threshold, binomial queries and [repeated-letter word counts](https://cses.fi/problemset/task/1715) with a single shared inversion | [CSES · Binomial Coefficients](https://cses.fi/problemset/task/1079) |
 | 85 | Floor sum | Open |  | [AtCoder C - Floor Sum](https://atcoder.jp/contests/practice2/tasks/practice2_c) |
 | 86 | Inclusion–exclusion | Open |  | [CSES · Prime Multiples](https://cses.fi/problemset/task/2185) |
 | 87 | Burnside orbit counting | Open |  | [CSES · Counting Necklaces](https://cses.fi/problemset/task/2209) |
@@ -149,7 +149,7 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | 91 | XOR basis | Open |  | [USACO Guide · Advanced](https://usaco.guide/adv/xor-basis) |
 | 92 | Binary trie for XOR queries | Open |  | [CSES · Maximum Xor Subarray](https://cses.fi/problemset/task/1655) |
 | 93 | Number-theoretic transform | Open |  | [AtCoder F - Convolution](https://atcoder.jp/contests/practice2/tasks/practice2_f) |
-| 94 | Fast Walsh–Hadamard transform | Partial | [Mask](../AlgorithmAnalysis/Arithmetic/Mask.lean) · OR, AND and XOR over integers with exact division. Arbitrary coefficient fields remain. | [Library Checker · bitwise xor convolution](https://judge.yosupo.jp/problem/bitwise_xor_convolution) |
+| 94 | Fast Walsh–Hadamard transform | Covered | [Mask](../AlgorithmAnalysis/Arithmetic/Mask.lean) · OR, AND and scaled XOR convolution over commutative rings, exact integer division and a criterion for Walsh injectivity | [Library Checker · bitwise xor convolution](https://judge.yosupo.jp/problem/bitwise_xor_convolution) |
 | 95 | Berlekamp–Massey for sequences | Open |  | [Library Checker · find linear recurrence](https://judge.yosupo.jp/problem/find_linear_recurrence) |
 | 96 | Fast nth term of a recurrence | Open |  | [Library Checker · kth term of linearly recurrent sequence](https://judge.yosupo.jp/problem/kth_term_of_linearly_recurrent_sequence) |
 | 97 | Gray code generation | Covered | [Enumeration](../AlgorithmAnalysis/Sequences/Enumeration.lean) · Completeness, uniqueness, one-bit adjacency, word emissions and bit writes | [CSES · Gray Code](https://cses.fi/problemset/task/2205) |

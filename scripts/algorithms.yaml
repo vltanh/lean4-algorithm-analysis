@@ -3095,6 +3095,28 @@ Sequences and strings:
         - Digits.count_spec
         highlight: Digit DP with a finite automaton
         order: dqb
+    Digit DP over integer intervals:
+      code: Digits.interval
+      proof:
+      - Digits.enumerate
+      - Digits.within_spec
+      - Digits.leading
+      - Digits.canonical_spec
+      - Digits.upto_spec
+      - Digits.interval_spec
+      scope: Count accepted integers in a closed nonnegative interval in base b at least two. Ignore padding and feed a single zero for the integer zero. Reversed intervals return zero.
+      related:
+      - Digits.upto
+      - Digits.padded
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(q+1)b
+        unit: Transitions for q original states and D digits across the upper cutoff and the predecessor of the lower cutoff. Skip the second pass for lower endpoint zero and both for empty intervals. Excludes endpoint encoding and bit costs.
+        proof:
+        - Digits.interval_spec
+        highlight: Digit DP over integer intervals
+        order: D(q+1)b
     NFA determinization for a suffix language:
       code: LastBit.guess
       proof: &id001
@@ -5559,6 +5581,8 @@ Arithmetic and transforms:
       - Factorials.forward_spec
       - Factorials.backward_spec
       - Factorials.build_spec
+      - Factorials.prime_limit
+      - Factorials.prime_tables
       scope: Over a field with nonzero final factorial, build both tables up to N in two passes.
       related:
       - Factorials.forward
@@ -5582,6 +5606,24 @@ Arithmetic and transforms:
         unit: Field multiplications.
         proof:
         - Factorials.choose_spec
+    Multinomial queries from factorial tables:
+      code: Factorials.arrangements
+      proof:
+      - Factorials.divide_spec
+      - Factorials.arrangements_spec
+      - Factorials.prime_tables
+      scope: Count distinct words with given letter multiplicities over a field with nonzero final factorial. The sum of multiplicities must fit in the table. For a prime modulus p the table condition is precisely $N<p$.
+      related:
+      - Factorials.divide
+      example: Contest
+      cost:
+        kind: exact
+        bound: d
+        unit: Field products for d multiplicities including zeros. Computing their sum is separate.
+        proof:
+        - Factorials.arrangements_spec
+        highlight: Multinomial queries from factorial tables
+        order: d+1
     Pascal row prefix:
       example: Layers
       related: [Pascal.row, Pascal.advance]
@@ -5732,7 +5774,7 @@ Arithmetic and transforms:
       proof:
       - Mask.zeta
       - Mask.inversion
-      scope: All submask or supermask sums of an integer table on n bits. The reverse stage gives Möbius inversion.
+      scope: All submask or supermask sums on n bits over any abelian group. The reverse stage gives Möbius inversion.
       related:
       - Mask.sumMasks
       example: Contest
@@ -5748,7 +5790,10 @@ Arithmetic and transforms:
       code: Mask.transform
       proof:
       - Mask.inversion
-      scope: Use the XOR butterfly on a dense integer table. Two transforms multiply every coefficient by $2^n$.
+      - Mask.injective_iff
+      - Mask.walsh_injective
+      - Mask.collapse
+      scope: Two transforms scale by $2^n$ over any abelian group. For positive n injectivity is equivalent to injectivity of doubling. In characteristic two every entry equals the total sum.
       example: Contest
       cost:
         kind: exact
@@ -5761,7 +5806,7 @@ Arithmetic and transforms:
       proof:
       - Mask.diagonal
       - Mask.convolution_spec
-      scope: With subset or superset stages, the forward transforms, pointwise products and inverse agree with the pairwise bit truth table.
+      scope: Over a commutative ring, with subset or superset stages, the forward transforms, pointwise products and inverse agree with the pairwise bit truth table.
       related:
       - Mask.direct
       example: Contest
@@ -5785,6 +5830,19 @@ Arithmetic and transforms:
         - Mask.normalized_cost
         highlight: Bitwise XOR convolution
         order: (n+1)2^n
+    Scaled XOR convolution:
+      code: Mask.scaled
+      proof:
+      - Mask.scaled_spec
+      - Mask.field_spec
+      scope: Given an inverse of $2^n$ in a commutative ring, scale the Walsh product to recover the XOR convolution. Covers all fields of characteristic other than two.
+      example: Contest
+      cost:
+        kind: exact
+        bound: (3n+4)2^n/2
+        unit: Butterflies, pointwise products and output scalings. Obtaining the inverse is separate.
+        proof:
+        - Mask.scaled_spec
     Radix-2 FFT:
       code: RadixTwo.fft
       proof: &id031

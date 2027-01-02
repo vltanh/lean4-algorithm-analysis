@@ -219,4 +219,33 @@ def adjacent := (SparseTable.build min (#[2,1] : Array ℕ)).value
 #guard (Manacher.longest #[8,1,2,2,1,6]).value.length == 4
 #guard (Manacher.both #[1,1,1,1]).value == (#[0,1,2,1],#[0,1,1,0])
 #guard (Manacher.longest (Manacher.witness 100)).cost == 390
+
+section
+local instance prime7 : Fact (Nat.Prime 7) := ⟨by decide⟩
+def modTable := (Factorials.build (ZMod 7) 6).value
+#guard (Factorials.choose modTable 6 3).value == 6
+#guard (Factorials.arrangements modTable [2,2,2]).value == 6
+#guard (Factorials.arrangements factorials.value [2,2,2]).value == 90
+#guard (Factorials.arrangements factorials.value [0,3,0,2,1]).cost == 5
+#guard (Factorials.arrangements factorials.value []).value == 1
+def mx : Dense (ZMod 7) 1 := .node (.cell 1) (.cell 2)
+def my : Dense (ZMod 7) 1 := .node (.cell 3) (.cell 4)
+#guard entry (scaled 4 mx my).value (fun _ => false) == 4
+#guard entry (scaled 4 mx my).value (fun _ => true) == 3
+#guard (scaled 4 mx my).cost == 7
+def binary : Dense (ZMod 2) 1 := .node (.cell 0) (.cell 1)
+#guard entry (tr .xor false binary) (fun _ => false) == 1
+#guard entry (tr .xor false binary) (fun _ => true) == 1
+end
+
+def noZero : Digits.Machine 2 :=
+  ⟨fun s d => if d = 0 then 1 else s,fun s => s == 0⟩
+#guard Digits.canonical 10 101 == [1,0,1]
+#guard Digits.canonical 2 0 == [0]
+#guard (Digits.interval noZero 10 0 0 0).value == 0
+#guard (Digits.interval noZero 10 0 0 100).value == 90
+#guard (Digits.interval noZero 10 0 8 12).value == 4
+#guard (Digits.interval noZero 10 0 8 12).cost == 90
+#guard (Digits.interval noZero 10 0 19 11).cost == 0
+#guard (Digits.interval evenParity 2 0 1 5).value == 2
 end Contest

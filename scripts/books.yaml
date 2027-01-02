@@ -510,7 +510,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Manacher longest palindrome"]
   "Binomial Coefficients":
     url: https://cp-algorithms.com/combinatorics/binomial-coefficients.html
-    entries: ["Pascal row prefix", "Pascal dependency rectangle", "Factorial and inverse factorial tables", "Binomial queries from factorial tables"]
+    entries: ["Pascal row prefix", "Pascal dependency rectangle", "Factorial and inverse factorial tables", "Binomial queries from factorial tables", "Multinomial queries from factorial tables"]
   "Binary Search":
     url: https://cp-algorithms.com/num_methods/binary_search.html
     entries: ["Binary search", "Lower bound", "Upper bound", "Parametric search"]
@@ -911,7 +911,7 @@ CSES, Problem Set:
     entries: ["Binomial queries from factorial tables"]
   "Counting Numbers":
     url: https://cses.fi/problemset/task/2220/
-    entries: ["Digit DP with a finite automaton"]
+    entries: ["Digit DP with a finite automaton", "Digit DP over integer intervals"]
   "Polygon Area":
     url: https://cses.fi/problemset/task/2191/
     entries: ["Signed shoelace sum"]
@@ -939,6 +939,9 @@ CSES, Problem Set:
   "Longest Palindrome":
     url: https://cses.fi/problemset/task/1111/
     entries: ["Manacher longest palindrome"]
+  "Creating Strings II":
+    url: https://cses.fi/problemset/task/1715/
+    entries: ["Multinomial queries from factorial tables"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]

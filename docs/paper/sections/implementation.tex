@@ -117,6 +117,16 @@ the allowances give a sharp total, even on the same input.
 \src{\code{Manacher.step\_spec}, \code{Manacher.Bookends.balance}
 and \code{Manacher.sharp}.}
 
+An algebraic restriction can also determine whether a counted
+computation has an inverse. In the Walsh example a butterfly
+produces a sum and a difference. The work is the same over every
+abelian group, but for positive dimension the result determines
+the original input exactly when doubling is injective. A supplied
+inverse of $2^n$ allows a separate scaling pass after convolution.
+The integer implementation instead divides exact multiples.
+\src{\code{Mask.butterflies}, \code{Mask.injective\_iff},
+\code{Mask.scaled\_spec} and \code{Mask.normalized\_spec}.}
+
 The specification \code{Bounds.Verifies} requires its postcondition
 at every input and a big-$O$ bound along a chosen filter on $X$.
 The separation matters for small inputs. A pointwise budget proves
