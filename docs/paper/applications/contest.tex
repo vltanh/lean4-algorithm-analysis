@@ -1,0 +1,174 @@
+\section{Range updates, sieving and Boolean transforms}\label{sec:contest}
+
+\subsection{Feasibility as an optimization oracle}
+Given nonnegative integral loads in order, divide them into at most $k$
+nonempty blocks, where $k>0$. Minimize the largest block sum.
+For a proposed capacity $c$, process the loads from right to left.
+Maintain the block count and the load of the leftmost block, initially
+$(0,0)$. Reject if a single item exceeds $c$. Otherwise put the item
+in the current block when possible and start a block when necessary.
+
+\begin{prop}
+At every suffix for which a packing exists, this pair is
+lexicographically least among all feasible packings. With total load
+$S$, binary search takes at most $\lceil\log_2(S+1)\rceil$ probes,
+each inspecting exactly $n$ loads.
+\end{prop}
+\begin{proof}
+A competing packing of the suffix has either more blocks or the same
+count with a weakly larger unfinished load. In the former case even a
+new greedy block cannot put the count above the competitor's.
+If the two counts then agree, the new block holds only the incoming item.
+In the latter case any feasible extension of the competitor's existing
+block is feasible for the greedy packing. This proves the induction,
+including the first item. Feasibility persists as capacity increases,
+and $S$ is feasible. The implementation finishes the whole fold even
+when a rejected state has been reached. Counting a probe charges the
+fold and excludes the separate computation of $S$.
+\end{proof}
+\src{Capacity.optimal, test\_spec, minimum\_spec, inspection\_count}
+
+\subsection{Choosing an index}
+For nonnegative frequencies, a positive unit number $k$ determines a
+largest prefix having mass less than $k$. Its length is the zero-based
+index to return. The length $n$ signals that the entire array has
+insufficient mass. Recurse on adjacent pair sums, carrying both the
+chosen length $j$ and the preceding mass. At the finer scale only
+positions $2j$ and $2j+1$ can be the new boundary. Reading the
+unpaired cell, when present, distinguishes them. Induction proves the
+local crossing, and monotonicity gives the global assertion. At most
+one cell is read per binary digit of $n$. If the very first cell
+supplies $k$, all these reads take place.
+\src{Fenwick.Represents.select\_crossing, select\_spec, select\_sharp}
+
+For interleaved range additions and range sums, let $d$ be the
+difference sequence, including a terminal sentinel. Maintain a tree
+for $d_j$ and another for $jd_j$. Then
+\[
+ \sum_{i<r}x_i=r\sum_{j<r}d_j-\sum_{j<r}jd_j.
+\]
+Indeed $d_j$ occurs $r-j$ times. A range addition changes both
+endpoints in both trees. A sum on $[l,r)$ takes exactly
+$2(\operatorname{pop}(l)+\operatorname{pop}(r))$ reads, even for
+coincident endpoints in this implementation.
+\src{Fenwick.Dual.Valid.update\_spec, prefix\_spec, sum\_spec}
+
+For an $h$ by $w$ input, scan each row and then each nonzero-indexed
+prefix column, with the leading zero column left implicit. This takes
+$2hw$ additions. Inclusion and exclusion at four corners gives any
+rectangle sum in four reads. Dually, adding $v$ on a rectangle is
+implemented by four signed difference writes. A prefix containing
+both endpoints along either axis cancels the contribution along that
+axis. The update theorem counts logical writes on an indexed function.
+\src{Rectangle.build\_spec, Table.query\_spec, update\_spec}
+
+\subsection{Lazy affine tags and sparse allocation}
+Use an interval of length $2^h$ and a single constructor for a
+uniform subtree of any height. A tag $f(x)=ax+b$ acts on the sum $s$
+of $m$ leaves by $as+mb$. Covering a pending tag $g$ installs
+$f\circ g$. In particular $a=0$ discards every earlier update,
+whereas $a=1$ adds a constant. An operation returns the previous
+sum in the requested range and a new root. Taking $f$ to be the
+identity gives an ordinary query.
+
+\begin{prop}
+The maximum number of partial-node splits over one interval is
+$\max(0,2h-1)$, independently of the values, earlier tags and sparse
+shape. If $q$ operations cause a total of $s$ splits, the final
+tree has at most $2s$ more nodes than the initial tree.
+\end{prop}
+\begin{proof}
+A covered node changes its sum and tag without descent.
+A partial node pushes its tag to both children, processes the two
+translated intervals, and recombines with the identity tag. Mapping
+an affine function distributes over concatenation, which preserves
+the leaf interpretation and establishes the returned sum by induction.
+Erasing the values gives exactly the traversal of the ordinary
+perfect-tree query. After the first split there is at most one
+partial node per boundary on each level. For $h\ge2$ the interval
+$[1,2^h-1)$ attains the bound. At heights one and zero use a
+single leaf and the empty interval respectively. Splitting a uniform
+constructor introduces two children. Pushing at an existing branch
+preserves the node count before recursion. Summing the local inequality
+proves the claim for the final root. Retaining historical roots may
+require additional storage.
+\end{proof}
+\src{LazyRange.Valid.correct, same\_cost, worst, growth, batch\_spec}
+
+\subsection{Euclidean witnesses and powers}
+In extended Euclid, coefficients $(x,y)$ for $(b,a\bmod b)$
+become $(y,x-\lfloor a/b\rfloor y)$ for $(a,b)$. The quotient identity
+proves the invariant even when $a<b$. The recursive division count
+is exactly $D(a,b)$ of Proposition~\ref{prop:euclid}.
+The equation $au+bv=c$ is solvable precisely when the gcd divides
+$c$. Scaling the coefficients gives a witness, with the zero equation
+handled by the zero pair. Reducing $u$ gives a linear congruence
+solution, including modular inversion when $c=1$. To merge residues
+$r,s$, solve $au+bv=s-r$ and return $r+au=s-bv$. A common
+representative conversely gives such a solution. The cost counts
+the Euclidean trace separately from scaling and output reduction.
+\src{Bezout.specification, solve\_spec, congruence\_spec, inverse\_spec, merge\_spec}
+
+For $k>0$, the least $i$ with $a<(i+1)^k$ is the integer $k$th
+root of $a$. Probe by binary powering. Each call takes exactly
+$\lfloor\log_2 k\rfloor+\operatorname{pop}(k)-1$ products,
+independently of the candidate. At most $\lceil\log_2(a+1)\rceil$
+calls suffice. The size of intermediate integers is outside this count.
+\src{Roots.spec, Roots.count, Power.binary\_spec}
+
+\subsection{Least factors by sieving}
+For a block $[L,H]$, a prime $p$ first marks the multiple
+$p\max(p,\lceil L/p\rceil)$. Store the minimum label encountered,
+interpreting an untouched cell as its own index. When testing primes
+through $k+1$ with $H<(k+2)^2$, the exact number of markings is
+\[
+ \sum_{\substack{p\le k+1\\p\ {\rm prime}}}
+ \max\left(0,\left\lfloor H/p\right\rfloor+1-
+                \max(p,\lceil L/p\rceil)\right).
+\]
+At the start of candidate $p$, a cell $x\ge2$ contains its least
+prime factor if that factor is less than $p$, and $x$ otherwise.
+A newly eligible composite with least factor $p$ is at least $p^2$,
+so the marking pass includes it. No previously smaller label is lost.
+At termination the square-root bound covers every composite.
+The segmented version receives its prime tests and allocates one cell
+per block position. For the ordinary sieve take $L=0$ and test $p$
+against its own label. The sum counts repeated markings, excluding
+initialization and candidate tests.
+\src{Sieve.mark\_spec, pass\_spec, build\_spec, segment\_spec}
+
+\subsection{Boolean transforms over the integers}
+Split an $n$-bit table by its leading bit. After recursively
+transforming its halves, use the following pointwise stages.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Operation & Forward on $(a,b)$ & Reverse on $(u,v)$\\
+\midrule
+Subset sums & $(a,a+b)$ & $(u,v-u)$\\
+Superset sums & $(a+b,b)$ & $(u-v,v)$\\
+Walsh transform & $(a+b,a-b)$ & $(u+v,u-v)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{prop}
+A transform takes $n2^n/2$ butterflies. For OR and AND convolution,
+two forward transforms, pointwise multiplication and the reverse
+transform take $(3n+2)2^n/2$ events. For XOR the count including
+normalization is $(3n+4)2^n/2$.
+\end{prop}
+\begin{proof}
+The subset query includes the zero half alone for a zero output bit
+and both halves for a one. The superset case interchanges these choices.
+Reversing a stage recovers its input, with a factor of two in the
+Walsh case. To verify the product identity, write $p,q,r,s$ for the
+four smaller convolutions ordered by the two input bits $00,01,10,11$.
+The ordinary outputs are $(p,q+r+s)$ for OR, $(p+q+r,s)$ for AND
+and $(p+s,q+r)$ for XOR. Applying the indicated forward stage gives
+the products of the two transformed inputs by distributivity and
+induction. Thus the Walsh output before division is exactly $2^n$
+times the integer convolution, even for signed entries.
+Finally $B_0=0$ and $B_{n+1}=2B_n+2^n$ for the butterfly count.
+There are $2^n$ products and, for XOR, $2^n$ exact divisions.
+\end{proof}
+\src{Mask.zeta, inversion, diagonal, butterflies, convolution\_cost, normalized\_spec, normalized\_cost}

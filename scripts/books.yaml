@@ -421,6 +421,198 @@ Harold Abelson and Gerald Jay Sussman with Julie Sussman, Structure and Interpre
     url: https://sicp.sourceacademy.org/chapters/2.2.3.html
     entries: [Reversal by appending, Accumulator reversal]
 CP Algorithms, Algorithms for Competitive Programming:
+  "Binary Exponentiation":
+    url: https://cp-algorithms.com/algebra/binary-exp.html
+    entries: ["Exponentiation by squaring"]
+  "Euclidean algorithm for computing the greatest common divisor":
+    url: https://cp-algorithms.com/algebra/euclid-algorithm.html
+    entries: ["Euclidean algorithm"]
+  "Extended Euclidean Algorithm":
+    url: https://cp-algorithms.com/algebra/extended-euclid-algorithm.html
+    entries: ["Extended Euclidean algorithm"]
+  "Linear Diophantine Equations":
+    url: https://cp-algorithms.com/algebra/linear-diophantine-equation.html
+    entries: ["Linear Diophantine equations"]
+  "Sieve of Eratosthenes":
+    url: https://cp-algorithms.com/algebra/sieve-of-eratosthenes.html
+    entries: ["Sieve of Eratosthenes with least factors", "Segmented prime sieve"]
+  "Primality tests":
+    url: https://cp-algorithms.com/algebra/primality_tests.html
+    entries: ["Miller–Rabin"]
+  "Modular Inverse":
+    url: https://cp-algorithms.com/algebra/module-inverse.html
+    entries: ["Modular inverse"]
+  "Linear Congruence Equation":
+    url: https://cp-algorithms.com/algebra/linear_congruence_equation.html
+    entries: ["Linear congruences"]
+  "Chinese Remainder Theorem":
+    url: https://cp-algorithms.com/algebra/chinese-remainder-theorem.html
+    entries: ["Generalized Chinese remainder merge"]
+  "Fast Fourier transform":
+    url: https://cp-algorithms.com/algebra/fft.html
+    entries: ["Radix-2 FFT"]
+  "Minimum Stack / Minimum Queue":
+    url: https://cp-algorithms.com/data_structures/stack_queue_modification.html
+    entries: ["Sliding window aggregation", "Sliding window minimum", "Sliding window maximum", "Sliding minimum with a monotone deque", "Sliding maximum with a monotone deque"]
+  "Sparse Table":
+    url: https://cp-algorithms.com/data_structures/sparse-table.html
+    entries: ["Sparse table construction", "Sparse table range minimum and maximum"]
+  "Disjoint Set Union":
+    url: https://cp-algorithms.com/data_structures/disjoint_set_union.html
+    entries: ["Find", "Union by size", "Path compression", "Incremental connectivity", "Union by size with full path compression"]
+  "Fenwick Tree":
+    url: https://cp-algorithms.com/data_structures/fenwick.html
+    entries: ["Fenwick tree construction", "Fenwick range sum", "Fenwick point addition", "Fenwick range addition", "Fenwick point query", "Fenwick order statistics", "Two Fenwick trees for range additions", "Range sums after range additions"]
+  "Segment Tree":
+    url: https://cp-algorithms.com/data_structures/segment_tree.html
+    entries: ["Segment tree construction", "Point update", "Range query", "Persistent range products", "Lazy affine segment tree", "Sparse segment tree with lazy updates"]
+  "Treap":
+    url: https://cp-algorithms.com/data_structures/treap.html
+    entries: ["Treap insertion"]
+  "Knapsack Problem":
+    url: https://cp-algorithms.com/dynamic_programming/knapsack.html
+    entries: ["0/1 knapsack", "Subset sum"]
+  "Knuth's Optimization":
+    url: https://cp-algorithms.com/dynamic_programming/knuth-optimization.html
+    entries: ["Optimal binary search tree"]
+  "Rabin-Karp for String Matching":
+    url: https://cp-algorithms.com/string/rabin-karp.html
+    entries: ["Rabin–Karp with verification"]
+  "Prefix function - Knuth-Morris-Pratt":
+    url: https://cp-algorithms.com/string/prefix-function.html
+    entries: ["Failure table construction", "Knuth–Morris–Pratt (KMP)", "String periods"]
+  "Z-function":
+    url: https://cp-algorithms.com/string/z-function.html
+    entries: ["Z-algorithm", "Z pattern search"]
+  "Suffix Array":
+    url: https://cp-algorithms.com/string/suffix-array.html
+    entries: ["DC3 suffix array", "Kasai longest common prefixes"]
+  "Aho-Corasick algorithm":
+    url: https://cp-algorithms.com/string/aho_corasick.html
+    entries: ["Aho–Corasick multiple pattern search"]
+  "Suffix Tree":
+    url: https://cp-algorithms.com/string/suffix-tree-ukkonen.html
+    entries: ["Compact suffix tree"]
+  "Binomial Coefficients":
+    url: https://cp-algorithms.com/combinatorics/binomial-coefficients.html
+    entries: ["Pascal row prefix", "Pascal dependency rectangle"]
+  "Binary Search":
+    url: https://cp-algorithms.com/num_methods/binary_search.html
+    entries: ["Binary search", "Lower bound", "Upper bound", "Parametric search"]
+  "Convex hull construction":
+    url: https://cp-algorithms.com/geometry/convex-hull.html
+    entries: ["Jarvis march, Graham scan and Chan’s algorithm"]
+  "Search for a pair of intersecting segments":
+    url: https://cp-algorithms.com/geometry/intersecting_segments.html
+    entries: ["Sweep line for segment intersections"]
+  "Finding the nearest pair of points":
+    url: https://cp-algorithms.com/geometry/nearest_points.html
+    entries: ["Closest pair by merging and grid rebuilding"]
+  "Delaunay triangulation and Voronoi diagram":
+    url: https://cp-algorithms.com/geometry/delaunay.html
+    entries: ["Delaunay conflict lists"]
+  "Minimum Enclosing Circle":
+    url: https://cp-algorithms.com/geometry/enclosing-circle.html
+    entries: ["Minimum enclosing disk"]
+  "Breadth First Search":
+    url: https://cp-algorithms.com/graph/breadth-first-search.html
+    entries: ["Breadth-first search (BFS)"]
+  "Depth First Search":
+    url: https://cp-algorithms.com/graph/depth-first-search.html
+    entries: ["Depth-first search (DFS)"]
+  "Finding Connected Components":
+    url: https://cp-algorithms.com/graph/search-for-connected-components.html
+    entries: ["Connected components"]
+  "Finding Bridges in O(N+M)":
+    url: https://cp-algorithms.com/graph/bridge-searching.html
+    entries: ["Lowlink bridges, cut vertices and blocks by DFS"]
+  "Finding Articulation Points in O(N+M)":
+    url: https://cp-algorithms.com/graph/cutpoints.html
+    entries: ["Lowlink bridges, cut vertices and blocks by DFS"]
+  "Strongly Connected Components and Condensation Graph":
+    url: https://cp-algorithms.com/graph/strongly-connected-components.html
+    entries: ["Kosaraju SCC", "Tarjan SCC in one pass"]
+  "Dijkstra - finding shortest paths from given vertex":
+    url: https://cp-algorithms.com/graph/dijkstra.html
+    entries: ["Dijkstra with a hollow heap", "Dijkstra with seed costs", "Dijkstra with a target"]
+  "Dijkstra on sparse graphs":
+    url: https://cp-algorithms.com/graph/dijkstra_sparse.html
+    entries: ["Dijkstra with a hollow heap"]
+  "Bellman-Ford - finding shortest paths with negative weights":
+    url: https://cp-algorithms.com/graph/bellman_ford.html
+    entries: ["Bellman–Ford", "Priced Bellman–Ford"]
+  "0-1 BFS":
+    url: https://cp-algorithms.com/graph/01_bfs.html
+    entries: ["0–1 BFS"]
+  "Floyd-Warshall - finding all shortest paths":
+    url: https://cp-algorithms.com/graph/all-pair-shortest-path-floyd-warshall.html
+    entries: ["Floyd–Warshall closure", "Floyd matrix machine"]
+  "Minimum Spanning Tree - Prim's Algorithm":
+    url: https://cp-algorithms.com/graph/mst_prim.html
+    entries: ["Prim"]
+  "Minimum Spanning Tree - Kruskal":
+    url: https://cp-algorithms.com/graph/mst_kruskal.html
+    entries: ["Kruskal"]
+  "Minimum Spanning Tree - Kruskal with Disjoint Set Union":
+    url: https://cp-algorithms.com/graph/mst_kruskal_with_dsu.html
+    entries: ["Kruskal with union by size"]
+  "Checking a graph for acyclicity and finding a cycle in O(M)":
+    url: https://cp-algorithms.com/graph/finding-cycle.html
+    entries: ["Cycle detection by reachability", "DFS topological sort"]
+  "Eulerian Path":
+    url: https://cp-algorithms.com/graph/euler_path.html
+    entries: ["Hierholzer Euler trail"]
+  "Lowest Common Ancestor":
+    url: https://cp-algorithms.com/graph/lca.html
+    entries: ["Lowest common ancestor (LCA)"]
+  "Lowest Common Ancestor - Binary Lifting":
+    url: https://cp-algorithms.com/graph/lca_binary_lifting.html
+    entries: ["Binary lifting", "Ancestor queries", "Lowest common ancestor (LCA)"]
+  "Lowest Common Ancestor - Farach-Colton and Bender algorithm":
+    url: https://cp-algorithms.com/graph/lca_farachcoltonbender.html
+    entries: ["Static range minima and Euler tour LCA"]
+  "Maximum flow - Ford-Fulkerson and Edmonds-Karp":
+    url: https://cp-algorithms.com/graph/edmonds_karp.html
+    entries: ["Edmonds–Karp", "Edmonds–Karp on indexed arcs"]
+  "Maximum flow - Push-relabel algorithm":
+    url: https://cp-algorithms.com/graph/push-relabel.html
+    entries: ["Generic push–relabel"]
+  "Maximum flow - Dinic's algorithm":
+    url: https://cp-algorithms.com/graph/dinic.html
+    entries: ["Dinic with current arcs"]
+  "Minimum cut - Stoer-Wagner algorithm":
+    url: https://cp-algorithms.com/graph/stoer_wagner_mincut.html
+    entries: ["Stoer–Wagner"]
+  "Bipartite Graph Check":
+    url: https://cp-algorithms.com/graph/bipartite-check.html
+    entries: ["Bipartite coloring"]
+  "Hungarian Algorithm":
+    url: https://cp-algorithms.com/graph/hungarian-algorithm.html
+    entries: ["Hungarian algorithm on dense costs"]
+  "Topological Sorting":
+    url: https://cp-algorithms.com/graph/topological-sort.html
+    entries: ["Kahn by repeated source tests", "Kahn with an indegree queue", "DFS topological sort"]
+  "Edge connectivity / Vertex connectivity":
+    url: https://cp-algorithms.com/graph/edge_vertex_connectivity.html
+    entries: ["Edge connectivity by contraction", "Edge connectivity by doubling"]
+  "2-SAT":
+    url: https://cp-algorithms.com/graph/2SAT.html
+    entries: ["2-SAT", "Indexed 2-SAT"]
+  "Heavy-light decomposition":
+    url: https://cp-algorithms.com/graph/hld.html
+    entries: ["Heavy-light decomposition"]
+  "RMQ task (Range Minimum Query - the smallest element in an interval)":
+    url: https://cp-algorithms.com/sequences/rmq.html
+    entries: ["Range query", "Sparse table range minimum and maximum"]
+  "Search the subsegment with the maximum/minimum sum":
+    url: https://cp-algorithms.com/others/maximum_average_segment.html
+    entries: ["Kadane with an empty segment", "Kadane with a required entry", "Dynamic maximum subarray"]
+  "K-th order statistic in O(N)":
+    url: https://cp-algorithms.com/sequences/k-th.html
+    entries: ["First-pivot Quickselect", "Median of medians", "Randomized Quickselect"]
+  "Tortoise and Hare Algorithm (Linked List cycle detection)":
+    url: https://cp-algorithms.com/others/tortoise_and_hare.html
+    entries: ["Floyd cycle finding"]
   Recovering increasing subsequences:
     url: https://cp-algorithms.com/dynamic_programming/longest_increasing_subsequence.html
     entries: [Longest increasing subsequence length, Longest increasing subsequence reconstruction]
@@ -432,9 +624,266 @@ Goodrich and Tamassia, Stacks (lecture notes):
     url: https://cs.brown.edu/cgc/java3.datastructures.net/handouts/Stacks.pdf#page=5
     entries: [Stock spans]
 CSES, Problem Set:
+  "Tower of Hanoi":
+    url: https://cses.fi/problemset/task/2165/
+    entries: ["Tower of Hanoi"]
+  "Creating Strings":
+    url: https://cses.fi/problemset/task/1622/
+    entries: ["Permutation search"]
+  "Apple Division":
+    url: https://cses.fi/problemset/task/1623/
+    entries: ["Two-processor scheduling"]
+  "Chessboard and Queens":
+    url: https://cses.fi/problemset/task/1624/
+    entries: ["N-queens"]
+  "Movie Festival":
+    url: https://cses.fi/problemset/task/1629/
+    entries: ["Earliest finish first"]
+  "Sum of Two Values":
+    url: https://cses.fi/problemset/task/1640/
+    entries: ["Two-pointer pair sum"]
+  "Maximum Subarray Sum":
+    url: https://cses.fi/problemset/task/1643/
+    entries: ["Kadane with a required entry"]
+  "Sum of Three Values":
+    url: https://cses.fi/problemset/task/1641/
+    entries: ["3SUM by fixing the first key"]
+  "Nearest Smaller Values":
+    url: https://cses.fi/problemset/task/1645/
+    entries: ["Nearest smaller on the left"]
+  "Minimizing Coins":
+    url: https://cses.fi/problemset/task/1634/
+    entries: ["Coin change"]
+  "Coin Combinations I":
+    url: https://cses.fi/problemset/task/1635/
+    entries: ["Ordered coin payments"]
+  "Coin Combinations II":
+    url: https://cses.fi/problemset/task/1636/
+    entries: ["Coin combinations"]
+  "Book Shop":
+    url: https://cses.fi/problemset/task/1158/
+    entries: ["0/1 knapsack"]
+  "Edit Distance":
+    url: https://cses.fi/problemset/task/1639/
+    entries: ["Levenshtein edit distance"]
+  "Longest Common Subsequence":
+    url: https://cses.fi/problemset/task/3403/
+    entries: ["Longest common subsequence (LCS)", "Hirschberg LCS reconstruction"]
+  "Money Sums":
+    url: https://cses.fi/problemset/task/1745/
+    entries: ["Subset sum"]
+  "Increasing Subsequence":
+    url: https://cses.fi/problemset/task/1145/
+    entries: ["Longest increasing subsequence length", "Longest increasing subsequence reconstruction"]
+  "Projects":
+    url: https://cses.fi/problemset/task/1140/
+    entries: ["Weighted interval scheduling"]
+  "Labyrinth":
+    url: https://cses.fi/problemset/task/1193/
+    entries: ["Breadth-first search (BFS)", "Shortest path by reverse BFS"]
+  "Building Roads":
+    url: https://cses.fi/problemset/task/1666/
+    entries: ["Connected components"]
+  "Message Route":
+    url: https://cses.fi/problemset/task/1667/
+    entries: ["Breadth-first search (BFS)"]
+  "Building Teams":
+    url: https://cses.fi/problemset/task/1668/
+    entries: ["Bipartite coloring"]
+  "Shortest Routes I":
+    url: https://cses.fi/problemset/task/1671/
+    entries: ["Dijkstra with a hollow heap"]
+  "Shortest Routes II":
+    url: https://cses.fi/problemset/task/1672/
+    entries: ["Floyd–Warshall closure"]
+  "Course Schedule":
+    url: https://cses.fi/problemset/task/1679/
+    entries: ["Kahn with an indegree queue", "DFS topological sort"]
+  "Longest Flight Route":
+    url: https://cses.fi/problemset/task/1680/
+    entries: ["DAG longest paths"]
+  "Game Routes":
+    url: https://cses.fi/problemset/task/1681/
+    entries: ["Path counting in a DAG"]
+  "Planets Queries I":
+    url: https://cses.fi/problemset/task/1750/
+    entries: ["Binary lifting"]
+  "Road Reparation":
+    url: https://cses.fi/problemset/task/1675/
+    entries: ["Prim", "Kruskal with union by size"]
+  "Road Construction":
+    url: https://cses.fi/problemset/task/1676/
+    entries: ["Incremental connectivity"]
+  "Planets and Kingdoms":
+    url: https://cses.fi/problemset/task/1683/
+    entries: ["Kosaraju SCC", "Tarjan SCC in one pass"]
+  "Giant Pizza":
+    url: https://cses.fi/problemset/task/1684/
+    entries: ["2-SAT", "Indexed 2-SAT"]
+  "Mail Delivery":
+    url: https://cses.fi/problemset/task/1691/
+    entries: ["Hierholzer Euler trail"]
+  "Teleporters Path":
+    url: https://cses.fi/problemset/task/1693/
+    entries: ["Hierholzer Euler trail"]
+  "Download Speed":
+    url: https://cses.fi/problemset/task/1694/
+    entries: ["Edmonds–Karp", "Dinic with current arcs"]
+  "Police Chase":
+    url: https://cses.fi/problemset/task/1695/
+    entries: ["Edmonds–Karp"]
+  "School Dance":
+    url: https://cses.fi/problemset/task/1696/
+    entries: ["Bipartite matching and minimum cover", "Hopcroft–Karp phases"]
+  "Distinct Routes":
+    url: https://cses.fi/problemset/task/1711/
+    entries: ["Dinic with current arcs", "Path and cycle decomposition"]
+  "Static Range Sum Queries":
+    url: https://cses.fi/problemset/task/1646/
+    entries: ["Static range sum"]
+  "Static Range Minimum Queries":
+    url: https://cses.fi/problemset/task/1647/
+    entries: ["Sparse table range minimum and maximum"]
+  "Dynamic Range Sum Queries":
+    url: https://cses.fi/problemset/task/1648/
+    entries: ["Fenwick range sum", "Fenwick point addition"]
+  "Dynamic Range Minimum Queries":
+    url: https://cses.fi/problemset/task/1649/
+    entries: ["Point update", "Range query"]
+  "Range Update Queries":
+    url: https://cses.fi/problemset/task/1651/
+    entries: ["Fenwick range addition", "Fenwick point query"]
+  "Subarray Sum Queries":
+    url: https://cses.fi/problemset/task/1190/
+    entries: ["Dynamic maximum subarray"]
+  "Range Queries and Copies":
+    url: https://cses.fi/problemset/task/1737/
+    entries: ["Persistent range products"]
+  "Company Queries I":
+    url: https://cses.fi/problemset/task/1687/
+    entries: ["Ancestor queries"]
+  "Company Queries II":
+    url: https://cses.fi/problemset/task/1688/
+    entries: ["Lowest common ancestor (LCA)"]
+  "Path Queries II":
+    url: https://cses.fi/problemset/task/2134/
+    entries: ["Heavy-light decomposition"]
+  "Exponentiation":
+    url: https://cses.fi/problemset/task/1095/
+    entries: ["Exponentiation by squaring"]
+  "Fibonacci Numbers":
+    url: https://cses.fi/problemset/task/1722/
+    entries: ["Fibonacci by fast doubling"]
+  "String Matching":
+    url: https://cses.fi/problemset/task/1753/
+    entries: ["Knuth–Morris–Pratt (KMP)", "Z pattern search", "Rabin–Karp with verification"]
+  "Finding Periods":
+    url: https://cses.fi/problemset/task/1733/
+    entries: ["String periods"]
+  "Finding Patterns":
+    url: https://cses.fi/problemset/task/2102/
+    entries: ["Aho–Corasick multiple pattern search"]
+  "String Functions":
+    url: https://cses.fi/problemset/task/2107/
+    entries: ["Failure table construction", "Z-algorithm"]
+  "Minimum Euclidean Distance":
+    url: https://cses.fi/problemset/task/2194/
+    entries: ["Closest pair by merging and grid rebuilding"]
+  "Convex Hull":
+    url: https://cses.fi/problemset/task/2195/
+    entries: ["Jarvis march, Graham scan and Chan’s algorithm"]
+  "Reachability Queries":
+    url: https://cses.fi/problemset/task/2143/
+    entries: ["Indexed reachability"]
+  "Necessary Roads":
+    url: https://cses.fi/problemset/task/2076/
+    entries: ["Lowlink bridges, cut vertices and blocks by DFS"]
+  "Necessary Cities":
+    url: https://cses.fi/problemset/task/2077/
+    entries: ["Lowlink bridges, cut vertices and blocks by DFS"]
+  "Task Assignment":
+    url: https://cses.fi/problemset/task/2129/
+    entries: ["Hungarian algorithm on dense costs"]
+  "Sliding Window Sum":
+    url: https://cses.fi/problemset/task/3220/
+    entries: ["Sliding window aggregation"]
+  "Sliding Window Minimum":
+    url: https://cses.fi/problemset/task/3221/
+    entries: ["Sliding window minimum", "Sliding minimum with a monotone deque"]
+  "Sliding Window Xor":
+    url: https://cses.fi/problemset/task/3426/
+    entries: ["Sliding window aggregation"]
+  "Sliding Window Or":
+    url: https://cses.fi/problemset/task/3405/
+    entries: ["Sliding window aggregation"]
+  "Graph Coloring":
+    url: https://cses.fi/problemset/task/3308/
+    entries: ["Chromatic number"]
+  "Coin Grid":
+    url: https://cses.fi/problemset/task/1709/
+    entries: ["Bipartite matching and minimum cover"]
+  "Stick Divisions":
+    url: https://cses.fi/problemset/task/1161/
+    entries: ["Huffman by linear selection", "Huffman with two queues"]
+  "Array Division":
+    url: https://cses.fi/problemset/task/1085/
+    entries: ["Minimum largest block sum"]
+  "Forest Queries":
+    url: https://cses.fi/problemset/task/1652/
+    entries: ["Two dimensional prefix sums", "Rectangle sum query"]
+  "List Removals":
+    url: https://cses.fi/problemset/task/1749/
+    entries: ["Fenwick order statistics"]
+  "Range Updates and Sums":
+    url: https://cses.fi/problemset/task/1735/
+    entries: ["Lazy affine segment tree"]
+  "SOS Bit Problem":
+    url: https://cses.fi/problemset/task/1654/
+    entries: ["Subset and superset zeta transforms"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]
   Removal Game:
     url: https://cses.fi/problemset/task/1097/
     entries: [Removal game]
+AtCoder DP, Educational DP Contest:
+  "D — Knapsack 1":
+    url: https://atcoder.jp/contests/dp/tasks/dp_d
+    entries: ["0/1 knapsack"]
+  "F — LCS":
+    url: https://atcoder.jp/contests/dp/tasks/dp_f
+    entries: ["Longest common subsequence (LCS)", "Hirschberg LCS reconstruction"]
+  "G — Longest Path":
+    url: https://atcoder.jp/contests/dp/tasks/dp_g
+    entries: ["DAG longest paths"]
+  "H — Grid 1":
+    url: https://atcoder.jp/contests/dp/tasks/dp_h
+    entries: ["Counting paths around obstacles"]
+  "L — Deque":
+    url: https://atcoder.jp/contests/dp/tasks/dp_l
+    entries: ["Removal game"]
+AtCoder Library, Practice Contest:
+  "A — Disjoint Set Union":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_a
+    entries: ["Union by size with full path compression"]
+  "B — Fenwick Tree":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_b
+    entries: ["Fenwick range sum", "Fenwick point addition"]
+  "D — Maxflow":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_d
+    entries: ["Dinic with current arcs"]
+  "G — SCC":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_g
+    entries: ["Kosaraju SCC", "Tarjan SCC in one pass"]
+  "H — Two SAT":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_h
+    entries: ["Indexed 2-SAT"]
+  "I — Number of Substrings":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_i
+    entries: ["DC3 suffix array", "Kasai longest common prefixes"]
+  "J — Segment Tree":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_j
+    entries: ["Point update", "Range query"]
+  "K — Range Affine Range Sum":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_k
+    entries: ["Lazy affine segment tree"]

@@ -56,6 +56,36 @@ describe the work of evaluating prices in a concrete representation.
 
 \input{sections/optimization}
 
+\subsection{When two charges lie on the same ray}
+In a monotone search, keep the number $q$ of probes and the work
+$w$ within those probes as separate coordinates. Suppose every
+probe on a fixed input has the same internal charge $c$, independently
+of the candidate. Then the reachable profiles satisfy
+\[
+                       (q,w)=q(1,c).
+\]
+For the empty search both coordinates vanish. In each recursive
+branch the current probe adds $(1,c)$ to a smaller search with the
+same internal charge. This proves the equality without needing the
+truth values to be monotone. Monotonicity is used separately to
+identify the answer. On this ray comparison of the first coordinate
+alone decides dominance. This reduction is local to inputs with the
+same $c$.
+
+Two examples illustrate the restriction. To minimize the largest sum
+of at most $k$ consecutive blocks of $n$ nonnegative loads, a greedy
+test scans all $n$ entries, even after a capacity failure. The number
+of inspections is exactly $nq$. To find an integer $k$th root for
+$k>0$, binary powering instead gives
+$c=\lfloor\log_2 k\rfloor+\operatorname{pop}(k)-1$
+multiplications, where $\operatorname{pop}$ counts set bits.
+Changing the exponent may therefore change the ray. In particular,
+a first-power test has zero multiplication cost and still incurs a
+probe. Input preparation and the bit costs of the products are
+separate. The companion article gives the two correctness arguments.
+\src{\code{Boundary.exact\_work}, \code{Capacity.inspection\_count},
+\code{Roots.count}.}
+
 \subsection{Specifications and cost units}
 The Lean module \code{AlgorithmAnalysis.Core} allows an input type $X$
 and a result type $Y(x)$ depending on the input. A deterministic

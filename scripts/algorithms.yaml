@@ -1785,6 +1785,26 @@ Graph algorithms:
 
 Search and ordering:
   Finding a boundary:
+    Minimum largest block sum:
+      code: Capacity.minimize
+      proof:
+      - Capacity.witness
+      - Capacity.optimal
+      - Capacity.test_spec
+      - Capacity.minimum_spec
+      scope: Nonnegative loads in order, at most k nonempty consecutive blocks, k positive. The greedy scan minimizes block count, breaking ties by unfinished load.
+      related:
+      - Capacity.pack
+      example: Contest
+      cost:
+        kind: upper
+        bound: n\lceil\log_2(S+1)\rceil
+        unit: Item inspections with total load $S$. Each probe inspects exactly n items. Computing S is separate.
+        proof:
+        - Capacity.minimum_spec
+        - Capacity.inspection_count
+        highlight: Minimum largest block sum
+        order: n\log(S+2)
     Linear search:
       code: Boundary.linear
       proof: Boundary.linear_spec
@@ -3360,6 +3380,89 @@ Data structures:
       - Skip.fair
       target: 47
   Range sums and additions:
+    Fenwick order statistics:
+      code: Fenwick.select
+      proof:
+      - Fenwick.Represents.select_spec
+      - Fenwick.Represents.select_crossing
+      scope: For nonnegative frequencies and positive k, return the zero-based position containing unit k or n on failure. Also return the preceding mass.
+      example: Contest
+      cost:
+        kind: sharp
+        bound: \operatorname{bits}(n)
+        unit: Cell reads. The maximum occurs when the first position supplies the requested unit. Zero reads for the empty tree.
+        proof:
+        - Fenwick.Represents.select_crossing
+        - Fenwick.Represents.select_sharp
+        highlight: Fenwick order statistics
+        order: \log(n+1)
+    Two Fenwick trees for range additions:
+      code: Fenwick.Dual.update
+      proof:
+      - Fenwick.Dual.zero_spec
+      - Fenwick.Dual.Valid.update_spec
+      scope: Update a half-open interval by changing the endpoint differences and their first moments. The tables start at zero.
+      related:
+      - Fenwick.Dual.zero
+      example: Contest
+      cost:
+        kind: upper
+        bound: 4\operatorname{bits}(n+1)
+        unit: Cell writes including the sentinel.
+        proof:
+        - Fenwick.Dual.Valid.update_spec
+    Range sums after range additions:
+      code: Fenwick.Dual.sumRange
+      proof:
+      - Fenwick.Dual.Valid.sum_spec
+      scope: After any sequence of dual Fenwick updates, return the signed sum on $[l,r)$.
+      related:
+      - Fenwick.Dual.rangePrefix
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2(\operatorname{pop}(l)+\operatorname{pop}(r))
+        unit: Fenwick cell reads. Each endpoint queries both tables.
+        proof:
+        - Fenwick.Dual.Valid.prefix_spec
+        - Fenwick.Dual.Valid.sum_spec
+    Two dimensional prefix sums:
+      code: Rectangle.build
+      proof:
+      - Rectangle.build_spec
+      scope: Scan rows and then columns of a grid of height h and width w. Column zero is implicit.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2hw
+        unit: Integer additions.
+        proof:
+        - Rectangle.build_spec
+    Rectangle sum query:
+      code: Rectangle.query
+      proof:
+      - Rectangle.Table.query_spec
+      scope: Sum a half-open rectangle in a valid prefix table, including empty rectangles.
+      example: Contest
+      cost:
+        kind: exact
+        bound: '4'
+        unit: Table reads.
+        proof:
+        - Rectangle.Table.query_spec
+    Two dimensional difference updates:
+      code: Rectangle.update
+      proof:
+      - Rectangle.corner_spec
+      - Rectangle.update_spec
+      scope: Change the four corners of a difference grid represented by an indexed function. Prefix recovery gives the desired increment at every point.
+      example: Contest
+      cost:
+        kind: exact
+        bound: '4'
+        unit: Logical cell writes, including coincident corners. No RAM bound on function evaluation.
+        proof:
+        - Rectangle.update_spec
     Prefix sums:
       example: RangeSums
       code: RangeSums.build
@@ -3461,6 +3564,38 @@ Data structures:
         unit: Stored sums read in the difference tree.
         proof: Fenwick.Pending.point_spec
   Segment trees:
+    Lazy affine segment tree:
+      code: LazyRange.run
+      proof:
+      - LazyRange.Valid.correct
+      - LazyRange.Tag.compose
+      - LazyRange.same_cost
+      scope: On $2^h$ integer positions, return the old range sum and a new root. Tags support affine changes, addition and assignment. Bounds include empty and clipped requests.
+      related:
+      - LazyRange.increase
+      - LazyRange.assign
+      example: Contest
+      cost:
+        kind: sharp
+        bound: \max(0,2h-1)
+        unit: Partial-node splits. Each pushes to both children and recombines once.
+        proof:
+        - LazyRange.worst
+        highlight: Lazy affine segment tree
+        order: h+1
+    Sparse segment tree with lazy updates:
+      code: LazyRange.batchEdit
+      proof:
+      - LazyRange.batch_spec
+      - LazyRange.growth
+      scope: Start a uniform interval at a single node. After any batch of q updates the tree encodes the successive edits. Each split adds at most two live nodes.
+      example: Contest
+      cost:
+        kind: upper
+        bound: 2q\max(0,2h-1)
+        unit: Increase in reachable nodes of the final tree. Old roots may be retained separately.
+        proof:
+        - LazyRange.batch_spec
     Range products on a list:
       code: RangeIndex.build
       related: [RangeIndex.set, RangeIndex.query]
@@ -4644,6 +4779,78 @@ Arithmetic and transforms:
         unit: Integer products. Doubling uses addition and operand sizes are excluded.
         proof: Fibonacci.fast_spec
   Greatest common divisors:
+    Extended Euclidean algorithm:
+      code: Bezout.extended
+      proof:
+      - Bezout.specification
+      scope: Return the gcd and integer coefficients of a Bézout identity, including input $(0,0)$.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages, with $b=m$ for congruences. Same trace as ordinary Euclid. Excludes final scaling and reductions.
+        proof:
+        - Bezout.specification
+        - Bezout.budget
+        - Euclid.worst_case
+        highlight: Extended Euclidean algorithm
+        order: 1+\log(b+1)
+    Linear Diophantine equations:
+      code: Bezout.solve
+      proof:
+      - Bezout.solve_spec
+      scope: Find integer solutions of $ax+by=c$ for natural coefficients and signed c, or prove impossibility.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages, with $b=m$ for congruences. Same trace as ordinary Euclid. Excludes final scaling and reductions.
+        proof:
+        - Bezout.solve_cost
+        - Bezout.budget
+        - Euclid.worst_case
+    Linear congruences:
+      code: Bezout.congruence
+      proof:
+      - Bezout.congruence_spec
+      scope: Solve $ax=c$ modulo m for arbitrary natural a and m, or report absence.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages, with $b=m$ for congruences. Same trace as ordinary Euclid. Excludes final scaling and reductions.
+        proof:
+        - Bezout.congruence_cost
+        - Bezout.budget
+        - Euclid.worst_case
+    Modular inverse:
+      code: Bezout.inverse
+      proof:
+      - Bezout.inverse_spec
+      scope: Return an inverse of a modulo m if one exists, with no primality assumption.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages, with $b=m$ for congruences. Same trace as ordinary Euclid. Excludes final scaling and reductions.
+        proof:
+        - Bezout.inverse_cost
+        - Bezout.budget
+        - Euclid.worst_case
+    Generalized Chinese remainder merge:
+      code: Bezout.merge
+      proof:
+      - Bezout.merge_spec
+      scope: Find a common representative of two signed residues, or prove incompatibility. Moduli may share divisors. Modulus zero imposes equality.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages, with $b=m$ for congruences. Same trace as ordinary Euclid. Excludes final scaling and reductions.
+        proof:
+        - Bezout.merge_cost
+        - Bezout.budget
+        - Euclid.worst_case
     Euclidean algorithm:
       example: Arithmetic
       code: Euclid.compute
@@ -4658,6 +4865,19 @@ Arithmetic and transforms:
         order: '1+\log(b+1)'
         summary: 'Remainders on inputs $a,b$.'
   Exponentiation:
+    Integer kth root:
+      code: Roots.root
+      proof:
+      - Roots.spec
+      scope: Return the greatest natural r with $r^k\le a$ for $k>0$. The square root is the case $k=2$.
+      example: Contest
+      cost:
+        kind: upper
+        bound: \lceil\log_2(a+1)\rceil P(k)
+        unit: Multiplications. Each probe takes exactly the binary powering count $P(k)$.
+        proof:
+        - Roots.spec
+        - Roots.count
     Repeated multiplication:
       example: Arithmetic
       code: Power.linear
@@ -4705,6 +4925,33 @@ Arithmetic and transforms:
         unit: Additions to obtain coefficient $k$ in row $n$. Zero if $k>n$.
         proof: Pascal.single_spec
   Integer products and primality:
+    Sieve of Eratosthenes with least factors:
+      code: Sieve.build
+      proof:
+      - Sieve.build_spec
+      scope: For each x from 2 to N, store its smallest prime factor, with a zero cell denoting x itself. Strike multiples starting at the square.
+      related:
+      - Sieve.read
+      example: Contest
+      cost:
+        kind: exact
+        bound: \sum_{p\le\sqrt N}(\lfloor N/p\rfloor-p+1)
+        unit: Markings over primes p. Includes repeated visits, excludes initialization and candidate tests.
+        proof:
+        - Sieve.build_spec
+        - Sieve.mark_spec
+    Segmented prime sieve:
+      code: Sieve.segment
+      proof:
+      - Sieve.segment_spec
+      scope: Given correct prime tests through $k+1$ and $H<(k+2)^2$, compute least factors on $[L,H]$ for inputs at least two.
+      example: Contest
+      cost:
+        kind: exact
+        bound: \sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil L/p\rceil))
+        unit: Markings over primes p. Storage is exactly the length of the interval. Prime preprocessing is separate.
+        proof:
+        - Sieve.segment_spec
     Karatsuba multiplication:
       code: Karatsuba.mul
       proof: &id029
@@ -4801,6 +5048,64 @@ Arithmetic and transforms:
         proof: *id033
       target: 32
   Polynomials and transforms:
+    Subset and superset zeta transforms:
+      code: Mask.transform
+      proof:
+      - Mask.zeta
+      - Mask.inversion
+      scope: All submask or supermask sums of an integer table on n bits. The reverse stage gives Möbius inversion.
+      related:
+      - Mask.sumMasks
+      example: Contest
+      cost:
+        kind: exact
+        bound: n2^n/2
+        unit: Butterflies, one addition or subtraction each.
+        proof:
+        - Mask.butterflies
+        highlight: Subset and superset zeta transforms
+        order: n2^n
+    Walsh Hadamard transform:
+      code: Mask.transform
+      proof:
+      - Mask.inversion
+      scope: Use the XOR butterfly on a dense integer table. Two transforms multiply every coefficient by $2^n$.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n2^n/2
+        unit: Butterflies, each with one addition and one subtraction.
+        proof:
+        - Mask.butterflies
+    Bitwise OR and AND convolution:
+      code: Mask.convolution
+      proof:
+      - Mask.diagonal
+      - Mask.convolution_spec
+      scope: With subset or superset stages, the forward transforms, pointwise products and inverse agree with the pairwise bit truth table.
+      related:
+      - Mask.direct
+      example: Contest
+      cost:
+        kind: exact
+        bound: (3n+2)2^n/2
+        unit: Butterflies and pointwise products.
+        proof:
+        - Mask.convolution_cost
+    Bitwise XOR convolution:
+      code: Mask.normalized
+      proof:
+      - Mask.normalized_spec
+      scope: Normalize the Walsh product by exact integer division. Signed input tables are allowed.
+      example: Contest
+      cost:
+        kind: exact
+        bound: (3n+4)2^n/2
+        unit: Butterflies, products and output divisions.
+        proof:
+        - Mask.normalized_cost
+        highlight: Bitwise XOR convolution
+        order: (n+1)2^n
     Radix-2 FFT:
       code: RadixTwo.fft
       proof: &id031

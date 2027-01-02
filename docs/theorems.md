@@ -2113,6 +2113,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Weights.bounded`](../AlgorithmAnalysis/Advanced/Weights.lean#L87)
 * [`AlgorithmAnalysis.Weights.tuned`](../AlgorithmAnalysis/Advanced/Weights.lean#L104)
 
+## [`AlgorithmAnalysis.Arithmetic.Bezout`](../AlgorithmAnalysis/Arithmetic/Bezout.lean)
+
+* [`AlgorithmAnalysis.Bezout.specification`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L30)
+* [`AlgorithmAnalysis.Bezout.budget`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L50)
+* [`AlgorithmAnalysis.Bezout.solve_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L58)
+* [`AlgorithmAnalysis.Bezout.solve_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L61)
+* [`AlgorithmAnalysis.Bezout.congruence_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L82)
+* [`AlgorithmAnalysis.Bezout.congruence_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L85)
+* [`AlgorithmAnalysis.Bezout.inverse_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L109)
+* [`AlgorithmAnalysis.Bezout.inverse_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L115)
+* [`AlgorithmAnalysis.Bezout.merge_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L123)
+* [`AlgorithmAnalysis.Bezout.merge_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L126)
+
 ## [`AlgorithmAnalysis.Arithmetic.Euclid`](../AlgorithmAnalysis/Arithmetic/Euclid.lean)
 
 * [`AlgorithmAnalysis.Euclid.stop`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L28)
@@ -2130,6 +2143,23 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Fibonacci.pair_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L42)
 * [`AlgorithmAnalysis.Fibonacci.fast_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L63)
 
+## [`AlgorithmAnalysis.Arithmetic.Mask`](../AlgorithmAnalysis/Arithmetic/Mask.lean)
+
+* [`AlgorithmAnalysis.Mask.ext`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L29)
+* [`AlgorithmAnalysis.Mask.entry_zip`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L48)
+* [`AlgorithmAnalysis.Mask.butterflies`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L72)
+* [`AlgorithmAnalysis.Mask.tr_node`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L82)
+* [`AlgorithmAnalysis.Mask.tr_cell`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L85)
+* [`AlgorithmAnalysis.Mask.zeta`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L97)
+* [`AlgorithmAnalysis.Mask.linear`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L104)
+* [`AlgorithmAnalysis.Mask.difference`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L114)
+* [`AlgorithmAnalysis.Mask.inversion`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L128)
+* [`AlgorithmAnalysis.Mask.diagonal`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L151)
+* [`AlgorithmAnalysis.Mask.convolution_spec`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L166)
+* [`AlgorithmAnalysis.Mask.convolution_cost`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L171)
+* [`AlgorithmAnalysis.Mask.normalized_spec`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L183)
+* [`AlgorithmAnalysis.Mask.normalized_cost`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L190)
+
 ## [`AlgorithmAnalysis.Arithmetic.Power`](../AlgorithmAnalysis/Arithmetic/Power.lean)
 
 * [`AlgorithmAnalysis.Power.linear_spec`](../AlgorithmAnalysis/Arithmetic/Power.lean#L26)
@@ -2139,6 +2169,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Power.single_bit`](../AlgorithmAnalysis/Arithmetic/Power.lean#L96)
 * [`AlgorithmAnalysis.Power.all_bits`](../AlgorithmAnalysis/Arithmetic/Power.lean#L105)
 * [`AlgorithmAnalysis.Power.compare`](../AlgorithmAnalysis/Arithmetic/Power.lean#L115)
+
+## [`AlgorithmAnalysis.Arithmetic.Roots`](../AlgorithmAnalysis/Arithmetic/Roots.lean)
+
+* [`AlgorithmAnalysis.Roots.count`](../AlgorithmAnalysis/Arithmetic/Roots.lean#L18)
+* [`AlgorithmAnalysis.Roots.spec`](../AlgorithmAnalysis/Arithmetic/Roots.lean#L22)
+
+## [`AlgorithmAnalysis.Arithmetic.Sieve`](../AlgorithmAnalysis/Arithmetic/Sieve.lean)
+
+* [`AlgorithmAnalysis.Sieve.stamp_spec`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L26)
+* [`AlgorithmAnalysis.Sieve.mark_spec`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L46)
+* [`AlgorithmAnalysis.Sieve.advance`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L87)
+* [`AlgorithmAnalysis.Sieve.pass_spec`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L134)
+* [`AlgorithmAnalysis.Sieve.build_spec`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L164)
+* [`AlgorithmAnalysis.Sieve.segment_spec`](../AlgorithmAnalysis/Arithmetic/Sieve.lean#L194)
 
 ## [`AlgorithmAnalysis.Core.Aggregate`](../AlgorithmAnalysis/Core/Aggregate.lean)
 
@@ -2291,6 +2335,7 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Boundary.priced_run`](../AlgorithmAnalysis/Core/Parametric.lean#L36)
 * [`AlgorithmAnalysis.Boundary.priced_spec`](../AlgorithmAnalysis/Core/Parametric.lean#L60)
 * [`AlgorithmAnalysis.Boundary.minimum`](../AlgorithmAnalysis/Core/Parametric.lean#L70)
+* [`AlgorithmAnalysis.Boundary.exact_work`](../AlgorithmAnalysis/Core/Parametric.lean#L89)
 
 ## [`AlgorithmAnalysis.Core.Permute`](../AlgorithmAnalysis/Core/Permute.lean)
 
@@ -2403,11 +2448,39 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Fenwick.Pending.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L216)
 * [`AlgorithmAnalysis.Fenwick.Pending.point_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L226)
 
+## [`AlgorithmAnalysis.DataStructures.FenwickOrder`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean)
+
+* [`AlgorithmAnalysis.Fenwick.Represents.select_crossing`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L30)
+* [`AlgorithmAnalysis.Fenwick.Represents.select_spec`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L60)
+* [`AlgorithmAnalysis.Fenwick.Represents.select_sharp`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L86)
+* [`AlgorithmAnalysis.Fenwick.Dual.zero_spec`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L107)
+* [`AlgorithmAnalysis.Fenwick.Dual.Valid.update_spec`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L129)
+* [`AlgorithmAnalysis.Fenwick.Dual.Valid.prefix_spec`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L144)
+* [`AlgorithmAnalysis.Fenwick.Dual.Valid.sum_spec`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean#L161)
+
 ## [`AlgorithmAnalysis.DataStructures.HeapBounds`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean)
 
 * [`AlgorithmAnalysis.HeapPaths.depth`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L16)
 * [`AlgorithmAnalysis.HeapPaths.budget`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L23)
 * [`AlgorithmAnalysis.HeapPaths.floyd`](../AlgorithmAnalysis/DataStructures/HeapBounds.lean#L61)
+
+## [`AlgorithmAnalysis.DataStructures.LazyRange`](../AlgorithmAnalysis/DataStructures/LazyRange.lean)
+
+* [`AlgorithmAnalysis.LazyRange.Tag.compose`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L28)
+* [`AlgorithmAnalysis.LazyRange.Tag.sum`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L33)
+* [`AlgorithmAnalysis.LazyRange.Valid.info`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L69)
+* [`AlgorithmAnalysis.LazyRange.Valid.covered`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L74)
+* [`AlgorithmAnalysis.LazyRange.Valid.pushed`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L84)
+* [`AlgorithmAnalysis.LazyRange.joined`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L91)
+* [`AlgorithmAnalysis.LazyRange.edit_append`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L116)
+* [`AlgorithmAnalysis.LazyRange.edit_empty`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L124)
+* [`AlgorithmAnalysis.LazyRange.edit_full`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L132)
+* [`AlgorithmAnalysis.LazyRange.Valid.correct`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L148)
+* [`AlgorithmAnalysis.LazyRange.same_cost`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L175)
+* [`AlgorithmAnalysis.LazyRange.worst`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L192)
+* [`AlgorithmAnalysis.LazyRange.cover_nodes`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L202)
+* [`AlgorithmAnalysis.LazyRange.growth`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L205)
+* [`AlgorithmAnalysis.LazyRange.batch_spec`](../AlgorithmAnalysis/DataStructures/LazyRange.lean#L229)
 
 ## [`AlgorithmAnalysis.DataStructures.Leftist`](../AlgorithmAnalysis/DataStructures/Leftist.lean)
 
@@ -2478,6 +2551,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.RangeSums.increment_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L97)
 * [`AlgorithmAnalysis.RangeSums.Difference.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L110)
 * [`AlgorithmAnalysis.RangeSums.Difference.recover_spec`](../AlgorithmAnalysis/DataStructures/RangeSums.lean#L124)
+
+## [`AlgorithmAnalysis.DataStructures.Rectangle`](../AlgorithmAnalysis/DataStructures/Rectangle.lean)
+
+* [`AlgorithmAnalysis.Rectangle.build_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L29)
+* [`AlgorithmAnalysis.Rectangle.Table.query_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L49)
+* [`AlgorithmAnalysis.Rectangle.corner_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L64)
+* [`AlgorithmAnalysis.Rectangle.update_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L82)
 
 ## [`AlgorithmAnalysis.DataStructures.SearchTree`](../AlgorithmAnalysis/DataStructures/SearchTree.lean)
 
@@ -4679,6 +4759,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Boundary.locate_spec`](../AlgorithmAnalysis/Sequences/Boundary.lean#L131)
 * [`AlgorithmAnalysis.Boundary.locate_count`](../AlgorithmAnalysis/Sequences/Boundary.lean#L168)
 * [`AlgorithmAnalysis.Boundary.locate_mem`](../AlgorithmAnalysis/Sequences/Boundary.lean#L178)
+
+## [`AlgorithmAnalysis.Sequences.Capacity`](../AlgorithmAnalysis/Sequences/Capacity.lean)
+
+* [`AlgorithmAnalysis.Capacity.exact_cost`](../AlgorithmAnalysis/Sequences/Capacity.lean#L33)
+* [`AlgorithmAnalysis.Capacity.witness`](../AlgorithmAnalysis/Sequences/Capacity.lean#L36)
+* [`AlgorithmAnalysis.Capacity.optimal`](../AlgorithmAnalysis/Sequences/Capacity.lean#L62)
+* [`AlgorithmAnalysis.Capacity.test_spec`](../AlgorithmAnalysis/Sequences/Capacity.lean#L78)
+* [`AlgorithmAnalysis.Capacity.wider`](../AlgorithmAnalysis/Sequences/Capacity.lean#L93)
+* [`AlgorithmAnalysis.Capacity.one`](../AlgorithmAnalysis/Sequences/Capacity.lean#L100)
+* [`AlgorithmAnalysis.Capacity.minimum_spec`](../AlgorithmAnalysis/Sequences/Capacity.lean#L110)
+* [`AlgorithmAnalysis.Capacity.inspection_count`](../AlgorithmAnalysis/Sequences/Capacity.lean#L124)
 
 ## [`AlgorithmAnalysis.Sequences.Coding.Huffman`](../AlgorithmAnalysis/Sequences/Coding/Huffman.lean)
 

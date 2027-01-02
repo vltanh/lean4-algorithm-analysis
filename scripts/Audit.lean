@@ -134,9 +134,13 @@ import all AlgorithmAnalysis.Advanced.UnitNetwork
 import all AlgorithmAnalysis.Advanced.Universe
 import all AlgorithmAnalysis.Advanced.Weights
 import all AlgorithmAnalysis.Arithmetic
+import all AlgorithmAnalysis.Arithmetic.Bezout
 import all AlgorithmAnalysis.Arithmetic.Euclid
 import all AlgorithmAnalysis.Arithmetic.Fibonacci
+import all AlgorithmAnalysis.Arithmetic.Mask
 import all AlgorithmAnalysis.Arithmetic.Power
+import all AlgorithmAnalysis.Arithmetic.Roots
+import all AlgorithmAnalysis.Arithmetic.Sieve
 import all AlgorithmAnalysis.Core
 import all AlgorithmAnalysis.Core.Aggregate
 import all AlgorithmAnalysis.Core.Assign
@@ -162,12 +166,15 @@ import all AlgorithmAnalysis.DataStructures
 import all AlgorithmAnalysis.DataStructures.BinaryHeap
 import all AlgorithmAnalysis.DataStructures.Deque
 import all AlgorithmAnalysis.DataStructures.Fenwick
+import all AlgorithmAnalysis.DataStructures.FenwickOrder
 import all AlgorithmAnalysis.DataStructures.HeapBounds
+import all AlgorithmAnalysis.DataStructures.LazyRange
 import all AlgorithmAnalysis.DataStructures.Leftist
 import all AlgorithmAnalysis.DataStructures.LinkedList
 import all AlgorithmAnalysis.DataStructures.Queue
 import all AlgorithmAnalysis.DataStructures.RangeIndex
 import all AlgorithmAnalysis.DataStructures.RangeSums
+import all AlgorithmAnalysis.DataStructures.Rectangle
 import all AlgorithmAnalysis.DataStructures.SearchTree
 import all AlgorithmAnalysis.DataStructures.SegmentTree
 import all AlgorithmAnalysis.DataStructures.SparseTable
@@ -346,6 +353,7 @@ import all AlgorithmAnalysis.RAM.Rename
 import all AlgorithmAnalysis.Sequences
 import all AlgorithmAnalysis.Sequences.ArrayHeapSort
 import all AlgorithmAnalysis.Sequences.Boundary
+import all AlgorithmAnalysis.Sequences.Capacity
 import all AlgorithmAnalysis.Sequences.Coding
 import all AlgorithmAnalysis.Sequences.Coding.Huffman
 import all AlgorithmAnalysis.Sequences.Coding.RunLength

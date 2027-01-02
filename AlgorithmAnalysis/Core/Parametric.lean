@@ -86,4 +86,15 @@ theorem minimum (p : ℕ → Measured u Bool) (P : ℕ → Prop)
     · exact (ok _).mp (hit h)
     · simpa [h] using endpoint
 
+theorem exact_work (p : ℕ → Measured u Bool) (c : ℕ) (h : ∀ i, (p i).cost = c)
+    (s n : ℕ) : (priced p s n).cost .work = (priced p s n).cost .calls * c := by
+  induction n using Nat.strong_induction_on generalizing s with
+  | ind n ih =>
+    cases n with
+    | zero => simp [priced, Joint.pure]
+    | succ n =>
+      cases e : (p (s+n/2)).value <;>
+        simp only [priced, Joint.bind, meter, e, Bool.false_eq_true, ite_false, ite_true,
+          Pi.add_apply,h,Nat.add_mul,Nat.one_mul] <;> congr 1 <;> apply ih <;> omega
+
 end AlgorithmAnalysis.Boundary
