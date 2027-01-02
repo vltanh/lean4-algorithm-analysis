@@ -2344,6 +2344,42 @@ Sequences and strings:
         unit: Key comparisons. A high initial price followed by a lower plateau attains the bound for $n\ge 2$.
         proof: [Neighbors.stockSpans_spec, Neighbors.stockSpans_sharp]
   Sliding windows:
+    Mo block ordering:
+      code: Mo.schedule
+      proof:
+      - Mo.schedule_spec
+      - Mo.movement
+      - Mo.step
+      scope: For q valid windows on n positions, sort by left block, right endpoint and left endpoint. The output is a permutation. Positive block width B.
+      example: Contest
+      cost:
+        kind: upper
+        bound: 2n(\lfloor n/B\rfloor+1)+2q(B-1)
+        unit: Unit endpoint moves from the empty window. Merge sorting separately uses at most the comparison budget T(q). Excludes answer maintenance.
+        proof:
+        - Mo.schedule_spec
+        highlight: Mo block ordering
+        order: n+n^2/B+qB
+    Optimal zigzag order on a query grid:
+      code: MoGrid.snake
+      proof:
+      - MoGrid.snake_spec
+      - MoGrid.valid
+      - MoGrid.visit
+      - MoGrid.scaling
+      - MoGrid.lower
+      scope: All pairs of k regularly spaced left and right boundaries on $2k^2$ positions, starting at the empty window. The lower bound allows arbitrary order and repeated visits.
+      related:
+      - MoGrid.moves
+      - MoGrid.window
+      example: Contest
+      cost:
+        kind: exact
+        bound: k^2+k(k^2-1)
+        unit: Endpoint moves. This is the optimum on this family under the single-window model.
+        proof:
+        - MoGrid.lower
+        - MoGrid.snake_spec
     Sliding window aggregation:
       example: Windows
       code: Windows.aggregate
@@ -2918,6 +2954,24 @@ Sequences and strings:
         unit: Tokens inspected. A valid program requires exactly $n$ token reads. Evaluation of each operator is separate.
         proof: Postfix.eval_spec
   Automata and formal languages:
+    Digit DP with a finite automaton:
+      code: Digits.count
+      proof:
+      - Digits.count_spec
+      - Digits.table_spec
+      scope: Count accepted fixed-width words up to a lexicographic limit. Each state stores unrestricted and bounded suffix counts. Leading zeros are input symbols.
+      related:
+      - Digits.table
+      - Digits.brute
+      example: Contest
+      cost:
+        kind: exact
+        bound: dqb
+        unit: Automaton transitions for d digits, q states and base b. Both counts share the same transition. Excludes integer bit costs.
+        proof:
+        - Digits.count_spec
+        highlight: Digit DP with a finite automaton
+        order: dqb
     NFA determinization for a suffix language:
       code: LastBit.guess
       proof: &id001
@@ -3570,6 +3624,68 @@ Data structures:
         unit: Bitwise XOR on two prefix values.
         proof:
         - Prefixes.query_spec
+    Two dimensional Fenwick update:
+      code: FenwickGrid.update
+      proof:
+      - FenwickGrid.blank_spec
+      - FenwickGrid.Valid.update_spec
+      scope: Signed point additions on an initially zero grid of h rows and w columns. The origin attains the write bound.
+      related:
+      - FenwickGrid.blank
+      example: Contest
+      cost:
+        kind: sharp
+        bound: \operatorname{bits}(h)\operatorname{bits}(w)
+        unit: Logical integer cell writes, excluding array copying.
+        proof:
+        - FenwickGrid.Valid.update_spec
+    Two dimensional Fenwick rectangle query:
+      code: FenwickGrid.rectangle
+      proof:
+      - FenwickGrid.Valid.strip_spec
+      - FenwickGrid.Valid.rectangle_spec
+      scope: Sum a half-open rectangle with row boundaries a,b and column boundaries l,r after point additions.
+      example: Contest
+      cost:
+        kind: exact
+        bound: (P(a)+P(b))(P(l)+P(r))
+        unit: Integer cell reads, with P the binary population count.
+        proof:
+        - FenwickGrid.Valid.rectangle_spec
+        highlight: Two dimensional Fenwick rectangle query
+        order: \log(h+1)\log(w+1)
+    Latest occurrence Fenwick sweep:
+      code: Distinct.index
+      proof:
+      - Distinct.index_spec
+      - Distinct.Valid.step_spec
+      - Distinct.changes
+      scope: Retain a Fenwick root and total for each prefix of m keys in capacity n. For D distinct keys there are exactly $2m-D$ marker changes.
+      related:
+      - Distinct.step
+      example: Contest
+      cost:
+        kind: upper
+        bound: (2m-D)\operatorname{bits}(n)
+        unit: Logical cell writes. Initialization, position map, storing snapshots and copying arrays are separate.
+        proof:
+        - Distinct.changes
+    Persistent distinct value queries:
+      code: Distinct.fast
+      proof:
+      - Distinct.Valid.fast_spec
+      - Distinct.Valid.query_spec
+      scope: Answer a distinct count on $[l,r)$ using version r and its cached total. A two-prefix implementation is included for comparison.
+      related:
+      - Distinct.query
+      example: Contest
+      cost:
+        kind: exact
+        bound: \operatorname{pop}(l)
+        unit: Fenwick cell reads, excluding access to the version and its cached total. The uncached variant adds the population count of capacity n.
+        proof:
+        - Distinct.Valid.fast_spec
+        - Distinct.Valid.query_spec
     Prefix sums:
       example: RangeSums
       code: RangeSums.build
@@ -4895,6 +5011,36 @@ Optimization and constraint solving:
       - Ellipsoid.budget
       target: 103
   Optimal play:
+    Minimum excluded value:
+      code: Grundy.mex
+      proof:
+      - Grundy.mex_spec
+      - Grundy.from_mex
+      scope: Find the least natural absent from d successor labels. The value and its exact number of probes give the local Grundy recurrence.
+      example: Contest
+      cost:
+        kind: sharp
+        bound: d+1
+        unit: Membership tests. Exactly mex plus one. A list lookup itself may take linear time.
+        proof:
+        - Grundy.mex_spec
+        - Grundy.mex_sharp
+    Nim and the Sprague-Grundy sum rule:
+      code: Grundy.nim
+      proof:
+      - Grundy.nim_spec
+      - Grundy.nim_outcome
+      - Grundy.compose
+      - Grundy.outcome
+      - Grundy.decreasing
+      scope: One heap reduction per move under normal play. The exclusive-or of the heaps vanishes exactly on losing positions. The composition theorem applies to arbitrary components satisfying the two mex properties.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n
+        unit: Word XOR operations on n heaps, including combination with zero.
+        proof:
+        - Grundy.nim_cost
     Removal game:
       code: Removal.score
       related: [Removal.Guarantees]
@@ -5169,6 +5315,35 @@ Arithmetic and transforms:
         order: '\log(n+1)'
         summary: 'Monoid multiplications for exponent $n$.'
   Binomial coefficients:
+    Factorial and inverse factorial tables:
+      code: Factorials.build
+      proof:
+      - Factorials.forward_spec
+      - Factorials.backward_spec
+      - Factorials.build_spec
+      scope: Over a field with nonzero final factorial, build both tables up to N in two passes.
+      related:
+      - Factorials.forward
+      - Factorials.backward
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2N+1
+        unit: Two products per positive index and a single inversion for the entire table, with one event each.
+        proof:
+        - Factorials.build_spec
+    Binomial queries from factorial tables:
+      code: Factorials.choose
+      proof:
+      - Factorials.choose_spec
+      scope: For n within table capacity and a nonzero final factorial, compute the field image of the natural binomial coefficient. Out-of-range k gives zero.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2\mathbf{1}_{k\le n}
+        unit: Field multiplications.
+        proof:
+        - Factorials.choose_spec
     Pascal row prefix:
       example: Layers
       related: [Pascal.row, Pascal.advance]
@@ -5401,6 +5576,22 @@ Arithmetic and transforms:
 
 Geometry and spatial search:
   Distances and nearest neighbors:
+    Manhattan diameter:
+      code: Taxicab.diameter
+      proof:
+      - Taxicab.projections
+      - Taxicab.extremes_spec
+      - Taxicab.diameter_spec
+      scope: For a nonempty planar integer point list, bound every pair distance and prove attainment by a pair from the list.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 4(n-1)+1
+        unit: Extremum comparisons, including the final comparison between the two spans.
+        proof:
+        - Taxicab.diameter_spec
+        highlight: Manhattan diameter
+        order: n
     Closest pair by merging and grid rebuilding:
       code: Closest.divide
       proof: &id102
@@ -5530,6 +5721,19 @@ Geometry and spatial search:
       - Polygon.tests
       target: 24
   Intersections and triangulations:
+    Signed shoelace sum:
+      code: Taxicab.shoelace
+      proof:
+      - Taxicab.telescope
+      - Taxicab.shoelace_spec
+      scope: Return the signed doubled area defined by an oriented triangle fan. Equality holds for every choice of fan origin. No simplicity or nondegeneracy assumption.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n
+        unit: Edge determinants for n vertices including the closing edge when nonempty.
+        proof:
+        - Taxicab.shoelace_spec
     Sweep line for segment intersections:
       code: Sweep.queued
       proof: &id106

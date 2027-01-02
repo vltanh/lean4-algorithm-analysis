@@ -2052,6 +2052,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Tarjan.all_roots`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L310)
 * [`AlgorithmAnalysis.Tarjan.tarjan`](../AlgorithmAnalysis/Advanced/Tarjan.lean#L340)
 
+## [`AlgorithmAnalysis.Advanced.Taxicab`](../AlgorithmAnalysis/Advanced/Taxicab.lean)
+
+* [`AlgorithmAnalysis.Taxicab.projections`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L15)
+* [`AlgorithmAnalysis.Taxicab.Bounds.lo`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L30)
+* [`AlgorithmAnalysis.Taxicab.Bounds.hi`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L31)
+* [`AlgorithmAnalysis.Taxicab.Bounds.both`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L32)
+* [`AlgorithmAnalysis.Taxicab.extremes_spec`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L34)
+* [`AlgorithmAnalysis.Taxicab.diameter_spec`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L63)
+* [`AlgorithmAnalysis.Taxicab.telescope`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L107)
+* [`AlgorithmAnalysis.Taxicab.shoelace_spec`](../AlgorithmAnalysis/Advanced/Taxicab.lean#L123)
+
 ## [`AlgorithmAnalysis.Advanced.Treap`](../AlgorithmAnalysis/Advanced/Treap.lean)
 
 * [`AlgorithmAnalysis.Treap.exists_path`](../AlgorithmAnalysis/Advanced/Treap.lean#L26)
@@ -2143,6 +2154,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Euclid.compute_spec`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L78)
 * [`AlgorithmAnalysis.Euclid.consecutive`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L87)
 * [`AlgorithmAnalysis.Euclid.worst_case`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L102)
+
+## [`AlgorithmAnalysis.Arithmetic.Factorials`](../AlgorithmAnalysis/Arithmetic/Factorials.lean)
+
+* [`AlgorithmAnalysis.Factorials.forward_spec`](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L26)
+* [`AlgorithmAnalysis.Factorials.earlier`](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L41)
+* [`AlgorithmAnalysis.Factorials.backward_spec`](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L48)
+* [`AlgorithmAnalysis.Factorials.build_spec`](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L74)
+* [`AlgorithmAnalysis.Factorials.choose_spec`](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L87)
 
 ## [`AlgorithmAnalysis.Arithmetic.Fibonacci`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean)
 
@@ -2439,6 +2458,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Deque.apply_spec`](../AlgorithmAnalysis/DataStructures/Deque.lean#L114)
 * [`AlgorithmAnalysis.Deque.run_spec`](../AlgorithmAnalysis/DataStructures/Deque.lean#L127)
 
+## [`AlgorithmAnalysis.DataStructures.Distinct`](../AlgorithmAnalysis/DataStructures/Distinct.lean)
+
+* [`AlgorithmAnalysis.Distinct.Valid.correct`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L38)
+* [`AlgorithmAnalysis.Distinct.Valid.last`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L39)
+* [`AlgorithmAnalysis.Distinct.Valid.marks`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L40)
+* [`AlgorithmAnalysis.Distinct.Valid.size`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L41)
+* [`AlgorithmAnalysis.Distinct.Valid.versions`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L42)
+* [`AlgorithmAnalysis.Distinct.erase_spec`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L44)
+* [`AlgorithmAnalysis.Distinct.Valid.step_spec`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L68)
+* [`AlgorithmAnalysis.Distinct.index_spec`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L148)
+* [`AlgorithmAnalysis.Distinct.Valid.query_spec`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L176)
+* [`AlgorithmAnalysis.Distinct.Valid.fast_spec`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L190)
+* [`AlgorithmAnalysis.Distinct.changes`](../AlgorithmAnalysis/DataStructures/Distinct.lean#L204)
+
 ## [`AlgorithmAnalysis.DataStructures.Fenwick`](../AlgorithmAnalysis/DataStructures/Fenwick.lean)
 
 * [`AlgorithmAnalysis.Fenwick.bits_step`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L44)
@@ -2454,6 +2487,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Fenwick.start_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L205)
 * [`AlgorithmAnalysis.Fenwick.Pending.rangeAdd_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L216)
 * [`AlgorithmAnalysis.Fenwick.Pending.point_spec`](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L226)
+
+## [`AlgorithmAnalysis.DataStructures.FenwickGrid`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean)
+
+* [`AlgorithmAnalysis.FenwickGrid.blank_spec`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L35)
+* [`AlgorithmAnalysis.FenwickGrid.pair_sum`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L57)
+* [`AlgorithmAnalysis.FenwickGrid.Valid.strip_spec`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L64)
+* [`AlgorithmAnalysis.FenwickGrid.Valid.rectangle_spec`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L94)
+* [`AlgorithmAnalysis.FenwickGrid.pair_update`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L113)
+* [`AlgorithmAnalysis.FenwickGrid.Valid.update_spec`](../AlgorithmAnalysis/DataStructures/FenwickGrid.lean#L119)
 
 ## [`AlgorithmAnalysis.DataStructures.FenwickOrder`](../AlgorithmAnalysis/DataStructures/FenwickOrder.lean)
 
@@ -2726,6 +2768,11 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Cutting.rod_spec`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L172)
 * [`AlgorithmAnalysis.Cutting.rod_none`](../AlgorithmAnalysis/DynamicProgramming/Cutting.lean#L184)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Digits`](../AlgorithmAnalysis/DynamicProgramming/Digits.lean)
+
+* [`AlgorithmAnalysis.Digits.table_spec`](../AlgorithmAnalysis/DynamicProgramming/Digits.lean#L67)
+* [`AlgorithmAnalysis.Digits.count_spec`](../AlgorithmAnalysis/DynamicProgramming/Digits.lean#L82)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Fractional`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean)
 
 * [`AlgorithmAnalysis.Fractional.per_item`](../AlgorithmAnalysis/DynamicProgramming/Fractional.lean#L50)
@@ -2778,6 +2825,21 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.GridPaths.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L147)
 * [`AlgorithmAnalysis.GridPaths.count_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L175)
 * [`AlgorithmAnalysis.GridPaths.best_spec`](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L180)
+
+## [`AlgorithmAnalysis.DynamicProgramming.Grundy`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean)
+
+* [`AlgorithmAnalysis.Grundy.seek_spec`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L26)
+* [`AlgorithmAnalysis.Grundy.mex_spec`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L47)
+* [`AlgorithmAnalysis.Grundy.mex_sharp`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L62)
+* [`AlgorithmAnalysis.Grundy.Values.avoid`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L72)
+* [`AlgorithmAnalysis.Grundy.Values.reach`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L73)
+* [`AlgorithmAnalysis.Grundy.from_mex`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L75)
+* [`AlgorithmAnalysis.Grundy.compose`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L89)
+* [`AlgorithmAnalysis.Grundy.outcome`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L105)
+* [`AlgorithmAnalysis.Grundy.nim_cost`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L127)
+* [`AlgorithmAnalysis.Grundy.nim_spec`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L132)
+* [`AlgorithmAnalysis.Grundy.decreasing`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L148)
+* [`AlgorithmAnalysis.Grundy.nim_outcome`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L153)
 
 ## [`AlgorithmAnalysis.DynamicProgramming.Intervals`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean)
 
@@ -4963,6 +5025,27 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.MaxSegment.build_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L264)
 * [`AlgorithmAnalysis.MaxSegment.query_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L270)
 * [`AlgorithmAnalysis.MaxSegment.replace_spec`](../AlgorithmAnalysis/Sequences/MaxSegment.lean#L279)
+
+## [`AlgorithmAnalysis.Sequences.Mo`](../AlgorithmAnalysis/Sequences/Mo.lean)
+
+* [`AlgorithmAnalysis.Mo.step`](../AlgorithmAnalysis/Sequences/Mo.lean#L22)
+* [`AlgorithmAnalysis.Mo.movement`](../AlgorithmAnalysis/Sequences/Mo.lean#L41)
+* [`AlgorithmAnalysis.Mo.schedule_spec`](../AlgorithmAnalysis/Sequences/Mo.lean#L59)
+
+## [`AlgorithmAnalysis.Sequences.MoGrid`](../AlgorithmAnalysis/Sequences/MoGrid.lean)
+
+* [`AlgorithmAnalysis.MoGrid.valid`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L17)
+* [`AlgorithmAnalysis.MoGrid.scaling`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L25)
+* [`AlgorithmAnalysis.MoGrid.step_cost`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L36)
+* [`AlgorithmAnalysis.MoGrid.starts`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L42)
+* [`AlgorithmAnalysis.MoGrid.changes`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L48)
+* [`AlgorithmAnalysis.MoGrid.lower`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L73)
+* [`AlgorithmAnalysis.MoGrid.size`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L92)
+* [`AlgorithmAnalysis.MoGrid.visit`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L97)
+* [`AlgorithmAnalysis.MoGrid.head`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L120)
+* [`AlgorithmAnalysis.MoGrid.adjacent`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L124)
+* [`AlgorithmAnalysis.MoGrid.chain_bound`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L141)
+* [`AlgorithmAnalysis.MoGrid.snake_spec`](../AlgorithmAnalysis/Sequences/MoGrid.lean#L156)
 
 ## [`AlgorithmAnalysis.Sequences.MonotoneWindow`](../AlgorithmAnalysis/Sequences/MonotoneWindow.lean)
 

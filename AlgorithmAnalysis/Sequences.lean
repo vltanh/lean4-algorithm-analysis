@@ -13,6 +13,8 @@ public import AlgorithmAnalysis.Sequences.HeapSort
 public import AlgorithmAnalysis.Sequences.Increasing
 public import AlgorithmAnalysis.Sequences.Majority
 public import AlgorithmAnalysis.Sequences.MaxSegment
+public import AlgorithmAnalysis.Sequences.Mo
+public import AlgorithmAnalysis.Sequences.MoGrid
 public import AlgorithmAnalysis.Sequences.MonotoneWindow
 public import AlgorithmAnalysis.Sequences.Neighbors
 public import AlgorithmAnalysis.Sequences.Ordering

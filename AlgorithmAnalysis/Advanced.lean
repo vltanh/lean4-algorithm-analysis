@@ -124,6 +124,7 @@ public import AlgorithmAnalysis.Advanced.Sweep
 public import AlgorithmAnalysis.Advanced.Tables
 public import AlgorithmAnalysis.Advanced.Tape
 public import AlgorithmAnalysis.Advanced.Tarjan
+public import AlgorithmAnalysis.Advanced.Taxicab
 public import AlgorithmAnalysis.Advanced.Treap
 public import AlgorithmAnalysis.Advanced.TreeSpace
 public import AlgorithmAnalysis.Advanced.TwoTables

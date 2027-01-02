@@ -135,6 +135,17 @@ In general, separate witnesses for different steps need not combine
 into a single input.
 \src{\code{LiChao.build\_bound} and \code{LiChao.sharp}.}
 
+Another distinction is the cost unit. For offline interval queries
+the companion proves an exact minimum of $k^2+k(k^2-1)$ endpoint
+moves on a grid of $k^2$ windows. An index of saved Fenwick roots
+can answer a distinct-count query on the same input using only
+the population count of its left boundary in tree reads, plus the
+saved total. The movement lower bound is specific to the single-window
+model. A comparison in one unit would require prices for maintaining
+the index and the window as well.
+\src{\code{MoGrid.lower}, \code{MoGrid.snake\_spec} and
+\code{Distinct.Valid.fast\_spec}.}
+
 \subsection{Reproducibility and scope}
 The \href{https://github.com/vltanh/lean4-algorithm-analysis}{source repository}
 contains the Lean development, executable comparisons with direct

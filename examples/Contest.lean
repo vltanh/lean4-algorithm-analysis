@@ -1,8 +1,13 @@
+import Mathlib.Algebra.Field.Rat
+import AlgorithmAnalysis.Advanced.Taxicab
 import AlgorithmAnalysis.Arithmetic.Bezout
 import AlgorithmAnalysis.Arithmetic.BitCounts
+import AlgorithmAnalysis.Arithmetic.Factorials
 import AlgorithmAnalysis.Arithmetic.Mask
 import AlgorithmAnalysis.Arithmetic.Roots
 import AlgorithmAnalysis.Arithmetic.Sieve
+import AlgorithmAnalysis.DataStructures.Distinct
+import AlgorithmAnalysis.DataStructures.FenwickGrid
 import AlgorithmAnalysis.DataStructures.FenwickOrder
 import AlgorithmAnalysis.DataStructures.LazyRange
 import AlgorithmAnalysis.DataStructures.LiChao
@@ -11,9 +16,13 @@ import AlgorithmAnalysis.DataStructures.Reroot
 import AlgorithmAnalysis.DataStructures.SegmentBoundary
 import AlgorithmAnalysis.DataStructures.Subtree
 import AlgorithmAnalysis.DataStructures.TreeMatching
+import AlgorithmAnalysis.DynamicProgramming.Digits
+import AlgorithmAnalysis.DynamicProgramming.Grundy
 import AlgorithmAnalysis.Sequences.Capacity
 import AlgorithmAnalysis.Sequences.Coordinates
 import AlgorithmAnalysis.Sequences.Enumeration
+import AlgorithmAnalysis.Sequences.Mo
+import AlgorithmAnalysis.Sequences.MoGrid
 import AlgorithmAnalysis.Sequences.Prefixes
 import AlgorithmAnalysis.Sequences.SubsetSum
 
@@ -104,4 +113,45 @@ def tree : Reroot.Forest := .cons (.cons .nil .nil) (.cons .nil .nil)
 #guard (Reroot.intervals tree).value == [(0,2),(1,2),(2,3)]
 #guard (TreeMatching.matchDP tree).value == (1,2)
 #guard (TreeMatching.coverDP tree).value == (2,1)
+
+def forest := FenwickGrid.update 0 2 (FenwickGrid.blank 5 4) 0
+def grown := (FenwickGrid.update 3 5 forest.value 2).value
+#guard forest.cost == 9
+#guard (FenwickGrid.rectangle grown 1 3 2 5).value == 5
+#guard (FenwickGrid.rectangle grown 1 3 2 5).cost == 9
+#guard (FenwickGrid.rectangle grown 0 4 0 5).value == 7
+#guard (FenwickGrid.rectangle grown 1 1 1 1).value == 0
+
+def roots := (Distinct.index 5 [1,2,1,3,1]).value
+#guard roots.marks == 7
+#guard (Distinct.query roots 5 1 4).value == 3
+#guard (Distinct.fast roots 1 4).value == 3
+#guard (Distinct.fast roots 1 4).cost == 1
+#guard (Distinct.fast roots 0 2).value == 2
+#guard (Distinct.fast roots 0 2).cost == 0
+#guard (Distinct.fast roots 3 3).value == 0
+
+#guard (MoGrid.snake 4).cost == 76
+#guard (MoGrid.snake 1).cost == 1
+#guard (MoGrid.snake 0).cost == 0
+#guard (Mo.schedule 2 [(2,4),(0,3),(1,2),(1,2)]).value == [(1,2),(1,2),(0,3),(2,4)]
+
+def evenParity : Digits.Machine 2 :=
+  ⟨fun s i => if i=1 then 1-s else s,fun s => s==0⟩
+#guard (Digits.count evenParity 2 0 [1,0,1]).value == 3
+#guard (Digits.count evenParity 2 0 [1,0,1]).cost == 12
+#guard (Digits.count evenParity 2 0 []).value == 1
+#guard (Grundy.nim [2,3,1]).value == 0
+#guard (Grundy.nim [3,3,4]).value == 4
+#guard (Grundy.mex [2,0,0,1]).value == 3
+#guard (Grundy.mex [0,1,2]).cost == 4
+
+def factorials := Factorials.build ℚ 10
+#guard factorials.cost == 21
+#guard (Factorials.choose factorials.value 10 3).value == 120
+#guard (Factorials.choose factorials.value 5 6).value == 0
+#guard (Factorials.choose factorials.value 0 0).value == 1
+#guard (Taxicab.diameter [(-5,3),(2,4),(1,-5)]).value == 14
+#guard (Taxicab.shoelace [(0,0),(3,0),(0,2)]).value == 6
+#guard (Taxicab.shoelace [(0,2),(3,0),(0,0)]).value == -6
 end Contest

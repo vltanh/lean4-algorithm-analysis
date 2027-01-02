@@ -471,7 +471,10 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Find", "Union by size", "Path compression", "Incremental connectivity", "Union by size with full path compression"]
   "Fenwick Tree":
     url: https://cp-algorithms.com/data_structures/fenwick.html
-    entries: ["Fenwick tree construction", "Fenwick range sum", "Fenwick point addition", "Fenwick range addition", "Fenwick point query", "Fenwick order statistics", "Two Fenwick trees for range additions", "Range sums after range additions"]
+    entries: ["Fenwick tree construction", "Fenwick range sum", "Fenwick point addition", "Fenwick range addition", "Fenwick point query", "Fenwick order statistics", "Two Fenwick trees for range additions", "Range sums after range additions", "Two dimensional Fenwick update", "Two dimensional Fenwick rectangle query", "Latest occurrence Fenwick sweep"]
+  "Sqrt Decomposition":
+    url: https://cp-algorithms.com/data_structures/sqrt_decomposition.html
+    entries: ["Mo block ordering", "Optimal zigzag order on a query grid"]
   "Segment Tree":
     url: https://cp-algorithms.com/data_structures/segment_tree.html
     entries: ["Segment tree construction", "Point update", "Range query", "Persistent range products", "Lazy affine segment tree", "Sparse segment tree with lazy updates", "Segment tree boundary descent"]
@@ -504,10 +507,13 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Compact suffix tree"]
   "Binomial Coefficients":
     url: https://cp-algorithms.com/combinatorics/binomial-coefficients.html
-    entries: ["Pascal row prefix", "Pascal dependency rectangle"]
+    entries: ["Pascal row prefix", "Pascal dependency rectangle", "Factorial and inverse factorial tables", "Binomial queries from factorial tables"]
   "Binary Search":
     url: https://cp-algorithms.com/num_methods/binary_search.html
     entries: ["Binary search", "Lower bound", "Upper bound", "Parametric search"]
+  "Area of simple polygon":
+    url: https://cp-algorithms.com/geometry/area-of-simple-polygon.html
+    entries: ["Signed shoelace sum"]
   "Convex hull construction":
     url: https://cp-algorithms.com/geometry/convex-hull.html
     entries: ["Jarvis march, Graham scan and Chan’s algorithm"]
@@ -523,6 +529,9 @@ CP Algorithms, Algorithms for Competitive Programming:
   "Delaunay triangulation and Voronoi diagram":
     url: https://cp-algorithms.com/geometry/delaunay.html
     entries: ["Delaunay conflict lists"]
+  "Manhattan Distance":
+    url: https://cp-algorithms.com/geometry/manhattan-distance.html
+    entries: ["Manhattan diameter"]
   "Minimum Enclosing Circle":
     url: https://cp-algorithms.com/geometry/enclosing-circle.html
     entries: ["Minimum enclosing disk"]
@@ -622,6 +631,12 @@ CP Algorithms, Algorithms for Competitive Programming:
   "K-th order statistic in O(N)":
     url: https://cp-algorithms.com/sequences/k-th.html
     entries: ["First-pivot Quickselect", "Median of medians", "Randomized Quickselect"]
+  "MEX task (Minimal Excluded element in an array)":
+    url: https://cp-algorithms.com/sequences/mex.html
+    entries: ["Minimum excluded value"]
+  "Sprague-Grundy theorem. Nim":
+    url: https://cp-algorithms.com/game_theory/sprague-grundy-nim.html
+    entries: ["Nim and the Sprague-Grundy sum rule"]
   "Tortoise and Hare Algorithm (Linked List cycle detection)":
     url: https://cp-algorithms.com/others/tortoise_and_hare.html
     entries: ["Floyd cycle finding"]
@@ -882,6 +897,27 @@ CSES, Problem Set:
   "Tree Matching":
     url: https://cses.fi/problemset/task/1130/
     entries: ["Maximum tree matching"]
+  "Forest Queries II":
+    url: https://cses.fi/problemset/task/1739/
+    entries: ["Two dimensional Fenwick update", "Two dimensional Fenwick rectangle query"]
+  "Distinct Values Queries":
+    url: https://cses.fi/problemset/task/1734/
+    entries: ["Latest occurrence Fenwick sweep", "Persistent distinct value queries", "Mo block ordering"]
+  "Binomial Coefficients":
+    url: https://cses.fi/problemset/task/1079/
+    entries: ["Binomial queries from factorial tables"]
+  "Counting Numbers":
+    url: https://cses.fi/problemset/task/2220/
+    entries: ["Digit DP with a finite automaton"]
+  "Polygon Area":
+    url: https://cses.fi/problemset/task/2191/
+    entries: ["Signed shoelace sum"]
+  "Maximum Manhattan Distances":
+    url: https://cses.fi/problemset/task/3410/
+    entries: ["Manhattan diameter"]
+  "Nim Game I":
+    url: https://cses.fi/problemset/task/1730/
+    entries: ["Nim and the Sprague-Grundy sum rule"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]

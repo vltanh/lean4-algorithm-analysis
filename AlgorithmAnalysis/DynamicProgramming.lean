@@ -2,9 +2,11 @@ module
 public import AlgorithmAnalysis.DynamicProgramming.Change
 public import AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 public import AlgorithmAnalysis.DynamicProgramming.Cutting
+public import AlgorithmAnalysis.DynamicProgramming.Digits
 public import AlgorithmAnalysis.DynamicProgramming.Fractional
 public import AlgorithmAnalysis.DynamicProgramming.Grid
 public import AlgorithmAnalysis.DynamicProgramming.GridPaths
+public import AlgorithmAnalysis.DynamicProgramming.Grundy
 public import AlgorithmAnalysis.DynamicProgramming.Intervals
 public import AlgorithmAnalysis.DynamicProgramming.MatrixChain
 public import AlgorithmAnalysis.DynamicProgramming.Packing

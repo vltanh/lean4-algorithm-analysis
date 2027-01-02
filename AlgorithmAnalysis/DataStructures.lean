@@ -1,7 +1,9 @@
 module
 public import AlgorithmAnalysis.DataStructures.BinaryHeap
 public import AlgorithmAnalysis.DataStructures.Deque
+public import AlgorithmAnalysis.DataStructures.Distinct
 public import AlgorithmAnalysis.DataStructures.Fenwick
+public import AlgorithmAnalysis.DataStructures.FenwickGrid
 public import AlgorithmAnalysis.DataStructures.FenwickOrder
 public import AlgorithmAnalysis.DataStructures.HeapBounds
 public import AlgorithmAnalysis.DataStructures.LazyRange

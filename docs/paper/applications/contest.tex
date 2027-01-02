@@ -311,3 +311,165 @@ alongside the total resolves the unpaired term with exactly one
 halving per binary digit.
 \src{Enumeration.gray\_chain, gray\_complete, emit\_spec, nested\_spec,
 BitCounts.counts\_spec, interval\_spec}
+
+\subsection{A two-dimensional Fenwick tree}
+Each odd cell in the outer tree stores a Fenwick tree over columns.
+Contracting adjacent rows replaces them by their pointwise sum.
+Contraction commutes with taking a column strip. A point change in
+row $i$ survives contraction as the same change in row $\lfloor i/2\rfloor$.
+These identities lift the one-dimensional representation invariant
+through all outer levels.
+\begin{prop}
+Let $P$ denote binary population count and $L$ binary digit length,
+with $L(0)=0$. A point update on an $h$ by $w$ grid writes at most
+$L(h)L(w)$ integer cells, with equality at the origin on a nonempty
+grid. A rectangle $[a,b)\times[l,r)$ takes exactly
+\[
+                (P(a)+P(b))(P(l)+P(r))
+\]
+integer cell reads.
+\end{prop}
+\begin{proof}
+At most one inner update is made at each outer level. For row zero
+all levels participate, and for column zero each inner tree writes
+at every level. A strip ending at row $k$ uses one inner query per
+set bit of $k$. Each such query costs $P(l)+P(r)$ reads. The code
+evaluates both strips even for coincident boundaries.
+\end{proof}
+\src{FenwickGrid.blank\_spec, Valid.update\_spec, Valid.rectangle\_spec}
+
+\subsection{What reordering can save}
+Represent a half-open window by its endpoint pair $(l,r)$,
+$0\le l\le r\le n$, and begin at $(0,0)$. Charge the Manhattan
+distance between successive pairs. This measures the number of
+unit endpoint changes. We count key comparisons separately.
+
+\begin{prop}
+For $q$ windows and positive integer block width $B$, sorting by
+$(\lfloor l/B\rfloor,r,l)$ gives a permutation of the requests with
+at most $T(q)$ comparisons and at most
+\[
+        2n(\lfloor n/B\rfloor+1)+2q(B-1)
+\]
+unit moves. There are $k^2$ windows on $2k^2$ positions whose
+minimum possible movement over all orderings is
+$k^2+k(k^2-1)$ for every $k\ge1$.
+\end{prop}
+\begin{proof}
+Give an endpoint pair credit
+$C(l,r)=l+r+2n\lfloor l/B\rfloor$.
+Within one block, $r$ cannot decrease and a backward move of $l$
+has size at most $B-1$. Across blocks $l$ increases, and the
+increase in block credit pays twice any possible decrease of $r$.
+Hence each distance is at most the credit difference plus $2(B-1)$.
+Telescope from zero and bound the final credit. The sorting theorem
+gives the comparison budget.
+
+For the second assertion use the spacing argument in
+\href{https://oi-wiki.org/misc/mo-algo/}{OI Wiki's account of Mo's
+algorithm}. Choose the following shifted grid so every endpoint pair
+is a valid nonempty interval.
+\[
+            [ki,k^2+kj),\qquad 0\le i,j<k.
+\]
+The first visit costs at least $k^2$. Each new pair after the first
+requires at least $k$ moves, also when repeated visits are allowed.
+In Lean the cardinality of the set of distinct grid coordinates
+is at most one plus the walk length in grid units. Start at
+$(0,k^2)$ and alternate the direction of successive rows. The first
+visit and every transition now attain their bounds. For $k=4$ the
+optimum is $16+15\cdot4=76$.
+\end{proof}
+\src{Mo.step, movement, schedule\_spec, MoGrid.valid, lower, snake\_spec}
+
+\subsection{Answering distinct counts without moving a window}
+For comparison, store one marker at the latest position of each key.
+Save the Fenwick root and the total number of markers for each
+prefix. Let the index have capacity $n$.
+\begin{prop}
+After $m\le n$ insertions with $D$ distinct keys the sweep has made
+exactly $2m-D$ marker changes and at most $(2m-D)L(n)$ integer cell
+writes. A distinct-count query on $[l,r)$ uses the stored total at
+version $r$ and exactly $P(l)$ Fenwick cell reads.
+\end{prop}
+\begin{proof}
+At step $i$ insert one marker and erase the old marker if the key
+was seen before. Each distinct key saves one erasure. In version $r$
+a key occurs in the requested range precisely when its latest marker
+is at or beyond $l$. The induction tracks this equivalence for every
+left boundary and preserves all older roots. Subtracting the prefix
+before $l$ from the version total gives the result. Without the
+cached total the implementation queries the suffix ending at capacity
+$n$, incurring another $P(n)$ reads.
+\end{proof}
+The bound for moving a window places no restriction on this index.
+The index count excludes the last-position dictionary, initialization,
+access to the saved pair and physical copying of persistent arrays.
+\src{Distinct.changes, index\_spec, Valid.query\_spec, Valid.fast\_spec}
+
+\subsection{Counting with tables}
+Consider a deterministic automaton with $q$ states, a base $b$ and
+a bound of $d$ digits. At each state keep two suffix counts, one
+unrestricted and one bounded by the current suffix. The initial row
+for the empty suffix has two copies of the acceptance indicator.
+For each digit evaluate its transition once. Add the unrestricted
+child count to the first entry. For the second entry use the
+unrestricted count for a smaller digit, the bounded count for an
+equal digit, and zero otherwise. This partitions the explicit
+enumeration by its first symbol. The resulting two counts agree with
+enumeration at every state and use exactly $dqb$ transitions. Leading
+zeros are read as symbols. A start flag can be included in the state.
+\src{Digits.table\_spec, count\_spec}
+
+Over a field with $N!\ne0$, form $F_i=i!$ in order. Invert $F_N$
+once and propagate $G_{i-1}=iG_i$ down to zero. Since every earlier
+factorial divides $N!$ in the naturals, its field image is also
+nonzero. Induction gives $G_i=F_i^{-1}$. The two tables cost $2N$
+multiplications and one inversion. For $k\le n\le N$, $F_nG_{n-k}G_k$
+is the field image of the binomial coefficient and uses two products.
+For $k>n$ the routine returns zero immediately.
+\src{Factorials.forward\_spec, backward\_spec, build\_spec, choose\_spec}
+
+\subsection{Impartial games}
+For a list of $d$ successor labels, probing membership from zero
+takes exactly one more test than the least excluded value. The
+maximum $d+1$ occurs on $0,\ldots,d-1$. A test can scan a list.
+Write $g$ for a position labeling that avoids the current label at
+each successor and realizes every smaller label among successors.
+The least excluded value gives precisely these conditions.
+\begin{prop}
+The XOR of two such labelings satisfies the same conditions when
+each move changes a single component. For well-founded moves under
+normal play, a position is losing exactly when its label is zero.
+\end{prop}
+\begin{proof}
+XOR cancellation prevents equality after changing one component.
+If $i<a\mathbin{\mathrm{xor}}b$, then either
+$i\mathbin{\mathrm{xor}}b<a$ or $i\mathbin{\mathrm{xor}}a<b$
+by the bitwise comparison lemma \texttt{Nat.lt\_xor\_cases}.
+Move the corresponding component to the indicated smaller value.
+For the outcome statement use induction over legal moves. Every
+nonzero position can reach zero and no zero position can reach zero.
+For Nim the heap total decreases strictly with every move. The fold
+computes the label with exactly one XOR per heap.
+\end{proof}
+\src{Grundy.mex\_spec, mex\_sharp, compose, outcome, nim\_outcome, nim\_cost}
+
+\subsection{Integer planar geometry}
+For any two points their Manhattan distance is the largest of the
+two absolute differences of the projections $x+y$ and $x-y$.
+On nonempty input each projection scan maintains attained extrema.
+The larger of the two spans therefore bounds every pair and is
+realized by the two points attaining its extrema. The two scans and
+the final selection use $4(n-1)+1$ comparisons.
+\src{Taxicab.projections, extremes\_spec, diameter\_spec}
+
+For an oriented closed polygonal walk use one determinant per edge,
+including the closing edge. With arbitrary origin $o$ the fan term
+for $p,q$ is
+$\det(p-o,q-o)=\det(p,q)+\det(o,p)-\det(o,q)$.
+The extra terms telescope. The theorem identifies the signed
+shoelace sum with twice the oriented fan area, even for repeated
+vertices. It makes no assertion about unsigned interior area of
+a self-intersecting walk.
+\src{Taxicab.telescope, shoelace\_spec}

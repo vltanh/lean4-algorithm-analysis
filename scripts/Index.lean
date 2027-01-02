@@ -127,6 +127,7 @@ import all AlgorithmAnalysis.Advanced.Sweep
 import all AlgorithmAnalysis.Advanced.Tables
 import all AlgorithmAnalysis.Advanced.Tape
 import all AlgorithmAnalysis.Advanced.Tarjan
+import all AlgorithmAnalysis.Advanced.Taxicab
 import all AlgorithmAnalysis.Advanced.Treap
 import all AlgorithmAnalysis.Advanced.TreeSpace
 import all AlgorithmAnalysis.Advanced.TwoTables
@@ -137,6 +138,7 @@ import all AlgorithmAnalysis.Arithmetic
 import all AlgorithmAnalysis.Arithmetic.Bezout
 import all AlgorithmAnalysis.Arithmetic.BitCounts
 import all AlgorithmAnalysis.Arithmetic.Euclid
+import all AlgorithmAnalysis.Arithmetic.Factorials
 import all AlgorithmAnalysis.Arithmetic.Fibonacci
 import all AlgorithmAnalysis.Arithmetic.Mask
 import all AlgorithmAnalysis.Arithmetic.Power
@@ -166,7 +168,9 @@ import all AlgorithmAnalysis.Core.Threshold
 import all AlgorithmAnalysis.DataStructures
 import all AlgorithmAnalysis.DataStructures.BinaryHeap
 import all AlgorithmAnalysis.DataStructures.Deque
+import all AlgorithmAnalysis.DataStructures.Distinct
 import all AlgorithmAnalysis.DataStructures.Fenwick
+import all AlgorithmAnalysis.DataStructures.FenwickGrid
 import all AlgorithmAnalysis.DataStructures.FenwickOrder
 import all AlgorithmAnalysis.DataStructures.HeapBounds
 import all AlgorithmAnalysis.DataStructures.LazyRange
@@ -191,9 +195,11 @@ import all AlgorithmAnalysis.DynamicProgramming
 import all AlgorithmAnalysis.DynamicProgramming.Change
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
+import all AlgorithmAnalysis.DynamicProgramming.Digits
 import all AlgorithmAnalysis.DynamicProgramming.Fractional
 import all AlgorithmAnalysis.DynamicProgramming.Grid
 import all AlgorithmAnalysis.DynamicProgramming.GridPaths
+import all AlgorithmAnalysis.DynamicProgramming.Grundy
 import all AlgorithmAnalysis.DynamicProgramming.Intervals
 import all AlgorithmAnalysis.DynamicProgramming.MatrixChain
 import all AlgorithmAnalysis.DynamicProgramming.Packing
@@ -374,6 +380,8 @@ import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.Majority
 import all AlgorithmAnalysis.Sequences.MaxSegment
+import all AlgorithmAnalysis.Sequences.Mo
+import all AlgorithmAnalysis.Sequences.MoGrid
 import all AlgorithmAnalysis.Sequences.MonotoneWindow
 import all AlgorithmAnalysis.Sequences.Neighbors
 import all AlgorithmAnalysis.Sequences.Ordering
