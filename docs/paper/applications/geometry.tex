@@ -1,5 +1,200 @@
 \section{Geometric costs and projections}\label{sec:geometry}
 
+\subsection{Manhattan diameter and oriented area}
+For any two points their Manhattan distance is the largest of the
+two absolute differences of the projections $x+y$ and $x-y$.
+On nonempty input each projection scan maintains attained extrema.
+The larger of the two spans therefore bounds every pair and is
+realized by the two points attaining its extrema. The two scans and
+the final selection use $4(n-1)+1$ comparisons.
+\src{Taxicab.projections, extremes\_spec, diameter\_spec}
+
+For an oriented closed polygonal walk use one determinant per edge,
+including the closing edge. With arbitrary origin $o$ the fan term
+for $p,q$ is
+$\det(p-o,q-o)=\det(p,q)+\det(o,p)-\det(o,q)$.
+The extra terms telescope. The theorem identifies the signed
+shoelace sum with twice the oriented fan area, even for repeated
+vertices. It makes no assertion about unsigned interior area of
+a self-intersecting walk.
+\src{Taxicab.telescope, shoelace\_spec}
+
+\subsection{Lattice points and area}
+For a segment from $a$ to $b$ write $g$ for the gcd of its absolute
+coordinate differences. For $a\ne b$ its lattice points are
+$a+j(b-a)/g$ for $0\le j\le g$. Indeed B\'ezout coefficients for
+the primitive step recover an integer parameter from any lattice
+point on the segment. A constant segment has $g=0$ and one point.
+
+Suppose the boundary in either orientation admits a triangulation
+by diagonals. The formal region consists of lattice points. Start
+with positively oriented triangles, gluing pieces on oppositely
+directed copies of a common edge. Their sets of lattice points must
+intersect only on that segment. Write $D$ for the absolute shoelace
+sum, $B$ for the number of boundary lattice points and $I$ for the
+number of remaining points in the region.
+\begin{prop}
+Summing $g$ around the boundary gives $B$, and $D=2I+B-2$.
+For $n$ vertices and vertical spans at most $H$, the computation
+uses at most $n(2\ell(H)+2)$ determinants and Euclidean remainders.
+\end{prop}
+\begin{proof}
+Omit the last endpoint of each directed edge. The resulting sets
+partition the boundary. At a gluing the two copies of the diagonal
+cancel, leaving its endpoints on the outer boundary. The segment
+formula gives the first assertion.
+
+Consider a triangle of doubled area $D$. Its subtriangle determinants
+at a lattice point are integers summing to $D$, all nonnegative
+exactly in the closed triangle. At $D=1$ only the vertices qualify.
+If $D>1$ choose a side. A nonprimitive side supplies an intermediate
+point. For a primitive side, B\'ezout's identity gives a lattice
+point with determinant one against that side. Translating by
+multiples of the side vector puts another determinant in $[0,D)$
+while preserving the first. The last determinant is nonnegative,
+giving a nonvertex point in the triangle.
+
+Subdivide at that point. Each subtriangle has smaller positive
+doubled area. Write $P=I+B$ and use the equivalent identity
+$2P=D+B+2$. For a shared edge of step count $g$ the closed sets
+overlap in $g+1$ points and the two boundary sums lose $2g$ on
+gluing. For an interior split, subtract the intersections along
+all three spokes and add back their common endpoint once. Thus
+inclusion and exclusion proves the identity for either split.
+The shared-edge calculation also gives induction over a polygon
+triangulation. Reversal changes only the sign of the shoelace sum.
+The program reads the cyclic vertex list, using one determinant
+and one gcd per edge. Taking the vertical span as the second
+Euclidean argument gives the stated bound.
+\end{proof}
+\src{Lattice.segment\_count, boundary\_count, extra\_point,
+triangle\_count, region, pick\_abs, latticePoints\_spec, latticePoints\_bound}
+
+\subsection{Horizontal ray parity}
+In the same polygon model, test for a boundary hit by collinearity
+and coordinate bounds. For a point off the boundary, count crossings
+strictly to the right of the query, including the lower endpoint
+and excluding the upper endpoint of each nonhorizontal edge.
+At a rising edge the determinant against the query must be positive,
+and at a falling edge negative. Thus all tests use integers.
+
+For a positive triangle and a query away from its vertices, slicing
+at the query height gives odd parity precisely on the left side
+of every directed edge, resolving equality in favor of a descending
+edge or a rightward horizontal edge. In fact the two active edges
+bound a half-open slice, with no crossings above or below the
+triangle. When pieces are glued, the two copies of a diagonal
+cancel from crossing parity. On the diagonal itself their equality
+rules are complementary, so exactly one piece contributes.
+Elsewhere away from the boundary at most one piece contains the
+query. Reversal preserves each crossing test. This proves the
+classification as boundary, inside or outside with exactly $n$
+edge visits.
+\src{Lattice.on\_edge, HorizontalRay.crosses\_iff, triangle\_test,
+PointLocation.parity\_iff, locate\_spec, locate\_cost}
+
+\subsection{Support directions and convex chains}
+Sort a nonempty list of integer sites lexicographically and scan
+from right to left. For the lower chain delete duplicates and
+pop the middle of a triple making a clockwise turn. For a linear
+functional with nonpositive vertical coefficient, that middle
+point scores no higher than at least one neighbor. The pop thus
+preserves the maximum. The surviving edges advance lexicographically
+with nonnegative turns. Reflection through the origin and reversed
+order give the upper chain. Together the chains contain a maximizer
+in every direction and hence span the real convex hull. This
+argument permits vertical edges and collinear sites. Each deletion
+uses a previously pushed entry. Charging stack inspections together
+with the final number $h$ of edges gives
+\[
+              \text{preparation cost}+h\le nL(n)+4(n-1),
+              \qquad h\le 2(n-1),
+\]
+including lexicographic sort comparisons.
+\src{ConvexChains.discard, prune\_spec, prepare\_spec, prepare\_hull,
+prepare\_cost}
+
+\subsubsection*{Adding convex polygons}
+Merge the lower chains by comparing successive edge directions
+with a determinant. Start with the sum of the initial points,
+advance the earlier edge and emit the sum of the current pair.
+On a tie take both steps in order. For any downward support
+direction, edge scores on either chain cannot become positive
+after first becoming nonpositive. If the earlier edge improves
+the score, moving along it cannot lose the maximum at the current
+point of its chain. Otherwise neither chain can improve its score.
+Induction shows that the merged path attains the sum of the support
+maxima. Repeat on the reflected upper chains for upward directions.
+The output consists of sums of actual points and has the required
+support in every direction, so its convex hull is the Minkowski sum.
+With $m,n$ input edges there are exactly $m+n$ advances. For unsorted
+lists of $m,n$ sites the edge terms in the preparation bounds pay for
+the merge, giving $mL(m)+nL(n)+4(m+n-2)$ operations.
+\src{ConvexChains.walk\_support, minkowski\_spec, minkowski\_cost,
+sumSites\_spec, sumSites\_cost}
+
+\subsubsection*{Rotating calipers}
+Merge the lower chain against the reflected upper chain of the
+same hull. The candidate sums are differences of sites. Orient
+any difference $u$ to have nonpositive vertical component.
+The support result gives a candidate $v$ with
+$u\cdot u\le u\cdot v$, whence $\|u\|^2\le\|v\|^2$ by expanding
+$\|u-v\|^2$. Selecting the greatest squared length therefore gives
+the Euclidean diameter. Each boundary edge incurs an advance and a
+distance comparison. With preparation this takes at most
+$nL(n)+6(n-1)$ comparisons, stack inspections and advances.
+Returning distinct input indices for $n\ge2$ uses at most
+$nL(n)+8n-5$ events including the index searches. For zero diameter
+any distinct positions suffice.
+\src{ConvexChains.candidate\_exists, projection\_le, farthest\_spec,
+farthest\_cost, diameter\_spec, indexed\_spec, indexed\_cost}
+
+\subsection{A sweep for covered length and multiplicity}
+Sort the endpoint heights of the events and pad by the final
+height to form a tree of elementary half-open spans. Repeated cuts
+give empty spans. A node stores the minimum depth, the length at
+that minimum and the sum of depths over the integer rows. A uniform
+increment shifts the minimum and adds the increment times the
+length to the sum. Combining nonempty children takes the smaller
+minimum and adds the lengths attaining it. At nonnegative depth,
+the uncovered length is the stored length when the minimum is zero
+and is zero otherwise.
+
+A range operation returns its prior sum and applies an increment.
+A uniform span can be represented by one node until a partial
+operation requires a split. Each endpoint causes at most one split
+per level. For $m$ events use $2m$ height occurrences. Sorting the
+events and heights, splitting nodes and visiting events take at most
+\[
+             mL(m)+2mL(2m)+m(2L(2m)+1)
+\]
+comparisons, splits and visits in total.
+\src{SlabSweep.compress\_spec, Tree.Valid.correct, Summary.Valid.positive,
+Tree.split\_budget, schedule\_cost, execute\_cost}
+
+For rectangle union, add at the left and subtract at the right.
+Between successive event abscissae the covered rows are fixed,
+so multiply covered length by strip width. Tied events enclose
+zero width. With $m=2n$ sides this counts the covered unit cells
+of the half-open rectangles. Taking coordinate floors partitions
+their union into disjoint cells of Lebesgue area one. Closing the
+rectangles changes only a subset of finitely many horizontal and
+vertical lines. Thus the count also gives the area of the union
+of closed rectangles, including repeats and rectangles of zero area.
+\src{RectangleUnion.depth\_spec, decomposition, sweep\_spec, area\_spec,
+tiled, area\_volume, area\_cost}
+
+For orthogonal intersections, a horizontal segment at $y$ changes
+depth on $[y,y+1)$. A vertical segment covering integer heights from
+$a$ to $b$ asks for the sum on $[a,b+1)$. At a common abscissa
+process insertions, then queries, then removals. A query therefore
+sees each intersecting horizontal segment once, including either
+endpoint. The total counts segment pairs. If the segments in each
+parallel family are pairwise disjoint it counts distinct points.
+Use $m=2H+V$ for $H$ horizontal and $V$ vertical segments.
+\src{SlabSweep.Event.before, Orthogonal.at\_head, query\_result,
+count\_spec, count\_points, count\_cost}
+
 \subsection{Discrete Fr\'echet distance}
 For discrete Fr\'echet distance a cell combines the local dissimilarity
 with the minimum of three possible continuation costs by taking their

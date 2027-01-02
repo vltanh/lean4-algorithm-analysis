@@ -1,0 +1,129 @@
+\section{Linear systems, tree counts and recurrences}\label{sec:linear}
+
+\subsection{Elimination with free columns}
+For $m$ equations in $n$ unknowns over a field, test the first
+column for a nonzero entry. If one exists, keep the pivot equation
+and subtract its appropriate multiple from every row, including
+itself. Drop the first column. If the column was zero, mark that
+variable free and drop the column directly. Thus the shorter system,
+together with the pivot equation when present, is equivalent to
+the input. At zero columns, a nonzero right-hand side certifies
+inconsistency. Keeping zero rows makes the number of entries written
+to the successive augmented systems exactly $mn(n+1)/2$, excluding
+pivot searches and the final consistency check.
+
+On return, take a supplied value at a free position or solve the
+pivot equation for that variable. Induction gives existence and
+uniqueness for every assignment to the free positions. Restricting
+any solution to these positions recovers its parameters. For pivot
+columns $P$ numbered from zero, the dot products contain exactly
+$\sum_{i\in P}(n-1-i)$ terms, excluding divisions.
+\src{Gaussian.reduce\_iff, eliminate\_spec, eliminate\_cost,
+Family.assign\_spec, Family.assign\_cost, inconsistent, solutions, unique}
+
+\subsection{A determinant without division}
+For an $n$ by $n$ matrix $A$ over a commutative ring, start with
+$F=A$. A step of Bird's algorithm~\cite{bird} replaces $F$ by the matrix
+\[
+        F'_{ij}=-\Bigl(\sum_{k>i}F_{kk}\Bigr) A_{ij}
+                      +\sum_{k>i}F_{ik}A_{kj}.
+\]
+Materialize each matrix before the next step. This is the entry
+formula of Mathlib's \code{BirdDet} construction. Its
+determinant identity gives $(-1)^{n-1}F_{00}$ after $n-1$ steps
+for $n>0$. The empty determinant is one. In each column a step uses
+one correction per row and one product per strict upper triangular
+position. Thus the steps take $(n-1)n(n+n(n-1)/2)$ multiplications,
+excluding the final sign.
+\src{BirdDeterminant.step\_value, step\_cost, iterate\_spec, determinant\_spec}
+
+\subsection{Spanning trees by a Laplacian minor}\label{ss:tree-count}
+Index the $n$ nonroot vertices and put $e_r=0$ for the root.
+The row of the outdegree Laplacian minor at $i$ is
+$\sum_j w_{ij}(e_i-e_j)$. Loops cancel. By multilinearity the
+determinant sums over choices of a parent $f(i)$, weighting each
+choice by $\prod_i w_{i,f(i)}$ times the determinant of the rows
+$e_i-e_{f(i)}$. When every parent chain reaches the root, the identity
+permutation contributes one. Any nonidentity permutation with a
+nonzero term would give a cycle of parent edges. If some parent
+chain misses the root, take the indicator of the vertices that
+never reach the root. This vector is annihilated by
+the chosen rows and has an entry equal to one. Multiplication by
+the adjugate therefore gives determinant zero over any commutative
+ring.
+\src{MatrixTree.det\_tree, det\_cycle, expand, count\_spec, count\_cost}
+
+For a simple undirected graph put weight one on adjacent pairs and
+zero elsewhere. Directing each tree toward the root gives precisely
+the contributing choices. Indeed every vertex other than the root
+has a neighbor one step nearer the root in the tree. Choosing such
+neighbors gives a connected spanning subgraph, which must equal
+the given tree. The unique root paths force the choices. Conversely,
+forgetting the directions of a contributing choice gives a connected
+graph with $n$ edges on $n+1$ vertices, hence a tree. This bijection
+gives the number of spanning trees in the coefficient ring, with
+the determinant budget above after formation of the minor.
+\src{SpanningTrees.tree, orient, bijective, count\_spec, count\_cost}
+
+\subsection{Matrix powers as walk sums}
+Use a semiring and form dense products of order $n$, storing the
+result of each multiplication. The $(s,t)$ entry of $A^k$ sums the
+weights of all walks of length $k$ from $s$ to $t$, with factors
+in traversal order. The identity handles length zero. Splitting
+off a step gives the matrix product formula by distributivity,
+so the argument allows noncommutative multiplication. Binary
+powering takes $n^3 C(k)$ scalar multiplications, where
+$C(k)=(\ell(k)+p(k)-1)_+$.
+
+For a recurrence $a_{t+d}=\sum_{j<d}c_j a_{t+j}$ of positive
+order $d$, store the initial window in chronological order.
+The companion matrix has ones just above the diagonal and the
+coefficients in its last row. Multiplication shifts the window
+one position. By induction the first row of the $k$th power
+applied to the initial window gives $a_k$. The cost is exactly
+$d^3C(k)+d$ scalar multiplications.
+\src{MatrixPower.power\_spec, walks, shift, state, term\_spec}
+
+\subsection{Discovering a shortest recurrence}
+Over a field, write a rule $c$ of order $r$ with $c_0=1$ and
+$c_i=0$ above $r$. Its discrepancy at $t$ is
+$E_c(t)=\sum_{i=0}^t c_i a_{t-i}$. A fit to $n$ samples requires
+$E_c(t)=0$ for $r\le t<n$.
+\begin{prop}
+The Berlekamp--Massey scan finds a fit of least order using at most
+$n(n+2)$ discrepancy products and coefficient writes. If the full
+sequence has a rule of order $d$ and $n\ge2d$, the fit determines
+every later term.
+\end{prop}
+\begin{proof}
+Suppose $c$ fits the first $t$ samples but $E_c(t)\ne0$. Any rule
+$b$ of order $s$ fitting through $t$ must have $r+s\ge t+1$.
+Otherwise evaluate the convolution $b*c*a$ at $t$. Grouping
+$b*(c*a)$ leaves only $E_c(t)$, whereas grouping $c*(b*a)$ gives
+zero. This also proves the prediction assertion. A shortest fit
+has order at most $d$, so a first failure at $t\ge2d$ contradicts
+the inequality with the full rule.
+
+Start at order zero. A zero discrepancy preserves minimality.
+On failure the lower bound for the next order is
+$R=\max(r,t+1-r)$. When the order last increased to $r$, store
+the failing rule $b$, position $j$ and discrepancy $E_b(j)$.
+Then $s+r=j+1$. At a new failure use
+\[
+                  c-\frac{E_c(t)}{E_b(j)}X^{t-j}b .
+\]
+The shift preserves the constant coefficient, cancels the current
+error and has order at most $R$. Earlier discrepancies from $R$
+onward remain zero because the shifted indices lie in $[s,j)$.
+At the first failure there is no saved rule and $R=t+1$, so
+increasing the order alone suffices. Save the failure whenever
+the order increases. This constructs a fit attaining the lower
+bound. Step $t$ uses $t+1$ discrepancy products and writes at most
+$t+2$ coefficients. Summing proves the claim.
+\end{proof}
+Converting the learned coefficients to chronological order gives
+the companion matrix above. Predicting term $k$ therefore adds at
+most $d^3C(k)+d$ scalar multiplications. An order zero fit predicts
+the zero sequence directly under the same sample hypothesis.
+\src{RecurrenceDiscovery.obstruction, repair, learn\_spec, learn\_cost,
+SequencePrediction.determines, identifies, evaluate\_spec, predict\_spec}

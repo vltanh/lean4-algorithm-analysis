@@ -72,6 +72,21 @@ symmetric graph vertices in the same component have identical sets
 of reaching roots.
 \end{proof}
 
+\subsection{Components of an open grid}
+For width $w>0$, propose the four row-major offsets $\pm w,\pm1$.
+Check bounds, require both endpoints to be open, and reject a
+horizontal step that changes the row. The resulting rows describe
+symmetric adjacency. A DFS forest supplies a root tag, and blocked
+cells have their tags suppressed. Two cells have a common nonempty
+tag exactly when an open path connects them. Each open region has
+one cell whose tag is its own index, namely the DFS root. Counting
+these cells takes exactly $3N+M$ requests and tests on $N$ cells with
+$M$ neighbor entries. The forest charges $2N+M$ and the final filter
+charges $N$. There are at most four entries per open cell, including
+duplicates that can arise at width one. Row generation and output
+storage are separate.
+\src{Flood.member, labels\_spec, unique, separate, rooms\_spec}
+
 \subsection{The component order from Kosaraju's algorithm}
 Use $L$ as the root list in the transpose. Write $r(v)$ for the
 second tag and $k(v)$ for the index of $r(v)$ in $L$.
@@ -97,3 +112,49 @@ directions. Add the counts of Proposition~\ref{prop:forest}.
 \end{proof}
 \src{Postorder.forest\_spec, topo\_iff, components\_spec, kosaraju\_spec,
 ranks\_spec, rank\_lt}
+
+\subsection{Rewards collected once on a walk}
+Give each vertex a nonnegative reward and count each visited vertex
+once, allowing free endpoints and the empty walk. Build adjacency
+lists in both directions, retaining repeated arcs. The second
+depth-first forest assigns a representative to each component.
+By the order argument above, each crossing arc goes to a later
+representative in reverse finish order. With $m$ input arcs,
+building both lists and doing both traversals costs $4n+4m$
+insertions and stack requests.
+
+Sum rewards at representatives and project both endpoints of every
+arc to representatives. In reverse topological order compute the
+component reward plus the maximum of zero and the answers at the
+heads of crossing arcs. A walk cannot return to a component after
+leaving it, so this bounds its reward. Conversely, tour each chosen
+component from its representative and back, using paths to and from
+every vertex. Travel to the tail of the chosen crossing arc, cross
+it, and proceed to the next representative. The intervening paths
+stay inside their respective components. Thus the bound is attained.
+Preparing and filling the table costs $2n+2m$ insertions, visits
+and comparisons. Taking the maximum over starts gives $7n+6m$
+events in total, excluding relabeling, table access and arithmetic.
+\src{Condensation.splitGraph\_spec, Correct.increases, Correct.prepare\_spec,
+Good.upper, Good.attain, collect\_spec}
+
+\subsection{Which vertices must a walk visit?}
+A vertex $u$ dominates a reachable $v$ from $s$ when it occurs on
+every walk from $s$ to $v$. This holds for $u=v$. For $u\ne v$,
+block the outgoing arcs at $u$. A surviving walk to $v$ is exactly a
+witness avoiding $u$. The dominators of each reachable vertex form
+a chain. Indeed, if distinct dominators could each be reached while
+avoiding the other, take the last occurrence of either on a walk to
+$v$. Replace the prefix to that occurrence with the corresponding
+avoiding walk. The resulting walk misses a dominator.
+
+Scan the strict dominators and retain the deepest seen so far using
+these tests. Every other strict dominator dominates the chosen
+vertex. Repeating this parent step removes the current vertex from
+the chain until it reaches the source, which is its own parent.
+Thus ancestry agrees with dominance on reachable vertices.
+Unreachable vertices have no parent. One initial traversal and one
+per blocked vertex, followed by the scans, cost at most
+$(n+1)(1+M)+n^2$ stack pops and candidate visits.
+\src{Dominance.dom\_iff, Dom.chain, classify\_spec, solve\_spec,
+Tree.immediate, Tree.ancestor}

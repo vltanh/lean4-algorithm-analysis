@@ -44,6 +44,55 @@ coins.
 \src{SampleForest.contract, SampleForest.quarter, SampleForest.sampling,
 SampleForest.linear, SampleForest.full}
 
+\subsection{Pricing the entrances to a directed component}
+Fix a root $r$ in a directed multigraph with signed integer weights.
+For a nonempty arc list add $1-\min_e w(e)$ to every weight. This
+makes every weight strictly positive and changes all rooted
+arborescence weights by the same amount. Minimize over arc sets
+reaching every vertex from $r$. At positive prices a minimum such
+set is a tree. Indeed, retaining the first incoming arc at each
+newly reached vertex suffices, so any redundant arc would contradict
+minimality.
+
+\begin{prop}
+The following recursive pricing procedure returns a minimum rooted
+arborescence or determines that none exists. Its budget is
+$m+2n(5n+10m+1)$ adjacency insertions, stack requests, arc and
+vertex inspections and repaired mask entries.
+\end{prop}
+\begin{proof}
+At nonnegative current costs take the subgraph of tight arcs, those
+of cost zero. If $r$ can reach every vertex there, all the tight
+arcs form a cheapest spanning set. Otherwise choose a source strong
+component $X$ of the tight graph omitting $r$. Such a source exists
+by the component order. Every spanning set has an arc entering
+$X$, so absence of any entrance in the input proves impossibility.
+Subtract the least entrance cost $\delta$ from every entering arc
+and recurse. The cost of every spanning set falls by at least
+$\delta$.
+
+Given a cheapest reduced solution, temporarily remove all its
+entrances to $X$. At least one deleted arc has its tail still
+reachable from $r$, by taking the first entrance on a path into
+$X$. Restore one such arc and the arcs tight before this reduction.
+The latter connect the chosen head to all of $X$, so every deleted
+entrance can be bypassed. No arc tight before the reduction enters
+$X$. Thus this repair costs at most the reduced optimum plus
+$\delta$ at the original prices, meeting the lower bound.
+
+The tight subgraph only grows. Each new source component contains
+a former source, and an entrance becomes tight at $X$. Either some
+components merge or $X$ ceases to be a source. The sum of component
+and source counts therefore decreases from at most $2n$ and stays
+positive. The initial offset takes at most $m$ inspections. A round
+uses at most $5n+5m$ operations to locate a source, $m$ to price
+it and $4m+1$ to restore a solution. This excludes filtering arcs,
+updating costs and table access.
+\end{proof}
+\src{Arborescence.Cheapest.minimum, decreases, select\_spec,
+Price.progress, Source.lower\_bound, Source.patch\_spec, repair\_spec,
+run\_spec, solve\_spec, exists\_iff}
+
 \subsection{Pruning a Steiner forest}
 Call a current component active when it contains one endpoint of a
 demand whose other endpoint is elsewhere. Grow all active cut prices

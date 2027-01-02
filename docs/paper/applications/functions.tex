@@ -55,3 +55,116 @@ level test and the last step once. The comparison immediately after
 alignment is uncharged.
 \src{Lifting.build\_spec, jump\_spec, jump\_mod, together\_spec,
 lca\_exact, lca\_clog}
+
+\subsection{Directed distance in a successor graph}
+Let $k=1+\ell(n)$ and $W=2^k>n$. Besides the jump table, double
+windows of successive vertices. For each window retain the next
+vertex after the window and the earliest offset of its least label.
+Two adjacent windows combine by comparing the minima, preferring
+the first on a tie. The window of length $W$ starting at $f^W(x)$
+lies on the cycle and covers it. Its minimum $a_x$ is a common
+anchor for exactly those starts whose orbits intersect. Let
+$\phi_x$ be the offset of that minimum. Starting another window at
+$f(a_x)$ finds the first return to $a_x$, hence the period
+$\lambda_x$. Walkers starting at $x$ and $f^{\lambda_x}(x)$ first
+agree at the stem length $\mu_x$, found by simultaneous lifting.
+
+For a target $y$ off its cycle the only possible travel time from
+$x$ is $\mu_x-\mu_y$. For a target on a cycle try the least
+$i\ge\mu_x$ satisfying $i+\phi_y\equiv\phi_x\pmod{\lambda_x}$.
+Indeed a hit forces equality of anchors, so the residue is necessary,
+and subtracting whole periods above $\mu_x$ preserves the hit.
+Test the candidate by one jump and an equality check, using zero
+for a negative difference. This rejects every unreachable target.
+The tables and classification take at most $n(4k+1)$ cached entries
+and lifting tests together. A query uses exactly $k+1$ tests.
+\src{Functional.windows\_spec, period\_spec, depth\_spec, build\_spec,
+Ready.common, Decomposes.first, Ready.query\_spec}
+
+\subsection{Rerooting and subtree intervals}
+Encode the children of a node as a forest. The first child has
+its own forest and a list of remaining siblings. Entering a child
+uses one edge. Skipping a sibling changes the address at that level
+without moving down an edge. This gives an independent distance
+definition on paths.
+\begin{prop}
+All $N$ distance sums in preorder take $2(N-1)$ edge visits.
+Computing subtree intervals instead takes the same number of visits.
+\end{prop}
+\begin{proof}
+In postorder accumulate each subtree size $k$ and its internal
+distance sum from its own root. Moving that sum up to the parent adds
+$k$. In the second pass, moving the root of the whole tree down this
+edge shortens $k$ distances by one and lengthens $N-k$ by one, hence
+changes the sum by $N-2k$. Induction carries the entire external
+contribution as a constant plus a multiple of depth. Passing an
+output tail avoids repeated concatenation. Alternatively give the
+first child the next position $i$ and reserve $[i,i+k)$ for its
+subtree. Subsequent siblings begin at $i+k$. Induction on paths
+shows that membership of an entry time in this interval is exactly
+the path prefix relation. The distinguished root is outside the
+numbering of descendants. Each pass processes each child once.
+\end{proof}
+\src{Reroot.down\_spec, up\_spec, solve\_spec, Stamp.subtree, intervals\_spec}
+
+\subsubsection*{Ordered products for all roots}
+Let a vertex receive messages in a monoid, with cyclic order given
+by its children followed by its parent. To send a message across an
+edge, apply its directed map to the product of the other messages
+starting just after that edge. Prepare the child messages and their
+suffix products in postorder. In the downward pass let $A$ be the
+product before a child, $B$ the product after it and $U$ the message
+from the parent. Send the image of $BUA$ to this child, then append
+its incoming message to $A$. This respects the cyclic order even
+for a noncommutative product. Induction on the address of the new
+root gives the same result as direct evaluation there. Preparation
+uses a map and a product per edge. Collection uses four products,
+a map and an output call per edge, plus the root output, giving
+$8(N-1)+1$ calls.
+\src{Reroot.Product.prepare\_spec, collect\_spec, solve\_spec}
+
+\subsubsection*{Farthest vertices}
+Choose a vertex $p$ of maximum depth from the root. For any $x,y$,
+\[
+              d(x,y)\le\max\{d(p,x),d(p,y)\}.
+\]
+At least one of the common prefixes of $p$ with $x$ and with $y$
+has depth at most that of the common prefix of $x,y$. Use this
+prefix in the distance formula and the maximality of the depth of
+$p$. Consequently a farthest vertex from $p$ completes a diameter,
+even when either sweep encounters ties. In each sweep split off the
+first child's branch. On the side away from the source all distances
+have a common offset from depths there. This gives the endpoints
+and distance with $2(N-1)$ edge visits in all.
+\src{Reroot.Sweep.endpoint, scan\_spec, diameter\_spec}
+
+\subsection{Matching and vertex cover on a tree}
+For matching, let $(a,b)$ be the optimum cardinalities on the child
+forest of the first child when its parent is blocked or available.
+Use $(c,d)$ for the remaining siblings. The combined pair is
+\[
+               (b+c,\max(b+d,1+a+c)).
+\]
+This exhausts the alternatives of skipping and taking the first
+edge. For covers, the parent is unselected or selected and its own
+cost is excluded. With these new meanings of the same letters the
+combined pair is $(1+b+c,\min(1+b,a)+d)$. Both algorithms start with
+$(0,0)$ and take $N-1$ edge visits. For any forest with cover pair
+$(u,v)$ the matching pair is $(v,\min(1+v,u))$. Substitution in the
+two recurrences proves the identity using $v\le u$. The second
+coordinate proves equality of the two unrestricted optima on the
+tree formed by the forest and its parent. The cover may either
+select that parent at cost one or leave it unselected.
+\src{TreeMatching.match\_spec, cover\_spec, dual}
+
+Number the vertices in preorder. Alongside each matching value store
+a function that prepends its selected edges to a supplied tail.
+The skip case composes the choices on disjoint branches. The take
+case emits the first edge and uses the blocked states at both of
+its endpoints. Their vertices are unavailable to the remaining
+choices, so induction proves disjointness. Conversely, partition
+any disjoint edge list by these branches and by membership of the
+first edge. Its length satisfies the same upper recurrence. This
+proves maximal cardinality for the emitted list, with $N-1$ dynamic
+programming visits excluding output materialization.
+\src{TreeMatching.reconstruct\_spec, of\_disjoint, maximum}

@@ -50,3 +50,56 @@ Suppose stored lengths satisfy $w_i=h(U_i)+c_i-h(V_i)\ge0$, where the original $
 \]
 Each extension cancels the potential of the intermediate vertex. Lean proves both directions by induction on walks, recovering an input arc index at each reverse step. For a single source $s$, subtract $h(s)$ to obtain the ordinary signed distance. With unequal source potentials the offset matters. The identity holds simultaneously for all compatible decompositions of the stored lengths. This is the reweighting principle familiar from Johnson's algorithm~\cite{johnson}. The theorem assumes the reduced lengths are supplied. Finding a feasible potential is outside this bound.
 \src{Dijkstra.verified, Dijkstra.exact\_of\_seeded, Dijkstra.potential}
+
+\subsection{Repeated extraction and the least walk costs}\label{ss:walk-queue}
+On an adjacency list with nonnegative integer costs, start a leftist
+heap with $(0,s)$. Accept at most $k$ extractions per vertex. Accepting
+$(d,u)$ inserts $(d+w,v)$ for every outgoing occurrence $(u,v,w)$.
+Discard further extractions at a vertex that has reached its quota.
+
+For each vertex and inclusive cost threshold $b$, count the accepted
+and pending offers below or at $b$, truncating the count to $k$.
+It equals the similarly truncated count among the initial offer and
+all extensions of accepted offers. Acceptance transfers one offer
+from the heap to the log and creates exactly its extensions. Discard
+is harmless since the vertex has already accepted $k$ offers no
+dearer than the discarded one. Extraction order is nondecreasing
+by nonnegativity, and every offer represents a walk.
+
+For $k=1$, induction along any competing walk using the final count
+identity gives an accepted offer at its endpoint no dearer than the
+walk. This proves the minimum distance property even with zero cost
+arcs. For positive integer costs the same identity determines all
+truncated counts by induction on $b$. An extension of cost at most
+$b$ needs a predecessor of cost at most $b-w<b$. Truncation commutes
+with adding further nonnegative counts and truncating again. Hence
+the final count is the number of walks of cost at most $b$, capped
+at $k$, including multiplicities from parallel choices. This proves
+the ordered list specification even when arbitrarily long walks exist.
+
+Reserve $k$ emissions per arc occurrence. Accepting an offer moves
+its extensions from the reserve to the heap. Each extraction reduces
+the heap size plus reserve by one, from $1+km$ initially. The leftist
+heap estimates for at most $km$ insertions after initialization and
+$1+km$ extractions give at most
+\[
+                      H(k,m)=(2+3km)\ell(2+km)
+\]
+key comparisons. This excludes quota checks and adjacency construction.
+\src{WalkQueue.Good.push\_spec, Good.skip\_spec, Good.run\_spec,
+Complete.reaches, dijkstra\_spec, Complete.count, shortest\_spec}
+
+\subsection{Multiplicities and lengths of shortest routes}
+With positive costs each tight arc, satisfying $d(u)+w=d(v)$,
+goes from a strictly smaller distance to a larger one. Process
+the finalized vertices for quota one in order of extraction.
+The source has one route of length zero. For each tight incoming
+arc add its tail's route count, and take the minimum and maximum
+of the corresponding hop counts increased by one. Every shortest
+route is obtained in exactly one such extension by its last arc
+occurrence. A shorter prefix would shorten the route, and every
+extension from a shortest prefix over a tight arc is shortest.
+The combined budget is $H(1,m)+m$ heap comparisons and incoming
+arc inspections, excluding arithmetic on the counts.
+\src{RouteCounts.lengths\_walk, walk\_lengths, follow\_spec,
+accumulate\_spec, solve\_spec}

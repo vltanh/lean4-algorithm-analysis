@@ -75,6 +75,41 @@ The two pages alternate. The read page stays fixed throughout a pass. Induction 
 The type bounds logical working storage. The machine differs from the linked-list real RAM of Section~\ref{sec:ram}. The proof does not compile between the two or price the host representation of vectors.
 \src{MatrixRAM.kernel, MatrixRAM.sweep\_spec, MatrixRAM.filled, MatrixRAM.verified}
 
+\subsection{One special edge on a walk}
+A special offer gives an arc $(u,v)$ at signed price $c$. A trip
+consists of an ordinary walk from $s$ to $u$, this offer, and an
+ordinary walk from $v$ to $t$. The basic scan inspects $m$ offers
+exactly once given forward and backward distance lookups.
+For realizable finite distances the candidate is
+$d(s,u)+c+d(v,t)$. To cover unreachable vertices and arbitrarily
+negative walks, use the closure operations above. An impossible
+leg makes the entire candidate impossible, even if the other leg
+is unbounded below. For every integer $z$, the result is at most
+$z$ precisely when some such trip costs at most $z$. Indeed the
+two distance specifications give walks for each feasible pair of
+leg budgets, and every trip gives those budgets. Folding the
+minimum takes the disjunction over offers. Taking each graph edge
+of weight $w$ at $\lfloor w/2\rfloor$ specializes the scan to a
+single discount. The concrete signed wrapper adds $n^3$ pivot
+updates for Floyd closure. The cost model excludes construction of
+the edge list and matrix.
+\src{Discount.quote\_iff, scan\_spec, solve\_spec, ticket\_spec}
+
+For nonnegative integer fares compute the needed rows by the quota
+one algorithm of Section~\ref{ss:walk-queue} on the given arcs and
+on their reversals. The half-price scan costs at most $2H(1,m)+m$
+heap comparisons and offer inspections including these runs.
+Alternatively give each vertex a flag recording whether the ticket
+has been spent. Copy each arc at full price within both layers and
+put its discounted version from the unspent layer into the spent
+one. A walk from the unspent source to the spent destination crosses
+exactly once, yielding a trip of the same price in either direction
+of the translation. Thus a single run on the layered graph gives the
+same answer in at most $H(1,3m)$ heap comparisons. When a matrix
+represents the same arcs, the signed closure specification gives
+the same threshold tests as well.
+\src{SparseTicket.offers\_spec, floyd, layer\_iff, layered\_spec, agreement}
+
 \subsection{Checking a proposed shortest-path row}
 
 For an integer matrix, Johnson's algorithm~\cite{johnson} starts all vertices at zero to find a potential $h$. When the edge inequalities hold, a search from $s$ stores original costs $d(x)$ and orders the queue by $d(x)+h(s)-h(x)$. The implementation uses an ordered set. The checker below can accept its answer, a row proposed by a DFS-based DAG routine, or an external witness.

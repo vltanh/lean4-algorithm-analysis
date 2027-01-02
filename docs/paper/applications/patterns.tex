@@ -14,6 +14,18 @@ and target one attain both bounds. The representation uses a reversed
 list for the right cursor. Reversal is outside the count.
 \src{TwoPointers.pairSum\_spec, pairSum\_sharp, threeSum\_spec, threeSum\_sharp}
 
+\subsubsection*{Four positions in an unsorted array}
+Seek $i<j<k<l$ of prescribed total $g$. At position $k$ the table
+contains a witness for each sum of a pair ending strictly before $k$.
+Look up $g-x_k-x_l$ for each $l>k$, then insert the pairs ending
+at $k$. Replacing a witness on a tie preserves both its sum and the
+separation of indices needed at the next step. Every solution is
+therefore detected by its third position or earlier. An unsuccessful
+search uses $k+(n-1-k)$ table calls at each $k$, hence $n(n-1)$ in
+total. Earlier success can only reduce this count. The charge omits
+the work inside the hash table.
+\src{FourSum.Holds.sweep\_spec, find\_spec, find\_sharp}
+
 \subsection{Previous neighbors and moving windows}
 A monotone stack keeps earlier candidates with their indices. For a
 nearest strictly smaller predecessor, pop precisely those keys at
@@ -101,6 +113,57 @@ Section~\ref{ss:array-deque} accounts for compaction separately.
 \src{MonotoneWindow.agrees, minima\_spec, maxima\_spec, scaled, bound, sharp,\\
 pattern\_cost, max\_bound, max\_sharp}
 
+\subsubsection*{The widest interval at a fixed height}
+Under a histogram of nonnegative heights, each prefix of a suffix
+offers a rectangle of width its length and height its minimum.
+Group consecutive positive lengths with the same minimum. Read
+the groups by increasing length, so heights strictly decrease.
+On prepending a bar $x$, pop groups of height at least $x$, accumulating
+their widths. Score each popped group at its height times the
+accumulated width. Push a group of height $x$ and width one plus
+the total popped width. This is exactly the prefix profile after
+prepending $x$. Each surviving height can extend its rectangle one
+step to the left. Thus the largest score seen or still represented
+by the stack is the largest attainable area in the suffix. Drain
+the stack to finish. Each bar accounts for a push and one eventual
+pop, giving exactly $2n$ stack operations.
+\src{Histogram.Profile.area\_iff, add\_spec, build\_spec, drain\_spec, largest\_spec}
+
+\subsubsection*{Excluding repetitions}
+For a suffix starting at $i+1$ store its longest distinct prefix
+length $w$ and the earliest position of each key. If $x_i$ next
+appears at $j$, the new prefix length is $\min(w+1,j-i)$, taking
+$j=+\infty$ for an absent key. A longer prefix either repeats a
+key in the suffix or repeats $x_i$. Compare this candidate with the
+best interval in the suffix, preferring the new start at equality.
+The result is the earliest longest distinct interval, using exactly
+$n$ lookups and $n$ insertions in a hash table.
+\src{DistinctWindow.Valid.fresh, Best.extend, longest\_spec}
+
+\subsection{Counting intervals by prefix differences}
+For contiguous signed sums, visit the $n+1$ prefixes in reverse,
+inserting the final one first. Query the frequency of the current
+prefix plus the target before each remaining insertion. This counts
+each nonempty solution once, even when several prefixes coincide.
+There are $2n+1$ dictionary operations. Implementing the dictionary
+as a chain of functional updates can make a lookup expensive.
+For range XOR, cancellation instead gives one XOR per query after
+$n$ XORs of preprocessing.
+\src{Prefixes.countSum\_spec, build\_spec, query\_spec}
+
+In the hash table implementation, induction over suffixes identifies
+each stored frequency with the multiplicity of that prefix value.
+This gives the same answer and call count as the functional table.
+For strictly positive entries the prefixes $P_i$ increase strictly.
+A nonpositive target has no solutions. For $g>0$, join
+$(P_i+g)_{0\le i<n}$ with $(P_j)_{1\le j\le n}$. Every equality
+automatically has $i<j$. Advance the smaller key, or both keys on
+a match. This uses at most $(2n-1)_+$ three-way comparisons since
+each consumes at least one key while both lists are nonempty. With
+every entry two and target one, the keys alternate and attain the
+bound.
+\src{PrefixCounts.hashed\_eq, overlap\_sum, agree, twoPointers\_sharp}
+
 \subsection{Maximum subarray}
 In a list of integers, a segment means a contiguous sublist.
 Allowing the empty segment gives a different answer on strictly
@@ -155,6 +218,24 @@ $4(2h-1)_+$. The units exclude index arithmetic and memory access.
 \src{MaxSegment.kadane\_spec, nonempty\_spec, conventions, Block.agrees,
 build\_spec, replace\_spec, query\_spec, RangeIndex.read\_map, update\_map}
 
+\subsubsection*{Constraining the length}
+Fix $0\le a\le b$. For each end $j\ge a$ subtract from $P_j$ the
+least prefix $P_i$ with $\max(0,j-b)\le i\le j-a$. These and only
+these starts give lengths in $[a,b]$. Taking the maximum therefore
+solves the constrained problem, including $a=0$. With no eligible
+end the answer is absent.
+
+Report a minimum at every step of the monotone deque, including
+while the window is growing. This changes no comparison. Put
+$k=b-a$ and $d=(n-a)_+$. For $k>0$ the deque on the eligible
+prefixes takes at most $2d-\lceil d/k\rceil$ comparisons and the
+final maximum takes $d$. Equal length bounds cost just $d$.
+For sharpness, translate a worst deque input to start at zero and
+take successive differences to realize it as a prefix sequence.
+Use arbitrary trailing entries to fill the remaining positions.
+\src{TrailingMin.minima\_spec, run\_cost, LengthBounded.solve\_spec,
+none\_iff, solve\_cost, solve\_sharp}
+
 \subsection{Longest increasing subsequences}
 For every attainable positive length $j$, store the least possible
 last element $a_j$ of a strictly increasing subsequence of that length.
@@ -207,6 +288,24 @@ subsequence. At output length $k$ it takes at most $nL(k+1)$ key
 comparisons to compute. This statement excludes list access, storage
 and reversing the final chain.
 \src{Increasing.keys\_update, build\_spec, recover\_spec, recover\_bound}
+
+\subsubsection*{A minimum partition into decreasing subsequences}
+For a strictly decreasing pile, search for the first top strictly
+greater than $x$, appending a pile when none qualifies. The tops
+remain nondecreasing. Keep the position of each key and link a new
+top to the preceding pile's current top, whose key is at most $x$.
+Induction gives a nondecreasing subsequence of length $i$ at the
+top of pile $i$. Each such subsequence takes at most one position
+from any strictly decreasing pile. Thus the final chain and the
+partition certify each other's optimality.
+
+With $k$ piles the probe bounds of Theorem~\ref{thm:lis} hold by
+the same distinction between opening and replacing. For $k>0$ put
+$m=n-k$. The run $m,m-1,\ldots,0$ followed by $k-1$ zeros forces
+all replacements on a single pile. Placing those zeros before the
+run forces every replacement to search for the last of $k$ piles.
+\src{Towers.Cover.lower\_bound, Valid.put\_spec, solve\_spec, solve\_fixed,
+solve\_lower\_sharp, solve\_upper\_sharp}
 
 \subsection{Comparing alignments from opposite ends}
 Consider a pattern of length $m$ and a text of length $n$. A comparison
@@ -373,17 +472,112 @@ $118nk$ operations.
 \src{Wildcard.match\_iff, FastWildcard.orthogonal, FastWildcard.recover,
 FastWildcard.match\_iff, FastWildcard.total}
 
-\subsection{Kasai's longest common prefixes}
-The input to Kasai's scan provides indexed predecessor access in
-lexicographic suffix order, with the empty suffix as sentinel.
-Write $L(s)$ for the length of the longest common prefix of suffix
-$s$ and its predecessor. If the two start with the same letter,
-removing the letter preserves strict order and leaves two suffixes
-with at least $L(s)-1$ common letters. Every suffix between them has
-that same prefix. Thus $L(\operatorname{tail}(s))\ge L(s)-1$.
-Carrying $k$ certified letters into a scan costs at most $L(s)-k+1$
-new comparisons and passes $\max(0,L(s)-1)$ to the next suffix.
-Summation gives at most $2n$ comparisons. On a unary word the output
-sum is $n(n-1)/2$. This is a comparison count with direct indexing,
-independent of the cost of constructing the suffix array.
-\src{Kasai.interval, Kasai.carry, Kasai.amortized, Kasai.quadratic}
+\subsection{A sharp joint comparison bound for palindrome radii}
+For a word $x$ of length $n$, use parity $p=0$ for the gap before $i$
+and $p=1$ for the symbol at $i$. A radius $k$ denotes the half-open
+interval $[i-k,i+p+k)$. Each scan visits $0\le i<n$. Keep the center
+$c$ and exclusive right endpoint $R$ of the palindrome reaching
+farthest to the right among the centers already processed. Initialize
+both to zero. When $i+p<R$, start with the smaller of the radius at
+$2c-i$ and $R-i-p$. If the former is strictly smaller, copy it
+without a symbol test. Otherwise extend the radius by comparing pairs
+until a mismatch or the array boundary. Outside the window start at
+zero. Only symbol comparisons are charged.
+
+\begin{prop}
+With $t_+=\max(0,t)$, the maximum for parity $p$ is
+\[
+ B(n,p)=(n-p-1)_+ + (n-p-3)_+ .
+\]
+The two maxima are attained simultaneously. For $n\ge4$ the total
+maximum is $4n-10$. The values for $n=0,1,2,3$ are $0,0,1,3$.
+\end{prop}
+\begin{proof}
+Reflection about $c$ exchanges the two members of each pair at $i$
+with their counterparts at the mirror center. A mismatch strictly
+inside the window reflects as well. Thus the copied radius is exact
+in the strict case, and the initial radius is always valid. Direct
+extension gives the maximal radius in every remaining case.
+
+Let $F(R)=\min((n-1)_+,\max(p+2,R))$. With $T$ the comparisons at
+$i$ and $R'$ the new endpoint, one has
+\[
+ T+F(R)\le {\bf 1}_{0<i,\ i+p<n}+F(R').
+\]
+Each successful extension advances the endpoint past the old
+window. A failure costs at most one test. A success ending at $n$
+leaves no failure, so the last advance needs no credit. The same
+holds for the first potential success at $i=1$, since that success
+reaches the left edge. The two savings coincide for very short
+words and the cap in $F$ handles that case. Summing the inequality
+gives the asserted upper bound.
+
+For $n\ge2$ take $a b^{n-2} d$ with $a,b,d$ distinct. At every
+center the radius is
+$\min((i-1)_+,(n-i-p-1)_+)$. Every nonempty reflected part can be
+copied all the way to $R$, since neither end symbol can be in a
+matched pair. Whenever $0<i$ and $i+p<n$ there is a final failure.
+More precisely, before the step $F(R)\ge\min((n-1)_+,i+p)$.
+Substituting the radius and the seed $(R-i-p)_+$ shows equality in
+the step inequality and propagates this lower bound to $i+1$.
+Hence $F$ reaches its cap, and both totals equal their bounds.
+The two shorter words require no tests.
+\end{proof}
+
+The final scan compares lengths $p+2k$, keeping the first maximum.
+Equal lengths have equal parity and radius, so the earlier center
+gives the leftmost start. Every palindromic interval is represented
+by its midpoint, with the empty interval at the right edge covered
+by the initial empty answer. This selection uses no symbol tests.
+\src{Manacher.Valid.seed\_spec, step\_spec, longest\_spec, Bookends.balance, sharp, worst\_eq}
+
+\subsection{A node for each palindrome}
+Radii answer questions about centers. The palindromic tree of
+Rubinchik and Shur~\cite{eertree} gives each distinct nonempty
+palindrome a node, with a link to its longest
+proper palindromic suffix. Extending a node named $u$ by a symbol $c$
+means looking up $cuc$. The empty word acts as root.
+
+Suppose that $p$ is the longest palindromic suffix after appending $c$.
+Any shorter palindrome ending there is also a prefix of $p$, by
+reversal. Its prefix occurrence ends before the new letter. Thus only
+$p$ can need a new node. Store the first exclusive end position on
+insertion. In \texttt{ababa}, for example, the node for \texttt{aba}
+retains the position $3$ when the suffix occurs again at position $5$.
+Reading the length of each active suffix gives $1,1,3,3,5$.
+
+Starting at the former longest suffix, try to wrap each candidate
+until the letter just before it agrees with $c$. A failure follows
+a suffix link. If even the empty word fails, take the singleton $c$.
+For a new $p=cuc$ with $u$ nonempty, the search for its proper link
+starts at the link of $u$. A longer candidate would violate the
+maximality of that link. The singleton and double-letter cases
+give their links directly.
+
+One search starting at length $s$ and returning a word of length $t$
+makes at most $s+3-t$ probes. Each failure shortens a candidate and a
+wrap adds two symbols. Take the potential to be the sum of the lengths
+of the longest suffix and its link. The link of $u$ has length at most
+that of the former longest suffix's link. Applying the search bound
+to both lengths, even when the second result is already stored, gives
+at most $6n$ probes including boundary tests. The bound excludes
+association-list lookups and copying node names.
+\src{PalindromicTree.climb\_spec, occurs, failure\_spec, push\_spec,
+nodes\_spec, suffix\_spec, lengths\_spec}
+
+\subsection{Palindrome tests under replacements}
+For a word over digits $0,\ldots,b-1$, store $(b^k,F,R)$ for each
+block of length $k$, where $F$ and $R$ are its positional codes
+in forward and reverse order. Concatenation acts by
+\[
+ (p,F,R)(q,G,S)=(pq,Fq+G,Sp+R).
+\]
+Associativity and the identity $(1,0,0)$ give a range product as in
+Section~\ref{sec:structures}. On words of equal length the code is
+injective. Remainders recover the low digit and cancellation recovers
+the shorter code. Thus equality of the two exact codes recognizes a
+palindrome, including one with leading zeros. The empty block passes
+as well. The build, a valid replacement and a clipped interval query
+use respectively $2^{L(n)}-1$, $L(n)$ and at most $\max(0,2L(n)-1)$ block
+products. These are arithmetic operations on growing integers.
+\src{PalindromeIndex.injective, symmetric, build\_spec, replace\_spec, query\_spec}

@@ -34,6 +34,52 @@ from a single start. The witness theorem proves existence from labels.
 \src{ProductWalk.answer, ProductWalk.size, ProductWalk.visits,
 DFACompare.short, DFACompare.distinguish}
 
+\subsection{Bounded words and canonical numerals}
+Consider a deterministic automaton with $q$ states, a base $b$ and
+a bound of $d$ digits. At each state keep two suffix counts, one
+unrestricted and one bounded by the current suffix. The initial row
+for the empty suffix has two copies of the acceptance indicator.
+For each digit evaluate its transition once. Add the unrestricted
+child count to the first entry. For the second entry use the
+unrestricted count for a smaller digit, the bounded count for an
+equal digit, and zero otherwise. This partitions the explicit
+enumeration by its first symbol. The resulting two counts agree with
+enumeration at every state and use exactly $dqb$ transitions. Leading
+zeros are read as symbols in this fixed-width interface.
+
+For nonnegative integers add a single state that skips leading
+zeros. Its final value is the acceptance of the one-symbol word
+$0$ from the original start state. After the first nonzero digit,
+the original machine reads all subsequent digits. In base $b\ge2$
+the $b^d$ padded words enumerate the integers from zero through
+$b^d-1$ in order. Indeed the first digit indexes a block of length
+$b^{d-1}$ and the remainder selects its offset. The quotient and
+remainder also show that lexicographic and integer comparisons
+agree. Removing padding therefore leaves exactly one canonical
+word for each integer. Subtract the total through $l-1$ from the
+total through $u$ to count $[l,u]$, omitting the lower pass for
+$l=0$ and both for $u<l$. The cost is $D(q+1)b$ transitions for
+$D$ digits across the cutoffs actually used, excluding encoding.
+\src{Digits.table\_spec, count\_spec, enumerate, leading, canonical\_spec, interval\_spec}
+
+\subsection{Counting words that contain a pattern}
+For a pattern of length $m$, states $0,\ldots,m-1$ record the length
+of the longest pattern prefix matching a suffix of the text so far. State $m$ records
+a completed match and absorbs every letter. Before the first match,
+a new occurrence must end at the letter just read. This gives the
+state invariant by the prefix search of Section~\ref{sec:patterns}.
+It handles overlaps without counting a word twice. For instance,
+the binary words of length three containing $00$ are $000,001,100$.
+
+To compile the transitions, visit states in increasing order. On a
+mismatch at a positive state, the failure link points to a row
+already computed for the same letter. At state zero a mismatch stays
+at zero. The comparison bound is $2(m-1)_++mb$ for the failure links
+and all nonabsorbing rows over $b$ letters. The unrestricted component
+of the digit table then counts length-$d$ words in exactly $d(m+1)b$
+transitions. An empty pattern starts in the absorbing state.
+\src{RequiredPattern.fill\_spec, step, accepts, count\_spec}
+
 \subsection{Finding a least-cost segmentation}
 In the prefix segmentation table, each reachable prefix stores a score
 and a preceding cut. Trying all $j$ earlier cuts for prefix $j$ gives

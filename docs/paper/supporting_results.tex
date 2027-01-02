@@ -1,4 +1,5 @@
 \documentclass[11pt,a4paper,reqno]{amsart}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,array,amssymb,booktabs,microtype,tikz,enumitem}
 \usepackage[textwidth=156mm,textheight=242mm,centering,headheight=14pt,headsep=6mm]{geometry}
@@ -71,6 +72,7 @@ the cost unit and the corresponding Lean declarations.
 \input{applications/routes}
 \input{applications/separation}
 \input{applications/functions}
+\input{applications/treequeries}
 \input{applications/peel}
 
 \part{Path optimization}
@@ -91,6 +93,7 @@ the cost unit and the corresponding Lean declarations.
 \part{Flows, matchings and combinatorial search}
 \input{applications/augmentation}
 \input{applications/networks}
+\input{applications/balances}
 \input{applications/flow}
 \input{applications/matching}
 \input{applications/trails}
@@ -101,11 +104,13 @@ the cost unit and the corresponding Lean declarations.
 \input{applications/sorting}
 \input{applications/selection}
 \input{applications/patterns}
+\input{applications/suffixes}
 \input{applications/languages}
 \input{applications/coding}
 
 \part{Data structures}
 \input{applications/structures}
+\input{applications/windows}
 \input{applications/dictionaries}
 \input{applications/indexes}
 \input{applications/hashing}
@@ -113,9 +118,11 @@ the cost unit and the corresponding Lean declarations.
 
 \part{Optimization and numerical algorithms}
 \input{applications/tables}
+\input{applications/packing}
+\input{applications/games}
 \input{applications/optimization}
 \input{applications/arithmetic}
-\input{applications/contest}
+\input{applications/linear}
 \input{applications/geometry}
 \input{applications/streaming}
 

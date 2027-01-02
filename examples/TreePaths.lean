@@ -1,8 +1,14 @@
 module
-public import AlgorithmAnalysis.DataStructures.TreeMetrics
+public import AlgorithmAnalysis.DataStructures.Reroot
+public import AlgorithmAnalysis.DataStructures.Subtree
 public import AlgorithmAnalysis.DataStructures.Traversal
-public meta import AlgorithmAnalysis.DataStructures.TreeMetrics
+public import AlgorithmAnalysis.DataStructures.TreeMatching
+public import AlgorithmAnalysis.DataStructures.TreeMetrics
+public meta import AlgorithmAnalysis.DataStructures.Reroot
+public meta import AlgorithmAnalysis.DataStructures.Subtree
 public meta import AlgorithmAnalysis.DataStructures.Traversal
+public meta import AlgorithmAnalysis.DataStructures.TreeMatching
+public meta import AlgorithmAnalysis.DataStructures.TreeMetrics
 
 /-! # Where does a longest path go?
 
@@ -30,5 +36,15 @@ def chain := spine "x" 6
 
 theorem same_answer (t : SearchTree.Tree α) : (diameter t).value = (rescan t).value :=
   (rescan_exact t).1.symm
+
+/- In the child and sibling representation the root is implicit.
+One child has a child of its own. The other child is a leaf. -/
+def tree : Reroot.Forest := .cons (.cons .nil .nil) (.cons .nil .nil)
+#guard (Reroot.solve tree).value == [4,4,6,6]
+#guard (Reroot.solve tree).cost == 6
+#guard (Reroot.solve .nil).value == [0]
+#guard (Reroot.intervals tree).value == [(0,2),(1,2),(2,3)]
+#guard (TreeMatching.matchDP tree).value == (1,2)
+#guard (TreeMatching.coverDP tree).value == (2,1)
 
 end TreePaths

@@ -1,6 +1,10 @@
 module
 public import AlgorithmAnalysis.DataStructures.Fenwick
+public import AlgorithmAnalysis.DataStructures.FenwickOrder
+public import AlgorithmAnalysis.Sequences.Prefixes
 public meta import AlgorithmAnalysis.DataStructures.Fenwick
+public meta import AlgorithmAnalysis.DataStructures.FenwickOrder
+public meta import AlgorithmAnalysis.Sequences.Prefixes
 
 /-! # Inventory changes and corrections
 
@@ -60,5 +64,27 @@ def both := Fenwick.rangeAdd first.value 2 5 (-1)
 #eval (Fenwick.point first.value 3, Fenwick.point both.value 3)
 #guard (Fenwick.point first.value 3).value == 3
 #guard (Fenwick.point both.value 3).value == 2
+
+/- Frequencies count units, so a rank can land inside a cell. A failed
+search returns the full length together with the available mass. -/
+def stock := (Fenwick.build #[0,3,0,2,1]).value
+#guard (Fenwick.select 4 stock).value == (3,3)
+#guard (Fenwick.select 7 stock).value == (5,6)
+
+/- Credits use a pair of difference trees. Each root retains the
+balances at the time of its last update. -/
+def bank := (Fenwick.Dual.zero 8).value
+def paid := (Fenwick.Dual.update bank 1 6 5).value
+def net := (Fenwick.Dual.update paid 4 7 (-2)).value
+#guard (Fenwick.Dual.sumRange net 2 7).value == 14
+#guard (Fenwick.Dual.sumRange net 2 7).cost == 8
+
+#guard (Fenwick.Dual.sumRange paid 2 7).value == 20
+
+/- For signed inputs, equal prefix sums can delimit a nonempty zero-sum
+interval. For XOR, the common prefix cancels. -/
+#guard (Prefixes.countSum 0 [1,-1,0]).value == 3
+#guard (Prefixes.countSum 0 []).cost == 1
+#guard (Prefixes.xorRange (Prefixes.build [1,2,3,4]).value 1 4).value == 5
 
 end Inventory

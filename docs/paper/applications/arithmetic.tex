@@ -43,6 +43,72 @@ one division.
 \end{proof}
 \src{Euclid.threshold, fib\_growth, compute\_spec, consecutive, worst\_case}
 
+\subsection{Bézout coefficients and congruences}
+In extended Euclid, coefficients $(x,y)$ for $(b,a\bmod b)$
+become $(y,x-\lfloor a/b\rfloor y)$ for $(a,b)$. The quotient identity
+proves the invariant even when $a<b$. The recursive division count
+is exactly $D(a,b)$ of Proposition~\ref{prop:euclid}.
+The equation $au+bv=c$ is solvable precisely when the gcd divides
+$c$. Scaling the coefficients gives a witness, with the zero equation
+handled by the zero pair. Reducing $u$ gives a linear congruence
+solution, including modular inversion when $c=1$. To merge residues
+$r,s$, solve $au+bv=s-r$ and return $r+au=s-bv$. A common
+representative conversely gives such a solution. The cost counts
+the Euclidean trace separately from scaling and output reduction.
+\src{Bezout.specification, solve\_spec, congruence\_spec, inverse\_spec, merge\_spec}
+
+Given a reusable period $p=\operatorname{lcm}(a,b)$, reduce the
+merged witness modulo $p$. Two integers have the same pair of
+residues exactly when their difference is divisible by $p$.
+This proves the full solution class and, for $p>0$, selects its
+representative in $[0,p)$. Period zero instead specifies equality.
+\src{Bezout.class\_iff, canonical\_spec, canonical\_cost}
+
+\subsection{A sharp stopping bound for signed floor sums}
+Let $m>0$. Write $S(n,m,a,b)$ for the sum of
+$\lfloor(ai+b)/m\rfloor$ over $0\le i<n$. For endpoints $l,r$
+substitute $n=\max(0,r-l)$ and replace $b$ by $al+b$.
+For signed inputs put $u=a\bmod m$, $v=b\bmod m$, both in
+$[0,m)$. The contribution removed by this normalization is
+\[
+ \left\lfloor\frac{a}{m}\right\rfloor\binom n2
+ + n\left\lfloor\frac{b}{m}\right\rfloor .
+\]
+Write $un+v=mq+t$, with $0\le t<m$. End the round if $q=0$.
+Otherwise $u>0$ and the remaining sum satisfies
+\[
+                    S(n,m,u,v)=S(q,u,m,t).
+\]
+To see this, count the pairs in $[0,n)\times[0,q)$ with
+$m(j+1)\le ui+v$. For fixed $i$ the number is the corresponding
+summand on the left. Reflect both indices by replacing $i$ with
+$n-1-i'$ and $j$ with $q-1-j'$. The inequality becomes
+$u(i'+1)\le mj'+t$. Since $m(q-1)+t=un+v-m<un$, no column is
+truncated by the rectangle. Summing by $j'$ gives the right side.
+
+\begin{prop}
+Let $E(m,u)$ count Euclidean remainders, including the last zero
+remainder and with $E(m,0)=0$. The number $C$ of rounds, including
+the last round, satisfies
+\[
+  C\le 1+E(m,u)\le 2\lfloor\log_2 m\rfloor+1,
+  \qquad F_{C+1}\le m.
+\]
+Whenever $n\ge m$, the first inequality is an equality for every
+intercept. In particular $m=F_{k+3}$ and $a=F_{k+2}$ give $k+2$
+rounds for every $n\ge m$.
+\end{prop}
+\begin{proof}
+The next modulus is $u$ and the next reduced slope is $m\bmod u$.
+Thus the algorithm follows Euclid until the row count vanishes.
+For $n\ge m$ we have $q\ge u$, so this inequality propagates and
+the scan cannot stop before the reduced slope vanishes. Apply the
+ordered Euclidean Fibonacci threshold and its consecutive-number
+example. Each round uses a bounded number of arithmetic operations.
+The bit cost of signed products and divisions is separate.
+\end{proof}
+\src{FloorSum.reciprocity, peel, interval\_spec, sharp, threshold, consecutive}
+
 \subsection{Powering in a monoid}
 For $n>0$ a product of $n$ copies of $x$ uses $n-1$ multiplications.
 Both algorithms return the identity at zero. In the binary algorithm
@@ -61,6 +127,33 @@ Increasing the exponent can therefore decrease the charge.
 \src{Power.linear\_spec, binary\_spec, products\_bounds, compare,
 single\_bit, all\_bits}
 
+\subsection{Integer roots}
+For $k>0$, the least $i$ with $a<(i+1)^k$ is the integer $k$th
+root of $a$. Probe by binary powering. Each call takes exactly
+$\lfloor\log_2 k\rfloor+\operatorname{pop}(k)-1$ products,
+independently of the candidate. At most $\lceil\log_2(a+1)\rceil$
+calls suffice. The size of intermediate integers is outside this count.
+\src{Roots.spec, Roots.count, Power.binary\_spec}
+
+\subsection{Binomial and multinomial coefficients from one inversion}
+Over a field with $N!\ne0$, form $F_i=i!$ in order. Invert $F_N$
+once and propagate $G_{i-1}=iG_i$ down to zero. Since every earlier
+factorial divides $N!$ in the naturals, its field image is also
+nonzero. Induction gives $G_i=F_i^{-1}$. The two tables cost $2N$
+multiplications and one inversion. For $k\le n\le N$, $F_nG_{n-k}G_k$
+is the field image of the binomial coefficient and uses two products.
+For $k>n$ the routine returns zero immediately.
+For letter multiplicities $m_1,\ldots,m_d$ totaling $n$, start with
+$F_n$ and multiply by $G_{m_i}$ once per letter. The result counts
+distinct arrangements in the field. Choosing the positions of
+the first letter and applying induction to the others yields the
+multinomial recurrence. The factors for successive remaining lengths
+cancel, leaving $F_n\prod_i G_{m_i}$. The query uses exactly $d$
+products, even with zero multiplicities. For prime modulus $p$,
+$p$ divides $N!$ precisely for $N\ge p$, so $N<p$ is exactly the
+condition for this shared table of inverses.
+\src{Factorials.build\_spec, choose\_spec, arrangements\_spec, prime\_limit, prime\_tables}
+
 \subsection{Block multiplication and radix-two evaluation}
 Over a ring, a two-by-two block product admits Strassen's seven
 subproducts. Expanding each output entry requires distributivity and
@@ -73,6 +166,136 @@ The number of butterflies satisfies $B_0=0$ and
 $B_{k+1}=2B_k+2^k$, hence $2B_k=k2^k$.
 \src{Strassen.lift\_exact, Strassen.exact\_count,
 RadixTwo.parity, RadixTwo.correct, RadixTwo.cost}
+
+\subsection{Products by a number theoretic transform}
+Choose a primitive $N$th root $\omega$ in a field for $N=2^k$.
+For $k>0$ it suffices that $\omega^N=1$ and $\omega^{N/2}\ne1$,
+since the order divides $2^k$. In particular $\omega^{N/2}=-1$,
+and $N$ is nonzero in the field. Tabulate the powers in $N-1$
+products. At depth one the even and odd parts use the powers of
+$\omega^2$, obtained by doubling the table stride. The butterfly
+combines their values at index $i$ by multiplying the odd part
+once by $\omega^i$ and adding or subtracting that product.
+Thus the forward transform costs $N-1+kN/2$ products.
+
+For $0\le i,j<N$ the geometric sum of $(\omega^i/\omega^j)^t$ over
+$0\le t<N$ is $N$ for $i=j$ and zero otherwise. This proves inversion
+by the reciprocal root followed by $N$ scaling products.
+Pointwise multiplication of two transforms groups terms by their
+exponent modulo $N$. Taking the inverse therefore gives cyclic
+convolution. Sharing the forward power table, and including the
+inverse table, pointwise products and scaling, costs exactly
+\[
+                      2(N-1)+3kN/2+2N
+\]
+products, excluding inversions. For ordinary polynomial products
+of input lengths $m,n$, suppose $s=(m+n-1)_+\le 2^k$. Squaring the
+supplied root $k-L(s)$ times gives the root for length $2^{L(s)}$.
+Pad both inputs with zeros. No nonzero term can wrap around, so
+the first $s$ coefficients give the ordinary product.
+\src{NumberTransform.primitive, ntt\_value, ntt\_cost, orthogonality,
+roundtrip, pointwise, convolve\_spec, convolve\_cost, polynomial\_spec,
+polynomial\_cost}
+
+\subsection{Gray words, submasks and population counts}
+Reflected Gray order prefixes zero to the old order and one to its
+reverse. The boundary words share a suffix, so every adjacent pair
+differs in one bit. Every word occurs once. The output count is $2^n$. A separate materialization pass writes exactly $n2^n$ bits.
+All mask and submask pairs take exactly $3^n$ inner emissions, since
+each position is absent, in the outer mask alone or in both masks.
+These counts exclude the cost of copying words. For total population
+counts below a bound, pair $2i$ with $2i+1$. Their weights sum to
+twice the weight of $i$ plus one. Computing the weight of the bound
+alongside the total resolves the unpaired term with exactly one
+halving per binary digit.
+\src{Enumeration.gray\_chain, gray\_complete, emit\_spec, materialize\_spec, nested\_spec,
+BitCounts.counts\_spec, interval\_spec}
+
+\subsection{Selecting a subset or a single word by XOR}
+For a subset of $w$-bit words, keep one pivot at each occupied
+leading bit. On insertion, clear an occupied leading bit by XOR
+with its pivot and continue downwards. Replacing a word by its
+XOR with a retained word preserves the attainable subset XORs in
+both directions. A new leading bit supplies a pivot. Distinct pivot
+subsets differ at the highest pivot position on which they disagree,
+so rank $r$ gives exactly $2^r$ attainable words. Building uses at
+most $nw$ level visits, attained by zero inputs. Membership removes
+pivots to test for a zero remainder. Maximization uses a pivot when
+it sets the current bit. In either case lower positions cannot change
+the decision and a query visits exactly $w$ levels.
+\src{XorBasis.unique, build\_spec, sharp, contains\_spec, distinct\_spec,
+maximize\_spec, maximize\_cost}
+
+When the answer must use one stored word, build a binary trie of
+a nonempty list. At each fork prefer the branch opposite the query
+bit, taking the sole branch if forced. Again the highest differing
+bit determines the order. Construction on $n$ words and $q$ queries
+visit $(n+q)w$ levels. To maximize the XOR of a nonempty interval,
+scan suffixes from shortest to longest, with the empty XOR already
+stored. Query each suffix before inserting it. Canceling a shorter
+suffix gives exactly an interval starting at the new position, and
+each such interval arises this way. The scan uses $w+n(1+2w)$
+trie levels and suffix XORs.
+\src{XorTrie.build\_spec, answers, queryMany\_spec,
+XorSubarray.maximum\_spec, maximum\_cost}
+
+\subsection{Boolean transforms and the role of doubling}
+Use an abelian group for the transforms and a commutative ring for
+convolution. Split an $n$-bit table by its leading bit. After recursively
+transforming its halves, use the following pointwise stages.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Operation & Forward on $(a,b)$ & Reverse on $(u,v)$\\
+\midrule
+Subset sums & $(a,a+b)$ & $(u,v-u)$\\
+Superset sums & $(a+b,b)$ & $(u-v,v)$\\
+Walsh transform & $(a+b,a-b)$ & $(u+v,u-v)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{prop}
+A transform takes $n2^n/2$ butterflies. For OR and AND convolution,
+two forward transforms, pointwise multiplication and the reverse
+transform take $(3n+2)2^n/2$ events. For XOR the count including
+normalization is $(3n+4)2^n/2$ when exact integer division or a
+supplied inverse of $2^n$ is used.
+\end{prop}
+\begin{proof}
+The subset query includes the zero half alone for a zero output bit
+and both halves for a one. The superset case interchanges these choices.
+Reversing a stage recovers its input, with a factor of two in the
+Walsh case. To verify the product identity, write $p,q,r,s$ for the
+four smaller convolutions ordered by the two input bits $00,01,10,11$.
+The ordinary outputs are $(p,q+r+s)$ for OR, $(p+q+r,s)$ for AND
+and $(p+s,q+r)$ for XOR. Applying the indicated forward stage gives
+the products of the two transformed inputs by distributivity and
+induction. Thus the Walsh output before division is exactly $2^n$
+times the convolution. Over the integers the division is exact even
+for signed entries. In a ring multiply by $u$ with $u2^n=1$.
+Finally $B_0=0$ and $B_{n+1}=2B_n+2^n$ for the butterfly count.
+There are $2^n$ products and, for XOR, $2^n$ normalizations.
+\end{proof}
+\src{Mask.zeta, inversion, diagonal, butterflies, convolution\_cost, normalized\_spec, scaled\_spec}
+
+\begin{prop}
+For $n>0$ the Walsh transform is injective on an abelian group
+precisely when doubling is injective on that group.
+\end{prop}
+\begin{proof}
+Transform twice. The result is $n$ doublings of each entry, so
+injectivity of doubling suffices. Conversely, suppose $a+a=b+b$.
+Take one constant table filled with $a$ and another filled with $b$.
+Their first pairwise sums agree and all their differences vanish.
+The two images coincide, so injectivity forces $a=b$.
+\end{proof}
+For fields the condition is exactly $2\ne 0$. In characteristic
+two both outputs of every butterfly are the sum of its inputs.
+Induction makes every final entry equal to the same total sum.
+The criterion distinguishes unique recovery from the existence of
+a multiplicative scaling factor. For example, doubling on the
+integers is injective, yet two has no integer inverse.
+\src{Mask.injective\_iff, walsh\_injective, collapse, field\_spec}
 
 \subsection{Verifying matrix products}
 \begin{prop}\label{prop:freivalds}
@@ -100,6 +323,97 @@ passing set bounds false acceptance by $(D/q)^r$ for $r$ independent
 trials, difference degree $D$ and a sample set of size $q>0$ in an
 integral domain.
 \src{IdentityTest.transcripts, IdentityTest.sound}
+
+\subsection{Least factors by sieving}
+For a block $[L,H]$, a prime $p$ first marks the multiple
+$p\max(p,\lceil L/p\rceil)$. Store the minimum label encountered,
+interpreting an untouched cell as its own index. When testing primes
+through $k+1$ with $H<(k+2)^2$, the exact number of markings is
+\[
+ \sum_{\substack{p\le k+1\\p\ {\rm prime}}}
+ \max\left(0,\left\lfloor H/p\right\rfloor+1-
+                \max(p,\lceil L/p\rceil)\right).
+\]
+At the start of candidate $p$, a cell $x\ge2$ contains its least
+prime factor if that factor is less than $p$, and $x$ otherwise.
+A newly eligible composite with least factor $p$ is at least $p^2$,
+so the marking pass includes it. The minimum operation preserves smaller labels.
+At termination the square-root bound covers every composite.
+The segmented version receives its prime tests and allocates one cell
+per block position. For the ordinary sieve take $L=0$ and test $p$
+against its own label. The sum counts repeated markings, excluding
+initialization and candidate tests.
+\src{Sieve.mark\_spec, pass\_spec, build\_spec, segment\_spec}
+
+\subsubsection*{Including setup in the sieve bound}
+Add $(H+1-L)_+$ cell initializations and $k$ candidate tests for
+the block. For the full sieve through $n$ take $n+1$ cells and
+$(\lfloor\sqrt n\rfloor-1)_+$ tests. To bound repeated markings
+in $(2^j,2^{j+1}]$, put $b=2^j$. Every prime in $(b,2b]$ divides
+$\binom{2b}{b}\le 2^{2b}$. Hence $j$ times the number of these primes
+is at most $2b$. Each prime marks at most $n/b$ cells, so for $j>0$
+the band costs at most $2n/j$. Grouping $2^i\le j<2^{i+1}$ gives
+at most $2n$ per group. The prime two contributes at most $n$.
+Covering the exponents through $L(n)-1$ and including setup gives
+at most $3n+1+2nL(L(n))$ events.
+\src{Sieve.primes\_in\_band, band\_cost, marks\_bound, full\_spec, block\_spec}
+
+\subsection{A unique source for each composite}
+Euler's sieve processes $i=2,\ldots,n$ in order. An unmarked $i$
+is prime and joins the increasing list of primes. Visit these primes
+through the least prime factor of $i$, stopping before the product
+exceeds $n$. Each product $pi$ has least prime factor $p$. Conversely,
+if $p$ is the least prime factor of composite $y$, the stage $i=y/p$
+precedes $y$ and includes $p$. This proves uniqueness and justifies
+the primality test. For $C$ composites the cost is $2(n-1)_++C$,
+one classification and one terminal guard per stage and one
+successful guard per composite.
+\src{LinearSieve.product, scan\_spec, build\_spec}
+
+For the totient $\varphi$, M\"obius function $\mu$ and divisor
+count $\tau$, initialize the row at one with unit entries. At
+$x=pm$ with least factor $p$, use
+\[
+ (\varphi(x),\mu(x),\tau(x))=
+ \begin{cases}
+ ((p-1)\varphi(m),-\mu(m),2\tau(m)) & p\nmid m,\\
+ (p\varphi(m),0,2\tau(m)-\tau(m/p)) & p\mid m .
+ \end{cases}
+\]
+The second divisor formula follows because the number of choices
+of the exponent of $p$ is affine in that exponent. All reads go to
+earlier rows. Charge $n$ rows beyond the sieve. For $s$ input values
+in $[1,n]$, form a histogram and sum over multiples to obtain the
+count $a_d$ divisible by each $d$. The sum
+$\sum_{d=1}^n\mu(d)\binom{a_d}{2}$ counts coprime pairs of positions.
+Each pair receives the sum of $\mu$ over the divisors of its gcd.
+The histogram uses $s$ increments and $\sum_d\lfloor n/d\rfloor$
+lookups, excluding initialization and the final arithmetic.
+\src{DivisorTables.repeated, extend\_spec, build\_spec,
+CoprimePairs.kernel, sum\_spec, count\_spec}
+
+\subsection{Divisor unions and rotation classes}
+To count positive integers through $n$ divisible by some listed
+divisor, carry the least common multiple $d$ of the positions chosen
+so far. At a new divisor $x$, add the count of multiples of
+$\operatorname{lcm}(d,x)$ and the recursive count omitting $x$,
+then subtract their intersection, found by recursion at that new
+least common multiple. This proves inclusion and exclusion even
+with duplicates or common factors. Zero divides no positive integer
+and contributes zero. There is one quotient per nonempty subset of
+the $k$ positions, hence $2^k-1$ quotients.
+\src{Multiples.sweep\_spec, count\_spec}
+
+For a finite group action, count pairs $(g,x)$ with $gx=x$.
+Each orbit contributes the group order by the orbit and stabilizer
+identity. Testing all pairs takes the product of the two set sizes.
+On words of length $n>0$ over $q$ colors, a rotation by $i$ fixes
+exactly the colorings constant on each of $\gcd(i,n)$ cycles.
+The number of necklaces up to rotation is therefore
+$n^{-1}\sum_{i=0}^{n-1}q^{\gcd(i,n)}$. The Euclidean and powering
+bounds give at most $n(4\ell(n)+1)$ remainders and products, with
+the final division separate.
+\src{Orbits.enumerate\_spec, fixed, burnside, necklaces\_spec}
 
 \subsection{Counting the accepting residues of the strong primality test}
 For odd $n>2$ write $n-1=d2^s$ with $d$ odd. In the first class

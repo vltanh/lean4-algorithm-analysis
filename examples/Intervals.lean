@@ -1,5 +1,9 @@
 module
+public import AlgorithmAnalysis.DataStructures.LazyRange
+public import AlgorithmAnalysis.DataStructures.SegmentBoundary
 public import AlgorithmAnalysis.Sequences.MaxSegment
+public meta import AlgorithmAnalysis.DataStructures.LazyRange
+public meta import AlgorithmAnalysis.DataStructures.SegmentBoundary
 public meta import AlgorithmAnalysis.Sequences.MaxSegment
 
 @[expose] public section
@@ -54,5 +58,27 @@ theorem revise_spec {xs : List ℤ} {index : Index} (ok : Indexed xs index)
   apply step.bind (fun t => query t i j)
   intro t indexed
   simpa only [List.length_set] using (query_spec indexed i j).2
+
+/- A segment stores a product. The first factor that takes it to 6 is
+3 at position 2. A failed descent inspects the same number of levels. -/
+def factors := (SegmentTree.build (fun i => i+1) 3 0).value
+#guard (SegmentTree.seek (fun n => decide (6 ≤ n)) 3 factors 1).value == 2
+#guard (SegmentTree.seek (fun n => decide (50000 ≤ n)) 3 factors 1).value == 8
+#guard (SegmentTree.seek (fun n => decide (50000 ≤ n)) 3 factors 1).cost == 4
+
+/- Assign on an interior interval, then double and add one everywhere.
+The operation reports the sum before applying its tag. -/
+section
+
+open LazyRange
+def before := (run (assign 3) 4 (.fill 0) 1 15).value.1
+def after := run ⟨2,1⟩ 4 before 0 16
+#guard after.value.2 == 42
+#guard (run neutral 4 after.value.1 1 15).value.2 == 98
+#guard (run neutral 4 before 1 15).value.2 == 42
+#guard (run neutral 4 before 1 15).cost == 7
+#guard (run neutral 4 after.value.1 0 16).cost == 0
+
+end
 
 end Daily

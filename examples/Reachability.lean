@@ -1,11 +1,15 @@
 module
 public import AlgorithmAnalysis.Advanced.Tarjan
-public meta import AlgorithmAnalysis.Advanced.Tarjan
-public import AlgorithmAnalysis.Graphs.Traversal.Postorder
-public meta import AlgorithmAnalysis.Graphs.Traversal.Postorder
+public import AlgorithmAnalysis.Graphs.Paths.Discount
 public import AlgorithmAnalysis.Graphs.Rules.EdgeList
-public meta import AlgorithmAnalysis.Graphs.Rules.EdgeList
+public import AlgorithmAnalysis.Graphs.Traversal.Flood
+public import AlgorithmAnalysis.Graphs.Traversal.Postorder
 public import AlgorithmAnalysis.Graphs.Traversal.Routes
+public meta import AlgorithmAnalysis.Advanced.Tarjan
+public meta import AlgorithmAnalysis.Graphs.Paths.Discount
+public meta import AlgorithmAnalysis.Graphs.Rules.EdgeList
+public meta import AlgorithmAnalysis.Graphs.Traversal.Flood
+public meta import AlgorithmAnalysis.Graphs.Traversal.Postorder
 public meta import AlgorithmAnalysis.Graphs.Traversal.Routes
 
 @[expose] public section
@@ -66,5 +70,29 @@ theorem agree {n : ℕ} (a : Bucket.Row n) (x y : Fin n) :
     (Tarjan.run a).1.label x = (Tarjan.run a).1.label y ↔
       (Postorder.kosaraju a).value x = (Postorder.kosaraju a).value y :=
   ((Tarjan.tarjan a).1 x y).trans ((Postorder.kosaraju_spec a).2 x y).symm
+
+/- The blocked middle column separates the grid. Cells that are
+blocked carry no component label. -/
+def rooms := Flood.labels 3 (fun x : Fin 6 => decide (x.val % 3 ≠ 1))
+#guard rooms.value[0] == rooms.value[3]
+#guard rooms.value[2] != rooms.value[3]
+#guard rooms.value[1] == none
+#guard rooms.cost == 16
+
+#guard (Flood.rooms 3 (fun x : Fin 6 => decide (x.val % 3 ≠ 1))).value == 2
+#guard (Flood.rooms 1 (fun _ : Fin 4 => true)).value == 1
+#guard (Flood.rooms 3 (fun _ : Fin 6 => false)).value == 0
+#guard (Flood.rooms 0 (fun _ : Fin 0 => true)).value == 0
+
+/- A half-price ticket discounts exactly one leg. A missing route
+and a reachable negative cycle give different kinds of infinity. -/
+def fares : Closure.Input 3 := fun u v =>
+  if u=0 ∧ v=1 then some 9 else if u=1 ∧ v=2 then some 3 else none
+def sale := Discount.ticket fares 0 2 [(0,1,9),(1,2,3)]
+#guard sale.cost == 29
+#guard decide (sale.value = .val 7)
+#guard decide ((Discount.ticket fares 2 0 [(0,1,9),(1,2,3)]).value = .inf)
+def loop : Closure.Input 1 := fun _ _ => some (-1)
+#guard decide ((Discount.ticket loop 0 0 [(0,0,-1)]).value = .neg)
 
 end Delivery

@@ -108,6 +108,97 @@ and a maximizing route if one exists, in $mn$ interior combinations.
 Arithmetic and the size of counts are separate costs.
 \src{GridPaths.solve\_spec, distinct, count\_spec, best\_spec}
 
+\subsection{Domino tilings and frontier profiles}
+Read an $h$ by $w$ board in row order, numbering its cells from zero.
+At cell $i$ a $w$-bit profile $m$ marks positions $i+d$ occupied by
+earlier dominoes. A table entry counts exact covers of the remaining
+unmarked cells by unordered sets of adjacent pairs.
+
+If the low bit is set, shift once. Otherwise the pair covering $i$
+uses either $i+1$ in the same row or $i+w$ in the next row. Reject
+a partner outside the board or already marked. For a partner at
+distance $d$, shift and set bit $d-1$. The resulting set of free
+cells is precisely the original set minus the chosen pair. Removing
+that pair or adjoining it gives inverse maps on coverings. Different
+partners give disjoint classes because $i$ is covered exactly once.
+The empty suffix has one covering. Working backwards with adjacent
+layers gives the answer at $i=m=0$ in $hw2^w$ profile updates.
+For a narrow rectangle the choice of scan direction matters.
+\src{Domino.first\_cell, reserve\_spec, value\_spec, table\_spec, count\_spec}
+
+\subsection{Tables indexed by subsets}\label{ss:subset-tables}
+For $n$ labels, identify a subset $S$ with the number whose set bits
+are its members. Clearing the bit of $x\in S$ strictly decreases the number.
+A row rule that reads the answers for $S\setminus\{x\}$ therefore
+finds each of them at an earlier position of the array. Induction
+over positions proves any invariant preserved by the rule.
+If the rule charges $r$ trials per member, the full table charges
+\[
+                 r\sum_{S}|S|=rn2^{n-1}.
+\]
+Indeed the complement map permutes the masks and each set and its
+complement have total size $n$. For $n=0$ the charge is zero.
+This counts trials separately from constructing the member lists.
+For a sum over orders of $S\ne\varnothing$, grouping by the first
+label $x$ leaves exactly the orders of $S\setminus\{x\}$.
+\src{MaskTable.clear\_spec, total, solve\_spec, split\_orders}
+
+\subsection{Divide and conquer for row minima}
+Let a matrix have $n$ rows and columns $0,\ldots,m$. Suppose the
+leftmost minimizing columns are nondecreasing down the rows. It
+suffices that a strict preference for a later column over an earlier
+one persists in every later row. Indeed, a decrease in the leftmost
+minimum would contradict this preference. The tie rule matters.
+For rows $(1,0)$ and $(0,0)$, one can choose column one for both
+rows, but the leftmost minima move backwards.
+
+\begin{prop}
+Searching the middle row of each subproblem and restricting both
+children to the corresponding side of its answer uses at most
+$n+mL(n+1)$ entry reads. This maximum is attained.
+\end{prop}
+\begin{proof}
+Scan the middle row across the inclusive column interval $[l,h]$.
+If the leftmost winner is $u$, the upper child can use $[l,u]$
+and the lower child $[u,h]$. Both retain their global leftmost
+minima. The scan costs one read plus $h-l$. The differences $u-l$
+and $h-u$ add to $h-l$, and each child has at most $\lfloor n/2\rfloor$
+rows. The recursion has at most $L(n+1)$ nonempty levels and visits
+each row once. If every row strictly decreases, the upper child keeps
+the full interval at every split. Choosing the middle row with
+$\lfloor n/2\rfloor$ rows above it makes this branch attain the
+height bound.
+\end{proof}
+\src{MonotoneRows.ordered\_of\_crossing, divide\_spec, solve\_bound, sharp}
+
+\paragraph{Squared sums of blocks.}
+Partition $n$ nonnegative integers into exactly $k$ nonempty consecutive
+blocks, with $1\le k\le n$. Put $w=n-k+1$. At layer $p$ store the
+best sum of squares $D_p(j)$ for $p$ blocks covering the first $p+j$
+entries, $0\le j<w$. With prefix sums $P$,
+\[
+ D_1(i)=P(1+i)^2,\qquad
+ D_{p+1}(i)=\min_{0\le j\le i}
+       \{D_p(j)+(P(p+1+i)-P(p+j))^2\}.
+\]
+The final block is nonempty precisely when $j\le i$. The width
+leaves room for every required block. At column $j>i$ give
+the search a value one above the column-zero score for that row.
+
+If the leftmost winner moved left, both competing cuts would be
+legal in both rows. For $a\le b\le c\le d$ the inequality
+\[
+                 (c-a)^2+(d-b)^2\le(c-b)^2+(d-a)^2
+\]
+has slack $2(b-a)(d-c)$. Use the prefix sums of the cuts and
+the endpoints. The earlier row strictly prefers the later cut.
+The inequality preserves that strict preference at the later row,
+a contradiction. Induction on blocks gives the minimum over all
+partitions. Initial cells and matrix reads total at most
+$w+(k-1)(w+(w-1)L(w+1))$, excluding prefix preparation.
+\src{SquarePartition.split\_iff, quadrangle, ordered, extend, table\_spec,
+solve\_spec, none\_iff}
+
 \subsection{A rule for interval tables}\label{ss:intervals}
 For an interval of length at least two, the local rule sees the
 endpoints and answers obtained by dropping the first, the last,
@@ -153,6 +244,66 @@ both the sum and the score, including on negative inputs. For every
 integer $t$, the first player can guarantee at least $t$ exactly
 when the returned score is at least $t$.
 \src{Removal.rule\_spec, score\_spec}
+
+\subsection{Knuth optimization and adjacent merges}
+Knuth's bounds on the roots of optimal search trees~\cite{knuth}
+extend to interval costs satisfying Yao's conditions~\cite{yao}.
+On the closed interval $[i,j]$, let $C(i,i)=0$ and for $i<j$ put
+\[
+ C(i,j)=W(i,j)+\min_{i\le r<j}\{C(i,r)+C(r+1,j)\}.
+\]
+Costs belong to a linearly ordered cancellative additive commutative
+monoid. For $a\le b\le c\le d$ suppose
+\[
+ W(b,c)\le W(a,d),\qquad
+ W(a,c)+W(b,d)\le W(a,d)+W(b,c).
+\]
+\begin{prop}
+The same quadrangle inequality holds for $C$. For $j\ge i+2$ the
+leftmost minimizing split $R(i,j)$ belongs to the inclusive interval
+$[R(i,j-1),R(i+1,j)]$. Filling all spans on $0,\ldots,n$ in order
+of increasing length uses at most $(3n^2-3n+2)/2$ split trials.
+\end{prop}
+\begin{proof}
+Induct on $d-a$. For $b=c$, try the split of $[a,d]$ on $[a,b]$
+if the split is below $b$, and on $[b,d]$ otherwise. Apply induction
+to the child containing $b$ and use containment for the interval
+charges. For $b<c$, let $r,s$ be the splits of $[a,d]$ and $[b,c]$.
+If $r\le s$, use them in that order on $[a,c]$ and $[b,d]$.
+The left children cancel and induction on $r+1,s+1,c,d$ bounds the
+right children. Otherwise use $s,r$ and induction on $a,b,s,r$.
+Add the inequality for $W$.
+
+A decrease in the leftmost split when either endpoint increases
+would give a strict preference on the earlier interval and an
+opposing weak preference on the later one. Adding these comparisons
+contradicts the quadrangle inequality on the children sharing the
+moving endpoint. Both neighboring splits are available on the
+preceding diagonal. The table reads the shorter child spans and
+retains the first minimum in the restricted scan.
+
+The first positive span takes $n$ trials. On span $d+2$ the widths
+sum to $t+R(t,t+d+1)-R(0,d+1)$ for $t=n-1-d$, since consecutive
+searches share an endpoint. This is at most $t+n-1$. Summing gives
+the claimed bound.
+\end{proof}
+\src{KnuthTable.split, quadrangle, right, left, restricted, telescope,
+quadratic, fill\_spec, solve\_spec}
+
+For a search tree on the half-open key interval $[i,j)$, use the
+sum of the rational search weights in that interval. Nonnegativity
+gives containment and the quadrangle inequality holds with equality.
+\src{Knuth.regular, optimal, solve\_spec}
+
+For a row of $n+1$ piles, merge neighbors of weights $x,y$ at cost
+$x+y$ and replace them by a pile of that weight. Take $W(i,j)$ to be
+the sum on the closed interval, obtained by a prefix difference.
+Each surviving pile carries a tree on a contiguous block of the
+input. A move joins two adjacent trees. Conversely any tree can be
+realized by performing its child merges in their respective blocks
+and then combining their results. Thus the recurrence minimizes
+total cost over all legal move sequences.
+\src{AdjacentMerge.plan\_iff, regular, attain, Plan.lower, solve\_spec}
 
 \subsection{Using a table of earlier answers}\label{ss:history}
 Several optimizations can use any strictly smaller subproblem.
@@ -248,6 +399,72 @@ unordered count is four. The shortest payment is $(3,3)$.
 \src{Change.ordered\_spec, ordered\_exact, ordered\_zero, bags\_spec,
 unordered\_spec, unordered\_exact, unordered\_le, unordered\_zero}
 
+\subsection{Bounded compositions}
+Count vectors of nonnegative integers with coordinate bounds $b_i$
+and total $W$. If $A$ is the previous row, the new entry at $k$
+sums $A(k-j)$ over $0\le j\le\min(k,b_i)$. Reversing this range
+gives the half-open interval $[\max(0,k-b_i),k+1)$. A row therefore
+needs $W+1$ prefix additions. Skip the subtraction at a zero left
+endpoint. The exact arithmetic count is
+\[
+                  n(W+1)+\sum_i\max(0,W-b_i).
+\]
+All bounds zero attain $n(2W+1)$. Reducing a completed row modulo
+$M$ before the next scan gives the same residues as reducing the
+exact answer at the end. The modular version counts additions and
+subtractions separately from reductions. Its initial array stores
+the unit at position zero with implicit zeros thereafter.
+\src{Candies.window, subtractions, table\_spec, sharp, modular\_spec}
+
+\subsection{Expected time to clear a collection of plates}
+Each of $n$ plates holds at most three pieces. At each step choose a
+plate independently and uniformly. Remove a piece if the plate is
+occupied. Let $s=(a,b,c)$ count
+plates holding one, two and three pieces respectively, with
+$r=a+b+c\le n$. Write $s_1=(a-1,b,c)$, $s_2=(a+1,b-1,c)$ and
+$s_3=(a,b+1,c-1)$ for the effects of successful draws, omitting
+terms of weight zero.
+
+\begin{prop}
+The mean time to empty the plates is given by the rational table
+\[
+ T(0,0,0)=0,\qquad
+ T(s)=\frac{n+aT(s_1)+bT(s_2)+cT(s_3)}{r}\quad(r>0).
+\]
+It uses $\binom{n+3}{3}$ cells. For single portions,
+$T(a,0,0)=n\sum_{i=1}^{a}1/i$.
+\end{prop}
+\begin{proof}
+Fill the states in lexicographic order of $(c,b,a)$. Each successful
+draw reads a strictly earlier state. The row for fixed $c,b$ has
+$n-c-b+1$ cells, so summing the row lengths twice gives the stated
+count by Pascal's identity. With $b=c=0$ the successive differences
+are $n/a$.
+
+For the probabilistic interpretation let $u_s(t)$ be the fraction
+of words of $t$ plate choices that leave food. The empty state has
+zero survival throughout, including when $n=0$. From a nonempty
+state $u_s(0)=1$. Of the $n$ choices for the first letter, $n-r$
+leave the state unchanged. Counting the remaining words with their
+multiplicities gives
+\[
+ n u_s(t+1)=(n-r)u_s(t)+a u_{s_1}(t)+b u_{s_2}(t)+c u_{s_3}(t).
+\]
+The table is nonnegative and obeys the same averaging rule with a
+unit cost for the draw. Induction on the horizon therefore bounds
+every partial sum of $u_s$ by $T(s)$. The series converges. Summing
+the identity and moving the self term to the left gives the table
+recurrence for $\sum_t u_s(t)$. Induction on $a+2b+3c$ proves
+equality with $T(s)$.
+
+The survival fractions decrease to zero. Thus $p_0=1-u_s(0)$ and
+$p_{j+1}=u_s(j)-u_s(j+1)$ form the probability distribution of the
+first empty time. Summing the nonnegative terms $p_j$ over $i<j$
+in either order gives $\sum_j j p_j=\sum_i u_s(i)=T(s)$.
+\end{proof}
+\src{Plates.solve\_spec, singles, sample\_size, survival\_succ,
+partial\_bound, expected\_spec, hit\_total, mean}
+
 \subsection{Parenthesizing a matrix product}
 Let matrix $A_i$ have dimensions $d_i$ by $d_{i+1}$ for $0\le i<n$.
 A plan for an interval is a binary tree whose leaves are exactly
@@ -282,164 +499,3 @@ and $75000$ for $A_0(A_1A_2)$. Planning costs four split trials.
 The table constructs the tree without multiplying any matrices.
 \src{MatrixChain.cell\_spec, step\_spec, solve\_spec, solve\_none,
 trials\_exact, optimize\_spec}
-
-\subsection{Capacity constraints}
-An item has a natural weight and a natural profit. Each occurrence
-may be taken at most once, even when it weighs zero. For the suffix
-beginning at $i$, let $F_i(j)$ be the best profit at capacity $j$
-together with a sublist attaining it.
-
-\begin{prop}\label{prop:packing}
-The $0/1$ knapsack table returns an optimal feasible sublist, using
-exactly $n(c+1)$ cells at capacity $c$. With profits equal to weights
-the table decides subset sum and returns a witness on success.
-For total weight $S$, equal partition rejects odd $S$ without a
-table and otherwise uses capacity $S/2$. A table at capacity
-$\lfloor S/2\rfloor$ yields a division between two identical processors
-minimizing both maximum load and absolute load difference.
-\end{prop}
-\begin{proof}
-A feasible sublist either skips the head or selects it and uses
-the next row at residual capacity. Both choices are feasible when
-the head fits. Maximizing between them preserves the invariant for
-every column starting from the empty row. There is one charged
-cell per item and capacity from $0$ through $c$. Setting profit equal
-to weight attains value $c$ exactly for an exact sum. Complementing
-the chosen occurrences gives a division of the multiset. In every
-division the smaller load is at most $\lfloor S/2\rfloor$.
-Maximizing it minimizes the other load and their difference.
-\end{proof}
-The cell bound depends on the numeric capacity. It is
-pseudopolynomial in the usual binary representation.
-\src{Packing.table\_spec, pack\_spec, pack\_mono, pack\_perm, subsetSum\_spec,
-partition\_cost, partition\_spec, balance\_spec, partition\_iff\_balance}
-
-\subsection{A price certificate for divisible goods}\label{ss:fractional}
-A divisible item has available weight $w_i$ and unit value $r_i$.
-All data and the capacity $c$ are nonnegative rationals. Choose
-$0\le x_i\le w_i$ with $\sum_i x_i\le c$. Sort by decreasing
-unit value and take as much as fits from each item~\cite{fractional}.
-
-\begin{prop}\label{prop:fractional}
-The greedy allocation is optimal. The algorithm supplies a price
-$p\ge0$ such that its value equals
-\[
-              pc+\sum_i \max(r_i-p,0)w_i.
-\]
-On ordered input the scan visits $n$ items. Including mergesort,
-the cost is at most $nL(n)+1-2^{L(n)}+n$ key comparisons and item
-visits, excluding rational arithmetic.
-\end{prop}
-\begin{proof}
-For any feasible allocation and any nonnegative price, each
-contribution satisfies
-$r_i x_i\le p x_i+\max(r_i-p,0)w_i$.
-Summing and using the capacity gives the displayed upper bound.
-If the scan fills the capacity, take the rate of the first item
-at which this happens. All higher rates are fully used, all lower
-rates contribute zero, and equal rates give equality regardless of
-the amount taken. If capacity remains, take $p=0$. Every available
-weight was taken. The empty list uses this price as well. Thus the
-algorithm attains the bound in each case. The sorting and visit
-counts add because the sorted list is a permutation of the input.
-\end{proof}
-
-For positive integral weights and profits $v_i\ge0$, put
-$r_i=v_i/w_i$. Every feasible whole-item sublist gives a feasible
-fractional allocation of the same value. For example, at capacity
-$50$ the weight and value pairs $(30,120),(10,60),(20,100)$ give
-whole-item optimum $220$. Taking weights $10,20,20$ in decreasing
-rate order earns $240$. Price $4$ gives the upper bound
-$4\cdot50+2\cdot10+1\cdot20=240$.
-\src{Fractional.upper, Certified.optimal, scan\_spec, scan\_cost, order\_spec,
-solve\_spec, bounds\_sublist, bounds\_pack}
-
-\subsection{Knapsack by value scaling}
-A choice of index can make capacity disappear from a knapsack table.
-The algorithm below uses the existing exact capacity solver. Its
-input is the collection of items to \emph{discard}. The roles of
-profit and weight are exchanged.
-
-\begin{prop}\label{prop:knapsack-scaling}
-Consider $n$ items of nonnegative integral weight and profit. Remove
-individually infeasible items before counting $n$. For every integer
-$d\ge1$, a table with at most $n(n^2d+1)$ charged cells suffices to
-return a feasible sublist of profit at least $(1-1/d)\mathrm{OPT}$.
-\end{prop}
-\begin{proof}
-Let $P$ be the largest remaining profit. Empty inputs and $P=0$ are
-immediate. Write $p_i$ for the profit of item $i$ and put
-$v_i=\lfloor ndp_i/P\rfloor$. Each $v_i\le nd$, so the sum of scaled
-values is at most $n^2d$. For each budget $j$ up to that sum, maximize
-the discarded weight subject to discarding scaled value at most $j$.
-At the first budget for which the discarded weight is sufficient, keep
-the complement. The discarded part of any feasible competitor could
-have been considered at its own scaled budget, so the retained set $S$
-maximizes scaled value among feasible sets. This argument counts
-multiplicities when items coincide.
-
-For an optimal sublist $T$, summing the rounding inequalities gives
-\[
- nd\,p(T)\le P v(T)+nP\le P v(S)+nP\le nd\,p(S)+nP.
-\]
-An item of profit $P$ is feasible, hence $P\le p(T)$. Rearranging
-proves the claim. The cell count excludes the initial filtering,
-the scan for the first feasible budget and the list difference.
-\end{proof}
-\src{ProfitScaling.inverse\_exact, ProfitScaling.rounding,
-ProfitScaling.approximation}
-
-\subsection{Compatible intervals}
-Jobs have natural start and finish times with start at most finish.
-An earlier job in a schedule must finish by the start of each later
-job. Rewards are natural numbers. Presorting, table access and list
-construction are outside the comparison count.
-
-\begin{prop}\label{prop:interval}
-In nondecreasing finish order the earliest-finish scan returns a
-maximum-cardinality feasible sublist using exactly $n$ compatibility
-tests. In nondecreasing start order the weighted recurrence returns
-a maximum-reward feasible sublist with sharp worst comparison count
-\[
-                      n+\sum_{j=1}^{n} L(j).
-\]
-For strictly positive durations both optima apply to all feasible
-arrangements of the input jobs.
-\end{prop}
-\begin{proof}
-The first compatible job finishes no later than the first job of a
-nonempty competitor and can take its place without obstructing any
-later choice. Induction on the remaining list proves the greedy
-claim, charging once per job.
-
-In start order, jobs following a selected head must lie in the suffix
-starting with the first compatible start. Find that position by binary
-search and compare the head reward plus the corresponding suffix
-optimum with the optimum obtained by skipping the head. The split of
-competitors proves the invariant. At remaining length $j$, the
-compatibility search among $j-1$ jobs costs at most $L(j)$ and the
-reward comparison costs one. Repeating one job of positive duration
-makes every search all false. Finally, positive durations force
-strict increase in both starts and finishes along a feasible schedule,
-so any such schedule occurs in the respective sorted order.
-\end{proof}
-\src{Scheduling.greedy\_spec, greedy\_positive, next\_spec, table\_spec,
-solve\_spec, solve\_positive, table\_cost, solve\_budget, solve\_sharp}
-
-\subsection{Assigning every booking to a room}\label{ss:rooms}
-For a fixed list of positive-length, half-open bookings, suppose every
-booking must be accommodated. This changes the objective from
-selecting a compatible sublist to minimizing the number of rooms.
-Read bookings by increasing start time. Reuse the first room whose
-last booking has finished or open a room if none is available.
-
-The assignments in each room are compatible and their multiset union
-is the input. On opening the last room, all earlier rooms are active
-at the incoming start time. Thus the algorithm exhibits an instant at
-which simultaneous demand equals the room count. Any feasible schedule
-must provide a different room for each booking at that instant.
-This is the depth argument of Kleinberg and Tardos~\cite{kt}.
-The empty input requires no rooms. At request $j$ the scan makes at
-most $j-1$ availability tests, giving $\binom n2$ overall. Identical
-positive-length requests attain this bound. Presorting is excluded.
-\src{Rooms.depth\_bound, partition\_spec, repeated, schedule\_spec}

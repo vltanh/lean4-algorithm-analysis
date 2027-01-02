@@ -33,6 +33,40 @@ use at most $2L(n+1)$ probes.
 \src{Boundary.linear\_spec, binary\_spec, sharp, Tree.capacity, optimal,
 exponential\_spec, locate\_spec, locate\_count, locate\_mem}
 
+\subsection{Feasibility as an optimization oracle}
+Given nonnegative integral loads in order, divide them into at most $k$
+nonempty blocks, where $k>0$. Minimize the largest block sum.
+For a proposed capacity $c$, process the loads from right to left.
+Maintain the block count and the load of the leftmost block, initially
+$(0,0)$. Reject if a single item exceeds $c$. Otherwise put the item
+in the current block when possible and start a block when necessary.
+
+\begin{prop}
+At every suffix for which a packing exists, this pair is
+lexicographically least among all feasible packings. With total load
+$S$, binary search takes at most $\lceil\log_2(S+1)\rceil$ probes,
+each inspecting exactly $n$ loads.
+\end{prop}
+\begin{proof}
+A competing packing of the suffix has either more blocks or the same
+count with a weakly larger unfinished load. In the former case even a
+new greedy block cannot put the count above the competitor's.
+If the two counts then agree, the new block holds only the incoming item.
+In the latter case any feasible extension of the competitor's existing
+block is feasible for the greedy packing. This proves the induction,
+including the first item. Feasibility persists as capacity increases,
+and $S$ is feasible. The implementation finishes the whole fold even
+when a rejected state has been reached. Counting a probe charges the
+fold and excludes the separate computation of $S$.
+\end{proof}
+When $1\le k\le n$ the same optimum holds for exactly $k$ blocks.
+Starting with any feasible packing using fewer blocks, cut at an
+internal boundary. Nonnegative loads ensure the two new blocks
+remain within capacity. The Lean proof inducts on the packing
+transcript and realizes every count up to $n$.
+\src{Capacity.exactly, refine\_count}
+\src{Capacity.optimal, test\_spec, minimum\_spec, inspection\_count}
+
 \subsection{Comparison sorts}
 Let $P(j)=\binom j2$ and let $I$ be the number of strict inversions
 in the input. Each comparison of keys has unit cost. The results
@@ -157,6 +191,16 @@ against $448$ for scanning. At $q=1$ the scan budget is smaller.
 The count excludes vector construction, list lengths and arithmetic.
 \src{Frequency.linear\_exact, query\_spec, indexed\_spec, cheaper\_index,
 adaptive\_spec}
+
+\subsection{Dense ranks after sorting}
+Write $T(n)=n\lceil\log_2 n\rceil+1-2^{\lceil\log_2 n\rceil}$
+for the merge sort budget with $T(0)=0$. After sorting, eliminating
+adjacent repetitions takes $\max(0,n-1)$ comparisons. With $d$
+distinct keys, each original occurrence takes at most
+$\lceil\log_2(d+1)\rceil$ further comparisons for its dense rank.
+Lookup in the strictly increasing dictionary inverts the rank on
+represented keys, which proves order reflection.
+\src{Coordinates.runs\_spec, lookup, order\_iff, compress\_spec}
 
 \subsection{Ranks and extremes}
 \begin{prop}\label{prop:selection}

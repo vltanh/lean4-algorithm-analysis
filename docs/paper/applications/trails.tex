@@ -41,6 +41,20 @@ lists are uncharged. The final validation is uncharged as well.
 \end{proof}
 \src{Tours.work, run\_complete, trail\_iff, euler\_iff, solve\_spec}
 
+\subsubsection*{Spelling a de Bruijn sequence}
+For alphabet size $a>0$ and order $k\ge1$, use words of length
+$k-1$ as vertices. Every word of length $k$ is a distinct edge
+from its prefix to its suffix. Each vertex has $a$ choices for
+the first or last symbol, so indegree and outdegree agree. Appending
+the symbols of a destination in sequence reaches it from any start.
+Traverse an Euler circuit from a constant word. Write the initial
+vertex followed by the last symbol of each traversed edge. Induction
+on the circuit identifies the successive windows of length $k$ with
+the edge identities. Thus every word occurs exactly once in a list
+of length $a^k+k-1$. There are $2a^k+1$ outgoing-arc requests,
+excluding encoding, searches within a request and splicing.
+\src{DeBruijn.balanced, reach, trace\_spec, decode\_inj, solve\_spec}
+
 \subsection{Using each vertex once}
 For a prescribed start, search permutations of the other $n-1$
 vertices. An extension is permitted exactly on an arc from the
@@ -63,6 +77,23 @@ This attains $P(n-1)$ exactly. The measure counts the tests, including
 the terminal test, independently of list erasure and membership costs.
 \src{Permute.Rule.solve\_spec, Rule.exhaustive, factorial\_lower,
 budget\_slack, Hamilton.solve\_spec, Hamilton.sharp}
+
+\subsection{Counting Hamiltonian paths}
+On $n+1$ vertices fix a start $s$ and a destination $t$. A mask $S$
+ranges over subsets of the vertices other than $s$. If $a_{xy}$ is
+the multiplicity of $x\to y$, compute
+\[
+ F(x,\varnothing)=[x=t],\qquad
+ F(x,S)=\sum_{y\in S}a_{xy}F(y,S\setminus\{y\})\quad(S\ne\varnothing).
+\]
+Grouping the visiting orders by their first step gives the recurrence.
+Each order ending at $t$ contributes the product of its arc
+multiplicities. At $x=s$ and the full mask this counts the desired
+paths, including the empty path on a singleton graph. Evaluating
+every current vertex at every mask charges $(n+1)n2^{n-1}$ candidate
+arcs by Section~\ref{ss:subset-tables}. The integers being multiplied
+can grow with the answer.
+\src{HamiltonianPaths.orders\_image, row\_spec, count\_spec, routes}
 
 \subsection{Traveling salesman by subsets}
 For Held--Karp, a state consists of a current city and a subset of the
@@ -113,6 +144,31 @@ neighbor tests. The count omits set operations and the search for
 a free color.
 \src{Coloring.firstFit\_spec, independent\_spec, measuredFirstFit\_exact,
 measuredIndependent\_exact}
+
+\subsection{Maximal cliques by exclusion}
+For a simple undirected graph, keep candidate vertices $P$ and
+excluded vertices $X$ adjacent to the whole clique chosen so far.
+A completion is a clique in $P$ that cannot be extended by any
+other vertex of $P$ or by a vertex of $X$. If $X$ is nonempty,
+pick a candidate $v$ nonadjacent to its first vertex. If none
+exists that excluded vertex extends every possible completion,
+so return no answers. For empty $X$ choose any candidate, returning
+the empty completion when $P$ is empty.
+
+The inclusion branch restricts both lists to neighbors of $v$ and
+adds $v$ to each completion. The exclusion branch moves $v$ from
+$P$ to $X$. These disjoint cases exhaust the completions, giving
+each maximal clique exactly once from the initial full candidate
+list. Each branch removes at least one candidate. With degree bound
+$d$, an inclusion branch retains at most $d$. The complete binary
+tree gives $2^{n+1}-1$ calls as an upper bound. Along the exclusion
+chain each of at most $n$ choices contributes a call and an inclusion
+subtree of at most $2^{d+1}-1$ calls, plus a final terminal call.
+Thus calls and adjacency tests together cost at most
+$(2n+1)\min(2^{n+1}-1,1+n2^{d+1})$, allowing a scan for the
+nonneighbor and a scan to filter the lists per call.
+\src{BronKerbosch.Simple.maximal, pick\_spec, merge\_spec, enumerate\_spec,
+solve\_spec, general}
 
 \subsection{Finite domains and conflicting pairs}
 Let $a_1,\ldots,a_n$ enumerate variables and $D_i$ be a list of

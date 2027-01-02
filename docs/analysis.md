@@ -12,6 +12,7 @@ Use this library when the claim you need includes a **guarantee for arbitrary in
 | Different algorithms giving the same answer | A choice with a predictable budget | [`Measured.cheaper`](../AlgorithmAnalysis/Core/Choice.lean) and [preprocessing](../examples/Preprocessing.lean) |
 | A set of possible decisions at each step | A best feasible plan and the cost of finding it | [Table entries and candidates](#use-earlier-entries-to-find-an-optimum) and [planning](../examples/Planning.lean) |
 | An index that changes between queries | An invariant I can pass from one operation to the next | [Updating an index](#update-an-index) and [range sums](../examples/RangeSums.lean) |
+| Different indexes for the same query | Agreement of answers and counts | [Range selection](#compare-indexes-through-a-shared-specification) and [rank queries](../examples/RankQueries.lean) |
 | A representation with deferred work | A bound on the whole sequence of updates | [Potential and simulation rules](../AlgorithmAnalysis/Core/Ledger.lean) |
 | Multiple possible executions or alternative limits | An exact set of maximal costs | [`Profile`](../AlgorithmAnalysis/Profile.lean) and [budgets](../examples/Budgets.lean) |
 | A loop over registers and arrays | A bound that includes control flow | [RAM rules](../AlgorithmAnalysis/RAM/) and [array copy](../examples/ArrayCopy.lean) |
@@ -204,6 +205,30 @@ example (a : Array ℤ) (i : ℕ) (δ : ℤ) {l r : ℕ} (hl : l ≤ r) (hr : r 
 Here `pop` counts set bits. The exact number of reads depends only on the interval endpoints, so a correction can change the sum without changing the query cost. [`corrected_sum`](../examples/RangeSums.lean) projects the value guarantee from the same query theorem. Construction counts additions and updates count writes. Keep these quantities separate until you have a reason to assign relative prices.
 
 For a changing string dictionary, [`read_back`](../examples/TextSearch.lean) instead rewrites a lookup to the abstract binding, then uses the insertion theorem. To compare implementations, [`agree`](../examples/TextSearch.lean) uses uniqueness of the first match to equate the outputs of different scans.
+
+## Compare indexes through a shared specification
+
+A wavelet tree partitions a list at each level and records prefix ranks. A persistent frequency tree saves a root after each insertion. Both can select the key of rank $k$ in the slice $[l,r)$. We can compare them without relating the nodes of one tree to the nodes of the other.
+
+For keys below $2^h$, each query makes $h$ branch decisions. The common predicate [`RangeRank.Selects`](../AlgorithmAnalysis/DataStructures/RangeRank.lean) says that a threshold $i$ has at most $k$ keys strictly below it if and only if $i$ is at most the answer. This determines the answer even with ties. Apply the predicate at each proposed answer to get both inequalities.
+
+```lean
+import AlgorithmAnalysis.DataStructures.Wavelet
+import AlgorithmAnalysis.DataStructures.FrequencyVersions
+
+open AlgorithmAnalysis
+
+example {h : ℕ} {xs : List ℕ} (bound : RangeRank.Bounded h xs)
+    {l r k : ℕ} (lr : l ≤ r) (hr : r ≤ xs.length) (hk : k < r-l) :
+    let a := Wavelet.query (Wavelet.build h xs).value h l r k
+    let b := FrequencyVersions.query (FrequencyVersions.build h xs).value h l r k
+    a.value = b.value ∧ a.cost = b.cost := by
+  have wa := Wavelet.query_spec (Wavelet.build_spec h xs).1 bound lr hr hk
+  have fr := FrequencyVersions.query_spec (FrequencyVersions.build_spec h xs).1 bound lr hr hk
+  exact ⟨wa.1.unique fr.1, wa.2.trans fr.2.symm⟩
+```
+
+The first projection of each build theorem supplies the representation invariant. Each query theorem then gives the selection predicate and the exact charge. The construction costs have different units, $nh$ threshold comparisons for the wavelet tree and $n(h+1)$ nodes allocated for the prefix versions. [RankQueries.lean](../examples/RankQueries.lean) runs both builds on a list with repeated prices.
 
 ## Keep event types separate
 

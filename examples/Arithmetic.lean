@@ -1,8 +1,8 @@
 module
-public import AlgorithmAnalysis.Arithmetic
 public import AlgorithmAnalysis.Advanced.Tables
-public meta import AlgorithmAnalysis.Arithmetic
+public import AlgorithmAnalysis.Arithmetic
 public meta import AlgorithmAnalysis.Advanced.Tables
+public meta import AlgorithmAnalysis.Arithmetic
 
 /-! # Integer algorithms and their units -/
 @[expose] public section
@@ -43,5 +43,40 @@ theorem smaller (a b : ℕ) (h : b < 55) : (Euclid.compute a b).cost < 9 := by
   have fib := (Euclid.worst_case 8 b).mp ⟨a, b, le_rfl, many⟩
   rw [show Nat.fib (8+2) = 55 by decide] at fib
   omega
+
+/- The boundary test raises the candidate to the given power. -/
+#guard (Roots.root 1000 3).value == 10
+#guard (Roots.root 999 3).value == 9
+
+/- A modular inverse may fail. Two consistent residues have a
+canonical answer modulo the least common multiple. -/
+#guard (Bezout.inverse 7 23).value == some 10
+#guard (Bezout.inverse 6 9).value == none
+#guard (Bezout.solve 0 0 0).value == some (0,0)
+#guard (Bezout.congruence 4 10 3).value == none
+#guard (Bezout.merge 6 10 3 4).value == none
+#guard (Bezout.merge 6 10 3 7).value.any (fun z => z % 6 == 3 && z % 10 == 7)
+
+#guard (Bezout.canonical 6 10 30 3 7).value == some 27
+#guard (Bezout.canonical 0 10 0 (-3) 7).value == some (-3)
+
+/- A block must include marks from primes below its first position. -/
+#guard Sieve.read (Sieve.build 169).value 0 169 == 13
+#guard Sieve.read (Sieve.build 100).value 0 97 == 97
+#guard Sieve.read (Sieve.segment 45 52 6 (fun p => decide p.Prime)).value 45 49 == 7
+
+/- Floor division rounds toward negative infinity. A long interval
+forces the full Euclidean trace for every intercept. -/
+#guard (FloorSum.compute 10 7 3 4).value == 21
+#guard (FloorSum.compute 10 7 (-3) (-4)).value == -29
+#guard (FloorSum.interval (-3) 5 7 (-4) (-2)).value == -8
+#guard (FloorSum.interval 5 (-3) 7 4 2).value == 0
+#guard (FloorSum.compute 13 13 8 (-5)).cost == 6
+#guard (FloorSum.compute 13 13 8 1000).cost == 6
+#guard (FloorSum.compute 1 13 8 0).cost == 1
+
+theorem same_rounds (n m : ℕ) (a b c : ℤ) (hm : 0 < m) (hn : m ≤ n) :
+    (FloorSum.compute n m a b).cost = (FloorSum.compute n m a c).cost :=
+  ((FloorSum.sharp m a b hm).2.1 n hn).trans ((FloorSum.sharp m a c hm).2.1 n hn).symm
 
 end ArithmeticExamples

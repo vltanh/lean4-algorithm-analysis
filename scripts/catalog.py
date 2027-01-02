@@ -1,5 +1,6 @@
 """Render algorithm and complexity guides from the same problem tree and Lean index."""
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
@@ -65,6 +66,8 @@ def validate_cost(entry, label):
         fields.update(("highlight", "order"))
         if "summary" in cost:
             fields.add("summary")
+        if cost["kind"] == "sharp" and "attainment" in cost:
+            fields.add("attainment")
     if set(cost) != fields:
         raise ValueError(f"Check cost fields for {label}: {set(cost) ^ fields}")
     for field in fields - {"proof"}:
@@ -72,7 +75,74 @@ def validate_cost(entry, label):
     proofs = names(cost.get("proof", []))
     if not proofs and not entry.get("upstream"):
         raise ValueError(f"Missing cost proof for {label}")
+    if "attainment" in cost and cost["attainment"] not in proofs[1:]:
+        raise ValueError(f"Include the attainment theorem in the cost proofs for {label}")
     return proofs
+
+
+def reading_index():
+    """Resolve chapter and exercise links by the algorithm labels they illustrate."""
+    books = yaml.load((ROOT / "scripts/books.yaml").read_text(encoding="utf-8"),
+                      Loader=UniqueKeys)
+    groups = {"Reading": [], "Practice": []}
+    references = {}
+    anchors = set()
+    for book, sections in books.items():
+        authors, title = book.rsplit(", ", 1)
+        slug = anchor(authors.replace(",", ""))
+        kind = sections.pop("kind", "Reading")
+        if kind not in groups or not sections or slug in anchors:
+            raise ValueError(f"Invalid source or duplicate heading: {book}")
+        anchors.add(slug)
+        groups[kind].append((authors, title, slug, sections))
+        for chapter, spec in sections.items():
+            if set(spec) != {"url", "entries"}:
+                raise ValueError(f"Expected a URL and algorithm list in {book}: {chapter}")
+            url, labels = spec["url"], spec["entries"]
+            if (not re.fullmatch(r"https://[^\s()]+", url) or not isinstance(labels, list)
+                    or not labels or len(labels) != len(set(labels))):
+                raise ValueError(f"Invalid reading in {book}: {chapter}")
+            for label in labels:
+                item = f"[{authors}, {cell(chapter, book)}]({url})"
+                references.setdefault(label, {}).setdefault(kind, []).append(item)
+    return groups, references
+
+
+@dataclass(frozen=True)
+class Destination:
+    source: str
+    problem: str
+    example: str | None
+
+
+def exercise_row(exercise, entries):
+    definitions = "<br>".join(e.source for e in entries)
+    examples = dict.fromkeys(e.example for e in entries if e.example)
+    if examples:
+        definitions += "<br>" + " · ".join(
+            f"[`{file}.lean`](../examples/{file}.lean)" for file in examples)
+    topics = dict.fromkeys(e.problem for e in entries)
+    models = "<br>".join(f"[{topic}](algorithms.md#{anchor(topic)}) · "
+                         f"[Cost](complexity.md#{anchor(topic)})" for topic in topics)
+    return f"| {exercise} | {definitions} | {models} |"
+
+
+def source_list(groups, sources, *, exercises=False):
+    lines = [" · ".join(f"[{name}](#{slug})" for name, _, slug, _ in groups), ""]
+    for name, title, _, sections in groups:
+        lines.extend([f"### {name}", "", f"*{title}*", ""])
+        if exercises:
+            lines.extend(["| Exercise | Lean definitions and examples | Specifications and costs |",
+                          "| --- | --- | --- |"])
+        for chapter, spec in sections.items():
+            ref = f"[{chapter}]({spec['url']})"
+            entries = [sources[k] for k in spec["entries"]]
+            if exercises:
+                lines.append(exercise_row(ref, entries))
+            else:
+                lines.append(f"* {ref} · " + ", ".join(e.source for e in entries))
+        lines.append("")
+    return lines
 
 
 def notation(link):
@@ -100,7 +170,9 @@ def notation(link):
         + ", excluding loops, pairs entering the source and pairs leaving the sink.",
         r"* $L(n)=\lceil\log_2 n\rceil$ and $\ell(n)=\lfloor\log_2 n\rfloor$, both zero "
         r"at zero. $T(n)=nL(n)+1-2^{L(n)}$ is the mergesort comparison budget. "
-        "Subtraction of natural numbers stops at zero.",
+        r"Subtraction of natural numbers stops at zero. Write $x_+=\max(0,x)$.",
+        r"* $\operatorname{bits}(n)$ is the length of the binary expansion, "
+        r"zero at $n=0$. $\operatorname{popcount}(n)$ counts its set bits.",
         r"* The " + link("Permute.budget", "definition", "permutation budget")
         + r" satisfies $P(0)=1$ and $P(j+1)=(j+1)(1+P(j))$. The "
         + link("Assign.budget", "definition", "assignment budget")
@@ -144,20 +216,7 @@ def render(locations):
 
     targets = {}
     sources = {}
-    chapters = {}
-    books = yaml.load((ROOT / "scripts/books.yaml").read_text(encoding="utf-8"),
-                      Loader=UniqueKeys)
-    for book, readings in books.items():
-        authors = book.rsplit(", ", 1)[0]
-        for chapter, spec in readings.items():
-            if set(spec) != {"url", "entries"}:
-                raise ValueError(f"Expected a URL and algorithm list in {book}: {chapter}")
-            url, labels = spec["url"], spec["entries"]
-            if (not re.fullmatch(r"https://[^\s()]+", url) or not isinstance(labels, list)
-                    or not labels or len(labels) != len(set(labels))):
-                raise ValueError(f"Invalid reading in {book}: {chapter}")
-            for label in labels:
-                chapters.setdefault(label, []).append(f"[{authors}, {chapter}]({url})")
+    indices, references = reading_index()
     overview = [
         OVERVIEW, "",
         "The [full tables](docs/complexity.md) give formulas, assumptions and proof links "
@@ -175,7 +234,8 @@ def render(locations):
         "Follow **area → problem → algorithm**. Each algorithm links to its Lean definition. "
         "The [catalog](docs/algorithms.md) pairs the code with proofs and assumptions. "
         "A † marks a checked candidate and a ‡ marks a program whose graph proof is upstream. "
-        "The [textbook guide](docs/roadmap.md#textbooks) starts from a chapter.", "",
+        "Find an algorithm from a [reading](docs/roadmap.md#textbooks) or an "
+        "[exercise](docs/roadmap.md#exercises).", "",
         " · ".join(f"[{area}](docs/algorithms.md#{anchor(area)})" for area in groups), "",
     ]
     contents, body, costs = [], [], []
@@ -190,7 +250,7 @@ def render(locations):
             guide = (f" · [Questions and readings](roadmap.md#{ref})"
                      if any("target" in entry for entry in algorithms.values()) else "")
             body += [f"### {problem}", "", f"[Complexity table](complexity.md#{ref}){guide}", "",
-                     "| Algorithm and source | Correctness and cost | Proof or certificate |",
+                     "| Algorithm and source | Scope and reading | Proof or certificate |",
                      "| --- | --- | --- |"]
             costs += [f"### {problem}", "", f"[Specifications and assumptions](algorithms.md#{ref}){guide}", "",
                       "| Algorithm and source | Result | Value or count | Unit and scope | Lean evidence |",
@@ -232,15 +292,15 @@ def render(locations):
                 if upstream:
                     refs.append(f"[Graph proof]({UPSTREAM}/{upstream})")
                 source = link(code, "definition", label) + marker
-                sources[label] = source
+                sources[label] = Destination(source, problem, entry.get("example"))
                 if "example" in entry:
                     name = entry["example"]
                     if (not isinstance(name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", name)
                             or not (ROOT / "examples" / f"{name}.lean").is_file()):
                         raise ValueError(f"Unknown example for {label}: {name}")
                     source += f"<br>[Worked example](../examples/{name}.lean)"
-                if label in chapters:
-                    scope += "<br>Reading · " + " · ".join(chapters[label])
+                for category, items in references.get(label, {}).items():
+                    scope += f"<br>{category} · " + " · ".join(items)
                 for ref_name in entry.get("related", []):
                     source += "<br>" + link(ref_name, "definition")
                 cost = entry["cost"]
@@ -258,9 +318,9 @@ def render(locations):
                         title = link(code, "definition", cost["highlight"], "")
                         proof = (f"[{kind}]({UPSTREAM}/{upstream})" if upstream else
                                  link(cost_proofs[0], "theorem", kind, ""))
-                        if cost["kind"] == "sharp" and len(cost_proofs) > 1:
+                        if "attainment" in cost:
                             proof = (link(cost_proofs[0], "theorem", "Bound", "") + " · "
-                                     + link(cost_proofs[1], "theorem", "Attainment", ""))
+                                     + link(cost["attainment"], "theorem", "Attainment", ""))
                         overview.append(f"| {title} | $O({cost['order']})$ | {unit} | {proof} |")
                 else:
                     kind = "Checked" if checked else "Correctness only"
@@ -275,28 +335,19 @@ def render(locations):
             brief.append(f"  * **{section(problem, 'docs/algorithms.md')}** · " + ", ".join(links))
         brief.append("")
 
-    unknown = set(chapters) - sources.keys()
+    unknown = set(references) - sources.keys()
     if unknown:
-        raise ValueError(f"Unknown algorithms in textbook readings: {sorted(unknown)}")
-    readings, authors_list = [], []
-    for book, sections in books.items():
-        authors, title = book.rsplit(", ", 1)
-        ref = anchor(authors.replace(",", ""))
-        authors_list.append(f"[{authors}](#{ref})")
-        readings.extend([f"### {authors}", "", f"*{title}*", ""])
-        for chapter, spec in sections.items():
-            links = ", ".join(sources[k] for k in spec["entries"])
-            readings.append(f"* [{chapter}]({spec['url']}) · {links}")
-        readings.append("")
-    readings[:0] = [" · ".join(authors_list), ""]
+        raise ValueError(f"Unknown algorithms in readings or exercises: {sorted(unknown)}")
+    readings = source_list(indices["Reading"], sources)
+    exercises = source_list(indices["Practice"], sources, exercises=True)
 
     catalog = [
         "# Algorithms by problem", "",
         "Choose an area and a problem below. Each algorithm name opens its definition. "
         "A [worked example](../examples/) shows how to use the algorithm in a Lean file. "
         "The right column links to the corresponding Lean declarations. "
-        "Compare [complexity tables](complexity.md), [textbook readings](roadmap.md#textbooks) "
-        "and the [result guide](results.md). The "
+        "Compare [complexity tables](complexity.md), [readings](roadmap.md#textbooks), "
+        "[exercises](roadmap.md#exercises) and the [result guide](results.md). The "
         "[theorem index](theorems.md) lists the supporting lemmas.", "",
         "* **Direct** entries concern the stated model. It can be an executable "
         "procedure, a recurrence, a relational run or an analysis with oracle costs. "
@@ -307,7 +358,8 @@ def render(locations):
         "* **‡ Upstream** entries link local programs to graph-level proofs in the "
         "[pinned development](verification.md). These cut programs use loopless "
         "undirected multigraphs on at least two vertices.", "",
-        "A cost is measured in the indicated operations. A proof about the value alone "
+        "Practice links point to problems that use the technique. The scope of the "
+        "Lean proof is given in the same row. A proof about the value alone "
         "leaves the cost unspecified. Unless a row specifies otherwise, `n` counts "
         "vertices or input entries, `m` edges with multiplicity, `M` stored arcs and "
         "`D` distinct directed arcs. "
@@ -329,10 +381,10 @@ def render(locations):
         "## Contents", "", *contents, "", *notation(link), *costs,
     ]
     return ("\n".join(overview + [""] + brief), "\n".join(catalog),
-            "\n".join(complexity), roadmap(targets, readings))
+            "\n".join(complexity), roadmap(targets, readings, exercises))
 
 
-def roadmap(targets, readings):
+def roadmap(targets, readings, exercises):
     """Keep the question text and citations, grouping the answers by catalog topic."""
     source = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
     pattern = re.compile(
@@ -362,9 +414,10 @@ def roadmap(targets, readings):
         groups.setdefault(area, {}).setdefault(problem, []).append(row)
 
     lines = [
-        "# Textbooks and questions by problem", "",
+        "# Readings, exercises and questions by problem", "",
         "[Catalog](algorithms.md) · [Complexity results](complexity.md) · "
-        "[Textbooks](#textbooks) · [Questions](#questions) · [Course key](#course-key)", "",
+        "[Textbooks](#textbooks) · [Exercises](#exercises) · "
+        "[Questions](#questions) · [Course key](#course-key)", "",
         "## Textbooks", "",
         "Each chapter links to the book, its contents, a companion site or course material. "
         "Each algorithm links to a Lean definition. The [catalog](algorithms.md) states "
@@ -372,7 +425,13 @@ def roadmap(targets, readings):
         "can use the handbook’s monotone deque or a queue of aggregates. The "
         "[comparison table](complexity.md#sliding-windows) distinguishes key comparisons "
         "from calls to a lifted operation.",
-        "", *readings, "## Questions", "",
+        "", *readings, "## Exercises", "",
+        "Follow an exercise to its statement, an algorithm to its definition or a "
+        "file name to a runnable example. The last column links to the hypotheses "
+        "and cost unit of each technique. For example, the [matching table]"
+        "(algorithms.md#matching-and-assignment) counts exact assignments. "
+        "To obtain a residue, reduce the result modulo the requested number.",
+        "", *exercises, "## Questions", "",
         " · ".join(f"[{area}](#{anchor(area)})" for area in groups), "",
         "Each number identifies a question. The model describes the claim proved in Lean. "
         "It can have additional hypotheses, restrict the operations counted or examine "

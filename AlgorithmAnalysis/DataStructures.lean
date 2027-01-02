@@ -1,28 +1,47 @@
 module
+public import AlgorithmAnalysis.DataStructures.Beats
+public import AlgorithmAnalysis.DataStructures.BeatsRange
+public import AlgorithmAnalysis.DataStructures.BeatsSummary
+public import AlgorithmAnalysis.DataStructures.BeatsTree
 public import AlgorithmAnalysis.DataStructures.BinaryHeap
 public import AlgorithmAnalysis.DataStructures.Deque
 public import AlgorithmAnalysis.DataStructures.Distinct
 public import AlgorithmAnalysis.DataStructures.Fenwick
 public import AlgorithmAnalysis.DataStructures.FenwickGrid
 public import AlgorithmAnalysis.DataStructures.FenwickOrder
+public import AlgorithmAnalysis.DataStructures.FrequencyVersions
 public import AlgorithmAnalysis.DataStructures.HeapBounds
+public import AlgorithmAnalysis.DataStructures.ImplicitTreap
 public import AlgorithmAnalysis.DataStructures.LazyRange
 public import AlgorithmAnalysis.DataStructures.Leftist
 public import AlgorithmAnalysis.DataStructures.LiChao
+public import AlgorithmAnalysis.DataStructures.LiChaoVisits
 public import AlgorithmAnalysis.DataStructures.LinkedList
+public import AlgorithmAnalysis.DataStructures.LiveRanks
+public import AlgorithmAnalysis.DataStructures.MatchingEdges
+public import AlgorithmAnalysis.DataStructures.MonotoneHull
+public import AlgorithmAnalysis.DataStructures.OfflineDistinct
 public import AlgorithmAnalysis.DataStructures.Queue
 public import AlgorithmAnalysis.DataStructures.RangeIndex
+public import AlgorithmAnalysis.DataStructures.RangeRank
 public import AlgorithmAnalysis.DataStructures.RangeSums
 public import AlgorithmAnalysis.DataStructures.Rectangle
 public import AlgorithmAnalysis.DataStructures.Reroot
+public import AlgorithmAnalysis.DataStructures.RerootProduct
 public import AlgorithmAnalysis.DataStructures.SearchTree
 public import AlgorithmAnalysis.DataStructures.SegmentBoundary
 public import AlgorithmAnalysis.DataStructures.SegmentTree
+public import AlgorithmAnalysis.DataStructures.SlidingMedian
+public import AlgorithmAnalysis.DataStructures.SmallToLarge
 public import AlgorithmAnalysis.DataStructures.SparseTable
+public import AlgorithmAnalysis.DataStructures.SquareBlocks
 public import AlgorithmAnalysis.DataStructures.Subtree
+public import AlgorithmAnalysis.DataStructures.SubtreeIndex
 public import AlgorithmAnalysis.DataStructures.Traversal
 public import AlgorithmAnalysis.DataStructures.TreeMatching
 public import AlgorithmAnalysis.DataStructures.TreeMetrics
+public import AlgorithmAnalysis.DataStructures.TreeSweep
 public import AlgorithmAnalysis.DataStructures.Trie
+public import AlgorithmAnalysis.DataStructures.Wavelet
 
-/-! Queues, counters, search trees, tries, range indexes and heaps. -/
+/-! Queues, search trees, tries, heaps, range indexes, order statistics and tree queries. -/

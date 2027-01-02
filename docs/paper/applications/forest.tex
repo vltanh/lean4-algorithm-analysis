@@ -73,6 +73,81 @@ coordinates.
 \src{Disjoint.select\_eq, SortedForest.sort\_spec,
 SortedForest.kruskal\_spec, kruskal\_charge, kruskal\_price}
 
+\subsection{The next distinct tree weight}
+For a nonempty undirected multigraph with integer weights, let
+$T$ be the tree found by Kruskal. If the forest has fewer than
+$n-1$ edges, no spanning tree exists. Otherwise, for each $a\in T$,
+consider the cut of $T\setminus\{a\}$ and keep a cheapest crossing
+edge $e$ with $w(e)>w(a)$. The least of the resulting positive
+increases gives the next distinct tree weight. If there is no
+candidate, all spanning trees tie.
+
+To prove this, take any heavier tree $U$ and $e\in U\setminus T$.
+There exists $a\in T\setminus U$ that can be exchanged with $e$
+in both trees. Indeed, the path in $T$ between the ends of $e$
+must cross the cut of $U\setminus\{e\}$. A crossing edge on that
+path has both required properties. The Lean cut proof expresses
+the same separation by toggling a coloring across fundamental cuts.
+Minimality gives
+\[
+            0\le w(e)-w(a)\le w(U)-w(T).
+\]
+If the gap is positive it supplies an offer. If it is zero, exchange
+in $U$ and repeat with a smaller $U\setminus T$. This proves that
+one strict replacement suffices even with multiple minimum trees.
+
+For $k=n-1$, build the remaining adjacency lists and paint one side
+of each cut by a stack traversal, using at most $4k+1$ adjacency
+insertions and pops per cut. Scan all $m$ edges for each cut and
+at most $k$ retained offers. Beyond the Kruskal budget the total
+is at most $k(4k+m+2)$ operations in these units.
+\src{Spanning.kruskal\_min, Cut.swap, exchange, Minimum.strict,
+replacement\_spec, runnerUp\_spec, solve\_spec}
+
+\subsection{First connections and changing edge sets}
+In an edge stream make each successful union the parent of its two
+component trees and date it by the position of the edge. Cutting
+above date $j$ gives exactly the components of the first $j$ edges.
+In parallel, keep the parent links from union by size, each dated
+when it was created. These links merge the same components at every
+date. For a query start at the two vertices and climb the earlier
+of their outgoing links, treating a root as having no link. Until
+they meet, any prefix connecting them must use at least this date.
+Taking the greatest date traversed gives the first connection,
+with date zero for identical vertices and failure at distinct roots.
+The auxiliary paths have length at most $\ell(n)$ each. Testing
+both parents per round costs at most $4\ell(n)+2$ reads, after
+at most $2m(1+\ell(n))$ reads to build.
+\src{Disjoint.Reconstruction.History.merge, build\_spec,
+History.query\_spec, History.threshold, History.first}
+
+For an edge with a half-open lifetime over $2^h$ times, install it
+at the maximal dyadic intervals contained in that lifetime. Each
+depth has at most two boundary pieces, giving at most $2h+1$
+installations per edge. Both children of a time interval start from
+the same saved disjoint-set state. Rolling back to that state also
+restores the component count. At each leaf exactly the active edges
+occur on the root path. For $m$ lifetimes the parent reads total
+at most $2m(2h+1)(1+\ell(n))$, excluding interval filtering and
+table updates.
+\src{Disjoint.Rollback.edges, copies\_bound, Ready.run\_spec,
+solve\_spec, connected\_spec}
+
+\subsection{Differences forced by a component}
+For equations $p_y-p_x=d$ over the integers, store at each link the
+value at the child minus the value at its parent. A lookup returns
+a representative and the offset from it. In a single component the
+difference of offsets must equal $d$. To merge distinct components
+choose the offset on the linking edge to enforce this equation.
+The invariant describes all solutions. Choose the representative's
+value freely in each component and add the stored path offsets.
+A merge fixes precisely the relative translation of its components.
+This proves rejection exactly on inconsistency and shows why a query
+between distinct components can realize any integer. The union and
+lookup bounds in parent reads are unchanged.
+\src{Disjoint.Potential.Presents.link\_spec, Presents.impose\_spec,
+solve\_spec, feasible, Presents.compare\_spec}
+
 \subsection{Quick-find and the cost of successful unions}
 Consider $m$ union requests on $n$ initially isolated vertices.
 Let $c$ be the number of components at the end, including isolated

@@ -1,0 +1,76 @@
+\section{Bounds, balances and flow costs}\label{sec:balances}
+
+\subsection{Circulations with lower bounds}
+Each directed entry of a circulation has signed integer bounds
+$l_{ij}$ and $u_{ij}$. Reject the instance if any $l_{ij}>u_{ij}$.
+Otherwise subtract $l$ and give each directed pair
+capacity $u_{ij}-l_{ij}$. The remaining net outflow required at
+$i$ is
+\[
+                  b_i=\sum_j l_{ji}-\sum_j l_{ij}.
+\]
+Connect an auxiliary source to $i$ with capacity $(b_i)_+$ and
+$i$ to an auxiliary sink with capacity $(-b_i)_+$. The terminal
+capacity totals coincide, say at $D$, since $\sum_i b_i=0$.
+
+Any feasible circulation, after subtracting $l$ and canceling
+opposite entries, supplies a skew flow of value $D$ with the
+terminal arcs saturated. Conversely, a skew flow $F$ of this
+value saturates all terminal arcs. On original vertices put
+$f_{ij}=l_{ij}+\max(0,F_{ij})$. Skew symmetry makes the difference
+between the two positive parts equal to $F_{ij}$, so the prescribed
+net outflow cancels the imbalance of $l$. The resulting directed
+entries respect both bounds, even with antiparallel capacities.
+Shortest augmentation in the auxiliary graph therefore decides
+feasibility and recovers a circulation on success. For $A$ eligible
+oriented pairs the number of successful augmentations is at most
+$\min(D,A\lceil(n+2)/2\rceil)$ by integrality and the estimate in
+Section~\ref{sec:flow}.
+\src{Circulation.Valid.carry\_spec, flow\_limit, recover\_spec,
+solve\_spec, exists\_iff}
+
+\subsection{Minimum cost with prescribed net outflows}
+Each of $m$ directed arcs has a nonnegative integral capacity and
+a signed integral cost. Edges with the same endpoints retain their
+identities. Prescribe integral net outflows $d_v$, rejecting a
+nonzero total. Write $\partial f$ for the current net outflow.
+The forward residual arc exists below capacity and bears the given
+cost. The backward arc exists at positive flow and bears its negative.
+
+\begin{prop}
+Saturate the negative cost arcs and leave the others empty. With
+$D=\sum_v(d_v-\partial f(v))_+$ at this initial flow, the pricing
+algorithm uses at most $2nmD$ residual arc inspections to return a
+minimum cost feasible flow or determine infeasibility.
+\end{prop}
+\begin{proof}
+Maintain prices $p$ with nonnegative reduced cost
+$w+p_u-p_v$ on every residual arc $u\to v$. Zero prices work at
+initialization. Once balances hold, any feasible competitor can
+change each arc only in an available residual direction. The sum
+of these changes priced at reduced costs is nonnegative and equals
+the change in original cost, since the price terms cancel against
+the common balances.
+
+Mark every vertex needing more net outflow. Grow a forest of tight
+residual paths from these roots. Choose a residual arc of least
+reduced cost $\delta$ leaving the marked set. Raise all outside
+prices by $\delta$. Exits stay nonnegative, entrances become no
+cheaper and internal costs are unchanged. The chosen arc is tight
+and adds a new vertex. If the new vertex has excess net outflow,
+send one unit down the tight path to it. The path uses each edge
+identity at most once, so capacities hold and every newly exposed
+reverse arc is tight. The sum of positive deficits falls by one.
+
+If there is no exit before reaching an excess, all outgoing arcs of
+the marked cut are saturated and all incoming flows vanish. Its net
+outflow cannot increase, yet the sum demanded there is larger.
+This proves infeasibility. Otherwise repeat until no deficit remains.
+Each search scans at most $2m$ residual directions per step and
+takes at most $n$ steps. For delivery of $k$ units the initial
+deficit is at most $k$ plus the total capacity of negative cost arcs.
+The inspection count excludes balance computations, price updates
+and path reconstruction.
+\end{proof}
+\src{MinCost.Dual.optimal, obstruction, Ready.extend\_spec,
+Route.improves, grow\_spec, solve\_spec, exists\_iff, deliver\_spec}

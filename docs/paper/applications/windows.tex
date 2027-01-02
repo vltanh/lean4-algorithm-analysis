@@ -1,0 +1,113 @@
+\section{Moving endpoints and indexing distinct values}\label{sec:windows}
+
+\subsection{Medians and absolute deviations}
+For keys in $[0,U)$ maintain a Fenwick tree of frequencies and
+another of the corresponding weighted sums. Write $b(t)$ and $s(t)$
+for the count and sum of keys strictly below $t$ in the window,
+$S$ for its total and $w>0$ for its width. For an integer center
+$t\ge0$, splitting the sum of distances below $t$ gives
+\[
+ F(t)=S-wt+2(tb(t)-s(t)),\qquad
+ F(t+1)-F(t)=2b(t+1)-w .
+\]
+Hence $F$ decreases strictly up to the lower median and cannot
+decrease after it. Select rank $\lfloor(w-1)/2\rfloor$. The descent
+returns both the least minimizing center and its preceding mass.
+A single weighted prefix then gives the minimum loss.
+
+Each insertion or removal changes both trees. The first window
+takes $2w$ changes and the first answer takes a selection and a
+prefix. Each shift takes four changes and the same answer operations.
+For $w\le n$ this gives at most $(2w+2+6(n-w))$ times the binary
+length of $U$ in cell accesses, excluding the empty trees.
+\src{SlidingMedian.identity, derivative, optimal, Valid.answer\_spec, slide\_spec}
+
+\subsection{What reordering can save}
+Represent a half-open window by its endpoint pair $(l,r)$,
+$0\le l\le r\le n$, and begin at $(0,0)$. Charge the Manhattan
+distance between successive pairs. This measures the number of
+unit endpoint changes. The comparison budget $T(q)$ is the mergesort bound of Proposition~\ref{prop:comparison}.
+
+\begin{prop}
+For $q$ windows and positive integer block width $B$, sorting by
+$(\lfloor l/B\rfloor,r,l)$ gives a permutation of the requests with
+at most $T(q)$ comparisons and at most
+\[
+        2n(\lfloor n/B\rfloor+1)+2q(B-1)
+\]
+unit moves. There are $k^2$ windows on $2k^2$ positions whose
+minimum possible movement over all orderings is
+$k^2+k(k^2-1)$ for every $k\ge1$.
+\end{prop}
+\begin{proof}
+Give an endpoint pair credit
+$C(l,r)=l+r+2n\lfloor l/B\rfloor$.
+Within one block, $r$ cannot decrease and a backward move of $l$
+has size at most $B-1$. Across blocks $l$ increases, and the
+increase in block credit pays twice any possible decrease of $r$.
+Hence each distance is at most the credit difference plus $2(B-1)$.
+Telescope from zero and bound the final credit. The sorting theorem
+gives the comparison budget.
+
+For the second assertion use the spacing argument in
+\href{https://oi-wiki.org/misc/mo-algo/}{OI Wiki's account of Mo's
+algorithm}. Choose the following shifted grid so every endpoint pair
+is a valid nonempty interval.
+\[
+            [ki,k^2+kj),\qquad 0\le i,j<k.
+\]
+The first visit costs at least $k^2$. Each new pair after the first
+requires at least $k$ moves, also when repeated visits are allowed.
+In Lean the cardinality of the set of distinct grid coordinates
+is at most one plus the walk length in grid units. Start at
+$(0,k^2)$ and alternate the direction of successive rows. The first
+visit and every transition attain their bounds. For $k=4$ the
+optimum is $16+15\cdot4=76$.
+\end{proof}
+\src{Mo.step, movement, schedule\_spec, MoGrid.valid, lower, snake\_spec}
+
+For distinct counts on a bounded key universe, store the frequency
+of each key and the number of nonzero cells. Enlarge the current
+interval to the smallest interval containing it and the next request,
+then shrink to the requested interval. Each endpoint travels in
+one direction, even for disjoint intervals or empty ones. Each
+unit move edits one frequency and changes the answer only when the
+frequency crosses zero. Induction gives the exact movement charge
+above and returns a permutation of the query and answer pairs.
+\src{MoDistinct.move\_spec, visit\_spec, solve\_spec}
+
+\subsection{Answering distinct counts without moving a window}
+For comparison, store one marker at the latest position of each key.
+Save the Fenwick root and the total number of markers for each
+prefix. Let the index have capacity $n$. Write $P(i)$ for the number of set bits
+of $i$ and $L(i)$ for its binary digit length, both zero at zero.
+\begin{prop}
+After $m\le n$ insertions with $D$ distinct keys the sweep has made
+exactly $2m-D$ marker changes and at most $(2m-D)L(n)$ integer cell
+writes. A distinct-count query on $[l,r)$ uses the stored total at
+version $r$ and exactly $P(l)$ Fenwick cell reads.
+\end{prop}
+\begin{proof}
+At step $i$ insert one marker and erase the old marker if the key
+was seen before. Each distinct key saves one erasure. In version $r$
+a key occurs in the requested range precisely when its latest marker
+is at or beyond $l$. The induction tracks this equivalence for every
+left boundary and preserves all older roots. Subtracting the prefix
+before $l$ from the version total gives the result. Without the
+cached total the implementation queries the suffix ending at capacity
+$n$, incurring another $P(n)$ reads.
+\end{proof}
+The bound for moving a window places no restriction on this index.
+The index count excludes the last-position dictionary, initialization,
+access to the saved pair and physical copying of persistent arrays.
+\src{Distinct.changes, index\_spec, Valid.query\_spec, Valid.fast\_spec}
+
+If the requests are available in advance, place each one in the
+bucket of its right endpoint. Maintain the same invariant with
+a single root and an array of last positions. After processing the
+first $r$ keys, answer bucket $r$ before moving any more markers.
+This includes the initial empty prefix. The output preserves order
+within each bucket. Besides a placement per query and the same
+write bound, the sweep uses exactly $\sum_{(l,r)\in Q}P(l)$
+Fenwick reads, counting repeated requests separately.
+\src{OfflineDistinct.group\_spec, track\_push, row\_spec, solve\_spec}

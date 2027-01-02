@@ -235,6 +235,9 @@ def check_roadmap(locations):
 
 
 def check_examples():
+    files = {path.name for path in (ROOT / "examples").glob("*.lean")}
+    linked = set(re.findall(r"\]\(([^/()]+\.lean)\)", text("examples/README.md")))
+    require(files == linked, f"Check the worked example guide: {sorted(files ^ linked)}")
     for path in markdown_pages():
         page = path.relative_to(ROOT).as_posix()
         examples = re.findall(r"^```lean\n(.+?)^```", text(page), re.M | re.S)

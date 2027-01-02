@@ -1,0 +1,155 @@
+\section{Subtrees and paths by vertex label}\label{sec:treequeries}
+
+\subsection{From child lists to intervals}
+Give each vertex of a rooted tree a list of children, without
+duplicates, agreeing with its parent map. Number the root as well as
+its descendants. On visiting $v$, reserve its entry $l_v$, visit
+the children in order and record the first unused position $r_v$.
+Induction on the child lists shows that every vertex appears once
+and that $l_u\in[l_v,r_v)$ exactly when $v$ is an ancestor of $u$,
+allowing equality. Scattering the endpoint pairs by label gives
+$n$ visits and $n$ writes.
+
+Storing signed weights in preorder turns every subtree into a
+range sum. By the Fenwick representation in Section~\ref{ss:fenwick},
+a query takes $p(l_v)+p(r_v)$ cell reads. A change takes at most
+one write per binary digit of $n$.
+\src{SubtreeIndex.traverse\_spec, Layout.subtree, change\_spec,
+subtree\_spec, Lifting.preorder\_spec}
+
+\subsection{Counting paths through each vertex}
+For a path from $x$ to $y$ with lowest common ancestor $z$, mark
+$x,y$ with $+1$ and mark $z$ and its parent with $-1$. Use a sentinel
+outside the traversal for the parent of the root. The sum inside
+a subtree is one exactly when the subtree root lies on the path.
+Indeed, a proper ancestor of $z$ sees both positive and both negative
+marks. Vertex $z$ sees all but the last negative mark. Below $z$ a
+subtree sees at most one endpoint. Coincident marks add, so singleton
+paths are included. Sum all requests by one prefix scan on preorder.
+Given depths, parent and intervals, building the lifting table,
+processing $q$ paths and scanning take at most
+$nL(n)+q(3L(n)+5)+n$ table entries, lifting tests, parent steps,
+marker writes and additions. Each answer then takes two reads.
+\src{TreeDifference.mark\_spec, updates, index\_spec}
+
+\subsection{Common ancestors in a batch}
+Tarjan's offline algorithm can use reverse preorder as its finishing
+order. Group each query at the endpoint $x$ of earlier entry time.
+When processing $x$, the representative of any vertex is its first
+unfinished ancestor. This holds initially for singleton components.
+Path compression preserves the representative and linking $x$ to
+its parent after the queries advances that boundary by one vertex.
+For a query $(x,y)$ the first unfinished ancestor of $y$ contains
+$x$ in its interval, since its entry is no later than $x$ and its
+exit is after $y$. Every common ancestor is unfinished. Thus the
+lookup gives the lowest common ancestor.
+
+Let $B(t)$ be binary length with $B(0)=0$. The total charge for
+link reads, compression writes and unions, given the order and
+query buckets, is at most
+\[
+               2n\ell(n)+n-1+q(2B(n)+1).
+\]
+To see this, credit each link spanning $u$ depth levels with
+$2\ell(u)$. If the distance remaining after this link is $v$, then
+\[
+        \ell(u)+B(v)+1\le \ell(u+v)+B(u+v)\qquad(u>0).
+\]
+For positive $v$ the smaller length at least doubles in the sum.
+For $v=0$ use $B(u)\ge1$. Compression replaces $u$ by $u+v$.
+Thus the increase in credit and twice the drop in remaining binary
+length pay for the read and write at each hop. The representative
+takes one more read. Links to a parent start with zero credit, and
+the final total credit is at most $2n\ell(n)$.
+\src{OfflineLCA.First.lowest, solve\_spec, find\_amortized, amortized}
+
+\subsection{Restricting a tree to marked vertices}
+Sort the marks by entry and discard repetitions. For three marks
+$x,y,z$ in this order, the lowest common ancestor of $x,z$ is one
+of those of $x,y$ and $y,z$. Both of the latter ancestors contain
+$y$, hence are comparable, and the higher one contains both outer
+marks. Conversely the ancestor of the outer marks contains $y$ by
+the interval property. Induction therefore reduces all pairwise
+lowest common ancestors to those of consecutive marks.
+
+Adjoin these ancestors, sort and deduplicate again. Keep a stack
+of ancestors, removing ended intervals at each entry. The surviving
+top is the closest strict ancestor in the resulting set. With $q$
+requests, $k$ distinct marks and $m=k+(k-1)_+$ entries before the
+last sort, the sorts use at most $T(q)+T(m)$ comparisons, where
+$T$ is the mergesort bound of Proposition~\ref{prop:comparison}.
+Deduplication adds at most $(q-1)_++(m-1)_+$ tests. The $(k-1)_+$
+lifting queries each use at most $3L(n)+1$ tests and parent steps
+on a supplied table. At most $2m$ stack tests suffice since each
+entry can cause one stopping test and be removed once.
+\src{VirtualTree.consecutive, augment\_spec, parents\_spec, solve\_spec}
+
+\subsection{Heavy chains and ordered products}
+Take sizes from the subtree intervals, move a largest child to the
+front of every nonempty row, and repeat the traversal. A first child
+lies immediately after its parent and inherits its chain head.
+Every other child starts a chain. With child counts $d_v$ this
+takes $5n+\sum_v(d_v-1)_+$ visits, endpoint and head writes and
+size comparisons. The two traversals and their endpoint tables
+account for $4n$, followed by one head write per vertex.
+
+On crossing from a chain head of size $s$ to its parent the subtree
+size grows to at least $2s+1$, thanks to the first child. An
+ancestor path therefore meets at most $\ell(n+1)$ chains. Query
+the consecutive pieces in a segment tree storing the labels in the
+new order. Prepending the result of each upward step gives the
+downward product, preserving the order in any monoid. At height $h$
+this uses at most $\ell(n+1)(2h+1)$ products after indexing.
+\src{HeavyOrder.heavyRows\_spec, make\_spec, build\_spec,
+Correct.route, product}
+
+\subsection{Distinct colors and canonical shapes}
+For colors, return a hash set from each subtree and merge the smaller
+set into the larger. The cardinality of each resulting set gives
+the number of colors in that subtree. For disjoint vertex sets of sizes $a,b$, at most
+$\min(a,b)$ insertions occur even when the color sets overlap.
+For $a\le b$ we have $\ell(a+b)\ge\ell(a)+1$ when $a>0$, and
+$\ell(a+b)\ge\ell(b)$. Hence
+\[
+         a\ell(a)+b\ell(b)+\min(a,b)\le(a+b)\ell(a+b).
+\]
+Induction gives at most $n+n\ell(n)$ insertions including singleton
+colors. This charges every insertion attempt, excluding hashing.
+\src{SmallToLarge.merge\_spec, combine, totals\_spec, solve\_spec}
+
+For unlabeled shape, encode a vertex by sorting its children's
+words lexicographically and concatenating them, prefixing each
+word by its length. A leaf has the empty word. The lengths let us
+recover the sorted child words uniquely, so equality at the root
+means exactly that the children can be matched by a permutation
+with equal recursive shapes. The converse follows by the same
+induction. The word has one symbol per edge in its subtree. Sorting
+at every vertex takes at most $\sum_v d_v L(d_v)\le mL(m)$ whole-word
+comparisons for $m$ edges. The cost excludes inspecting individual
+symbols and copying.
+\src{TreeIsomorphism.pack\_inj, words\_iff, isomorphic, codes\_spec}
+
+\subsection{Counting pairs at a fixed distance}
+Cache subtree sizes. Whenever a branch has more than half the
+vertices, move the root into that branch. The part left behind
+has less than half, so the search continues down the cached tree.
+At a stopping vertex every remaining branch has at most half
+the vertices. Use this centroid as a pivot and decompose its
+branches recursively.
+
+Start a histogram with the centroid at depth zero. For a requested
+distance $k$, query the multiplicity at $k-d$ for each vertex of
+depth $d$ in one branch, then insert the branch depths. This counts
+exactly the pairs whose path passes through the pivot, since such a
+path has length the sum of the endpoint depths. All other pairs
+belong to a unique recursive branch. Changing the root across an
+edge preserves internal distances on either side, and a crossing
+distance is the sum of the two depths from the incident endpoints
+plus one. Thus if the answer is $C$, the original tree has
+$2C+n[k=0]$ ordered pairs at distance $k$, including the diagonal.
+Cache writes and size tests cost at most $2n$ per decomposition
+level, and histogram probes and increments at most $2n$ per level.
+The resulting bound is $4n(1+\ell(n))$, excluding the formation
+of depth lists and the work inside the hash table.
+\src{Reroot.Centroid.ordered, center\_spec, build\_spec, pivot\_spec,
+evaluate\_spec, countPaths\_spec}

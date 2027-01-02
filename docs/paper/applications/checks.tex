@@ -20,6 +20,9 @@ The file \repo{examples/Reachability.lean} separates building an
 input representation from using it across requests. For a choice
 among range indexes, \repo{examples/RangeSums.lean} compares queries
 on fixed data with requests interleaved with updates.
+In \repo{examples/RankQueries.lean} a wavelet tree and a persistent
+frequency tree agree on all admissible rank queries. Their construction
+costs count threshold comparisons and allocated nodes, respectively.
 To compare related problems on the same input, use
 \repo{examples/Planning.lean} for counting payments and minimizing
 their length, \repo{examples/Knapsack.lean} for divisible goods
@@ -139,7 +142,7 @@ test instances against enumeration in half-unit increments. On
 these inputs the greedy loads are themselves half-integral.
 
 \subsubsection*{What to inspect}
-Start with \repo{docs/roadmap.md} for textbook chapters or
+Start with \repo{docs/roadmap.md} for chapters and exercises or
 \repo{docs/algorithms.md} for a problem and its algorithms.
 The result guide in \repo{docs/results.md} separates algorithm
 theorems from witness checks. The index in \repo{docs/theorems.md}

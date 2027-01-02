@@ -31,6 +31,8 @@ def enabled (cs : List (Clause String)) :=
 #eval enabled conflict
 #guard (solve rules).value == some ({"data", "chart"} : Finset String)
 #guard (solve ready).value.any (fun s => decide ("report" ∈ s))
+/- Propagating the absent conclusion marks the conflict. -/
+#guard none ∈ (AlgorithmAnalysis.Forward.closure (program conflict)).value
 #guard (solve conflict).value == none
 #guard (solve ready).cost == 2 * size ready
 #guard (solve rules).cost < 2 * size rules

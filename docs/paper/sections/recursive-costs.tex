@@ -141,15 +141,17 @@ The constant belongs to this particular all-pairs implementation.
 and \code{Five.terminate} in \code{AlgorithmAnalysis.Advanced.Five}.}
 
 \subsection{Restricting the search for a root}\label{sec:knuth-bands}
-For nonnegative rational search weights, let $P$ be their
-nondecreasing prefix sum. The cost of an optimal binary search tree
+Consider Knuth's search tree problem~\cite{Knuth} with weights on
+successful searches. Let $P$ be the nondecreasing prefix sum of
+these nonnegative rational weights. The cost of an optimal binary search tree
 for a half-open key interval is $C(i,i)=0$ and, for $i<j$,
 \[
  C(i,j)=P(j)-P(i)+\min_{i\le r<j}\{C(i,r)+C(r+1,j)\}.
 \]
-Let $R(i,j)$ be the leftmost minimizing root. A table implementation
-charges one trial per root considered. Its subproblem lookups have
-already been tabulated by interval length.
+Let $R(i,j)$ be the leftmost minimizing root. Fill the table in order
+of increasing interval length, storing the chosen root with its
+cost. Charge one trial per root considered, with the child costs
+available from earlier diagonals.
 
 \begin{proposition}\label{prop:knuth-trials}
 On $n$ keys the restricted search returns the same minimizing roots
@@ -186,8 +188,11 @@ Including the $n$ singleton trials and summing over lengths yields the
 bound. The empty table uses zero trials.
 \end{proof}
 \src{\code{Knuth.quadrangle}, \code{Knuth.optimal},
-\code{Knuth.telescope} and \code{Knuth.quadratic} in
-\code{AlgorithmAnalysis.Advanced.Knuth}.}
+\code{Knuth.telescope}, \code{Knuth.quadratic} and
+\code{Knuth.solve\_spec} in \code{AlgorithmAnalysis.Advanced.Knuth}.
+The table invariant and exact trial count are given by
+\code{KnuthTable.fill\_spec} in
+\code{AlgorithmAnalysis.DynamicProgramming.KnuthTable}.}
 
 \subsection{Splitting a longest common subsequence}
 For input lengths $m,n$, a cell of the ordinary suffix table can hold

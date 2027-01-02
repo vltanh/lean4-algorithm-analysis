@@ -1,0 +1,364 @@
+\section{Packing and scheduling}\label{sec:packing}
+
+\subsection{Capacity constraints}
+An item has a natural weight and a natural profit. Each occurrence
+may be taken at most once, even when it weighs zero. For the suffix
+beginning at $i$, let $F_i(j)$ be the best profit at capacity $j$
+together with a sublist attaining it.
+
+\begin{prop}\label{prop:packing}
+The $0/1$ knapsack table returns an optimal feasible sublist, using
+exactly $n(c+1)$ cells at capacity $c$. With profits equal to weights
+the table decides subset sum and returns a witness on success.
+For total weight $S$, equal partition rejects odd $S$ without a
+table and otherwise uses capacity $S/2$. A table at capacity
+$\lfloor S/2\rfloor$ yields a division between two identical processors
+minimizing both maximum load and absolute load difference.
+\end{prop}
+\begin{proof}
+A feasible sublist either skips the head or selects it and uses
+the next row at residual capacity. Both choices are feasible when
+the head fits. Maximizing between them preserves the invariant for
+every column starting from the empty row. There is one charged
+cell per item and capacity from $0$ through $c$. Setting profit equal
+to weight attains value $c$ exactly for an exact sum. Complementing
+the chosen occurrences gives a division of the multiset. In every
+division the smaller load is at most $\lfloor S/2\rfloor$.
+Maximizing it minimizes the other load and their difference.
+\end{proof}
+The cell bound depends on the numeric capacity. It is
+pseudopolynomial in the usual binary representation.
+\src{Packing.table\_spec, pack\_spec, pack\_mono, pack\_perm, subsetSum\_spec,
+partition\_cost, partition\_spec, balance\_spec, partition\_iff\_balance}
+
+\subsection{Minimum-size binary encodings for bounded knapsack}
+An item has nonnegative weight and profit, and at most $b$ copies.
+Replace it by a bundle of $b-\lfloor b/2\rfloor$ copies followed
+by the recursive encoding of $\lfloor b/2\rfloor$. Stop at zero.
+\begin{prop}
+The bundles represent every integer multiplicity from zero to $b$
+and no other multiplicity. Their number $L(b+1)$ is minimum among
+encodings by independently selectable bundles representing all
+these counts. At capacity $C$ the resulting binary knapsack table
+uses exactly
+\[
+                     (C+1)\sum_i L(b_i+1)
+\]
+cell fills, including the zero-capacity column.
+\end{prop}
+\begin{proof}
+Let $t=\lfloor b/2\rfloor$. Induction gives $[0,t]$ from the
+remaining bundles. Adding the new bundle gives $[b-t,b]$.
+These intervals touch or overlap in the integer order and the
+weights of the bundles in copies sum to $b$. For the converse,
+$r$ independent bundles have only $2^r$ sublists. Surjectivity onto
+the $b+1$ multiplicities requires $2^r\ge b+1$, so $r\ge L(b+1)$.
+Scaling weight and profit by bundle size preserves their two totals
+in both directions. The binary table theorem proves optimality
+and the stated cell count, even with zero weights. This lower bound
+concerns the encoding of each item separately.
+\end{proof}
+\src{Bounded.chunks\_spec, minimal, realize, decode, solve\_spec}
+
+\subsection{A knapsack row by sliding minima}
+Let $p(t)$ be the best profit at capacity $t$ before processing a type
+of weight $w>0$, profit $v$ and limit $b$. Write $t=r+iw$ with
+$0\le r<w$. Taking $i-j$ copies leaves capacity $r+jw$, so the
+new value is
+\[
+        iv-\min_{\max(0,i-b)\le j\le i}\{jv-p(r+jw)\}.
+\]
+The signed differences allow $p(r+jw)$ to exceed $jv$. A monotone
+deque for each nonempty residue class emits the minimum even while
+the window is growing. For $w=0$ simply add $bv$ at every capacity.
+
+Each minimizing index gives a feasible multiplicity and a packing of
+the residual capacity. Conversely any feasible packing selects an
+allowed index, and its residual profit is at most the corresponding
+entry of $p$. Thus the value agrees with binary bundling. Quotient
+and remainder give a bijection between the capacities and the
+positions in the residue lists. For $n$ types, the algorithm fills
+$N=n(C+1)$ cells, with at most $2N$ deque comparisons and $N$
+compaction copies.
+\src{BoundedQueue.sum\_length, read\_spec, Best.optimal, solve\_spec, agrees}
+
+\subsection{A price certificate for divisible goods}\label{ss:fractional}
+A divisible item has available weight $w_i$ and unit value $r_i$.
+All data and the capacity $c$ are nonnegative rationals. Choose
+$0\le x_i\le w_i$ with $\sum_i x_i\le c$. Sort by decreasing
+unit value and take as much as fits from each item~\cite{fractional}.
+
+\begin{prop}\label{prop:fractional}
+The greedy allocation is optimal. The algorithm supplies a price
+$p\ge0$ such that its value equals
+\[
+              pc+\sum_i \max(r_i-p,0)w_i.
+\]
+On ordered input the scan visits $n$ items. Including mergesort,
+the cost is at most $nL(n)+1-2^{L(n)}+n$ key comparisons and item
+visits, excluding rational arithmetic.
+\end{prop}
+\begin{proof}
+For any feasible allocation and any nonnegative price, each
+contribution satisfies
+$r_i x_i\le p x_i+\max(r_i-p,0)w_i$.
+Summing and using the capacity gives the displayed upper bound.
+If the scan fills the capacity, take the rate of the first item
+at which this happens. All higher rates are fully used, all lower
+rates contribute zero, and equal rates give equality regardless of
+the amount taken. If capacity remains, take $p=0$. Every available
+weight was taken. The empty list uses this price as well. Thus the
+algorithm attains the bound in each case. The sorting and visit
+counts add because the sorted list is a permutation of the input.
+\end{proof}
+
+For positive integral weights and profits $v_i\ge0$, put
+$r_i=v_i/w_i$. Every feasible whole-item sublist gives a feasible
+fractional allocation of the same value. For example, at capacity
+$50$ the weight and value pairs $(30,120),(10,60),(20,100)$ give
+whole-item optimum $220$. Taking weights $10,20,20$ in decreasing
+rate order earns $240$. Price $4$ gives the upper bound
+$4\cdot50+2\cdot10+1\cdot20=240$.
+\src{Fractional.upper, Certified.optimal, scan\_spec, scan\_cost, order\_spec,
+solve\_spec, bounds\_sublist, bounds\_pack}
+
+\subsection{Gaps and multiplicities in subset sums}
+Let $T$ be the mergesort comparison budget. For nonnegative coin values, suppose the sweep has covered $[0,b]$.
+A sorted next coin $x\le b+1$ extends coverage to $b+x$ since the
+intervals with and without it touch or overlap. Otherwise the
+remaining coins are all too large to supply $b+1$. The least
+unattainable sum therefore takes at most $T(n)+n$ comparisons.
+For signed values and an exact target, split the positions into
+parts of sizes $a,b$. The two lists have $2^a,2^b$ sums, retaining
+multiplicity. For every sum in the first list count complementary
+sums in the sorted second list by two boundary searches. The
+comparison budget is
+\[
+       T(2^b)+2^{a+1}\lceil\log_2(2^b+1)\rceil .
+\]
+Induction on inclusion of each position proves agreement with
+exhaustive counting. This budget excludes sum generation.
+\src{SubsetSum.missing\_spec, multiplicity, meet\_spec}
+
+\subsubsection*{Generating sums in order}
+Represent a finite distribution by a strictly increasing list of
+keys with positive integer weights. Merging equal keys adds their
+weights and preserves the sum against any test function. A merge
+join multiplies the weights at equal keys to count matching pairs.
+In either scan, a smaller key cannot find an equal key farther down
+the opposite list. With lengths $p,q$ the scans use at most
+$(p+q-1)_+$ three-way comparisons each.
+
+Begin with unit weight at zero. For an input $x$, merge the current
+list with its translate by $x$. The two terms count subsets omitting
+and including this position, so the mass after $j$ inputs is $2^j$
+and the support is at most that large. Summing the merge costs gives
+$G(n)=\sum_{j=1}^n(2^j-1)=2^{n+1}-n-2$. To meet in the middle,
+start at the target on the left, translating by negated inputs, and
+join against the ordinary sums on the right. The comparison bound,
+including generation, is
+\[
+              G(a)+G(b)+2^a+2^b-1 .
+\]
+For equal halves take the left list $-2,-4,\ldots,-2^a$, the
+opposite list on the right and target $-1$. Processing each half
+from its last entry makes every translate interleave with the list.
+The final join interleaves odd and even keys, attaining the bound.
+\src{CountJoin.merge\_spec, join\_spec, MergedSums.grow\_spec,
+grow\_mass, grow\_sharp, meet\_spec, meet\_sharp}
+
+\subsection{Knapsack by value scaling}
+A choice of index can make capacity disappear from a knapsack table.
+The algorithm below uses the existing exact capacity solver. Its
+input is the collection of items to \emph{discard}. The roles of
+profit and weight are exchanged.
+
+\begin{prop}\label{prop:knapsack-scaling}
+Consider $n$ items of nonnegative integral weight and profit. Remove
+individually infeasible items before counting $n$. For every integer
+$d\ge1$, a table with at most $n(n^2d+1)$ charged cells suffices to
+return a feasible sublist of profit at least $(1-1/d)\mathrm{OPT}$.
+\end{prop}
+\begin{proof}
+Let $P$ be the largest remaining profit. Empty inputs and $P=0$ are
+immediate. Write $p_i$ for the profit of item $i$ and put
+$v_i=\lfloor ndp_i/P\rfloor$. Each $v_i\le nd$, so the sum of scaled
+values is at most $n^2d$. For each budget $j$ up to that sum, maximize
+the discarded weight subject to discarding scaled value at most $j$.
+At the first budget for which the discarded weight is sufficient, keep
+the complement. The discarded part of any feasible competitor could
+have been considered at its own scaled budget, so the retained set $S$
+maximizes scaled value among feasible sets. This argument counts
+multiplicities when items coincide.
+
+For an optimal sublist $T$, summing the rounding inequalities gives
+\[
+ nd\,p(T)\le P v(T)+nP\le P v(S)+nP\le nd\,p(S)+nP.
+\]
+An item of profit $P$ is feasible, hence $P\le p(T)$. Rearranging
+proves the claim. The cell count excludes the initial filtering,
+the scan for the first feasible budget and the list difference.
+\end{proof}
+\src{ProfitScaling.inverse\_exact, ProfitScaling.rounding,
+ProfitScaling.approximation}
+
+\subsection{An optimal two-seat packing with a lower certificate}
+Each rider has a nonnegative integral weight at most $c$. Minimize
+the number of boats, with one or two riders per boat and total
+weight at most $c$. Sort the weights and compare the lightest
+remaining rider $x$ with the heaviest $y$. Send them together if
+$x+y\le c$ and otherwise send $y$ alone. A last rider travels alone.
+
+\begin{prop}
+The opposite cursors advance exactly $n$ times in total after sorting.
+If the algorithm uses $k$ boats, there is a pricing of the riders
+with total at least $2k-1$ for which each feasible boat has price at
+most two. Hence $k$ is optimal.
+\end{prop}
+\begin{proof}
+Use unit prices, or choose a threshold $t$ among the rider weights
+with $2t>c$. Give price two to weights at least $t$, zero to weights
+at most $c-t$, and one to all others. A price-two rider can only
+share with a price-zero rider. Thus either pricing bounds every
+feasible packing.
+
+Proceed by induction over the remaining riders. The empty list and
+a singleton admit unit prices. After sending a pair, extend the
+certificate for the remaining list. Unit prices give two more units.
+Any threshold in that list is at most $y$, which also gives at least
+two more units. After sending $y$ alone because $x+y>c$, an existing
+threshold again gives two more units. For a unit-price certificate
+choose the new threshold $y$. All remaining riders weigh at least
+$x>c-y$, so none loses a unit and $y$ contributes two. In every
+case the returned packing is feasible and the certificate rules out
+one fewer boat. Each rider consumes one cursor move.
+\end{proof}
+\src{Gondola.Packs.bound, Cert.optimal, scan\_spec, solve\_spec}
+
+\subsection{Unrestricted groups in an elevator}
+For each subset of labeled passengers keep an order and minimize the
+pair $(b,u)$ of rides and open ride load lexicographically. Read the
+stored order from right to left. Start at $(0,0)$. Try prepending
+each passenger to the saved order for the subset without that
+passenger. Extend the current ride if possible, starting
+a ride otherwise. An overweight passenger makes the subset infeasible.
+
+At fixed ride count, a smaller load can only help the next passenger.
+If a solution with fewer rides must start another ride, it can at
+worst tie the competing ride count. In a tie the fresh load is at most
+the competing load. The extension therefore preserves dominance.
+Every run gives a partition into feasible rides. Conversely, listing
+the passengers group by group represents any feasible partition by an
+order with permissible ride breaks. Minimizing over all orders and
+breaks proves optimality over unrestricted groupings. The subset rule
+of Section~\ref{ss:subset-tables} charges $n2^{n-1}$ passenger trials.
+\src{Elevator.row\_spec, solve\_spec, pack\_groups, groups\_pack, minimum, impossible}
+
+\subsection{Compatible intervals}
+Jobs have natural start and finish times with start at most finish.
+An earlier job in a schedule must finish by the start of each later
+job. Rewards are natural numbers. Presorting, table access and list
+construction are outside the comparison count.
+
+\begin{prop}\label{prop:interval}
+In nondecreasing finish order the earliest-finish scan returns a
+maximum-cardinality feasible sublist using exactly $n$ compatibility
+tests. In nondecreasing start order the weighted recurrence returns
+a maximum-reward feasible sublist with sharp worst comparison count
+\[
+                      n+\sum_{j=1}^{n} L(j).
+\]
+For strictly positive durations both optima apply to all feasible
+arrangements of the input jobs.
+\end{prop}
+\begin{proof}
+The first compatible job finishes no later than the first job of a
+nonempty competitor and can take its place without obstructing any
+later choice. Induction on the remaining list proves the greedy
+claim, charging once per job.
+
+In start order, jobs following a selected head must lie in the suffix
+starting with the first compatible start. Find that position by binary
+search and compare the head reward plus the corresponding suffix
+optimum with the optimum obtained by skipping the head. The split of
+competitors proves the invariant. At remaining length $j$, the
+compatibility search among $j-1$ jobs costs at most $L(j)$ and the
+reward comparison costs one. Repeating one job of positive duration
+makes every search all false. Finally, positive durations force
+strict increase in both starts and finishes along a feasible schedule,
+so any such schedule occurs in the respective sorted order.
+\end{proof}
+\src{Scheduling.greedy\_spec, greedy\_positive, next\_spec, table\_spec,
+solve\_spec, solve\_positive, table\_cost, solve\_budget, solve\_sharp}
+
+\subsection{Selecting bookings on identical machines}
+For $k$ machines, process positive-duration jobs by increasing finish
+time, allowing ties. Assign $[s,e)$ to the machine with the latest
+release at or before $s$, skipping the job when no machine is free.
+The resulting schedule accepts a maximum number of jobs, retaining
+the multiplicity of equal bookings.
+
+For a prefix let $g$ count accepted jobs and put
+$A(t)=g+\#\{\text{machines free by }t\}$. Initially all machines
+are free at zero. The greedy prefix dominates any competing prefix
+in $g$ and in $A(t)$ at every $t$. Indeed its new count is
+$\min(g+1,A(s))$, an upper bound for either decision on the job.
+For $t<s$ the new profile is $\min(A(t)+1,A(s))$. The extra unit
+is possible exactly when some machine is released in $(t,s]$, and
+the latest compatible choice then uses such a machine. For
+$s\le t<e$ any acceptance trades a free machine for a job, leaving
+the profile unchanged. For $t\ge e$ all releases so far are at most
+$t$, so the count comparison suffices. These bounds are monotone in
+the previous profile and count, proving the invariant. Positive
+durations place every competitor's machine rows in finish order.
+
+Represent free machines by frequencies at finish ranks and an initial
+slot for unused machines. Binary search locates the last compatible
+rank, then Fenwick prefix counting and selection find the latest
+available release. Sort and search take at most $T(n)+nL(n+1)$
+comparisons. The tree uses $n+1-\operatorname{pop}(n+1)$ pair
+additions to build and at most $4n$ times the binary length of $n+1$
+in cell accesses. Reconstruction links each accepted job once.
+All jobs fit exactly when the peak attendance is at most $k$.
+\src{Machines.Leads.step, Booked.step, Plan.optimal, scan\_spec,
+Realized.link, solve\_spec, all\_iff}
+
+\subsection{Assigning every booking to a room}\label{ss:rooms}
+For a fixed list of positive-length, half-open bookings, suppose every
+booking must be accommodated. This changes the objective from
+selecting a compatible sublist to minimizing the number of rooms.
+Read bookings by increasing start time. Reuse the first room whose
+last booking has finished or open a room if none is available.
+
+The assignments in each room are compatible and their multiset union
+is the input. On opening the last room, all earlier rooms are active
+at the incoming start time. Thus the algorithm exhibits an instant at
+which simultaneous demand equals the room count. Any feasible schedule
+must provide a different room for each booking at that instant.
+This is the depth argument of Kleinberg and Tardos~\cite{kt}.
+The empty input requires no rooms. At request $j$ the scan makes at
+most $j-1$ availability tests, giving $\binom n2$ overall. Identical
+positive-length requests attain this bound. Presorting is excluded.
+\src{Rooms.depth\_bound, partition\_spec, repeated, schedule\_spec}
+
+\subsection{Endpoint ties and peak attendance}
+For $n$ half-open intervals $[a_i,b_i)$ with $a_i\le b_i$, sort
+the arrival and departure streams separately. Process departures
+first at ties. Compute the largest prefix balance, including the
+empty prefix. In the recursive implementation an arrival adds one
+to the peak of the remaining stream, while a departure subtracts
+one with a floor at zero. A suffix with only arrivals returns its
+length. A suffix with only departures returns zero.
+
+At any time $t$, arrivals through $t$ minus departures through $t$
+equals the number of active intervals. Within a tied block the
+balance first falls and then rises, so no interior prefix can exceed
+both endpoints of the block. This proves the peak identity, including
+zero-duration intervals. For positive durations the room assignment
+theorem then equates this peak to the optimal room count.
+For $n>0$, each comparison consumes an endpoint while both streams
+are nonempty, hence at most $2n-1$ comparisons occur after sorting.
+Consecutive intervals $[i,i+1)$ attain that bound. At each shared
+endpoint one departure and then one arrival are consumed, leaving
+only the last departure. The empty input needs no comparisons.
+\src{Attendance.scan\_spec, events, solve\_spec, room\_count, solve\_sharp}

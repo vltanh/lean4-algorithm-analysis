@@ -1,55 +1,40 @@
 \section{What a bound counts}\label{sec:introduction}
 
-Consider parallel edges of weights $2$ and $5$ from a scanned vertex
-to an unscanned one. Maximum Prim can keep the larger offer. Dijkstra
-must account for the cost of reaching the scanned endpoint.
-A minimum-cut phase must count both edges. These searches can follow
-the same pointers and execute the same priority-queue program.
-The proof about keys changes with the problem. The accounting for
-memory operations can be shared.
+Consider parallel edges of weights $2$ and $5$ from a scanned
+vertex to an unscanned one. Maximum Prim can keep the larger offer.
+Dijkstra adds the cost of reaching the scanned endpoint. A minimum-cut
+phase must count both edges. The same priority queue serves all three
+scans. Their proofs share the accounting for memory operations.
 
-Here is a different issue. A queue may contain several copies of
-one vertex. The first removal settles a distance. Every removal
-costs work. A statement about the set of settled vertices would miss
-some of these events. Section~\ref{sec:bucket} gives an accounting
-identity that includes the stale copies. Similar choices arise in
-sequence algorithms. A comparison with a pattern character may be
-cheap even when indexing the pattern is expensive. The price of a
-comparison is therefore meaningful only alongside a description of
-the representation and the operation counted.
+A queue may contain several copies of a vertex. The first removal
+settles a distance, but every removal costs work. Section~\ref{sec:bucket}
+accounts for the stale copies. In a text search, counting symbol
+comparisons leaves open the cost of indexing the text.
 
 \subsection{Reading the results}
-Section~\ref{sec:analysis} gives rules for arbitrary inputs and
-outputs. Sections~\ref{sec:ram} to~\ref{sec:units} derive machine
-bounds using the RAM and heap from the verification of Nagamochi
-and Ibaraki~\cite{up}. The graph sections distinguish direct
-algorithms from the checked interfaces in Section~\ref{sec:total}.
-For sequences and data structures, start at
-Sections~\ref{sec:sorting} and~\ref{sec:structures}. For optimization,
-arithmetic, geometry and sampling, see Sections~\ref{sec:tables}
-to~\ref{sec:streaming}. The
-\href{https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/algorithms.md}{\emph{catalog}}
-links problems to Lean definitions and proofs. The
-\href{https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/complexity.md}{\emph{complexity tables}}
-give the units and hypotheses for each bound.
+Section~\ref{sec:analysis} gives general cost rules.
+Sections~\ref{sec:ram} to~\ref{sec:units} use the RAM and heap from
+the verification of Nagamochi and Ibaraki~\cite{up}.
+Section~\ref{sec:total} distinguishes graph algorithms from checks on
+their outputs. The \repo{docs/algorithms.md} catalog links problems to
+Lean definitions and proofs. For cost units and hypotheses see
+\repo{docs/complexity.md}, and for executable examples see
+Section~\ref{sec:audit}. Lean names omit the prefix
+\code{AlgorithmAnalysis} where appropriate.
 
-Unless specified otherwise, $n$ counts vertices, $m$ counts edges
-with multiplicity, $M$ counts stored arcs and $\lambda$ denotes
-unweighted edge connectivity. Put $\ell(t)=\logf t$ for $t>0$ and
-$\ell(0)=0$. For a sequence $n$ denotes its length. The mathematical
-arguments below use ordinary integer arithmetic. A subtraction in
-a natural-valued Lean bound truncates at zero. References to Lean
-declarations omit the namespace \code{AlgorithmAnalysis} where appropriate.
-Section~\ref{sec:audit} gives instructions for checking the proofs
-and running the executable examples.
+Write $n$ for the vertex count or sequence length, $m$ for the edge
+count with multiplicity, $M$ for stored arcs and $\lambda$ for
+unweighted edge connectivity. Put $\ell(t)=\logf t$ and
+$L(t)=\lceil\log_2 t\rceil$ for $t>0$, both zero at zero. Write
+$p(i)$ for the number of set bits of $i$. Subtraction in natural
+numbers truncates at zero, so $x_+=\max(0,x)$ marks truncation in
+integer formulas.
 
 \subsection{Selected complexity bounds}
-An equality in the table gives the cost on each input. A maximum
-is a worst case over the indicated inputs. For the traversal rows
-$s$ is the length of the source list, $M_R$ counts arcs leaving
-reached vertices and $D$ counts distinct arc endpoint pairs. Write
-$L(n)=\lceil\log_2 n\rceil$ for $n>0$ and $L(0)=0$. Write $p(i)$ for
-the number of set bits of $i$.
+An equality gives the cost on each input. A maximum gives the worst
+case. In the traversal rows $s$ counts starts with repetitions,
+$M_R$ counts arcs leaving reached vertices and $D$ counts distinct
+directed endpoint pairs.
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.15}
@@ -63,6 +48,7 @@ Kahn by scanning & Source tests, maximum & $n(n+1)/2$ & \ref{sec:peel}\\
 Kahn with a queue & Counters and FIFO events & $\le4n+2M$ & \ref{sec:peel}\\
 DAG path counting & Vertices and entries & $=n+M$ & \ref{sec:objectives}\\
 Kosaraju & DFS requests & $=4n+M+D$ & \ref{sec:routes}\\
+Preorder index & Visits and writes & $=2n$ & \ref{sec:treequeries}\\
 Dijkstra & Real RAM steps & $\le 303M+265n+92n\ell(n)+39$ & \ref{sec:paths}\\
 Floyd--Warshall & Matrix instructions & $=11n^3+10n^2+9n+4$ & \ref{sec:floyd}\\
 Bellman--Ford & Relaxation attempts & $=nM$ & \ref{sec:passes}\\
@@ -74,20 +60,22 @@ Mergesort & Key comparisons & $\le nL(n)+1-2^{L(n)}$ & \ref{sec:sorting}\\
 First-pivot quicksort & Comparisons, maximum & $n(n-1)/2$ & \ref{sec:sorting}\\
 Kadane & Comparisons & $=2n$ & \ref{sec:patterns}\\
 Z-array & Comparisons, maximum & $(2n-3)_+$ & \ref{sec:patterns}\\
+Duval factorization & Symbol comparisons & $\le (2n-2)_+$ & \ref{sec:suffixes}\\
 Heap construction & Array exchanges & $\le n-p(n)$ & \ref{sec:priority}\\
 Fenwick sum $[i,j)$ & Cell reads & $=p(i)+p(j)$ & \ref{sec:structures}\\
+Range selection & Branch decisions & $=h$ & \ref{sec:structures}\\
 Segment tree query & Joins, maximum & $\max(0,2h-1)$ & \ref{sec:structures}\\
 Binary powering & Products & $=(\ell(n)+p(n)-1)_+$ & \ref{sec:arithmetic}\\
 Matrix chain & Split trials & $=(n^3-n)/6$ & \ref{sec:tables}\\
-Knapsack & Table cells & $=n(c+1)$ & \ref{sec:tables}\\
+Knapsack & Table cells & $=n(c+1)$ & \ref{sec:packing}\\
+Rotating calipers & Advances and comparisons & $=2h$ & \ref{sec:geometry}\\
 \bottomrule
 \end{tabular}
 \end{center}
-The scanning version of Kahn's algorithm tests pending vertices
-afresh. The queue version updates indegrees.
-Kosaraju's count excludes building the transpose. The Bellman--Ford
-row excludes propagation from improved vertices. Kruskal uses
-union by size and charges sorting comparisons separately. Kadane's
-scan permits an empty segment. The Z-array maximum needs at least
-two symbols. For powering $n$ is the exponent. The tree has height $h$,
-the chain contains $n$ matrices and the knapsack has capacity $c$.
+Kosaraju excludes transpose construction. Bellman--Ford excludes
+propagation from improved vertices. Kruskal uses union by size and
+charges sorting separately. Kadane permits an empty segment. The
+Z-array maximum requires two available symbols. The variable $n$
+is the exponent for powering and the matrix count for chains. The knapsack has
+capacity $c$. Write $h$ for tree height or, for calipers, the
+number of edges of the supplied chains.

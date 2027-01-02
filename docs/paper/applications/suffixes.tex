@@ -1,0 +1,139 @@
+\section{Suffix ranks and common prefixes}\label{sec:suffixes}
+
+\subsection{Kasai's longest common prefixes}
+The scan of Kasai et al.~\cite{kasai} uses indexed predecessor access in
+lexicographic suffix order, with the empty suffix as sentinel.
+Write $L(s)$ for the length of the longest common prefix of suffix
+$s$ and its predecessor. If the two start with the same letter,
+removing the letter preserves strict order and leaves two suffixes
+with at least $L(s)-1$ common letters. Every suffix between them has
+that same prefix. Thus $L(\operatorname{tail}(s))\ge L(s)-1$.
+Carrying $k$ certified letters into a scan costs at most $L(s)-k+1$
+new comparisons and passes $\max(0,L(s)-1)$ to the next suffix.
+Summation gives at most $2n$ comparisons. On a unary word the output
+sum is $n(n-1)/2$. This is a comparison count with direct indexing,
+independent of the cost of constructing the suffix array.
+\src{Kasai.interval, Kasai.carry, Kasai.amortized, Kasai.quadratic}
+
+\subsection{When suffix ranks suffice}
+Let $a\le b\le c$ be words in lexicographic order. Comparing their
+first symbols and inducting on the tails gives
+\[
+ \operatorname{lcp}(a,c)=
+ \min(\operatorname{lcp}(a,b),\operatorname{lcp}(b,c)).
+\]
+Thus for ranks $i<j$, one sparse-table minimum combination over
+the adjacent lengths on $[i,j)$ gives their common prefix length $k$.
+For prefixes of lengths $m,n$ at those ranks, the first prefix is
+at most the second precisely when $m\le n$ or $k<n$. The strict
+test is $m<n$ or $k<n$. Both follow by induction through the
+common symbols. The non-strict comparison therefore uses just one
+minimum combination if $i<j$ and $n<m$, or if $j<i$ and $m\le n$.
+All remaining cases use zero, including equal ranks. The theorem
+requires the correct adjacent lengths and a built range-minimum
+table. It applies to substring comparisons by using suffix ranks.
+\src{PrefixOrder.triple, Adjacent.minimum, prefix\_lt, prefix\_le, Adjacent.compare\_spec}
+
+\subsection{From text to comparisons}
+Include the empty suffix and sort all $n+1$ suffixes. Their lengths
+are distinct, so scattering the ranks into an array keyed by length
+gives the inverse permutation. To look up the predecessor, subtract
+one from a nonzero rank and index the sorted array. This supplies
+the interface used in Kasai's argument. Write the resulting common
+prefix lengths into the gaps between consecutive ranks.
+
+For $h=\ell(n)$, the preprocessing charges are at most
+$(n+1)L(n+1)+1-2^{L(n+1)}$ comparisons of whole suffixes, at most $2n$
+letter comparisons in the scan, and exactly $h(n+1)+2-2^{h+1}$
+minimum combinations in the sparse table. A whole-suffix comparison
+can inspect many letters. For a query starting at offset $i$ and
+requesting $m$ letters, use the rank for length $(n-i)_+$ and clip
+$m$ to that length. The rank test above gives the lexicographic
+order of the slices with at most one minimum combination.
+\src{SuffixTable.sort\_spec, build\_spec, Valid.compare\_spec, compare\_text}
+
+\subsection{The suffix automaton}
+For a text $w$, identify a word $p$ with its set of continuations
+\[
+ Q(p)=\{v : pv\text{ is a suffix of }w\}.
+\]
+The initial state contains all suffixes. A transition on $c$ takes
+$Q$ to $\{v:cv\in Q\}$. After reading $p$, membership of the empty
+word recognizes suffixes, while nonemptiness recognizes substrings.
+Different sets are distinguishable by a continuation in their
+symmetric difference.
+
+If $Q(p)$ and $Q(r)$ contain the same $v$, then $pv$ and $rv$ are
+suffixes of the same word. Canceling $v$ shows that one of $p,r$
+is a suffix of the other. Their sets are therefore nested. A laminar
+family of nonempty subsets of a ground set of size $s>0$ has at most
+$2s-1$ members. To see this, choose a maximal proper member $A$.
+Apart from the ground set, each member lies inside $A$ or inside
+its complement. Induction on these smaller ground sets proves the
+bound. If there is no proper member the assertion is immediate.
+
+The compiler enters the live states in postorder. A child other
+than the rejecting sink has a strictly shorter longest continuation.
+An existing row is reused. Thus at most $(2n+1)b$ state and letter
+pairs are expanded over $b$ letters. This counts expansions separately
+from set operations and dictionary searches. The compiled representation
+keeps integer pointers, taking exactly $m$ transitions on a query of
+length $m$. To count distinct substrings, assign the sink zero and
+each live row one plus the sum of its child counts. This partitions
+nonempty prefixes of continuations by their first letter and counts
+the empty prefix once. Subtract one at the root.
+\src{SuffixAutomaton.nested, laminar\_bound, prefix\_count, build\_spec,
+Indexed.distinguishable, Indexed.match\_spec, distinct\_words}
+
+\subsection{Lyndon factors and the least rotation}
+A Lyndon word is nonempty and smaller than every nonempty proper
+suffix. Suppose Duval's scan~\cite{duval} has read $u^k r$ where $u$ is Lyndon, $k>0$,
+and $u=ras$ for a letter $a$. Reading $a$ advances the partial
+copy. A letter $c>a$ makes $u^krc$ Lyndon. Indeed, $rc$ is Lyndon
+since every proper suffix ends in the increased letter and the
+preceding comparison is inherited from $u$. Also $urc<rc$, and
+prepending a copy of $u$ preserves this inequality. A suffix starting
+strictly inside the initial $u$ is larger by the Lyndon property of
+$u$, so induction permits all $k$ copies to be prepended.
+
+If the scan stops at a smaller letter or at the end, emit $k$ copies
+of $u$. The remaining text is smaller than $u$, so the factor list
+is nonincreasing. For an initial segment of $m$ unread letters at
+the start of a scan, its comparison count plus the remaining length
+is at most $m$ plus the length of the final base. At most one partial
+copy is carried forward. Since an entire base is emitted, induction
+bounds the cost on a nonempty word by $2n-2$ three-way comparisons.
+
+For a Lyndon word $u$ and a list of factors each at most $u$ with
+concatenation $v$, one has $v<uv$. Induct on the list. If the first
+factor is a proper prefix of $u$, the remaining suffix of $u$ is
+larger than $u$, with a mismatch before its end. This deals with the
+case where the first comparison alone cannot decide. Within a factor
+each internal start gives a larger suffix than the factor boundary.
+Consequently, among any initial segment of starting positions the
+last factor boundary gives the least suffix. Applied to all positions
+this determines the last factor uniquely, and cancellation gives
+uniqueness of the entire factorization. Applied to the first $n$
+positions of $ww$, truncation to length $n$ gives a least rotation of
+$w$ in at most $4n-2$ comparisons for $n>0$.
+\src{Duval.Lyndon.promote, scan\_spec, factor\_spec, Factors.select\_spec,
+Factors.unique, rotation\_spec}
+
+\subsection{Inverting the Burrows--Wheeler transform}
+Let $D$ be the last column of the sorted rotations. Sort pairs
+$(D_i,i)$ by symbol and then by row number. Move the last letter of
+each row to the front in this order. Unequal first letters
+determine the comparison. For equal letters, deleting the last letter
+preserves the order of the equal-length rows. Thus the resulting
+list is sorted. Rotation permutes the original rows with their
+multiplicities, so the list is exactly the original list.
+
+At rank $j$, the sorted pair $(c,i)$ gives the first letter $c$ and
+the next row $i$. Following $n$ pointers from a primary row spells
+that row, even when rotations coincide. If $0$ does not occur in
+a word $w$ of natural numbers, the marked word $0w$ is its own
+least rotation. For $w=\texttt{banana}$, the last column of the
+marked word is \texttt{annb0aa}, and the recovered
+first row is \texttt{0banana}. Sorting takes at most
+$nL(n)+1-2^{L(n)}$ pair comparisons.
+\src{BurrowsWheeler.rows, inverse\_spec, roundtrip, unmark\_spec, inverse\_cost}

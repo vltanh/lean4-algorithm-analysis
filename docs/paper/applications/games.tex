@@ -1,0 +1,96 @@
+\section{Game values and optimal moves}\label{sec:games}
+
+\subsection{Impartial games}
+For a list of $d$ successor labels, probing membership from zero
+takes exactly one more test than the least excluded value. The
+maximum $d+1$ occurs on $0,\ldots,d-1$. A test can scan a list.
+Write $g$ for a position labeling that avoids the current label at
+each successor and realizes every smaller label among successors.
+The least excluded value gives precisely these conditions.
+\begin{prop}
+The XOR of two such labelings satisfies the same conditions when
+each move changes a single component. For well-founded moves under
+normal play, a position is losing exactly when its label is zero.
+\end{prop}
+\begin{proof}
+XOR cancellation prevents equality after changing one component.
+If $i<a\mathbin{\mathrm{xor}}b$, then either
+$i\mathbin{\mathrm{xor}}b<a$ or $i\mathbin{\mathrm{xor}}a<b$
+by the bitwise comparison lemma \texttt{Nat.lt\_xor\_cases}.
+Move the corresponding component to the indicated smaller value.
+For the outcome statement use induction over legal moves. Every
+nonzero position can reach zero and no zero position can reach zero.
+For Nim the heap total decreases strictly with every move. The fold
+computes the label with exactly one XOR per heap.
+\end{proof}
+\src{Grundy.mex\_spec, mex\_sharp, compose, outcome, nim\_outcome, nim\_cost}
+
+\subsection{Tables and winning moves}
+On a game graph whose moves go to smaller indices, compute the
+least excluded label of the options at every vertex. Induction on
+the table prefix proves that every label agrees with the recursive
+game value. The count of membership tests is exactly
+$n+\sum_v g(v)\le n+M$ for $M$ moves. The graph with all moves to
+lower indices realizes equality, since the label at vertex $i$ is
+$i$. For Nim itself, let $d$ be the XOR of all heaps. Try the first
+heap $x$ with $x\mathbin{\mathrm{xor}}d<x$. Replacing it by this
+smaller value gives XOR zero. If no heap qualifies, cancellation
+rules out every move to zero, so the position already has XOR zero.
+The algorithm uses at most $2n$ XORs. Every losing input attains it.
+\src{GameTable.labels, losing, table\_spec, sharp, Grundy.strategy\_spec, strategy\_sharp}
+
+\subsection{Directed games with draws}
+On a finite directed multigraph, the player to move loses if
+there is no legal move. An infinite play is drawn. A finite proof
+of a win needs a move to a position proved lost. A proof of a loss
+needs a proof of a win at every successor, with no premises at a
+sink.
+
+\begin{prop}
+Retrograde analysis identifies exactly the positions admitting
+each kind of proof. Every remaining position has a move within the
+remaining region and none to a loss. For $n$ vertices and $m$ arcs,
+let $d$ count arcs ending in this region, with multiplicity.
+The algorithm uses $n+3m-d$ vertex initializations, arc registrations,
+initial arc tests and notifications in total.
+\end{prop}
+\begin{proof}
+Record incoming arcs and outdegrees. Mark the sinks lost and put
+arcs to sinks on a stack. For a notification $(x,y)$ popped from
+the stack, ignore it if $x$ is decided. Otherwise mark $x$ won when
+$y$ is lost. When $y$ is won, decrease the remaining count at $x$
+and mark $x$ lost if it reaches zero. On deciding $x$, put all its
+incoming arcs on the stack.
+
+Reserve the arcs whose destinations are undecided. The stack and
+the reserve together contain exactly the arcs whose notifications
+have not been processed, counted with multiplicity. Deciding a vertex transfers
+its entire incoming list from the reserve to the stack. Each pop
+thus reduces the combined size by one, from $m$ initially to $d$.
+Building the index and seeding the stack use $m$ arc operations each.
+The count at an undecided vertex is its positive outdegree in the
+combined lists. Its processed arcs all go to wins. With the stack
+empty, the remaining count therefore certifies a move within the
+undecided region and the processed arcs rule out a move to a loss.
+
+Stamp sinks with $m+1$ and later decisions with the combined size
+just before the deciding pop. A winning move points to a loss of
+strictly larger stamp. Every move from a loss leads to a win of
+strictly larger stamp. Induction on the distance from the stamp to
+$m+1$ gives finite proofs. Conversely, induction on a finite proof
+forces its conclusion in the final labeling, using the properties
+of the undecided region in both cases.
+\end{proof}
+\src{Retrograde.index\_spec, Valid.advance, solve\_spec, win\_iff,
+loss\_iff, draw\_iff, Complete.draw}
+
+Store the winning moves and scan all arcs once more to select moves
+within the draw region. From a decided position of stamp $s$, any
+play using the selected winning moves against arbitrary replies has
+length at most $m+1-s$, since stamps strictly increase. From a draw
+the selected moves keep the play going indefinitely. Well-founded
+moves rule this out, giving $d=0$. The loss rule then agrees with
+the zero label test for impartial games, in particular with the
+table on decreasing indices.
+\src{Retrograde.strategy\_cost, strategy\_spec, Correct.duration,
+Correct.forever, acyclic\_cost, grundy, table\_agrees}

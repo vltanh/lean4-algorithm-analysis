@@ -124,6 +124,105 @@ $p(k+1)$ reads.
 Represents.query\_spec, Represents.add\_spec, Pending.rangeAdd\_spec,
 Pending.point\_spec}
 
+\subsection{Selecting by cumulative frequency and adding on a range}
+For nonnegative frequencies, a positive unit number $k$ determines a
+largest prefix having mass less than $k$. Its length is the zero-based
+index to return. The length $n$ signals that the entire array has
+insufficient mass. Recurse on adjacent pair sums, carrying both the
+chosen length $j$ and the preceding mass. At the finer scale only
+positions $2j$ and $2j+1$ can be the new boundary. Reading the
+unpaired cell, when present, distinguishes them. Induction proves the
+local crossing, and monotonicity gives the global assertion. At most
+one cell is read per binary digit of $n$. If the very first cell
+supplies $k$, all these reads take place.
+\src{Fenwick.Represents.select\_crossing, select\_spec, select\_sharp}
+
+For interleaved range additions and range sums, let $d$ be the
+difference sequence, including a terminal sentinel. Maintain a tree
+for $d_j$ and another for $jd_j$. Then
+\[
+ \sum_{i<r}x_i=r\sum_{j<r}d_j-\sum_{j<r}jd_j.
+\]
+Indeed $d_j$ occurs $r-j$ times. A range addition changes both
+endpoints in both trees. A sum on $[l,r)$ takes exactly
+$2(\operatorname{pop}(l)+\operatorname{pop}(r))$ reads, even for
+coincident endpoints in this implementation.
+\src{Fenwick.Dual.Valid.update\_spec, prefix\_spec, sum\_spec}
+
+\subsubsection*{Selling tickets and removing positions}
+With keys in $[0,n)$, selection at positive mass $i+1$ finds
+zero-based rank $i$ in the sorted multiset. Decrease its frequency
+by one, leaving the tree unchanged if the rank lies outside the
+inventory. Selection and deletion use at most twice the binary
+length of $n$ in cell accesses. To serve bid $b$, first read the
+prefix ending at $\min(n,b+1)$ and select its last unit if present.
+This finds the greatest affordable price, including repeated prices.
+The extra prefix costs $\operatorname{pop}(\min(n,b+1))$ reads.
+
+Unit frequencies represent positions in an editable list. The
+selection invariant gives agreement with deleting the requested
+position from the surviving list, by induction on requests. In
+particular, with $m$ survivors, cursor $c$ and skip $s$, erase rank
+$i=(c+s)\bmod m$ and resume at $i$. The next reduction modulo the
+remaining length accounts for wraparound. These Josephus rounds
+produce a permutation of the positions. The initial tree takes
+$n-\operatorname{pop}(n)$ pair additions.
+\src{LiveRanks.Holds.sell\_spec, Holds.removals\_spec, full\_spec, josephus\_spec}
+
+\subsection{Rectangle queries and difference grids}
+For an $h$ by $w$ input, scan each row and then each nonzero-indexed
+prefix column, with the leading zero column left implicit. This takes
+$2hw$ additions. Inclusion and exclusion at four corners gives any
+rectangle sum in four reads. Dually, adding $v$ on a rectangle is
+implemented by four signed difference writes. A prefix containing
+both endpoints along either axis cancels the contribution along that
+axis. The update theorem counts logical writes on an indexed function.
+\src{Rectangle.build\_spec, Table.query\_spec, update\_spec}
+
+\subsection{A two-dimensional Fenwick tree}
+Each odd cell in the outer tree stores a Fenwick tree over columns.
+Contracting adjacent rows replaces them by their pointwise sum.
+Contraction commutes with taking a column strip. A point change in
+row $i$ survives contraction as the same change in row $\lfloor i/2\rfloor$.
+These identities lift the one-dimensional representation invariant
+through all outer levels.
+\begin{prop}
+Let $P$ denote binary population count and $L$ binary digit length,
+with $L(0)=0$. A point update on an $h$ by $w$ grid writes at most
+$L(h)L(w)$ integer cells, with equality at the origin on a nonempty
+grid. A rectangle $[a,b)\times[l,r)$ takes exactly
+\[
+                (P(a)+P(b))(P(l)+P(r))
+\]
+integer cell reads.
+\end{prop}
+\begin{proof}
+At most one inner update is made at each outer level. For row zero
+all levels participate, and for column zero each inner tree writes
+at every level. A strip ending at row $k$ uses one inner query per
+set bit of $k$. Each such query costs $P(l)+P(r)$ reads. The code
+evaluates both strips even for coincident boundaries.
+\end{proof}
+\src{FenwickGrid.blank\_spec, Valid.update\_spec, Valid.rectangle\_spec}
+
+\subsection{Cached sums of complete blocks}
+At width $B>0$ store the sums of $\lfloor n/B\rfloor$ complete
+blocks. Read each covered entry once to build the cache. A point
+addition writes the entry and its block sum if present. To query
+$[l,r)$ use whole blocks between the first and last block boundaries
+in the interval and read the fringes directly. If there is no
+boundary, scan the interval. The disjoint decomposition proves
+correctness with at most $2(B-1)+\lfloor n/B\rfloor$ reads.
+
+For $a=\lfloor\sqrt n\rfloor$ and $B=a+1$ the sharp bound at fixed
+$a$ is $(3a-1)_+$. At most $a$ complete blocks exist. When both
+fringes occur the left fringe excludes the first block, leaving at
+most $a-1$ complete blocks. Otherwise one fringe costs at most $a$
+reads. For $a>0$ take $n=(a+1)^2-1$ and query $[1,n)$. Both fringes
+have length $a$ and the middle uses $a-1$ sums.
+\src{SquareBlocks.build\_spec, Valid.add\_spec, Valid.query\_spec,
+cost\_eq, sqrt\_bound, sqrt\_sharp}
+
 \subsection{Overlapping blocks for static queries}\label{ss:sparse-table}
 Suppose a binary operation is associative and idempotent. A sparse
 table stores every complete block of length $2^k$ in level $k$.
@@ -146,6 +245,32 @@ addition fails idempotence, so an overlapping sum would require a
 correction.
 \src{SparseTable.overlap, build\_spec, storage, Represents.query\_spec,
 range\_min, range\_max}
+
+\subsection{Selection in a subarray}
+At height $h>0$ the key universe is $[0,2^h)$. Let $d$ count the
+keys below $2^{h-1}$ in the requested subarray. A zero-based rank
+$k<d$ belongs to the lower part. For $k\ge d$ descend into the upper part at rank
+$k-d$, subtracting the midpoint from each key and restoring it to
+the answer. Induction down to a singleton universe proves agreement
+with indexing the sorted subarray. Multiplicities matter in $d$.
+
+A wavelet tree partitions stably and stores at each node the number
+$q(i)$ of lower keys before position $i$. Stability sends $[l,r)$
+to $[q(l),q(r))$ in the lower child and $[l-q(l),r-q(r))$ in the
+upper child. Thus $d=q(r)-q(l)$. Every key participates at each
+level for exactly $nh$ threshold comparisons in the build.
+
+Alternatively, save a frequency tree for each prefix. Inserting one
+key rebuilds its root path, constructing $h+1$ nodes and reusing the
+untouched branches. The lower subtree sizes at prefixes $r$ and $l$
+differ by $d$. Their respective children again describe the two
+projected prefixes. Thus both representations require exactly $h$
+binary partitions per valid rank query. Each answer is the greatest
+threshold with at most $k$ entries strictly below it, so the answers
+coincide even when the selected key occurs more than once.
+\src{RangeRank.descend\_spec, Selects.lookup, Selects.unique, Wavelet.build\_spec,
+split\_spec, query\_spec, FrequencyVersions.insert\_cost, build\_spec,
+split\_spec, query\_spec}
 
 \subsection{Ordered range products}
 At each internal node of a perfect segment tree store the product
@@ -180,3 +305,169 @@ depth $h$ needs $h+1$ constructors, retaining the sibling at each
 level. An interval query in each of the two versions costs at
 most $2\max(0,2h-1)$ monoid products in total.
 \src{SegmentTree.path\_copy, SegmentTree.versions}
+
+\subsection{Searching an aggregate in one descent}
+The segment tree case allows a noncommutative monoid. Assume a
+predicate $P$ such that $P(u)$ implies $P(uv)$ for every $v$, and an
+accumulator $a$ with $P(a)$ false. At each internal node test $P(aL)$,
+where $L$ is the cached left product. If true, go left with $a$.
+Otherwise all left prefixes fail, so pass $aL$ to the right child and
+add the left length to its answer. At a leaf the result is zero for
+success and one for failure. By induction the returned length $k$
+satisfies
+\[
+ \neg P(a x_1\cdots x_j) \quad\Longleftrightarrow\quad j\le k
+ \qquad (0\le j\le 2^h).
+\]
+Even failure visits one leaf. The exact number of tests is $h+1$.
+\src{SegmentTree.seek\_spec}
+
+\subsection{Lazy affine tags and sparse allocation}
+Use an interval of length $2^h$ and a single constructor for a
+uniform subtree of any height. A tag $f(x)=ax+b$ acts on the sum $s$
+of $m$ leaves by $as+mb$. Covering a pending tag $g$ installs
+$f\circ g$. In particular $a=0$ discards every earlier update,
+whereas $a=1$ adds a constant. An operation returns the previous
+sum in the requested range and a new root. Taking $f$ to be the
+identity gives an ordinary query.
+
+\begin{prop}
+The maximum number of partial-node splits over one interval is
+$\max(0,2h-1)$, independently of the values, earlier tags and sparse
+shape. If $q$ operations cause a total of $s$ splits, the final
+tree has at most $2s$ more nodes than the initial tree.
+\end{prop}
+\begin{proof}
+A covered node changes its sum and tag without descent.
+A partial node pushes its tag to both children, processes the two
+translated intervals, and recombines with the identity tag. Mapping
+an affine function distributes over concatenation, which preserves
+the leaf interpretation and establishes the returned sum by induction.
+Erasing the values gives exactly the traversal of the ordinary
+perfect-tree query. After the first split there is at most one
+partial node per boundary on each level. For $h\ge2$ the interval
+$[1,2^h-1)$ attains the bound. At heights one and zero use a
+single leaf and the empty interval respectively. Splitting a uniform
+constructor introduces two children. Pushing at an existing branch
+preserves the node count before recursion. Summing the local inequality
+proves the claim for the final root. Retaining historical roots may
+require additional storage.
+\end{proof}
+\src{LazyRange.Valid.correct, same\_cost, worst, growth, batch\_spec}
+
+\subsection{Range caps by segment tree beats}
+Apply $x\gets\min(x,c)$ to nonnegative keys in a requested range
+and return its sum before the edit. At each node store the sum,
+the maximum $p$, its multiplicity $m$ and a threshold $b$. For
+a constant segment $b=0$. Otherwise $b$ is one plus the largest
+key strictly below $p$. A covered node with $c\ge b$ needs just a
+summary update. Subtract $m(p-c)_+$ from its sum and lower its
+peak to $\min(p,c)$. The peak serves as a deferred cap on the
+children. Their thresholds do not exceed it, so pushing requires
+no further descent. On returning from a split, combine summaries,
+adding multiplicities on ties and including the smaller peak as a
+candidate for the second distinct maximum otherwise. Induction on
+the tree proves the leaf interpretation and the returned sum.
+
+\begin{prop}
+On $n=2^h$ leaves, a cap takes at most $n-1$ internal splits and
+a batch of $q$ caps takes at most
+\[
+                 hn-(n-1)+2q(2h-1)_+ .
+\]
+The sharp split bound for a sum query is $(2h-1)_+$.
+\end{prop}
+\begin{proof}
+Alternating zeros and ones force every internal node to split for
+a zero cap on the whole array. For the batch bound, sum the number
+of distinct represented keys over all internal nodes. This potential
+lies between $n-1$ and $hn$. A fully covered node splits only for
+$c<b$, merging its largest and second largest keys. Its contribution
+decreases by at least one. A partial node can gain only the key $c$.
+Charging a split and a possible increase at each boundary node thus
+bounds the split count plus the potential change by twice the number
+of partial nodes. Telescope over the requests. For a sum, cap at the
+root maximum. Exactly the partial nodes split, giving the same sharp
+bound as for lazy affine tags.
+\end{proof}
+\src{Beats.Accurate.lower, Valid.correct, run\_sharp, Valid.amortized,
+Valid.batch\_spec, Valid.rangeSum\_sharp}
+
+\subsection{Sparse lower envelopes}
+A Li Chao tree stores integer lines on $[a,a+2^h)$ at integer
+coordinates. Given a ceiling $c$, a query returns the minimum of $c$
+and the stored values. This interface also covers an empty tree.
+\begin{prop}
+Building the tree from $n$ lines uses at most $n$ occupied nodes.
+The exact worst-case visit count, including the final empty slot
+when one is used, is
+\[
+                  \sum_{i=1}^n \min(i,h+1).
+\]
+The exact worst-case query visits $\min(n,h+1)$ occupied nodes.
+\end{prop}
+\begin{proof}
+Let $u$ be the better line at the midpoint and $v$ the other.
+The difference $v-u$ is nonnegative there. If the slope of $v$ is
+at least that of $u$, the difference remains nonnegative to the
+right, so only the left child needs $v$. Otherwise only the right
+child needs it. Thus insertion takes the pointwise minimum on the
+entire interval. It visits one path, creates at most one node, and
+can inspect at most the current number of nodes plus one. At insertion
+$i$ these bounds give the stated summand. For identical lines our
+tie rule always descends left until it encounters a missing node or
+a leaf. This grows a single chain and attains each summand even
+before saturation. A query follows one path and visits only occupied
+nodes, so both $n$ and $h+1$ bound the count. Querying the left
+endpoint on this input traverses the entire chain.
+\end{proof}
+\src{LiChao.put\_spec, build\_spec, build\_bound, sharp, query\_bound, query\_fixed}
+
+\subsection{An envelope for monotone requests}\label{ss:monotone-hull}
+Suppose slopes arrive in nonincreasing order and query coordinates
+in nondecreasing order. These operations may interleave. Keep lines
+in a deque with strictly decreasing slopes and strictly increasing
+intersection coordinates between consecutive lines. For equal slopes
+keep a line with smaller intercept.
+
+For consecutive lines $a,b$ and a new line $c$, all with distinct
+slopes $m$ and intercepts $p$, compute
+\[
+  T=(p_c-p_b)(m_a-m_b)-(p_b-p_a)(m_b-m_c).
+\]
+The inequality $T>0$ orders the intersections. Its sign does not
+change if we replace each intercept by the line value at the same
+coordinate $x$. For $T\le 0$,
+each $x$ satisfies $a(x)\le b(x)$ or $c(x)\le b(x)$. Remove $b$
+and repeat at the back. For $T>0$,
+$a(x)\le b(x)$ implies $b(x)<c(x)$. Thus at a query the first line
+is optimal as soon as it beats its neighbor. While the neighbor is
+as cheap or cheaper, pop the first line. The smaller slope of the
+neighbor preserves this comparison at all later coordinates. An
+empty deque returns no line.
+
+Count one iteration each time the algorithm inspects the deque,
+including the stopping test. Every nonterminal iteration removes
+a stored line. Hence $i$ insertions and $q$ queries take at
+most $2i+q$ iterations. Charging compaction against discarded front
+slots bounds the number of copied entries by $i$.
+\src{MonotoneHull.middle, rises, persists, insert\_spec, advance\_spec, solve\_spec}
+
+\paragraph{Jumps with a quadratic cost.}
+A traveler visits a subsequence of intermediate heights between a
+required start and finish, all in nondecreasing order. A jump from
+$s$ to $x$ adds $(x-s)^2+k$ to the cost $d$ of reaching $s$.
+The expression
+\[
+              d+(x-s)^2+k=(-2s)x+(d+s^2)+x^2+k
+\]
+turns the choice of predecessor into a line query. Insert the start
+at cost zero. Query at each intermediate stone and insert its line
+at the returned cost including $x^2+k$. A route to any later stone
+either skips this intermediate stone or reaches it by an earlier
+route. Replacing that prefix by a minimum one preserves feasibility
+and cannot increase the cost, even for a negative fee $k$. Induction
+gives the minimum over all subsequences. Querying at the finish gives
+at most $3n+2$ iterations and $n+1$ compaction copies for $n$
+intermediate stones.
+\src{SquaredJumps.via, Prices.add, Prices.best, solve\_spec}

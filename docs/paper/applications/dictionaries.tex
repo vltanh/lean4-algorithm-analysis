@@ -153,6 +153,28 @@ This calculation allows dependence between successive records.
 \src{Treap.exists\_path, Treap.account, Treap.uniform,
 Treap.record\_mean, Treap.exact}
 
+\subsection{Editing a sequence by implicit ranks}
+Use in-order position as the implicit key of a treap with supplied
+priorities. Cache subtree size and signed sum. A reversal flag
+exchanges the logical children and reverses each child, preserving
+both aggregates. To split after $i$ positions push the flag and
+compare $i$ with the size of the left child. Recurse on one side
+and rebuild the other fragment at the root. The fragments represent
+the prefix and suffix, each of height at most the original height
+$h$, and the split visits at most $h$ nonempty nodes.
+
+To concatenate, promote the root of greater priority, taking the
+left root on ties. Recurse on its inner child and the other tree.
+The sum of heights decreases until a tree is empty, giving height
+at most $h_1+h_2$ and at most $(h_1+h_2-1)_+$ priority comparisons.
+Joining singletons from the right thus builds a sequence in at most
+$\binom n2$ comparisons. Increasing priorities attain the bound.
+Isolating an interval by two splits takes at most $2h$ visits and
+exposes its sum. Toggle its flag and reassemble for a reversal.
+The joins cost at most $2h$ and $3h$ comparisons, giving $7h$ visits
+and comparisons in total, measured against the input height.
+\src{ImplicitTreap.cut\_spec, join\_spec, build\_sharp, rangeSum\_spec, reverse\_spec}
+
 \subsection{Paying for a full subtree rebuild}
 On returning from an update, rebuild each subtree whose larger
 child holds more than two thirds of the nodes. This eager variant

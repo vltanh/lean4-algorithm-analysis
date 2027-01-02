@@ -12,32 +12,89 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 
 ## Choose a starting point
 
+[Costs and proof rules](#costs-and-proof-rules) · [Graphs and trees](#graphs-and-trees) · [Ordering and intervals](#ordering-and-intervals) · [Strings and dynamic programs](#strings-and-dynamic-programs) · [Arithmetic and geometry](#arithmetic-and-geometry)
+
+### Costs and proof rules
+
 | Question | Example | What to change |
 | --- | --- | --- |
 | Can I use a verified operation in another proof? | [Insertion sort](Start.lean) | Replace the input lists. Try ties or an empty list. |
-| What can I prove using just the cost theorems? | [Arrays, heaps, packing and selection](Advanced.lean) | Try an append across a capacity boundary or compare heaps of equal size. |
-| When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
-| What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
-| How many candidates must a scheduler test? | [Topological scheduling](Elimination.lean) | Change the dependency rows. Compare a blocked schedule, free choices and the worst case. |
-| Which prerequisites force a task? | [Forward chaining](Prerequisites.lean) | Supply a draft to start a cycle, then forbid the resulting report. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
 | Does a loop budget cover the final test? | [RAM array copy](ArrayCopy.lean) | Compare the body cost with the full instruction budget and the expression bill. |
 | Can a traversal avoid copying part of a list? | [Linked lists](LinkedList.lean) | Compare append, reverse and a fused traversal. |
+| What can I prove using just the cost theorems? | [Arrays, heaps, packing and selection](Advanced.lean) | Try an append across a capacity boundary or compare heaps of equal size. |
+| Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
+
+### Graphs and trees
+
+| Question | Example | What to change |
+| --- | --- | --- |
+| What happens if there are parallel arcs? | [Graph queries](Reachability.lean) | Remove an occurrence of `(0,1)` or reverse an arc. |
+| Which vertices must every route visit? | [Components and dominators](Components.lean) | Add a return arc. Check the component labels and the vertices that every route from the source must visit. |
+| Can a repeated successor step reach the target? | [Functional graphs](Travel.lean) | Start on a cycle or on a branch leading to it. Reverse the query. |
+| Can the cheapest routes have different lengths? | [Fares, ties and tickets](FlightRoutes.lean) | Repeat a departure. Compare the route count, hop range and list of cheapest fares. |
+| What is the least tree cost strictly above the minimum? | [Spanning trees and arborescences](SpanningTrees.lean) | Make the undirected trees tie or move the root of the directed graph. |
+| When do the endpoints become connected? | [Temporary roads and potential differences](DisjointQueries.lean) | Shorten a road lifetime or impose a conflicting difference. |
+| Can a shipment meet its constraints? | [Minimum cost flow and circulation](FlowBalances.lean) | Increase the delivery amount or change a lower bound. |
+| Which objects occur exactly once? | [Maximal cliques and de Bruijn words](Enumerations.lean) | Connect the isolated vertex to a triangle vertex or change the alphabet size. |
+| How many candidates must a scheduler test? | [Topological scheduling](Elimination.lean) | Change the dependency rows. Compare a blocked schedule, free choices and the worst case. |
+| Which prerequisites force a task? | [Forward chaining](Prerequisites.lean) | Supply a draft to start a cycle, then forbid the resulting report. |
 | Can a longest path avoid the root? | [Tree paths](TreePaths.lean) | Move a branch or extend a chain. Compare the node visits with and without repeated height scans. |
-| Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
-| When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
-| Does the surviving candidate really have a majority? | [Counting ballots](Majority.lean) | Compare different votes that leave the same candidate and balance. |
-| How do prefixes and ties behave? | [String sorting, dictionaries and text search](TextSearch.lean) | Reorder the page numbers, remove a prefix or include a multibyte symbol. |
-| Do I need the length or the actual increasing sequence? | [Heights](Increasing.lean) | Lower a late value and inspect the minimal tails. |
-| May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
-| Do I need to accept every booking? | [Schedules](Schedules.lean) | Vary a finish time or a dependency. |
+| Which requests use a particular vertex? | [Preorder, subtrees and path counts](TreeQueries.lean) | Ask for a path from a vertex to itself. Compare its subtree and path contributions. |
+| Where should a tree query split? | [Heavy chains, centroids and merge times](TreeHierarchy.lean) | Change the endpoint, the requested distance or the order of road arrivals. |
+
+### Ordering and intervals
+
+| Question | Example | What to change |
+| --- | --- | --- |
+| When should I sort before searching? | [Batch frequencies](Preprocessing.lean) | Vary the number of requests and the order of the data. |
 | Is a range index worthwhile? | [Maximum subarray](Intervals.lean) | Correct a daily change or switch between empty and nonempty segments. |
-| Can a larger exponent need less work? | [Arithmetic](Arithmetic.lean) | Compare a power of two with its predecessor. |
+| Which range index fits my updates? | [Inventory](RangeSums.lean) | Change a delivery, then apply overlapping credits. |
+| How can I update a rectangle? | [Grids and Fenwick trees](GridQueries.lean) | Compare an empty rectangle with a nonempty one, then change a cell. |
+| Do I need point changes, reversals or range caps? | [Blocks, implicit treaps and segment tree beats](RangeEdits.lean) | Move a boundary off a block edge or impose a cap equal to the second largest key. |
+| What does a rank mean when keys repeat? | [Ticket sales, medians and range selection](RankQueries.lean) | Use the same bid twice. Check the lower median of a window of even width. |
+| How far must the endpoints move? | [Window order and saved roots](OfflineQueries.lean) | Change the block width or query an earlier prefix. |
+| How do I count distinct keys in a batch? | [Buckets and moving windows](DistinctCounts.lean) | Repeat an interval and compare the order of the answers. |
+| When was the last strictly higher price? | [Windows and spans](Windows.lean) | Repeat the last price or vary the window width. |
+| Which interval maximizes my objective? | [Distinct runs, histogram area and bounded sums](WindowOptima.lean) | Repeat a label, flatten a peak or change the permitted lengths. |
+| How does a sum retain multiplicity? | [Prefixes, pairs and subset sums](SumQueries.lean) | Insert a zero. Compare the list of distinct sums with their weights. |
+| Do I need the length or the actual increasing sequence? | [Heights](Increasing.lean) | Lower a late value and inspect the minimal tails. |
+| Which items can share a pile or a machine? | [Decreasing piles and compatible jobs](GreedyChains.lean) | Repeat a height or reduce the number of machines. Check the resulting partition. |
+| Does the surviving candidate really have a majority? | [Counting ballots](Majority.lean) | Compare different votes that leave the same candidate and balance. |
+
+### Strings and dynamic programs
+
+| Question | Example | What to change |
+| --- | --- | --- |
+| How do prefixes and ties behave? | [String sorting, dictionaries and text search](TextSearch.lean) | Reorder the page numbers, remove a prefix or include a multibyte symbol. |
+| May the match skip a symbol? | [String tables](Strings.lean) | Insert a letter in the middle of the longer word. |
+| Which words satisfy a constraint? | [Digit tables, pattern automata and compositions](Counting.lean) | Change the base, the pattern or an individual capacity. |
+| Do I need to accept every booking? | [Schedules](Schedules.lean) | Vary a finish time or a dependency. |
 | Do I need the whole table? | [Pascal’s triangle](Layers.lean) | Change the row and column. Compare the cost of computing a row prefix with the cost of a single entry. |
 | Can I split the last item? | [Boxes and bulk goods](Knapsack.lean) | Compare whole boxes with a fractional packing and check the value certified by the marginal price. |
 | How much work goes into finding an optimum? | [Planning](Planning.lean) | Change the denominations, use fees instead of revenue or vary a matrix dimension. |
-| Will a run fit an offered resource plan? | [Budgets and retries](Budgets.lean) | Change an offered budget or the charge on a loop. |
+| What information does a bit mask encode? | [Matchings, visits, rides and tilings](SubsetTables.lean) | Remove a legal pairing or change the width of a board. |
+| Which candidate splits must be tested? | [Row minima, partition and merging](MonotoneTables.lean) | Make two costs equal and follow the chosen split. |
+| When does a line give the best value? | [Li Chao trees and monotone hulls](Envelopes.lean) | Try parallel lines or change the jump fee. |
+| How long does a random process take? | [Uniform plate draws](CompletionTime.lean) | Keep the number of pieces fixed and redistribute them among the plates. |
+| Does a player have to lose? | [Nim, acyclic labels and draws](Games.lean) | Remove the self-loop and check which moves still avoid a loss. |
+
+### Arithmetic and geometry
+
+| Question | Example | What to change |
+| --- | --- | --- |
+| Can a larger exponent need less work? | [Arithmetic](Arithmetic.lean) | Compare a power of two with its predecessor. |
+| Which positions have coprime values? | [Sieves, divisor sums and rotations](Divisibility.lean) | Repeat a value or introduce a shared prime factor. |
+| What does one mask contribute? | [Submasks, Gray order and transforms](BitTables.lean) | Compare ordinary counts with a subset transform. |
+| Can I choose any subset or only a segment? | [Binary bases and tries](XorQueries.lean) | Insert a dependent word and compare rank and maximum XOR. |
+| Which variables are free? | [Elimination, powers and determinants](LinearSystems.lean) | Change a free coordinate, check the resulting solution or vary a graph weight. |
+| When is a short prefix enough to predict a term? | [Learning a linear recurrence](Recurrences.lean) | Alter the final sample and inspect the learned order. |
+| Which coefficients wrap around? | [Products over a finite field](ResidueTransform.lean) | Compare cyclic convolution with a zero-padded product. |
+| What does reversing the vertices change? | [Distance and signed area](Plane.lean) | Reverse the triangle and compare its determinant sum. |
+| Is a point on the boundary? | [Lattice counts and ray crossings](LatticePoints.lean) | Query a vertex, an internal diagonal or an exterior point. |
+| Which pair realizes the diameter? | [Convex chains and rotating calipers](HullQueries.lean) | Add a collinear site or repeat an endpoint. |
+| How should coincident events be ordered? | [Rectangle area and segment intersections](PlaneSweep.lean) | Make two sides coincide or reduce a segment to a point. |
 
 The sample guards pin down the printed cases. Add a fresh `#eval` to experiment without changing those assertions.
 
@@ -88,6 +145,12 @@ The [road network](Reachability.lean) has vertices `0,1,2,3` and arcs `[(0,1), (
 `EdgeList.reachable` measures the search in stack pops. `EdgeList.batch` constructs the rows once and accounts for setup and all queries separately. Here it reports three insertions and six pops. With the same queries and only one arc from 0 to 1 the answers agree, but setup costs two insertions and the batch uses five pops. To recover an actual path, pass `EdgeList.rows roads` to `Routes.shortest`. It returns `some [0, 1, 2]` from 0 to 2 and `none` in reverse.
 
 For a component query, add the return arc `(2,1)`. The graph has $M=4$ stored arcs but $D=3$ distinct directed pairs. [Tarjan](../AlgorithmAnalysis/Advanced/Tarjan.lean) charges $3n+M=16$ outer tests, stack events and arc scans. [Kosaraju](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean) charges $4n+M+D=23$ DFS requests because the transpose groups repeated arcs. Building that transpose is separate. The theorem `Delivery.agree` compares pairs of labels within each result, so the algorithms may choose different representatives.
+
+### Price a route with parallel departures
+
+In [FlightRoutes.lean](FlightRoutes.lean) the direct flight from 0 to 3 costs 7. The route via 2 has the same price. Either copy of the flight from 0 to 1 starts another route of price 7, via 1 and 2. Counting by vertex sequence would merge those last departures. The shortest-route table counts four itineraries and gives a hop range of 1 to 3.
+
+Allowing repeated visits gives a different question. Each pass around the loop at 1 adds 3 to the fare. The first seven fares in order are `[7,7,7,7,10,10,13]`. If the traveler must spend a half-price ticket, taking the direct flight costs 3 after rounding down. The empty walk from 0 to itself cannot use a ticket, and no flight returns to 0.
 
 ## Schedule jobs with prerequisites
 
@@ -184,6 +247,25 @@ To test the maximum comparison count, take `[0,1,1,0,1,1,0,1]` and width 4. Each
 
 For many arbitrary queries on fixed prices, [`SparseTable.build`](../AlgorithmAnalysis/DataStructures/SparseTable.lean) stores blocks of power-of-two lengths. The example uses 13 combinations and stores 21 cells. Querying `[2,5)` combines `[2,4)` and `[3,5)`. Their shared price is harmless because `max x x = x`. Indexing this way for ordinary sums would add the shared price twice. [`same_windows`](Windows.lean) proves agreement with the window scan for every associative, idempotent operation and every full window.
 
+## Order a batch of intervals
+
+[OfflineQueries.lean](OfflineQueries.lean) compares moving a window with saving a prefix index. Start with an empty window at the origin. On 32 positions request every combination of a left endpoint in $\{0,4,8,12\}$ and a right endpoint in $\{16,20,24,28\}$. Reaching the first interval costs at least 16 endpoint moves. Reaching any different interval costs at least four more. A zigzag order attains the lower bound $16+15\cdot 4=76$, even among walks allowed to repeat visits.
+
+The [grid proof](../AlgorithmAnalysis/Sequences/MoGrid.lean) generalizes the [OI Wiki example](https://oi-wiki.org/misc/mo-algo/). For distinct counts, [saved Fenwick roots](../AlgorithmAnalysis/DataStructures/Distinct.lean) let you answer the same requests in arrival order. Compare the cost units in the [companion](../docs/paper/supporting_results.pdf). The window charges movement and the index charges cell accesses.
+
+In [DistinctCounts.lean](DistinctCounts.lean), consider the labels `[1,2,1,3,1]`. The queries ending at 4 have left endpoints 1, 2 and 1. A sweep keeps a marker at the latest occurrence of each key. At this endpoint it has markers at positions 1, 2 and 3, so the answers in the bucket are `[3,2,3]`. The entire batch needs five Fenwick reads. [Mo’s algorithm](../AlgorithmAnalysis/Sequences/MoDistinct.lean) instead places the repeated requests side by side. The second copy needs no movement. Going from `[0,1)` to `[4,5)` moves each endpoint four places, in addition to the first step out of the empty window.
+
+## Select a rank when keys repeat
+
+In [RankQueries.lean](RankQueries.lean), positions `[1,5)` of `[4,0,5,0,7,3]` contain `[0,5,0,7]`. Sorting this slice gives `[0,0,5,7]`. Rank 2 is 5 because both copies of 0 precede it. Ranks start at zero.
+
+| Index on keys below 8 | Construction on the full list | How to find the number of keys below 4 in the slice |
+| --- | --- | --- |
+| [Wavelet tree](../AlgorithmAnalysis/DataStructures/Wavelet.lean) | 18 threshold comparisons | Subtract the left-branch ranks stored at the endpoints. |
+| [Persistent frequencies](../AlgorithmAnalysis/DataStructures/FrequencyVersions.lean) | 24 nodes built | Subtract the left-child sizes of the corresponding prefix roots. |
+
+Both counts are 2. Follow the right branch, requesting its smallest key. Each index takes three branch decisions in total. The proof `same_rank` uses a shared [specification](../AlgorithmAnalysis/DataStructures/RangeRank.lean) to show the answers coincide for every valid query.
+
 ## Recover an increasing subsequence
 
 ```bash
@@ -205,6 +287,10 @@ To report overlapping matches, search for `aba` in `ababa`. Z returns starts `[0
 
 When a common block must be contiguous, `ABCD` and `ABxCD` can share `AB` or `CD`. Permitting gaps recovers `ABCD`. Both [tables](Strings.lean) evaluate 20 interior cells. Their combination rules differ. The palindrome example uses one interval table to compute witnesses for both insertion and deletion.
 
+A substring index answers a different question. In [TextSearch.lean](TextSearch.lean), the suffixes at offsets 0 and 2 of `[1,2,1,2]` share their first two symbols. Compare a one-symbol slice at 0 with a two-symbol slice at 2. The longer suffix starts at 0, but its shorter slice comes first. The rank order alone would give the wrong answer. The range minimum supplies the missing prefix length.
+
+[Strings.lean](Strings.lean) compares palindromes by center, by distinct word and by query interval. Append a symbol to a palindromic tree to see whether it creates a node. Change a digit in a range index to test a palindrome without rescanning the interval. The product count measures exact integer operations, whose bit cost depends on the length of the word.
+
 ## Choose a scheduling objective
 
 ```bash
@@ -214,6 +300,8 @@ lake env lean examples/Schedules.lean
 For a single room, supply bookings in finish order and select a largest compatible sublist. To accept every request, `Rooms.schedule` sorts by start time and assigns rooms. Bookings that touch at an endpoint are compatible. The [proof](Schedules.lean) uses simultaneous occupancy at time 3 to show why a single room cannot suffice.
 
 When jobs have durations and prerequisites, give each job a list of earlier jobs. The earliest finishes are `[2,6,5,8]` when independent jobs can run concurrently. The project takes 8 time units. Evaluating the schedule and finding its maximum costs 12 visits, including the incoming dependencies. The proof `too_soon` excludes every feasible timetable with deadline 7.
+
+If the number of machines is fixed, [GreedyChains.lean](GreedyChains.lean) maximizes the number of accepted bookings. Once `[0,2)` and `[0,4)` are booked, either machine can take `[4,5)`. Assign it to the one that finishes at 4. This leaves the other free at 2, so `[2,6)` fits. The example checks the resulting lists of jobs on each machine.
 
 ## Interpret an operation count
 
@@ -255,6 +343,18 @@ The same price list can describe two different decisions. For `[(1,1),(2,5),(3,8
 | Capacity and shipping fee | Minimize fees with `shipping` | `[1,1,1,1]` | 4 | 16 |
 
 For [matrix chains](../AlgorithmAnalysis/DynamicProgramming/MatrixChain.lean), `[10,100,5,50]` describes matrices $A,B,C$ with adjacent dimensions. The left grouping $(AB)C$ costs $10\cdot100\cdot5+10\cdot5\cdot50=7500$ scalar multiplications. The right grouping $A(BC)$ costs $75000$. The result stores the better tree and 7500 in `.value`. Its `.cost` is 4 because each adjacent pair has a single split and the whole chain has two. The planner never multiplies matrices.
+
+### Restrict the candidate splits
+
+In [MonotoneTables.lean](MonotoneTables.lean) split `[1,2,3,4]` into nonempty consecutive blocks. Minimize the sum of the squared block totals. With two blocks the best cut gives $6^2+4^2=52$. With three blocks the best cuts give $3^2+3^2+4^2=34$. Asking for more blocks than entries returns `none`, even if all the entries are zero.
+
+The [partition proof](../AlgorithmAnalysis/DynamicProgramming/SquarePartition.lean) uses nonnegativity to order the leftmost optimal cuts as the prefix grows. Solving the middle row restricts the columns searched on either side. For [optimal search trees](../AlgorithmAnalysis/Advanced/Knuth.lean), two shorter intervals bound each root search. With three unit weights the best root is the middle key. The total search cost is 5 comparisons and finding the optimum takes 9 root trials.
+
+## Distinguish table size from waiting time
+
+In [CompletionTime.lean](CompletionTime.lean) each draw chooses a plate uniformly, including empty plates. Start with one piece on each of three plates. The first draw always succeeds. Once two plates are occupied the next success takes $3/2$ draws on average. The last piece takes another 3, giving $11/2$ in total. Put all the food on one plate and each success takes 3 draws on average, for a total of 9.
+
+In either case the table has 20 cells, one per possible triple of counts of plates with one, two or three pieces. [`Plates.mean`](../AlgorithmAnalysis/Advanced/PlateExpectation.lean) connects its rational answer to the infinite sum of finishing times weighted by their probabilities.
 
 ## Check alternative budgets
 

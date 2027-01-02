@@ -221,7 +221,7 @@ theorem growth (f : Tag) (h : ℕ) (t : Tree) (i j : ℕ) :
     simp only [Measured.bind,tick,combine,nodes]
     omega
 
-/-- Preserve all old versions by returning a fresh root for each edit. -/
+/-- Apply the edits in order and return the final root. -/
 def batchEdit (h : ℕ) (t : Tree) : List (Tag × ℕ × ℕ) → Measured Event Tree
   | [] => .pure t
   | (f,i,j)::rest => (run f h t i j).bind fun z => batchEdit h z.1 rest

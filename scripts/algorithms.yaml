@@ -1,40 +1,5 @@
 Graph algorithms:
   Traversal and reachability:
-    Four-neighbor flood fill:
-      code: Flood.labels
-      proof:
-      - Flood.member
-      - Flood.symm
-      - Flood.Connected.ends
-      - Flood.labels_spec
-      scope: Four-neighbor connected components on a row-major grid with blocked cells. Exactly the open cells in the same component share a nonempty label.
-      related:
-      - Flood.row
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2N+M
-        unit: DFS stack requests on N cells, including blocked cells, and M adjacency entries. At most 6N requests. Includes any duplicate neighbor entries on width-one grids.
-        proof:
-        - Flood.cost
-    Counting grid regions:
-      code: Flood.rooms
-      proof:
-      - Flood.unique
-      - Flood.separate
-      - Flood.rooms_spec
-      scope: Count open regions by retaining one DFS representative per region. Every open cell has exactly one connected representative.
-      related:
-      - Flood.representatives
-      example: Contest
-      cost:
-        kind: exact
-        bound: 3N+M
-        unit: DFS requests and representative tests on N grid cells with M neighbor entries. At most four entries per open cell.
-        proof:
-        - Flood.rooms_spec
-        highlight: Counting grid regions
-        order: N
     Depth-first search (DFS):
       code: Bucket.dfs
       related: [Bounds.traverse]
@@ -99,6 +64,41 @@ Graph algorithms:
         bound: m+q(1+m)
         unit: Exactly $m$ insertions plus the pops for $q$ queries.
         proof: EdgeList.batch_spec
+    Four-neighbor flood fill:
+      code: Flood.labels
+      proof:
+      - Flood.member
+      - Flood.symm
+      - Flood.Connected.ends
+      - Flood.labels_spec
+      scope: Four-neighbor connected components on a row-major grid with blocked cells. Exactly the open cells in the same component share a nonempty label.
+      related:
+      - Flood.row
+      example: Reachability
+      cost:
+        kind: exact
+        bound: 2N+M
+        unit: DFS stack requests on N cells, including blocked cells, and M adjacency entries. At most 6N requests. Includes any duplicate neighbor entries on width-one grids.
+        proof:
+        - Flood.cost
+    Counting grid regions:
+      code: Flood.rooms
+      proof:
+      - Flood.unique
+      - Flood.separate
+      - Flood.rooms_spec
+      scope: Count open regions by retaining one DFS representative per region. Every open cell has exactly one connected representative.
+      related:
+      - Flood.representatives
+      example: Reachability
+      cost:
+        kind: exact
+        bound: 3N+M
+        unit: DFS requests and representative tests on N grid cells with M neighbor entries. At most four entries per open cell.
+        proof:
+        - Flood.rooms_spec
+        highlight: Counting grid regions
+        order: N
     Transitive closure:
       code: Search.closure
       related: [Search.traversals]
@@ -205,6 +205,7 @@ Graph algorithms:
         bound: n(n+1)/2
         unit: Source tests in the list implementation. Each test can scan adjacency lists.
         proof: [Search.Kahn.measured_spec, Search.Kahn.measured_sharp]
+        attainment: Search.Kahn.measured_sharp
         highlight: Kahn by rescanning
         order: n^2
     Kahn with an indegree queue:
@@ -407,6 +408,28 @@ Graph algorithms:
       checked: Lowlink.solve
       scope: The lowlink output is compared to the deletion characterization of the returned relations.
       cost: checked
+    Maximum reward on a condensation DAG:
+      code: Condensation.collect
+      related: [Condensation.splitGraph, Condensation.gather, Condensation.prepare, Condensation.scores]
+      proof: [Condensation.splitGraph_spec, Condensation.Correct.same, Condensation.Correct.increases, Condensation.Correct.prepare_spec, Condensation.Good.upper, Condensation.Good.attain, Condensation.collect_spec]
+      scope: Maximize nonnegative vertex rewards collected once each on a directed walk with free endpoints. Group rewards by strongly connected component, process crossing arcs in reverse topological order and lift the optimum to a walk in the original graph.
+      example: Components
+      cost:
+        kind: exact
+        bound: 7n+6m
+        unit: Adjacency insertions, DFS stack requests, vertex visits and maximum comparisons on $n$ vertices and $m$ directed entries including repeats. Excludes table operations, arc relabeling and arithmetic.
+        proof: Condensation.collect_spec
+    Immediate dominator tree:
+      code: Dominance.solve
+      related: [Dominance.classify, Dominance.parent, Dominance.next]
+      proof: [Dominance.dom_iff, Dominance.Dom.chain, Dominance.classify_spec, Dominance.solve_spec, Dominance.Tree.missing, Dominance.Tree.source, Dominance.Tree.immediate, Dominance.Tree.ancestor]
+      scope: Block outgoing edges at each candidate and test reachability from the source. Along the resulting parent map, an ancestor of a reachable vertex occurs on every walk from the source to that vertex, and conversely. Unreachable vertices receive no parent.
+      example: Components
+      cost:
+        kind: upper
+        bound: (n+1)(1+M)+n^2
+        unit: DFS stack pops and candidate visits on $n$ vertices and $M$ directed adjacency entries. Excludes table initialization and lookups.
+        proof: Dominance.solve_spec
   Vertex peeling:
     k-core:
       code: Search.kCore
@@ -438,7 +461,7 @@ Graph algorithms:
         bound: n(n+1)^2/2
         unit: Degree tests for the shared core layers. Excludes neighbor enumeration and maxima.
         proof: Search.Core.degeneracy_spec
-  Functional graphs and rooted trees:
+  Functional graphs:
     Floyd cycle finding:
       code: Cycle.floyd
       proof: [Cycle.floyd_spec, Cycle.detect_cost_bound, Cycle.floyd_sharp]
@@ -448,6 +471,18 @@ Graph algorithms:
         bound: \max(4n,5n-4)
         unit: Successor calls on a finite domain of size $n>0$.
         proof: [Cycle.floyd_spec, Cycle.floyd_sharp]
+    Functional graph decomposition and directed distance:
+      code: Functional.build
+      related: [Functional.windows, Functional.classify, Functional.query]
+      proof: [Functional.windows_spec, Functional.period_spec, Functional.depth_spec, Functional.build_spec, Functional.Ready.common, Functional.Decomposes.first, Functional.Ready.query_spec]
+      scope: A doubling table locates the least cycle label and its first return. Classify each starting vertex by its stem, period, anchor and phase. Equal anchors characterize intersecting orbits. A binary jump verifies the least travel time or detects an unreachable target.
+      example: Travel
+      cost:
+        kind: upper
+        bound: n(4k+1),\ k+1
+        unit: Cached entries and lifting tests for construction, then tests per query with $k=1+\ell(n)$. Excludes arithmetic on indices.
+        proof: [Functional.build_spec, Functional.Ready.query_spec]
+  Rooted trees and common ancestors:
     Binary lifting:
       code: Lifting.build
       proof: Lifting.build_spec
@@ -475,40 +510,40 @@ Graph algorithms:
         bound: 2h\ \text{or}\ 3h+1
         unit: Tests and final parent step on a rooted tree with query depths below $2^h$. The shorter case applies when depth alignment suffices.
         proof: Lifting.lca_exact
+    Preorder intervals from adjacency:
+      code: Lifting.preorder
+      related: [SubtreeIndex.traverse, Lifting.stamp]
+      proof: [SubtreeIndex.traverse_spec, SubtreeIndex.Layout.intervals, Lifting.rows_ancestor, Lifting.distinct_rows, Lifting.preorder_spec]
+      scope: Traverse the duplicate-free child lists of a rooted parent map. Scatter entry and exit times by label. Interval containment is equivalent to ancestry.
+      example: TreeQueries
+      cost:
+        kind: exact
+        bound: 2n
+        unit: Vertex visits and endpoint-pair writes on $n$ vertices including the root. Excludes allocation.
+        proof: Lifting.preorder_spec
+    Tarjan offline common ancestors:
+      code: OfflineLCA.solve
+      related: [OfflineLCA.find, OfflineLCA.potential]
+      proof: [OfflineLCA.First.lowest, OfflineLCA.find_spec, OfflineLCA.find_amortized, OfflineLCA.solve_spec]
+      scope: Process vertices in reverse preorder with path compression. At each vertex answer its bucket of queries to vertices at equal or later preorder times, then link to its parent. The bound uses the logarithms of compressed link lengths.
+      example: TreeQueries
+      cost:
+        kind: upper
+        bound: 2n\ell(n)+n-1+q(2\operatorname{bits}(n)+1)
+        unit: Link reads, compression writes and unions on a rooted tree with $q$ queries. Excludes preorder and bucket preparation.
+        proof: OfflineLCA.amortized
+    Rooted tree isomorphism by sorted child signatures:
+      code: TreeIsomorphism.codes
+      related: [TreeIsomorphism.code, TreeIsomorphism.pack]
+      proof: [TreeIsomorphism.pack_inj, TreeIsomorphism.words_iff, TreeIsomorphism.isomorphic, TreeIsomorphism.code_spec, TreeIsomorphism.codes_spec]
+      scope: Give each subtree a natural-number word in preorder. Equal words characterize isomorphism under arbitrary sibling permutations. The word of a subtree has one symbol per edge.
+      example: TreeQueries
+      cost:
+        kind: upper
+        bound: mL(m)
+        unit: Whole-word comparisons for $m$ tree edges. Excludes copying, storing and inspecting individual symbols.
+        proof: TreeIsomorphism.codes_spec
   Single source and multisource paths:
-    One special arc with distance lookups:
-      code: Discount.scan
-      proof:
-      - Discount.quote_iff
-      - Discount.scan_spec
-      scope: Combine a certified forward and backward distance lookup with exactly one of m offers, each with its own endpoints and signed price.
-      related:
-      - Discount.quote
-      example: Contest
-      cost:
-        kind: exact
-        bound: m
-        unit: Offer inspections after distance preprocessing.
-        proof:
-        - Discount.scan_spec
-        highlight: One special arc with distance lookups
-        order: m
-    Half-price flight on a signed graph:
-      code: Discount.ticket
-      proof:
-      - Discount.ticket_spec
-      - Discount.solve_spec
-      scope: Traverse exactly one edge at half price rounded down. Ordinary walks may pass through negative cycles. The input list must enumerate the edges of the given matrix.
-      related:
-      - Discount.solve
-      example: Contest
-      cost:
-        kind: exact
-        bound: n^3+m
-        unit: Pivot-cell updates plus listed offers scanned by the signed Floyd wrapper. Excludes initialization and list conversion.
-        proof:
-        - Discount.ticket_spec
-        - Closure.measuredFloyd_exact
     Dijkstra with a hollow heap:
       code: Dijkstra.dijkstra
       proof: Dijkstra.verified
@@ -520,6 +555,17 @@ Graph algorithms:
         proof: Dijkstra.verified
         highlight: Dijkstra
         order: 1+M+n\log n
+    Sparse Dijkstra by lazy insertion:
+      code: WalkQueue.dijkstra
+      related: [WalkQueue.solve, WalkQueue.rows, WalkQueue.distances]
+      proof: [WalkQueue.Good.run_spec, WalkQueue.Complete.reaches, WalkQueue.Complete.distance, WalkQueue.dijkstra_spec]
+      scope: Compute a shortest-distance row from nonnegative integer arcs. The leftist heap retains stale keys. Only the first extraction at each vertex emits new offers.
+      example: FlightRoutes
+      cost:
+        kind: upper
+        bound: (2+3m)\ell(2+m)
+        unit: Heap key comparisons for $m$ arcs. Excludes adjacency preparation, label updates and arithmetic.
+        proof: WalkQueue.dijkstra_spec
     Dijkstra with seed costs:
       code: Dual.dijkstra
       proof: [Dijkstra.seeded, Dijkstra.potential]
@@ -689,6 +735,78 @@ Graph algorithms:
         bound: 1+M
         unit: Stack pops in the tight-arc search. Excludes edge inequalities and fallback.
         proof: Bounds.checkRow_spec
+    One special arc with distance lookups:
+      code: Discount.scan
+      proof:
+      - Discount.quote_iff
+      - Discount.scan_spec
+      scope: Combine a certified forward and backward distance lookup with exactly one of m offers, each with its own endpoints and signed price.
+      related:
+      - Discount.quote
+      example: Reachability
+      cost:
+        kind: exact
+        bound: m
+        unit: Offer inspections after distance preprocessing.
+        proof:
+        - Discount.scan_spec
+        highlight: One special arc with distance lookups
+        order: m
+    Half-price flight on a signed graph:
+      code: Discount.ticket
+      proof:
+      - Discount.ticket_spec
+      - Discount.solve_spec
+      scope: Traverse exactly one edge at half price rounded down. Ordinary walks may pass through negative cycles. The input list must enumerate the edges of the given matrix.
+      related:
+      - Discount.solve
+      example: Reachability
+      cost:
+        kind: exact
+        bound: n^3+m
+        unit: Pivot-cell updates plus listed offers scanned by the signed Floyd wrapper. Excludes initialization and list conversion.
+        proof:
+        - Discount.ticket_spec
+        - Closure.measuredFloyd_exact
+    Sparse half-price travel:
+      code: SparseTicket.offers
+      related: [SparseTicket.layered, Discount.scan, WalkQueue.dijkstra]
+      proof: [SparseTicket.offers_spec, SparseTicket.floyd, SparseTicket.layer_iff, SparseTicket.layered_spec, SparseTicket.agreement]
+      scope: Combine distances from the source and to the destination on nonnegative integer arcs. Exactly one chosen edge costs half its fare rounded down. The result equals a Dijkstra run with a spent-ticket flag, and agrees with signed closure when a matrix represents the arcs.
+      example: FlightRoutes
+      cost:
+        kind: upper
+        bound: 2(2+3m)\ell(2+m)+m,\ (2+9m)\ell(2+3m)
+        unit: Heap key comparisons and candidate quotes for $m$ arcs, first by the forward and reverse runs and then by the layered graph. Excludes graph assembly and table operations.
+        proof: [SparseTicket.offers_spec, SparseTicket.layered_spec]
+    Counting shortest routes:
+      code: RouteCounts.solve
+      related: [RouteCounts.accumulate, RouteCounts.gather, RouteCounts.lengths]
+      proof: [RouteCounts.lengths_walk, RouteCounts.walk_lengths, RouteCounts.follow_spec, RouteCounts.accumulate_spec, RouteCounts.solve_spec]
+      scope: Compute the least fare, route count and minimum and maximum hop counts for every reachable vertex. Positive integer costs put each tight predecessor earlier in the extraction order. Parallel departures count separately.
+      example: FlightRoutes
+      cost:
+        kind: upper
+        bound: (2+3m)\ell(2+m)+m
+        unit: Heap key comparisons and incoming arc scans for $m$ arcs. Excludes building adjacency lists, table operations and integer arithmetic.
+        proof: RouteCounts.solve_spec
+        highlight: Counting shortest routes
+        order: 1+m\log(m+1)
+        summary: Heap comparisons and incoming arc inspections for $m$ positive fares. Counts parallel departures separately.
+    k shortest walks:
+      code: WalkQueue.shortest
+      related: [WalkQueue.solve, WalkQueue.enumerate, WalkQueue.emit]
+      proof: [WalkQueue.Good.push_spec, WalkQueue.Good.skip_spec, WalkQueue.Good.run_spec, WalkQueue.enumerate_paths, WalkQueue.Walk.enumerated, WalkQueue.Complete.count, WalkQueue.shortest_spec]
+      scope: Return the first $k$ walk costs in nondecreasing order, or all costs if fewer walks exist. For positive integer weights, the number returned below each inclusive threshold equals the full enumeration count capped at $k$. Repetitions and parallel arcs contribute multiplicity.
+      example: FlightRoutes
+      cost:
+        kind: upper
+        bound: (2+3km)\ell(2+km)
+        unit: Leftist heap key comparisons on $m$ adjacency entries. Excludes quota checks, table operations and arithmetic.
+        proof: WalkQueue.shortest_spec
+        highlight: Least walk fares
+        order: (1+km)\log(2+km)
+        summary: Heap comparisons for up to $k$ fares with repetitions on $m$ positive arcs. Excludes quota checks.
   All pairs and reweighting:
     Floyd–Warshall closure:
       code: Closure.floyd
@@ -861,6 +979,17 @@ Graph algorithms:
         highlight: Kruskal
         summary: Key comparisons and parent reads for union by size.
         order: m(1+\log m+\log n)
+    Kruskal reconstruction forest:
+      code: Disjoint.Reconstruction.build
+      related: [Disjoint.Reconstruction.query, Disjoint.Reconstruction.walk]
+      proof: [Disjoint.Reconstruction.History.merge, Disjoint.Reconstruction.build_spec, Disjoint.Reconstruction.History.query_spec, Disjoint.Reconstruction.History.threshold, Disjoint.Reconstruction.History.first]
+      scope: Each successful union dates the common parent of its component trees by the edge position. The auxiliary forest answers first connection queries on every prefix, including ties, loops and disconnected vertices. Edges may be supplied in nondecreasing weight order for threshold queries.
+      example: TreeHierarchy
+      cost:
+        kind: upper
+        bound: 2m(1+\ell(n)),\ 4\ell(n)+2
+        unit: Parent reads to index $m$ edge arrivals on $n$ vertices and to answer a query, respectively. Excludes sorting and table updates.
+        proof: [Disjoint.Reconstruction.build_spec, Disjoint.Reconstruction.History.query_spec]
     Borůvka edge scans:
       code: Boruvka.budget
       proof: &id097
@@ -906,6 +1035,28 @@ Graph algorithms:
       - SampleForest.draw
       - SampleForest.work
       target: 87
+    Strict second-best spanning tree:
+      code: Spanning.solve
+      related: [Spanning.base, Spanning.paint, Spanning.replacement, Spanning.runnerUp]
+      proof: [Spanning.kruskal_min, Spanning.Cut.swap, Spanning.exchange, Spanning.Minimum.strict, Spanning.replacement_spec, Spanning.runnerUp_spec, Spanning.solve_spec]
+      scope: Find a minimum spanning tree and a tree of the next distinct weight in an undirected multigraph with integer weights. Scan the strict replacements across each fundamental cut. Distinguish disconnected inputs from graphs where all trees tie.
+      example: SpanningTrees
+      cost:
+        kind: upper
+        bound: mL(m)+1-2^{L(m)}+2m(1+\ell(n))+k(4k+m+2)
+        unit: Sorting comparisons, parent reads, adjacency insertions, stack pops and candidate inspections on $n$ vertices and $m$ edges with $k=\max(n-1,0)$. Excludes filtering, set operations and table updates.
+        proof: [Spanning.solve_spec, Spanning.base_spec, Spanning.runnerUp_spec]
+    Minimum weight rooted arborescence:
+      code: Arborescence.solve
+      related: [Arborescence.select, Arborescence.choose, Arborescence.lower, Arborescence.repair, Arborescence.bill]
+      proof: [Arborescence.Tree.incoming, Arborescence.Tree.size, Arborescence.Cheapest.minimum, Arborescence.decreases, Arborescence.Price.progress, Arborescence.Source.lower_bound, Arborescence.Source.patch_spec, Arborescence.run_spec, Arborescence.solve_spec, Arborescence.exists_iff]
+      scope: Return a minimum directed spanning tree from the given root or certify impossibility. Shift signed costs to positive values. Price a source component of tight arcs that omits the root, then restore a single entrance through its tight internal paths.
+      example: SpanningTrees
+      cost:
+        kind: upper
+        bound: m+2n(5n+10m+1)
+        unit: Adjacency insertions, stack requests, arc and vertex inspections and repaired mask entries on $n$ vertices and $m$ arcs. Excludes edge filtering, weight updates and table access.
+        proof: [Arborescence.potential_bounds, Arborescence.decreases, Arborescence.repair_spec, Arborescence.solve_spec]
     Simultaneous growth for Steiner forest:
       code: Steiner.solve
       proof: &id122
@@ -933,6 +1084,27 @@ Graph algorithms:
       - Steiner.raise
       - Steiner.merge
       target: 128
+    Weighted trees directed toward a root:
+      code: MatrixTree.count
+      related: [MatrixTree.minor, MatrixTree.Tree]
+      proof: [MatrixTree.det_tree, MatrixTree.det_cycle, MatrixTree.expand, MatrixTree.count_spec]
+      scope: Sum products of parent edge weights over all choices reaching the root, in a commutative ring. Each choice contributes a determinant of one or zero according to whether every path reaches the root. Loops cancel.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: '(n-1)n(n+n(n-1)/2)'
+        unit: Scalar multiplications in Bird’s determinant steps for $n$ nonroot vertices. Excludes constructing the Laplacian minor and the final sign.
+        proof: MatrixTree.count_cost
+    Undirected spanning trees by a Laplacian minor:
+      code: SpanningTrees.count
+      proof: [SpanningTrees.tree, SpanningTrees.orient, SpanningTrees.bijective, SpanningTrees.count_spec]
+      scope: Count the tree subgraphs on the entire vertex set of a simple graph. Forgetting the orientation toward a fixed root gives a bijection. The count can be read in any commutative ring.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: '(n-1)n(n+n(n-1)/2)'
+        unit: Scalar multiplications in Bird’s determinant steps for a graph with $n+1$ vertices. Excludes constructing the Laplacian minor and the final sign.
+        proof: SpanningTrees.count_cost
   Global cuts and connectivity:
     Stoer–Wagner:
       code: SW.stoerWagner
@@ -1047,6 +1219,17 @@ Graph algorithms:
         unit: Upper cost ratio for k terminals using minimum isolating cuts.
         proof: *id121
       target: 114
+    Offline dynamic connectivity by rollback:
+      code: Disjoint.Rollback.solve
+      related: [Disjoint.Rollback.install, Disjoint.Rollback.connected, Disjoint.Rollback.copies]
+      proof: [Disjoint.Rollback.edges, Disjoint.Rollback.copies_bound, Disjoint.Rollback.Ready.run_spec, Disjoint.Rollback.solve_spec, Disjoint.Rollback.connected_spec]
+      scope: Divide the time axis recursively. Install each edge on the maximal intervals contained in its half-open lifetime, restoring the saved state between children. Each time receives its component count and a partition for pair queries.
+      example: DisjointQueries
+      cost:
+        kind: upper
+        bound: 2m(2h+1)(1+\ell(n))
+        unit: Parent reads for $m$ edge lifetimes on $n$ vertices over $2^h$ time steps. Excludes interval filtering, table updates and output assembly.
+        proof: Disjoint.Rollback.solve_spec
   Sparse cut certificates:
     Sparse subgraph construction:
       code: NagamochiIbaraki.sparseSubgraph
@@ -1284,20 +1467,32 @@ Graph algorithms:
       checked: Total.pairCut
       scope: Given a tree and certified bonds, a separating side and a chain certify a single pair cut. The fallback solves that pair directly.
       cost: checked
-  Matching and assignment:
-    Maximum tree matching:
-      code: TreeMatching.matchDP
-      proof:
-      - TreeMatching.match_spec
-      - TreeMatching.dual
-      scope: Compute maximum cardinalities with the parent blocked or available on an arbitrary sibling forest. The available state solves the whole tree.
-      example: Contest
+    Circulation with lower bounds:
+      code: Circulation.solve
+      related: [Circulation.capacity, Circulation.recover, Flow.shortestFlow]
+      proof: [Circulation.Valid.carry_spec, Circulation.flow_limit, Circulation.recover_spec, Circulation.solve_spec, Circulation.exists_iff]
+      scope: Find a directed circulation between signed integer lower and upper bounds or certify impossibility. The auxiliary network balances the lower bounds. Taking the positive part of its skew flow recovers directed values even on antiparallel pairs.
+      example: FlowBalances
       cost:
-        kind: exact
-        bound: N-1
-        unit: Edge visits on N vertices including the parent.
-        proof:
-        - TreeMatching.match_spec
+        kind: upper
+        bound: \min(D,A\lceil(n+2)/2\rceil)
+        unit: Successful augmentations for $n$ vertices. $D$ sums positive net inflows at the lower bounds and $A$ counts eligible oriented pairs in the auxiliary network. Excludes network construction, path searches and recovery.
+        proof: Circulation.solve_spec
+    Minimum cost flow:
+      code: MinCost.solve
+      related: [MinCost.deliver, MinCost.grow, MinCost.augment, MinCost.value]
+      proof: [MinCost.Dual.optimal, MinCost.obstruction, MinCost.Route.improves, MinCost.Ready.extend_spec, MinCost.grow_spec, MinCost.solve_spec, MinCost.exists_iff, MinCost.deliver_spec]
+      scope: Minimize signed integer cost for prescribed net outflows and integral capacities or certify infeasibility. Start with the negative arcs saturated. Price updates grow tight residual paths that repair one unit of imbalance per augmentation.
+      example: FlowBalances
+      cost:
+        kind: upper
+        bound: 2nmD,\ 2nm(k+C)
+        unit: Residual arc inspections for $n$ vertices and $m$ directed arcs. $D$ sums the initial positive deficits in net outflow. For a delivery of $k$ units, $C$ sums capacities of negative arcs. Excludes balance calculations, price and flow updates and path reconstruction.
+        proof: [MinCost.solve_spec, MinCost.initial_bound, MinCost.deliver_spec, MinCost.nonnegative_bound]
+        highlight: Minimum cost flow
+        order: nmD
+        summary: Residual arc inspections with integral capacities and signed costs. $D$ is the initial total positive deficit.
+  Matching and assignment:
     Greedy maximal matching:
       code: Matching.greedy
       related: [Matching.measuredGreedy]
@@ -1329,6 +1524,41 @@ Graph algorithms:
         unit: Upper ratio against the fractional vertex cover objective.
         proof: *id115
       target: 106
+    Maximum tree matching:
+      code: TreeMatching.matchDP
+      proof:
+      - TreeMatching.match_spec
+      - TreeMatching.dual
+      scope: Compute maximum cardinalities with the parent blocked or available on an arbitrary sibling forest. The available state solves the whole tree.
+      example: TreePaths
+      cost:
+        kind: exact
+        bound: N-1
+        unit: Edge visits on N vertices including the parent.
+        proof:
+        - TreeMatching.match_spec
+    Reconstructing a maximum tree matching:
+      code: TreeMatching.reconstruct
+      related: [TreeMatching.choices, TreeMatching.edges]
+      proof: [TreeMatching.reconstruct_spec, TreeMatching.of_disjoint, TreeMatching.maximum]
+      scope: Emit a disjoint list of tree edges in preorder. No disjoint selection of tree edges, in any order, has more members.
+      example: TreeQueries
+      cost:
+        kind: exact
+        bound: n-1
+        unit: Dynamic programming edge visits on a tree with $n$ vertices. Excludes materializing the selected edges.
+        proof: TreeMatching.reconstruct_spec
+    Counting perfect matchings:
+      code: PerfectMatching.count
+      related: [PerfectMatching.matchings, PerfectMatching.row]
+      proof: [PerfectMatching.mem_matchings, PerfectMatching.allowed_iff, PerfectMatching.row_spec, PerfectMatching.count_spec]
+      scope: Count the permutations supported by a square Boolean compatibility matrix. The subset records the available columns, and its size determines the next row. The empty assignment contributes one.
+      example: SubsetTables
+      cost:
+        kind: exact
+        bound: 'n2^{n-1}'
+        unit: Candidate column tests on an $n$ by $n$ matrix.
+        proof: PerfectMatching.count_spec
     Bipartite matching and minimum cover:
       code: Bipartite.solve
       proof: [Bipartite.solve_spec, Bipartite.solve_exact]
@@ -1471,6 +1701,17 @@ Graph algorithms:
         bound: 2m+1
         unit: Outgoing arc requests, exact on success. Excludes list search and validation.
         proof: Tours.solve_spec
+    De Bruijn sequences:
+      code: DeBruijn.solve
+      related: [DeBruijn.graph, DeBruijn.spell, DeBruijn.windows, Tours.run]
+      proof: [DeBruijn.balanced, DeBruijn.reach, DeBruijn.trace_spec, DeBruijn.decode_inj, DeBruijn.solve_spec]
+      scope: For an alphabet of size $a$ and positive order $k$, spell an Euler circuit on overlapping words. The output has length $a^k+k-1$ and every length-$k$ word occurs exactly once as a contiguous window.
+      example: Enumerations
+      cost:
+        kind: exact
+        bound: 2a^k+1
+        unit: Outgoing-arc requests. Excludes word encoding, unused-edge searches, list splicing and output assembly.
+        proof: DeBruijn.solve_spec
     Hamiltonian path:
       code: Hamilton.solve
       proof: Hamilton.solve_spec
@@ -1489,6 +1730,17 @@ Graph algorithms:
         bound: P(n-1)
         unit: Extension and terminal tests with a final edge to the start.
         proof: [Hamilton.solve_spec, Hamilton.sharp]
+    Counting Hamiltonian paths:
+      code: HamiltonianPaths.count
+      related: [HamiltonianPaths.weight, HamiltonianPaths.row]
+      proof: [HamiltonianPaths.routes, HamiltonianPaths.orders_image, HamiltonianPaths.row_spec, HamiltonianPaths.count_spec]
+      scope: Fix endpoints in a directed multigraph and sum products of arc multiplicities over all visiting orders. The start is absent from the masks. A zero-length path contributes one on a singleton graph.
+      example: SubsetTables
+      cost:
+        kind: exact
+        bound: '(n+1)n2^{n-1}'
+        unit: Candidate arcs across the table for $n+1$ vertices. Excludes arithmetic on path counts.
+        proof: HamiltonianPaths.count_spec
     Held–Karp traveling salesman:
       code: HeldKarp.solve
       proof: &id027
@@ -1555,7 +1807,7 @@ Graph algorithms:
       - TreeMatching.cover_spec
       - TreeMatching.dual
       scope: Optimize conditional on the parent state. Taking the better total including the parent gives exactly the maximum matching size.
-      example: Contest
+      example: TreePaths
       cost:
         kind: exact
         bound: N-1
@@ -1677,6 +1929,17 @@ Graph algorithms:
         bound: B(n,n)
         unit: Assignment and final tests for graphs of equal order.
         proof: Embedding.isomorphism
+    Bron–Kerbosch maximal clique enumeration:
+      code: BronKerbosch.solve
+      related: [BronKerbosch.pick, BronKerbosch.enumerate, BronKerbosch.neighbors]
+      proof: [BronKerbosch.Simple.maximal, BronKerbosch.pick_spec, BronKerbosch.merge_spec, BronKerbosch.enumerate_spec, BronKerbosch.solve_spec, BronKerbosch.general]
+      scope: Enumerate every inclusion-maximal clique exactly once in a simple undirected graph. When the excluded list supplies a pivot, branch on a nonneighbor or prune the call if the pivot can extend every completion.
+      example: Enumerations
+      cost:
+        kind: upper
+        bound: (2n+1)\min(2^{n+1}-1,1+n2^{d+1})
+        unit: Recursive calls and adjacency tests for $n$ vertices and degree bound $d$. Excludes candidate deletion, set construction and list assembly.
+        proof: BronKerbosch.solve_spec
   Implications and satisfiability:
     "2-SAT":
       related: [Postorder.model, Search.valuation]
@@ -1876,48 +2139,8 @@ Graph algorithms:
         unit: Edge entries for n variables and m clauses.
         proof: *id008
       target: 8
-
 Search and ordering:
   Finding a boundary:
-    Minimum largest block sum:
-      code: Capacity.minimize
-      proof:
-      - Capacity.witness
-      - Capacity.optimal
-      - Capacity.test_spec
-      - Capacity.minimum_spec
-      - Capacity.exactly
-      scope: Nonnegative loads in order, at most k nonempty consecutive blocks, k positive. For $k\le n$ the optimum also holds for exactly k blocks. The greedy scan minimizes block count, breaking ties by unfinished load.
-      related:
-      - Capacity.pack
-      example: Contest
-      cost:
-        kind: upper
-        bound: n\lceil\log_2(S+1)\rceil
-        unit: Item inspections with total load $S$. Each probe inspects exactly n items. Computing S is separate.
-        proof:
-        - Capacity.minimum_spec
-        - Capacity.inspection_count
-        highlight: Minimum largest block sum
-        order: n\log(S+2)
-    Coordinate compression:
-      code: Coordinates.compress
-      proof:
-      - Coordinates.compress_spec
-      - Coordinates.order_iff
-      - Coordinates.lookup
-      - Coordinates.runs_spec
-      scope: Sort and coalesce equal keys. Binary search assigns dense zero-based ranks preserving and reflecting strict order.
-      related:
-      - Coordinates.dictionary
-      - Coordinates.rank
-      example: Contest
-      cost:
-        kind: upper
-        bound: T(n)+\max(0,n-1)+n\lceil\log_2(d+1)\rceil
-        unit: Key comparisons. T is the merge sort budget and d the number of distinct keys.
-        proof:
-        - Coordinates.compress_spec
     Linear search:
       code: Boundary.linear
       proof: Boundary.linear_spec
@@ -1936,6 +2159,7 @@ Search and ordering:
         bound: L(n+1)
         unit: Probes of a monotone predicate in a range of length $n$.
         proof: [Boundary.binary_spec, Boundary.sharp, Boundary.optimal]
+        attainment: Boundary.sharp
         highlight: Binary search
         order: \log(n+1)
     Exponential search:
@@ -1974,6 +2198,45 @@ Search and ordering:
         bound: 2L(n+1)
         unit: Probes for both endpoints of a block in a sorted vector.
         proof: Boundary.locate_spec
+    Coordinate compression:
+      code: Coordinates.compress
+      proof:
+      - Coordinates.compress_spec
+      - Coordinates.order_iff
+      - Coordinates.lookup
+      - Coordinates.runs_spec
+      scope: Sort and coalesce equal keys. Binary search assigns dense zero-based ranks preserving and reflecting strict order.
+      related:
+      - Coordinates.dictionary
+      - Coordinates.rank
+      example: OfflineQueries
+      cost:
+        kind: upper
+        bound: T(n)+\max(0,n-1)+n\lceil\log_2(d+1)\rceil
+        unit: Key comparisons. T is the merge sort budget and d the number of distinct keys.
+        proof:
+        - Coordinates.compress_spec
+    Minimum largest block sum:
+      code: Capacity.minimize
+      proof:
+      - Capacity.witness
+      - Capacity.optimal
+      - Capacity.test_spec
+      - Capacity.minimum_spec
+      - Capacity.exactly
+      scope: Nonnegative loads in order, at most k nonempty consecutive blocks, k positive. For $k\le n$ the optimum also holds for exactly k blocks. The greedy scan minimizes block count, breaking ties by unfinished load.
+      related:
+      - Capacity.pack
+      example: Knapsack
+      cost:
+        kind: upper
+        bound: n\lceil\log_2(S+1)\rceil
+        unit: Item inspections with total load $S$. Each probe inspects exactly n items. Computing S is separate.
+        proof:
+        - Capacity.minimum_spec
+        - Capacity.inspection_count
+        highlight: Minimum largest block sum
+        order: n\log(S+2)
     Fractional cascading:
       code: Cascade.query
       proof: &id056
@@ -2002,20 +2265,6 @@ Search and ordering:
       - Cascade.words
       target: 61
   Batch frequencies:
-    Subarray sums by prefix frequencies:
-      code: Prefixes.countSum
-      proof:
-      - Prefixes.countSum_spec
-      - Prefixes.sweep_spec
-      - Prefixes.shifted
-      scope: Count nonempty intervals with a given signed sum. Count a matching future prefix before inserting the current one.
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2n+1
-        unit: Dictionary operations counting an increment as one. The functional model does not bound implementation time for the dictionary.
-        proof:
-        - Prefixes.countSum_spec
     Repeated scans:
       example: Preprocessing
       code: Frequency.linear
@@ -2048,6 +2297,27 @@ Search and ordering:
         bound: \min(qn,T(n)+2qL(n+1))
         unit: Key comparisons for the chosen strategy on $q$ queries.
         proof: Frequency.adaptive_spec
+    Merging weighted keys:
+      code: CountJoin.merge
+      example: SumQueries
+      scope: Merge lists of strictly increasing signed keys with natural weights. Equal keys share one output row with their weights added. Every weighted sum is preserved.
+      proof: CountJoin.merge_spec
+      cost:
+        kind: sharp
+        bound: '\max(0,p+q-1)'
+        unit: Three-way comparisons on lists of lengths $p$ and $q$. Interleaved lists of equal length attain the bound.
+        proof: [CountJoin.merge_spec, CountJoin.merge_interleaved]
+    Counting equal pairs by a merge join:
+      code: CountJoin.join
+      related: [CountJoin.overlap, CountJoin.mass]
+      example: SumQueries
+      scope: Scan strictly increasing frequency lists and multiply matching weights to count pairs of equal keys with positional multiplicity.
+      proof: [CountJoin.join_spec, CountJoin.overlap_units]
+      cost:
+        kind: sharp
+        bound: '\max(0,p+q-1)'
+        unit: Three-way comparisons on lists of lengths $p$ and $q$. Interleaving equal lengths forces all but one cursor position to be compared and discarded.
+        proof: [CountJoin.join_spec, CountJoin.join_interleaved]
   Sorting by comparison:
     Insertion sort:
       example: Start
@@ -2059,6 +2329,7 @@ Search and ordering:
         bound: n(n-1)/2
         unit: Key comparisons. Strictly decreasing input attains the bound.
         proof: [Ordering.insertion_spec, Ordering.insertion_decreasing]
+        attainment: Ordering.insertion_decreasing
         highlight: Insertion sort
         order: n^2
     Shellsort:
@@ -2114,6 +2385,7 @@ Search and ordering:
         bound: n(n-1)/2
         unit: Key comparisons with the first pivot. Nondecreasing input attains the bound.
         proof: [Ordering.quickSort_spec, Ordering.quickSort_increasing]
+        attainment: Ordering.quickSort_increasing
         highlight: First-pivot quicksort
         order: n^2
     Dutch national flag partition:
@@ -2365,9 +2637,8 @@ Search and ordering:
       - QuickTail.child
       - QuickTail.tail
       target: 13
-
 Sequences and strings:
-  Sums in sorted sequences:
+  Pair and tuple sums:
     Two-pointer pair sum:
       code: TwoPointers.pairSum
       related: [TwoPointers.seek]
@@ -2378,6 +2649,7 @@ Sequences and strings:
         bound: 'n-1'
         unit: Endpoint sums on sorted input. Every unsuccessful search attains the bound. Reversing the list is separate.
         proof: [TwoPointers.pairSum_cost, TwoPointers.pairSum_sharp]
+        attainment: TwoPointers.pairSum_sharp
         highlight: 'Two-pointer pair sum'
         order: 'n'
         summary: 'Endpoint sums on sorted input.'
@@ -2390,6 +2662,53 @@ Sequences and strings:
         bound: '\binom{n-1}{2}'
         unit: Endpoint sums on sorted input. Failure attains the bound. Excludes list reversal and target subtraction.
         proof: [TwoPointers.threeSum_cost, TwoPointers.threeSum_sharp]
+    Four-sum by disjoint pair tables:
+      code: FourSum.find
+      related: [FourSum.sweep, FourSum.seek, FourSum.insertPairs]
+      example: SumQueries
+      scope: On an arbitrary signed array return strictly increasing indices summing to the target, or prove none exist. Look up each complementary pair sum in a table of pairs ending before the current position, so ties can overwrite each other.
+      proof: [FourSum.Holds.insert_spec, FourSum.Holds.seek_spec, FourSum.Holds.sweep_spec, FourSum.find_spec]
+      cost:
+        kind: sharp
+        bound: 'n(n-1)'
+        unit: Hash table lookups and insertions. Every unsuccessful search attains the bound. Excludes internal hash table operations.
+        proof: [FourSum.find_spec, FourSum.find_sharp]
+  Counting subarray sums:
+    Subarray sums by prefix frequencies:
+      code: Prefixes.countSum
+      proof:
+      - Prefixes.countSum_spec
+      - Prefixes.sweep_spec
+      - Prefixes.shifted
+      scope: Count nonempty intervals with a given signed sum. Count a matching future prefix before inserting the current one.
+      example: RangeSums
+      cost:
+        kind: exact
+        bound: 2n+1
+        unit: Dictionary operations counting an increment as one. The functional model does not bound implementation time for the dictionary.
+        proof:
+        - Prefixes.countSum_spec
+    Subarray sums with a hash table:
+      code: PrefixCounts.hashed
+      related: [PrefixCounts.scan, PrefixCounts.bump]
+      example: SumQueries
+      scope: Count nonempty intervals of a signed array. Look up each target prefix before incrementing the current prefix in a hash table. The result and operation count agree with the functional frequency model.
+      proof: [PrefixCounts.scan_spec, PrefixCounts.hashed_spec, PrefixCounts.hashed_eq]
+      cost:
+        kind: exact
+        bound: '2n+1'
+        unit: Hash table calls, including one lookup per start and one increment per prefix. Excludes internal collision handling and resizing.
+        proof: PrefixCounts.hashed_spec
+    Positive subarray sums by two pointers:
+      code: PrefixCounts.twoPointers
+      example: SumQueries
+      scope: For strictly positive entries, join the shifted starting prefixes with the ending prefixes in increasing order. Nonpositive targets return zero. Both methods give the same interval count.
+      proof: [PrefixCounts.twoPointers_spec, PrefixCounts.overlap_sum, PrefixCounts.agree]
+      cost:
+        kind: sharp
+        bound: '\max(0,2n-1)'
+        unit: Three-way key comparisons. A target of one and constant entries of two attain the bound. Prefix additions are separate.
+        proof: [PrefixCounts.twoPointers_spec, PrefixCounts.twoPointers_sharp]
   Nearest neighbors in a sequence:
     Nearest smaller on the left:
       code: Neighbors.nearest
@@ -2412,43 +2731,18 @@ Sequences and strings:
         bound: '2n-3'
         unit: Key comparisons. A high initial price followed by a lower plateau attains the bound for $n\ge 2$.
         proof: [Neighbors.stockSpans_spec, Neighbors.stockSpans_sharp]
-  Sliding windows:
-    Mo block ordering:
-      code: Mo.schedule
-      proof:
-      - Mo.schedule_spec
-      - Mo.movement
-      - Mo.step
-      scope: For q valid windows on n positions, sort by left block, right endpoint and left endpoint. The output is a permutation. Positive block width B.
-      example: Contest
-      cost:
-        kind: upper
-        bound: 2n(\lfloor n/B\rfloor+1)+2q(B-1)
-        unit: Unit endpoint moves from the empty window. Merge sorting separately uses at most the comparison budget T(q). Excludes answer maintenance.
-        proof:
-        - Mo.schedule_spec
-        highlight: Mo block ordering
-        order: n+n^2/B+qB
-    Optimal zigzag order on a query grid:
-      code: MoGrid.snake
-      proof:
-      - MoGrid.snake_spec
-      - MoGrid.valid
-      - MoGrid.visit
-      - MoGrid.scaling
-      - MoGrid.lower
-      scope: All pairs of k regularly spaced left and right boundaries on $2k^2$ positions, starting at the empty window. The lower bound allows arbitrary order and repeated visits.
-      related:
-      - MoGrid.moves
-      - MoGrid.window
-      example: Contest
+    Largest histogram rectangle:
+      code: Histogram.largest
+      related: [Histogram.build, Histogram.add, Histogram.drain]
+      example: WindowOptima
+      scope: A decreasing stack groups equal prefix minima. When a lower bar closes a group, score its entire width. The resulting area is attained by a contiguous rectangle and dominates every rectangle beneath the nonnegative bars.
+      proof: [Histogram.largest_spec, Histogram.build_spec, Histogram.Profile.area_iff, Histogram.add_spec]
       cost:
         kind: exact
-        bound: k^2+k(k^2-1)
-        unit: Endpoint moves. This is the optimum on this family under the single-window model.
-        proof:
-        - MoGrid.lower
-        - MoGrid.snake_spec
+        bound: '2n'
+        unit: Stack pushes and pops, including the final drain.
+        proof: [Histogram.largest_spec, Histogram.drain_spec]
+  Sliding windows:
     Sliding window aggregation:
       example: Windows
       code: Windows.aggregate
@@ -2494,6 +2788,7 @@ Sequences and strings:
         bound: '2d-\lceil d/(w-1)\rceil'
         unit: Key comparisons for width $w>1$ and $d=\max(0,n-1)$. Zero for smaller widths. A binary input attains the bound at every length and width. Explicit compaction copies at most one entry per full window on average.
         proof: [MonotoneWindow.bound, MonotoneWindow.sharp, MonotoneWindow.scaled, MonotoneWindow.pattern_cost, MonotoneWindow.minima_spec, MonotoneWindow.Valid.capacity]
+        attainment: MonotoneWindow.sharp
         highlight: Sliding minimum with a deque
         order: 'n'
         summary: Key comparisons. The sharp maximum depends on the width.
@@ -2507,6 +2802,39 @@ Sequences and strings:
         bound: '2d-\lceil d/(w-1)\rceil'
         unit: Key comparisons for width $w>1$ and $d=\max(0,n-1)$. Zero for smaller widths. A binary input attains the bound at every length and width. Copies during compaction are separate.
         proof: [MonotoneWindow.max_bound, MonotoneWindow.max_sharp, MonotoneWindow.maxima_spec]
+    Trailing minima with short initial windows:
+      code: TrailingMin.minima
+      related: [TrailingMin.run]
+      example: WindowOptima
+      scope: At position $i$ return the minimum on $[\max(0,i-k),i]$. Emit the early answers as the monotone deque grows.
+      proof: [TrailingMin.minima_spec, TrailingMin.run_get, TrailingMin.run_cost]
+      cost:
+        kind: sharp
+        bound: '2d-\lceil d/k\rceil'
+        unit: Key comparisons for $k>0$ and $d=\max(0,n-1)$. For $k=0$ the cost is zero. Compaction copies at most $\max(0,n-k)$ entries.
+        proof: [TrailingMin.minima_spec, TrailingMin.minima_sharp]
+    Longest distinct interval:
+      code: DistinctWindow.longest
+      related: [DistinctWindow.sweep, DistinctWindow.cap]
+      example: WindowOptima
+      scope: Track the nearest occurrence of each key in the suffix and shrink the window at the next duplicate. Return the earliest start among all longest duplicate-free intervals.
+      proof: [DistinctWindow.longest_spec, DistinctWindow.sweep_spec, DistinctWindow.Valid.fresh, DistinctWindow.Best.extend]
+      cost:
+        kind: exact
+        bound: '2n'
+        unit: Hash table lookups and insertions. Excludes collision handling and resizing.
+        proof: DistinctWindow.longest_spec
+    Sliding median and minimum absolute deviation:
+      code: SlidingMedian.slide
+      related: [SlidingMedian.answer, SlidingMedian.change]
+      example: RankQueries
+      scope: For each width-$w$ window of keys in $[0,U)$, return the least center minimizing the sum of absolute distances and the attained sum. A selection descent supplies the lower median and the number of smaller keys.
+      proof: [SlidingMedian.identity, SlidingMedian.derivative, SlidingMedian.optimal, SlidingMedian.Valid.answer_spec, SlidingMedian.slide_spec]
+      cost:
+        kind: upper
+        bound: '(2w+2+6(n-w))\operatorname{bits}(U)'
+        unit: Fenwick cell reads and writes for $1\le w\le n$, including insertion of the initial window. Excludes construction of the zero trees.
+        proof: [SlidingMedian.prepare_spec, SlidingMedian.roll_spec, SlidingMedian.slide_spec]
   Maximum subarray:
     Kadane with an empty segment:
       example: Intervals
@@ -2542,6 +2870,27 @@ Sequences and strings:
         bound: 4\max(0,2h-1)
         unit: Comparisons per query with $h=L(n)$. Build costs $n+4(2^h-1)$ and an in-range update costs $1+4h$.
         proof: [MaxSegment.query_spec, MaxSegment.build_spec, MaxSegment.replace_spec]
+    Maximum XOR subarray:
+      code: XorSubarray.maximum
+      proof: [XorSubarray.scan_spec, XorSubarray.maximum_spec]
+      scope: Query the trie of shorter suffixes before inserting the next suffix XOR. For a nonempty list of $n$ words of width $w$ the largest XOR is attained by a nonempty contiguous interval.
+      example: XorQueries
+      cost:
+        kind: exact
+        bound: 'w+n(1+2w)'
+        unit: Initial trie levels, suffix XOR operations and branch levels in queries and insertions.
+        proof: XorSubarray.maximum_cost
+    Length-bounded maximum subarray:
+      code: LengthBounded.solve
+      related: [LengthBounded.scores, LengthBounded.maximum]
+      example: WindowOptima
+      scope: Maximize the signed sum of a contiguous segment with length between $L$ and $H$, including zero when allowed. Subtract the minimum admissible starting prefix at each endpoint. Return none if no segment fits.
+      proof: [LengthBounded.solve_spec, LengthBounded.none_iff, LengthBounded.scores_best, LengthBounded.scores_get]
+      cost:
+        kind: sharp
+        bound: '3d-\lceil d/k\rceil'
+        unit: Key comparisons for $k=H-L>0$ and $d=\max(0,n-L)$. Equal bounds use $d$ comparisons. The deque copies at most $\max(0,n+1-H)$ entries during compaction. Prefix arithmetic is separate.
+        proof: [LengthBounded.solve_cost, LengthBounded.solve_sharp, TrailingMin.minima_spec]
   Subsequences and alignments:
     Longest increasing subsequence length:
       example: Increasing
@@ -2655,7 +3004,75 @@ Sequences and strings:
       - Strip.pack
       - Strip.blocks
       target: 23
+    Patience sorting and a minimum chain cover:
+      code: Towers.solve
+      related: [Towers.build, Towers.locate, Towers.push]
+      example: GreedyChains
+      scope: Place each item on the first pile with a strictly larger top. The indexed piles form a minimum partition into strictly decreasing subsequences. A longest nondecreasing subsequence with one item per pile certifies optimality.
+      proof: [Towers.solve_spec, Towers.Cover.lower_bound, Towers.Valid.put_spec, Towers.Ordered.locate_spec]
+      cost:
+        kind: sharp
+        bound: '\sum_{j=1}^{k}L(j)+(n-k)L(k+1)'
+        unit: Binary-search comparisons at fixed length $n$ and pile count $k$. A decreasing run after equal low keys attains this bound. Putting the run first attains the lower bound $\sum_{j=1}^{k}L(j)+n-k$.
+        proof: [Towers.solve_fixed, Towers.solve_upper_sharp, Towers.solve_lower_sharp]
   Palindromes:
+    Manacher longest palindrome:
+      code: Manacher.longest
+      proof:
+      - Manacher.Valid.seed_spec
+      - Manacher.radii_spec
+      - Manacher.both_spec
+      - Manacher.pick_spec
+      - Manacher.longest_spec
+      scope: Compute both arrays of maximal palindrome radii and return the leftmost longest palindromic substring. The empty input gives the empty interval.
+      related:
+      - Manacher.both
+      - Manacher.radii
+      - Manacher.witness
+      example: Strings
+      cost:
+        kind: sharp
+        bound: 4n-10\ (n\ge 4)
+        unit: Symbol comparisons across both scans. For lengths 0 to 3 the maxima are 0, 0, 1 and 3. A ternary alphabet suffices for equality. Index and length comparisons are separate.
+        proof:
+        - Manacher.sharp
+        - Manacher.worst_eq
+        - Manacher.Bookends.exact
+        highlight: Manacher longest palindrome
+        order: n
+    Palindromic tree:
+      code: PalindromicTree.build
+      related: [PalindromicTree.push, PalindromicTree.link]
+      example: Strings
+      proof: [PalindromicTree.nodes_spec, PalindromicTree.climb_spec, PalindromicTree.suffix_spec, PalindromicTree.push_spec]
+      scope: Maintain a node for every distinct nonempty palindrome, with its first exclusive end position and its longest proper palindromic suffix. The active node names the longest palindrome ending at the current position.
+      cost:
+        kind: amortized
+        bound: '6n'
+        unit: Preceding-symbol probes, including boundary probes, across the whole input. At most $n$ named nodes. Association-list lookups and copying words are separate.
+        proof: [PalindromicTree.push_spec, PalindromicTree.build_spec, PalindromicTree.nodes_spec]
+    Longest palindrome ending at each position:
+      code: PalindromicTree.lengths
+      related: [PalindromicTree.emit]
+      example: Strings
+      proof: [PalindromicTree.emit_spec, PalindromicTree.lengths_spec]
+      scope: For each nonempty prefix, report the length of its longest palindromic suffix. Read the active node after each insertion.
+      cost:
+        kind: amortized
+        bound: '6n'
+        unit: Preceding-symbol probes over the whole text, the same as for building the tree.
+        proof: PalindromicTree.lengths_spec
+    Palindrome queries under replacements:
+      code: PalindromeIndex.query
+      related: [PalindromeIndex.build, PalindromeIndex.replace]
+      example: Strings
+      proof: [PalindromeIndex.injective, PalindromeIndex.symmetric, PalindromeIndex.query_spec, PalindromeIndex.replace_spec]
+      scope: Decide whether a clipped half-open interval is a palindrome. Combine exact forward and reverse base-$b$ codes for digits in $[0,b)$. Out-of-bounds replacements leave the index unchanged.
+      cost:
+        kind: upper
+        bound: '2L(n)-1'
+        unit: Block products per query. Building uses exactly $2^{L(n)}-1$ products and an in-range replacement uses $L(n)$. Integer bit lengths grow with the segment.
+        proof: [PalindromeIndex.query_spec, PalindromeIndex.build_spec, PalindromeIndex.replace_spec]
     Longest palindromic subsequence:
       example: Strings
       code: Palindrome.longestSubsequence
@@ -2679,30 +3096,6 @@ Sequences and strings:
         unit: Interval combinations. Expanding a witness is separate.
         proof: Palindrome.shortest_spec
   Pattern matching:
-    Manacher longest palindrome:
-      code: Manacher.longest
-      proof:
-      - Manacher.Valid.seed_spec
-      - Manacher.radii_spec
-      - Manacher.both_spec
-      - Manacher.pick_spec
-      - Manacher.longest_spec
-      scope: Compute both arrays of maximal palindrome radii and return the leftmost longest palindromic substring. The empty input gives the empty interval.
-      related:
-      - Manacher.both
-      - Manacher.radii
-      - Manacher.witness
-      example: Contest
-      cost:
-        kind: sharp
-        bound: 4n-10\ (n\ge 4)
-        unit: Symbol comparisons across both scans. For lengths 0 to 3 the maxima are 0, 0, 1 and 3. A ternary alphabet suffices for equality. Index and length comparisons are separate.
-        proof:
-        - Manacher.sharp
-        - Manacher.worst_eq
-        - Manacher.Bookends.exact
-        highlight: Manacher longest palindrome
-        order: n
     Naive substring search:
       example: TextSearch
       code: Substring.naive
@@ -2754,6 +3147,7 @@ Sequences and strings:
         bound: 2m-3+\max(0,2n-1)
         unit: Symbol comparisons for pattern length $m\ge 2$ and text length $n$, including preprocessing. The maxima for $m=0,1$ are $0,n$ on a ternary alphabet.
         proof: [Pattern.kmp_worst_le, Pattern.kmp_worst_attained]
+        attainment: Pattern.kmp_worst_attained
         highlight: KMP
         summary: Symbol comparisons including preprocessing.
         order: m+n
@@ -2768,6 +3162,7 @@ Sequences and strings:
         bound: '\max(0,2n-3)'
         unit: Symbol comparisons for length $n$. Sharp for $n\ge 2$ on an alphabet with distinct symbols.
         proof: [ZAlgorithm.build_spec, ZAlgorithm.sharp]
+        attainment: ZAlgorithm.sharp
         highlight: 'Z-algorithm'
         order: 'n'
         summary: 'Symbol comparisons for all prefix matches.'
@@ -2867,36 +3262,6 @@ Sequences and strings:
       - FastWildcard.depth
       target: 30
   Suffix indexes:
-    LCP by rank interval minimum:
-      code: PrefixOrder.common
-      proof:
-      - PrefixOrder.triple
-      - PrefixOrder.Adjacent.minimum
-      - PrefixOrder.Adjacent.common_spec
-      scope: For two distinct increasing ranks in a sorted word list, query the minimum adjacent common prefix length on their rank interval. Includes sorted suffixes as a special case.
-      example: Contest
-      cost:
-        kind: exact
-        bound: '1'
-        unit: Sparse table minimum combination after preprocessing.
-        proof:
-        - PrefixOrder.Adjacent.common_spec
-    Substring comparison by suffix ranks:
-      code: PrefixOrder.compareLE
-      proof:
-      - PrefixOrder.prefix_le
-      - PrefixOrder.prefix_lt
-      - PrefixOrder.Adjacent.compare_spec
-      scope: Compare arbitrary valid prefixes at any two ranks including equal ranks. Given suffix ranks, this gives the order of the corresponding substrings.
-      related:
-      - PrefixOrder.le
-      example: Contest
-      cost:
-        kind: exact
-        bound: \mathbf{1}_{(i<j\ \land\ n<m)\ \lor\ (j<i\ \land\ m\le n)}
-        unit: Sparse table minimum combinations for lengths m and n at ranks i and j. No character reads. Requires adjacent LCP and minimum tables.
-        proof:
-        - PrefixOrder.Adjacent.compare_spec
     Compact suffix tree:
       code: SuffixSpace.walk
       proof: &id039
@@ -2971,6 +3336,104 @@ Sequences and strings:
       - Kasai.lcp
       - Kasai.tests
       target: 38
+    LCP by rank interval minimum:
+      code: PrefixOrder.common
+      proof:
+      - PrefixOrder.triple
+      - PrefixOrder.Adjacent.minimum
+      - PrefixOrder.Adjacent.common_spec
+      scope: For two distinct increasing ranks in a sorted word list, query the minimum adjacent common prefix length on their rank interval. Includes sorted suffixes as a special case.
+      example: TextSearch
+      cost:
+        kind: exact
+        bound: '1'
+        unit: Sparse table minimum combination after preprocessing.
+        proof:
+        - PrefixOrder.Adjacent.common_spec
+    Substring comparison by suffix ranks:
+      code: PrefixOrder.compareLE
+      proof:
+      - PrefixOrder.prefix_le
+      - PrefixOrder.prefix_lt
+      - PrefixOrder.Adjacent.compare_spec
+      scope: Compare arbitrary valid prefixes at any two ranks including equal ranks. Given suffix ranks, this gives the order of the corresponding substrings.
+      related:
+      - PrefixOrder.le
+      example: TextSearch
+      cost:
+        kind: exact
+        bound: \mathbf{1}_{(i<j\ \land\ n<m)\ \lor\ (j<i\ \land\ m\le n)}
+        unit: Sparse table minimum combinations for lengths m and n at ranks i and j. No character reads. Requires adjacent LCP and minimum tables.
+        proof:
+        - PrefixOrder.Adjacent.compare_spec
+    Substring comparison from text:
+      code: SuffixTable.compare
+      related: [SuffixTable.sort, SuffixTable.build]
+      example: TextSearch
+      proof: [SuffixTable.sort_spec, SuffixTable.build_spec, SuffixTable.Valid.compare_spec, SuffixTable.compare_text]
+      scope: Given the text, sort suffixes including the empty one, invert ranks, compute adjacent common prefix lengths and build a sparse minimum table. Query by starting offsets and lengths, clipping both slices at the end.
+      cost:
+        kind: upper
+        bound: '1'
+        unit: Minimum combination per query. Construction uses at most $T(n+1)$ whole-suffix comparisons, at most $2n$ symbol comparisons in the common-prefix scan and exactly $h(n+1)+2-2^{h+1}$ minima for $h=\ell(n)$.
+        proof: [SuffixTable.compare_text, SuffixTable.Valid.compare_spec, SuffixTable.build_spec]
+    Suffix automaton construction and distinct substrings:
+      code: SuffixAutomaton.build
+      related: [SuffixAutomaton.step, SuffixAutomaton.distinct]
+      example: TextSearch
+      proof: [SuffixAutomaton.nested, SuffixAutomaton.laminar_bound, SuffixAutomaton.Indexed.distinguishable, SuffixAutomaton.prefix_count, SuffixAutomaton.distinct_words]
+      scope: Merge states with the same set of continuations to a suffix. Every pair of compiled rows is distinguishable. Count distinct nonempty substrings by summing child counts in postorder.
+      cost:
+        kind: upper
+        bound: '(2n+1)b'
+        unit: State and letter pairs expanded for alphabet size $b$. Each nonempty row expands once. Computing residual sets and looking them up in the construction dictionary are separate costs.
+        proof: [SuffixAutomaton.build_spec, SuffixAutomaton.states_bound]
+    Suffix and substring recognition:
+      code: SuffixAutomaton.matchWord
+      example: TextSearch
+      proof: [SuffixAutomaton.mem_state, SuffixAutomaton.factor_iff, SuffixAutomaton.Indexed.match_spec]
+      scope: From the root of a compiled suffix automaton, read a word of length $m$ and report whether it is a suffix and whether it occurs anywhere. The empty word satisfies both tests.
+      cost:
+        kind: exact
+        bound: m
+        unit: Indexed transitions. An absent prefix leads to a rejecting sink.
+        proof: SuffixAutomaton.Indexed.match_spec
+  Factorization and rotations:
+    Duval factorization:
+      code: Duval.factor
+      related: [Duval.scan, Duval.run]
+      example: TextSearch
+      proof: [Duval.Lyndon.promote, Duval.factor_spec, Duval.Factors.unique]
+      scope: Factor a word uniquely into a nonincreasing sequence of Lyndon words. Each factor is nonempty and strictly smaller than each of its nonempty proper suffixes.
+      cost:
+        kind: upper
+        bound: '2n-2'
+        unit: Three-way comparisons of symbols. Repeated copies of a factor are emitted together.
+        proof: [Duval.factor_spec, Duval.scan_spec]
+        highlight: Duval factorization
+        order: n
+    Least cyclic rotation:
+      code: Duval.rotation
+      related: [Duval.select]
+      example: TextSearch
+      proof: [Duval.Factors.select_spec, Duval.windows, Duval.rotation_spec]
+      scope: Factor two copies of a word and take the first $n$ letters from the last factor boundary before the midpoint. The result is a least rotation, including for periodic and empty words.
+      cost:
+        kind: upper
+        bound: '4n-2'
+        unit: Three-way comparisons of symbols.
+        proof: Duval.rotation_spec
+    Inverse Burrows–Wheeler transform:
+      code: BurrowsWheeler.inverse
+      related: [BurrowsWheeler.transform, BurrowsWheeler.unmark]
+      example: TextSearch
+      proof: [BurrowsWheeler.rows, BurrowsWheeler.inverse_spec, BurrowsWheeler.roundtrip, BurrowsWheeler.unmark_spec]
+      scope: Recover a word from the last column and primary row, even when rotations coincide. With a unique zero terminator the marked rotation starts at rank zero.
+      cost:
+        kind: upper
+        bound: 'T(n)'
+        unit: Comparisons of symbol and row pairs in the inverse transform, followed by exactly $n$ pointer reads. The input length includes any terminator.
+        proof: BurrowsWheeler.inverse_cost
   Run length coding:
     Run-length encoding:
       code: RunLength.encode
@@ -3077,46 +3540,6 @@ Sequences and strings:
         unit: Tokens inspected. A valid program requires exactly $n$ token reads. Evaluation of each operator is separate.
         proof: Postfix.eval_spec
   Automata and formal languages:
-    Digit DP with a finite automaton:
-      code: Digits.count
-      proof:
-      - Digits.count_spec
-      - Digits.table_spec
-      scope: Count accepted fixed-width words up to a lexicographic limit. Each state stores unrestricted and bounded suffix counts. Leading zeros are input symbols.
-      related:
-      - Digits.table
-      - Digits.brute
-      example: Contest
-      cost:
-        kind: exact
-        bound: dqb
-        unit: Automaton transitions for d digits, q states and base b. Both counts share the same transition. Excludes integer bit costs.
-        proof:
-        - Digits.count_spec
-        highlight: Digit DP with a finite automaton
-        order: dqb
-    Digit DP over integer intervals:
-      code: Digits.interval
-      proof:
-      - Digits.enumerate
-      - Digits.within_spec
-      - Digits.leading
-      - Digits.canonical_spec
-      - Digits.upto_spec
-      - Digits.interval_spec
-      scope: Count accepted integers in a closed nonnegative interval in base b at least two. Ignore padding and feed a single zero for the integer zero. Reversed intervals return zero.
-      related:
-      - Digits.upto
-      - Digits.padded
-      example: Contest
-      cost:
-        kind: exact
-        bound: D(q+1)b
-        unit: Transitions for q original states and D digits across the upper cutoff and the predecessor of the lower cutoff. Skip the second pass for lower endpoint zero and both for empty intervals. Excludes endpoint encoding and bit costs.
-        proof:
-        - Digits.interval_spec
-        highlight: Digit DP over integer intervals
-        order: D(q+1)b
     NFA determinization for a suffix language:
       code: LastBit.guess
       proof: &id001
@@ -3167,6 +3590,57 @@ Sequences and strings:
       - Regex.next
       - Regex.explore
       target: 3
+    Digit DP with a finite automaton:
+      code: Digits.count
+      proof:
+      - Digits.count_spec
+      - Digits.table_spec
+      scope: Count accepted fixed-width words up to a lexicographic limit. Each state stores unrestricted and bounded suffix counts. Leading zeros are input symbols.
+      related:
+      - Digits.table
+      - Digits.brute
+      example: Counting
+      cost:
+        kind: exact
+        bound: dqb
+        unit: Automaton transitions for d digits, q states and base b. Both counts share the same transition. Excludes integer bit costs.
+        proof:
+        - Digits.count_spec
+        highlight: Digit DP with a finite automaton
+        order: dqb
+    Digit DP over integer intervals:
+      code: Digits.interval
+      proof:
+      - Digits.enumerate
+      - Digits.within_spec
+      - Digits.leading
+      - Digits.canonical_spec
+      - Digits.upto_spec
+      - Digits.interval_spec
+      scope: Count accepted integers in a closed nonnegative interval in base b at least two. Ignore padding and feed a single zero for the integer zero. Reversed intervals return zero.
+      related:
+      - Digits.upto
+      - Digits.padded
+      example: Counting
+      cost:
+        kind: exact
+        bound: D(q+1)b
+        unit: Transitions for q original states and D digits across the upper cutoff and the predecessor of the lower cutoff. Skip the second pass for lower endpoint zero and both for empty intervals. Excludes endpoint encoding and bit costs.
+        proof:
+        - Digits.interval_spec
+        highlight: Digit DP over integer intervals
+        order: D(q+1)b
+    Words containing a required pattern:
+      code: RequiredPattern.count
+      related: [RequiredPattern.compile, RequiredPattern.fill]
+      example: Counting
+      proof: [RequiredPattern.step, RequiredPattern.accepts, RequiredPattern.count_spec]
+      scope: Count length-$d$ words over $b$ symbols containing a given length-$m$ pattern. Overlapping occurrences contribute once per word. An empty pattern accepts every word.
+      cost:
+        kind: exact
+        bound: 'd(m+1)b'
+        unit: Table transitions. Building the failure links and compiling the automaton uses at most $2(m-1)+mb$ symbol comparisons.
+        proof: [RequiredPattern.count_spec, RequiredPattern.fill_spec]
     CYK parsing:
       code: CYK.chart
       proof: &id004
@@ -3192,7 +3666,6 @@ Sequences and strings:
         unit: Distinct visited cells in t transitions, including the initial head.
         proof: *id005
       target: 5
-
 Data structures:
   Singly linked lists:
     List concatenation:
@@ -3249,31 +3722,6 @@ Data structures:
         unit: Tail advances for a zero-based offset $k$ from the end.
         proof: LinkedList.fromEnd_spec
   Queues and counters:
-    Population counts by halving:
-      code: BitCounts.counts
-      proof:
-      - BitCounts.counts_spec
-      - BitCounts.pairs
-      scope: Compute the number of set bits in n and the total for all smaller naturals in one recursion.
-      example: Contest
-      cost:
-        kind: exact
-        bound: \operatorname{bits}(n)
-        unit: Halving steps, with zero steps for zero.
-        proof:
-        - BitCounts.counts_spec
-    Counting bits in a range:
-      code: BitCounts.interval
-      proof:
-      - BitCounts.interval_spec
-      scope: Sum bit weights over the half-open interval from l to r.
-      example: Contest
-      cost:
-        kind: exact
-        bound: \operatorname{bits}(l)+\operatorname{bits}(r)
-        unit: Halving steps.
-        proof:
-        - BitCounts.interval_spec
     FIFO queue from two stacks:
       related: [Queue.step]
       code: Queue.run
@@ -3485,8 +3933,9 @@ Data structures:
         unit: Nodes constructed from an inorder list. The resulting height is $L(n+1)$.
         proof: SearchTree.balance_spec
     Optimal binary search tree:
-      code: Knuth.narrowed
-      proof: &id022
+      code: Knuth.solve
+      example: MonotoneTables
+      proof:
       - Knuth.rule
       - Knuth.split
       - Knuth.quadrangle
@@ -3496,13 +3945,15 @@ Data structures:
       - Knuth.optimal
       - Knuth.telescope
       - Knuth.quadratic
+      - Knuth.solve_spec
       scope: Nonnegative rational search weights and leftmost ties. The restricted interval returns the same root as a full scan on every subproblem.
       cost:
         kind: upper
         bound: (3n^2-3n+2)/2
-        unit: Candidate roots in a table of all intervals, including n singleton trials.
-        proof: *id022
+        unit: Candidate roots in a table of all intervals, including $n$ singleton trials.
+        proof: [Knuth.solve_spec, Knuth.quadratic, Knuth.telescope]
       related:
+      - Knuth.narrowed
       - Knuth.trials
       - Knuth.build
       target: 21
@@ -3661,176 +4112,58 @@ Data structures:
       - Skip.run
       - Skip.fair
       target: 47
+    Implicit treap construction:
+      code: ImplicitTreap.build
+      example: RangeEdits
+      scope: Join singleton nodes from right to left with supplied priorities, allowing ties. Each subtree caches its size and signed sum. Increasing priorities attain the worst case.
+      proof: [ImplicitTreap.build_spec, ImplicitTreap.Valid.cache]
+      cost:
+        kind: sharp
+        bound: 'n(n-1)/2'
+        unit: Priority comparisons for a sequence of length $n$.
+        proof: [ImplicitTreap.build_spec, ImplicitTreap.build_sharp]
+    Implicit treap split:
+      code: ImplicitTreap.cut
+      example: RangeEdits
+      scope: Split by prefix length, pushing deferred reversals along the path. Both output heights are at most the input height $h$.
+      proof: ImplicitTreap.cut_spec
+      cost:
+        kind: upper
+        bound: 'h'
+        unit: Visited nonempty nodes.
+        proof: ImplicitTreap.cut_spec
+    Implicit treap concatenation:
+      code: ImplicitTreap.join
+      example: RangeEdits
+      scope: Concatenate arbitrary sequences of heights $h_1$ and $h_2$ while preserving priority order and the subtree aggregates.
+      proof: ImplicitTreap.join_spec
+      cost:
+        kind: upper
+        bound: '\max(0,h_1+h_2-1)'
+        unit: Priority comparisons.
+        proof: ImplicitTreap.join_spec
+    Implicit treap reversal:
+      code: ImplicitTreap.reverseRange
+      related: [ImplicitTreap.toggle]
+      example: RangeEdits
+      scope: Split out the interval $[l,r)$ with $l\le r$, toggle its reversal flag and rejoin. The bound uses the height $h$ before the operation.
+      proof: ImplicitTreap.reverse_spec
+      cost:
+        kind: upper
+        bound: '7h'
+        unit: Visited nonempty nodes during splits plus priority comparisons during joins.
+        proof: ImplicitTreap.reverse_spec
+    Implicit treap range sum:
+      code: ImplicitTreap.rangeSum
+      example: RangeEdits
+      scope: Read the cached signed sum of the interval isolated by splitting at the endpoints. Deferred reversals determine which subtree comes first.
+      proof: ImplicitTreap.rangeSum_spec
+      cost:
+        kind: upper
+        bound: '2h'
+        unit: Visited nonempty nodes for input height $h$.
+        proof: ImplicitTreap.rangeSum_spec
   Range sums and additions:
-    Fenwick order statistics:
-      code: Fenwick.select
-      proof:
-      - Fenwick.Represents.select_spec
-      - Fenwick.Represents.select_crossing
-      scope: For nonnegative frequencies and positive k, return the zero-based position containing unit k or n on failure. Also return the preceding mass.
-      example: Contest
-      cost:
-        kind: sharp
-        bound: \operatorname{bits}(n)
-        unit: Cell reads. The maximum occurs when the first position supplies the requested unit. Zero reads for the empty tree.
-        proof:
-        - Fenwick.Represents.select_crossing
-        - Fenwick.Represents.select_sharp
-        highlight: Fenwick order statistics
-        order: \log(n+1)
-    Two Fenwick trees for range additions:
-      code: Fenwick.Dual.update
-      proof:
-      - Fenwick.Dual.zero_spec
-      - Fenwick.Dual.Valid.update_spec
-      scope: Update a half-open interval by changing the endpoint differences and their first moments. The tables start at zero.
-      related:
-      - Fenwick.Dual.zero
-      example: Contest
-      cost:
-        kind: upper
-        bound: 4\operatorname{bits}(n+1)
-        unit: Cell writes including the sentinel.
-        proof:
-        - Fenwick.Dual.Valid.update_spec
-    Range sums after range additions:
-      code: Fenwick.Dual.sumRange
-      proof:
-      - Fenwick.Dual.Valid.sum_spec
-      scope: After any sequence of dual Fenwick updates, return the signed sum on $[l,r)$.
-      related:
-      - Fenwick.Dual.rangePrefix
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2(\operatorname{pop}(l)+\operatorname{pop}(r))
-        unit: Fenwick cell reads. Each endpoint queries both tables.
-        proof:
-        - Fenwick.Dual.Valid.prefix_spec
-        - Fenwick.Dual.Valid.sum_spec
-    Two dimensional prefix sums:
-      code: Rectangle.build
-      proof:
-      - Rectangle.build_spec
-      scope: Scan rows and then columns of a grid of height h and width w. Column zero is implicit.
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2hw
-        unit: Integer additions.
-        proof:
-        - Rectangle.build_spec
-    Rectangle sum query:
-      code: Rectangle.query
-      proof:
-      - Rectangle.Table.query_spec
-      scope: Sum a half-open rectangle in a valid prefix table, including empty rectangles.
-      example: Contest
-      cost:
-        kind: exact
-        bound: '4'
-        unit: Table reads.
-        proof:
-        - Rectangle.Table.query_spec
-    Two dimensional difference updates:
-      code: Rectangle.update
-      proof:
-      - Rectangle.corner_spec
-      - Rectangle.update_spec
-      scope: Change the four corners of a difference grid represented by an indexed function. Prefix recovery gives the desired increment at every point.
-      example: Contest
-      cost:
-        kind: exact
-        bound: '4'
-        unit: Logical cell writes, including coincident corners. No RAM bound on function evaluation.
-        proof:
-        - Rectangle.update_spec
-    Prefix XOR table:
-      code: Prefixes.build
-      proof:
-      - Prefixes.build_spec
-      scope: Store the empty prefix and one XOR for each longer prefix.
-      example: Contest
-      cost:
-        kind: exact
-        bound: n
-        unit: Bitwise XOR operations.
-        proof:
-        - Prefixes.build_spec
-    Range XOR query:
-      code: Prefixes.xorRange
-      proof:
-      - Prefixes.query_spec
-      scope: Cancel the prefix before a half-open interval, including an empty interval.
-      example: Contest
-      cost:
-        kind: exact
-        bound: '1'
-        unit: Bitwise XOR on two prefix values.
-        proof:
-        - Prefixes.query_spec
-    Two dimensional Fenwick update:
-      code: FenwickGrid.update
-      proof:
-      - FenwickGrid.blank_spec
-      - FenwickGrid.Valid.update_spec
-      scope: Signed point additions on an initially zero grid of h rows and w columns. The origin attains the write bound.
-      related:
-      - FenwickGrid.blank
-      example: Contest
-      cost:
-        kind: sharp
-        bound: \operatorname{bits}(h)\operatorname{bits}(w)
-        unit: Logical integer cell writes, excluding array copying.
-        proof:
-        - FenwickGrid.Valid.update_spec
-    Two dimensional Fenwick rectangle query:
-      code: FenwickGrid.rectangle
-      proof:
-      - FenwickGrid.Valid.strip_spec
-      - FenwickGrid.Valid.rectangle_spec
-      scope: Sum a half-open rectangle with row boundaries a,b and column boundaries l,r after point additions.
-      example: Contest
-      cost:
-        kind: exact
-        bound: (P(a)+P(b))(P(l)+P(r))
-        unit: Integer cell reads, with P the binary population count.
-        proof:
-        - FenwickGrid.Valid.rectangle_spec
-        highlight: Two dimensional Fenwick rectangle query
-        order: \log(h+1)\log(w+1)
-    Latest occurrence Fenwick sweep:
-      code: Distinct.index
-      proof:
-      - Distinct.index_spec
-      - Distinct.Valid.step_spec
-      - Distinct.changes
-      scope: Retain a Fenwick root and total for each prefix of m keys in capacity n. For D distinct keys there are exactly $2m-D$ marker changes.
-      related:
-      - Distinct.step
-      example: Contest
-      cost:
-        kind: upper
-        bound: (2m-D)\operatorname{bits}(n)
-        unit: Logical cell writes. Initialization, position map, storing snapshots and copying arrays are separate.
-        proof:
-        - Distinct.changes
-    Persistent distinct value queries:
-      code: Distinct.fast
-      proof:
-      - Distinct.Valid.fast_spec
-      - Distinct.Valid.query_spec
-      scope: Answer a distinct count on $[l,r)$ using version r and its cached total. A two-prefix implementation is included for comparison.
-      related:
-      - Distinct.query
-      example: Contest
-      cost:
-        kind: exact
-        bound: \operatorname{pop}(l)
-        unit: Fenwick cell reads, excluding access to the version and its cached total. The uncached variant adds the population count of capacity n.
-        proof:
-        - Distinct.Valid.fast_spec
-        - Distinct.Valid.query_spec
     Prefix sums:
       example: RangeSums
       code: RangeSums.build
@@ -3875,6 +4208,30 @@ Data structures:
         bound: 'n'
         unit: Additions to recover the whole array.
         proof: RangeSums.Difference.recover_spec
+    Prefix XOR table:
+      code: Prefixes.build
+      proof:
+      - Prefixes.build_spec
+      scope: Store the empty prefix and one XOR for each longer prefix.
+      example: RangeSums
+      cost:
+        kind: exact
+        bound: n
+        unit: Bitwise XOR operations.
+        proof:
+        - Prefixes.build_spec
+    Range XOR query:
+      code: Prefixes.xorRange
+      proof:
+      - Prefixes.query_spec
+      scope: Cancel the prefix before a half-open interval, including an empty interval.
+      example: RangeSums
+      cost:
+        kind: exact
+        bound: '1'
+        unit: Bitwise XOR on two prefix values.
+        proof:
+        - Prefixes.query_spec
     Fenwick tree construction:
       example: RangeSums
       code: Fenwick.build
@@ -3931,138 +4288,185 @@ Data structures:
         bound: '\operatorname{popcount}(k+1)'
         unit: Stored sums read in the difference tree.
         proof: Fenwick.Pending.point_spec
-  Segment trees:
-    Lazy affine segment tree:
-      code: LazyRange.run
+    Two Fenwick trees for range additions:
+      code: Fenwick.Dual.update
       proof:
-      - LazyRange.Valid.correct
-      - LazyRange.Tag.compose
-      - LazyRange.same_cost
-      scope: On $2^h$ integer positions, return the old range sum and a new root. Tags support affine changes, addition and assignment. Bounds include empty and clipped requests.
+      - Fenwick.Dual.zero_spec
+      - Fenwick.Dual.Valid.update_spec
+      scope: Update a half-open interval by changing the endpoint differences and their first moments. The tables start at zero.
       related:
-      - LazyRange.increase
-      - LazyRange.assign
-      example: Contest
-      cost:
-        kind: sharp
-        bound: \max(0,2h-1)
-        unit: Partial-node splits. Each pushes to both children and recombines once.
-        proof:
-        - LazyRange.worst
-        highlight: Lazy affine segment tree
-        order: h+1
-    Sparse segment tree with lazy updates:
-      code: LazyRange.batchEdit
-      proof:
-      - LazyRange.batch_spec
-      - LazyRange.growth
-      scope: Start a uniform interval at a single node. After any batch of q updates the tree encodes the successive edits. Each split adds at most two live nodes.
-      example: Contest
+      - Fenwick.Dual.zero
+      example: RangeSums
       cost:
         kind: upper
-        bound: 2q\max(0,2h-1)
-        unit: Increase in reachable nodes of the final tree. Old roots may be retained separately.
+        bound: 4\operatorname{bits}(n+1)
+        unit: Cell writes including the sentinel.
         proof:
-        - LazyRange.batch_spec
-    Segment tree boundary descent:
-      code: SegmentTree.seek
+        - Fenwick.Dual.Valid.update_spec
+    Range sums after range additions:
+      code: Fenwick.Dual.sumRange
       proof:
-      - SegmentTree.seek_spec
-      scope: Find the first crossing or the length for a right-extension monotone test on ordered products. The initial accumulator fails the test.
-      example: Contest
-      cost:
-        kind: exact
-        bound: h+1
-        unit: Aggregate tests including the leaf. Applies to successful and unsuccessful searches.
-        proof:
-        - SegmentTree.seek_spec
-    Li Chao tree construction:
-      code: LiChao.build
-      proof:
-      - LiChao.put_spec
-      - LiChao.build_spec
-      - LiChao.build_bound
-      - LiChao.sharp
-      scope: Store n arbitrary integer lines for minimum queries on an interval of $2^h$ integer coordinates. Duplicates are allowed. At most n nodes are reachable.
+      - Fenwick.Dual.Valid.sum_spec
+      scope: After any sequence of dual Fenwick updates, return the signed sum on $[l,r)$.
       related:
-      - LiChao.put
-      example: Contest
+      - Fenwick.Dual.rangePrefix
+      example: RangeSums
+      cost:
+        kind: exact
+        bound: 2(\operatorname{popcount}(l)+\operatorname{popcount}(r))
+        unit: Fenwick cell reads. Each endpoint queries both tables.
+        proof:
+        - Fenwick.Dual.Valid.prefix_spec
+        - Fenwick.Dual.Valid.sum_spec
+    Block sums:
+      code: SquareBlocks.build
+      example: RangeEdits
+      scope: Cache complete blocks of width $B>0$ in a signed array of length $n$. A trailing incomplete block remains in the input array.
+      proof: SquareBlocks.build_spec
+      cost:
+        kind: exact
+        bound: 'B\lfloor n/B\rfloor'
+        unit: Input cell reads.
+        proof: SquareBlocks.build_spec
+    Point addition with block sums:
+      code: SquareBlocks.add
+      example: RangeEdits
+      scope: Add a signed delta to position $0\le i<n$ and update its block sum if the block is complete.
+      proof: SquareBlocks.Valid.add_spec
+      cost:
+        kind: exact
+        bound: '1+[\lfloor i/B\rfloor<\lfloor n/B\rfloor]'
+        unit: Array cell writes.
+        proof: SquareBlocks.Valid.add_spec
+    Square root decomposition:
+      code: SquareBlocks.query
+      example: RangeEdits
+      scope: Read cached sums of whole blocks and individual entries along the fringes of an in-bounds interval. Take $r=\lfloor\sqrt n\rfloor$ and $B=r+1$. Lengths one below a square attain the bound.
+      proof: [SquareBlocks.Valid.query_spec, SquareBlocks.cost_eq]
       cost:
         kind: sharp
-        bound: \sum_{i=1}^n\min(i,h+1)
-        unit: Node visits including insertion into an empty slot. Repeating the same line attains the bound.
-        proof:
-        - LiChao.build_bound
-        - LiChao.sharp
-        highlight: Li Chao tree construction
-        order: n\min(n,h+1)
-    Li Chao minimum query:
-      code: LiChao.query
+        bound: '\max(0,3r-1)'
+        unit: Cell reads at fixed $r$. For arbitrary width $B>0$ the upper bound is $2(B-1)+\lfloor n/B\rfloor$.
+        proof: [SquareBlocks.Valid.query_spec, SquareBlocks.sqrt_bound, SquareBlocks.sqrt_sharp]
+  Rectangle sums and updates:
+    Two dimensional prefix sums:
+      code: Rectangle.build
       proof:
-      - LiChao.build_spec
-      - LiChao.put_spec
-      scope: Return the smaller of a supplied ceiling and every stored line value at the query coordinate.
-      example: Contest
+      - Rectangle.build_spec
+      scope: Scan rows and then columns of a grid of height h and width w. Column zero is implicit.
+      example: GridQueries
       cost:
-        kind: sharp
-        bound: h+1
-        unit: Occupied nodes visited on one root-to-leaf path.
+        kind: exact
+        bound: 2hw
+        unit: Integer additions.
         proof:
-        - LiChao.query_cost
-        - LiChao.query_sharp
-    Range products on a list:
-      code: RangeIndex.build
-      related: [RangeIndex.set, RangeIndex.query]
-      proof: [RangeIndex.build_spec, RangeIndex.Represents.set_spec, RangeIndex.Represents.query_spec, RangeIndex.read_map, RangeIndex.update_map]
-      scope: Use the least power-of-two capacity. Queries clip to the list and updates outside it do nothing. The charge counts monoid products.
+        - Rectangle.build_spec
+    Rectangle sum query:
+      code: Rectangle.query
+      proof:
+      - Rectangle.Table.query_spec
+      scope: Sum a half-open rectangle in a valid prefix table, including empty rectangles.
+      example: GridQueries
       cost:
         kind: exact
-        bound: 2^{L(n)}-1
-        unit: Joins to build. An in-range update takes $L(n)$ joins and a query takes at most $\max(0,2L(n)-1)$.
-        proof: [RangeIndex.build_spec, RangeIndex.Represents.set_spec, RangeIndex.Represents.query_spec]
-    Segment tree construction:
-      code: SegmentTree.build
-      proof: SegmentTree.build_spec
-      scope: Build a perfect tree over an arbitrary monoid using $n-1$ joins for $n$ leaves.
+        bound: '4'
+        unit: Table reads.
+        proof:
+        - Rectangle.Table.query_spec
+    Two dimensional difference updates:
+      code: Rectangle.update
+      proof:
+      - Rectangle.corner_spec
+      - Rectangle.update_spec
+      scope: Change the four corners of a difference grid represented by an indexed function. Prefix recovery gives the desired increment at every point.
+      example: GridQueries
       cost:
         kind: exact
-        bound: 2^h-1
-        unit: Joins for a tree of height $h$ with $2^h$ leaves.
-        proof: SegmentTree.build_spec
-    Point update:
-      code: SegmentTree.set
-      proof: SegmentTree.set_spec
-      scope: Replace a value and repair stored products. One join per level for an in-range update and none out of range.
-      cost:
-        kind: exact
-        bound: h
-        unit: Joins for an in-range update. Out-of-range updates cost zero.
-        proof: SegmentTree.set_spec
-    Range query:
-      code: SegmentTree.query
-      proof: [SegmentTree.query_spec, SegmentTree.query_worst, SegmentTree.query_after_set]
-      scope: Ordered product of a clipped half-open range. Sharp worst cost of $\max(0,2h-1)$ joins at height $h$.
+        bound: '4'
+        unit: Logical cell writes, including coincident corners. No RAM bound on function evaluation.
+        proof:
+        - Rectangle.update_spec
+    Two dimensional Fenwick update:
+      code: FenwickGrid.update
+      proof:
+      - FenwickGrid.blank_spec
+      - FenwickGrid.Valid.update_spec
+      scope: Signed point additions on an initially zero grid of h rows and w columns. The origin attains the write bound.
+      related:
+      - FenwickGrid.blank
+      example: GridQueries
       cost:
         kind: sharp
-        bound: \max(0,2h-1)
-        unit: Joins for a half-open interval on $2^h$ leaves.
-        proof: SegmentTree.query_worst
-        highlight: Segment tree query
-        order: h
-    Persistent range products:
-      code: SegmentTree.set
-      proof: &id055
-      - SegmentTree.path_copy
-      - SegmentTree.versions
-      scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
+        bound: \operatorname{bits}(h)\operatorname{bits}(w)
+        unit: Logical integer cell writes, excluding array copying.
+        proof:
+        - FenwickGrid.Valid.update_spec
+    Two dimensional Fenwick rectangle query:
+      code: FenwickGrid.rectangle
+      proof:
+      - FenwickGrid.Valid.strip_spec
+      - FenwickGrid.Valid.rectangle_spec
+      scope: Sum a half-open rectangle with row boundaries a,b and column boundaries l,r after point additions.
+      example: GridQueries
       cost:
         kind: exact
-        bound: h+1
-        unit: Fresh nodes under structural sharing for $2^h$ leaves.
-        proof: *id055
-      related:
-      - SegmentTree.query
-      target: 53
+        bound: (P(a)+P(b))(P(l)+P(r))
+        unit: Integer cell reads, with P the binary population count.
+        proof:
+        - FenwickGrid.Valid.rectangle_spec
+        highlight: Two dimensional Fenwick rectangle query
+        order: \log(h+1)\log(w+1)
+  Order statistics and deletions:
+    Fenwick order statistics:
+      code: Fenwick.select
+      proof:
+      - Fenwick.Represents.select_spec
+      - Fenwick.Represents.select_crossing
+      scope: For nonnegative frequencies and positive k, return the zero-based position containing unit k or n on failure. Also return the preceding mass.
+      example: RangeSums
+      cost:
+        kind: sharp
+        bound: \operatorname{bits}(n)
+        unit: Cell reads. The maximum occurs when the first position supplies the requested unit. Zero reads for the empty tree.
+        proof:
+        - Fenwick.Represents.select_crossing
+        - Fenwick.Represents.select_sharp
+        attainment: Fenwick.Represents.select_sharp
+        highlight: Fenwick order statistics
+        order: \log(n+1)
+    Predecessor with deletion:
+      code: LiveRanks.sell
+      related: [LiveRanks.inventory]
+      example: RankQueries
+      scope: Store ticket prices in $[0,n)$. For bid $b$, remove one copy of the largest price at most $b$. An unsuccessful bid leaves the inventory unchanged.
+      proof: [LiveRanks.inventory_spec, LiveRanks.Holds.sell_spec]
+      cost:
+        kind: upper
+        bound: '\operatorname{popcount}(\min(n,b+1))+2\operatorname{bits}(n)'
+        unit: Fenwick cell reads and writes per bid. Inserting each initial ticket takes at most $\operatorname{bits}(n)$ writes.
+        proof: [LiveRanks.Holds.sell_spec, LiveRanks.inventory_spec]
+    List removals by rank:
+      code: LiveRanks.removals
+      related: [LiveRanks.full, LiveRanks.remove]
+      example: RankQueries
+      scope: Select and remove zero-based ranks in the shrinking sorted inventory. An out-of-range request returns none and skips deletion. Unit frequencies represent the original positions.
+      proof: [LiveRanks.full_spec, LiveRanks.Holds.remove_spec, LiveRanks.Holds.removals_spec]
+      cost:
+        kind: upper
+        bound: '2q\operatorname{bits}(n)'
+        unit: Fenwick cell reads and writes across $q$ requests on a universe of size $n$, excluding initialization.
+        proof: LiveRanks.Holds.removals_spec
+    Josephus elimination order:
+      code: LiveRanks.josephus
+      related: [LiveRanks.circle]
+      example: RankQueries
+      scope: Skip a fixed number of survivors before each deletion, resuming at the successor. The output agrees with list deletion and is a permutation of the original positions.
+      proof: [LiveRanks.Holds.rounds_spec, LiveRanks.josephus_spec]
+      cost:
+        kind: upper
+        bound: '2n\operatorname{bits}(n)'
+        unit: Fenwick cell reads and writes. The initial tree takes $n-\operatorname{popcount}(n)$ pair additions.
+        proof: [LiveRanks.josephus_spec, LiveRanks.full_spec]
   Static range queries:
     Sparse table construction:
       example: Windows
@@ -4118,6 +4522,340 @@ Data structures:
       - StaticMin.probes
       - StaticMin.budget
       target: 52
+  Range selection:
+    Wavelet tree construction:
+      code: Wavelet.build
+      related: [Wavelet.divide]
+      example: RankQueries
+      scope: Stably route the keys to the lower and upper halves and record cumulative counts in the same pass. Use height $h$ for the universe $[0,2^h)$.
+      proof: [Wavelet.divide_spec, Wavelet.build_spec]
+      cost:
+        kind: exact
+        bound: 'nh'
+        unit: Comparisons to partition thresholds for $n$ keys. Excludes array materialization.
+        proof: Wavelet.build_spec
+    Wavelet tree range selection:
+      code: Wavelet.query
+      related: [Wavelet.split, RangeRank.descend]
+      example: RankQueries
+      scope: Project both endpoints of $[l,r)$ with rank tables. Return the key of zero-based rank $k<r-l$, counting repeated occurrences.
+      proof: [Wavelet.split_spec, Wavelet.query_spec, RangeRank.Selects.unique, RangeRank.Selects.lookup]
+      cost:
+        kind: exact
+        bound: h
+        unit: Binary partitions of the value domain. Each uses the prefix ranks at both endpoints.
+        proof: Wavelet.query_spec
+        highlight: Wavelet tree selection
+        order: h
+        summary: Branch decisions using prefix ranks in a tree of height $h$.
+    Persistent frequency tree construction:
+      code: FrequencyVersions.build
+      related: [FrequencyVersions.insert]
+      example: RankQueries
+      scope: Save a frequency root for every prefix. Inserting a key in $[0,2^h)$ rebuilds only its path and shares untouched children.
+      proof: [FrequencyVersions.Represents.insert_spec, FrequencyVersions.build_spec]
+      cost:
+        kind: exact
+        bound: 'n(h+1)'
+        unit: Tree nodes constructed for $n$ keys. Excludes the array of roots.
+        proof: [FrequencyVersions.insert_cost, FrequencyVersions.build_spec]
+    Range selection by frequency differences:
+      code: FrequencyVersions.query
+      related: [FrequencyVersions.split, RangeRank.descend]
+      example: RankQueries
+      scope: Descend the prefix roots at $l$ and $r$ together, subtracting cached lower-half counts. Return the key of zero-based rank $k<r-l$ in $[l,r)$.
+      proof: [FrequencyVersions.split_spec, FrequencyVersions.query_spec, RangeRank.Selects.unique, RangeRank.Selects.lookup]
+      cost:
+        kind: exact
+        bound: h
+        unit: Binary partitions of the value domain. Each uses a pair of subtree sizes.
+        proof: FrequencyVersions.query_spec
+        highlight: Persistent range selection
+        order: h
+        summary: Branch decisions using subtree sizes in prefix trees of height $h$.
+  Distinct values and offline queries:
+    Latest occurrence Fenwick sweep:
+      code: Distinct.index
+      proof:
+      - Distinct.index_spec
+      - Distinct.Valid.step_spec
+      - Distinct.changes
+      scope: Retain a Fenwick root and total for each prefix of m keys in capacity n. For D distinct keys there are exactly $2m-D$ marker changes.
+      related:
+      - Distinct.step
+      example: OfflineQueries
+      cost:
+        kind: upper
+        bound: (2m-D)\operatorname{bits}(n)
+        unit: Logical cell writes. Initialization, position map, storing snapshots and copying arrays are separate.
+        proof:
+        - Distinct.changes
+    Persistent distinct value queries:
+      code: Distinct.fast
+      proof:
+      - Distinct.Valid.fast_spec
+      - Distinct.Valid.query_spec
+      scope: Answer a distinct count on $[l,r)$ using version r and its cached total. A two-prefix implementation is included for comparison.
+      related:
+      - Distinct.query
+      example: OfflineQueries
+      cost:
+        kind: exact
+        bound: \operatorname{popcount}(l)
+        unit: Fenwick cell reads, excluding access to the version and its cached total. The uncached variant adds the population count of capacity n.
+        proof:
+        - Distinct.Valid.fast_spec
+        - Distinct.Valid.query_spec
+    Offline distinct counts by right endpoint:
+      code: OfflineDistinct.solve
+      related: [OfflineDistinct.group, OfflineDistinct.sweep]
+      example: DistinctCounts
+      scope: Bucket valid queries by right endpoint, preserving order within a bucket. Keep a single Fenwick root with a marker at the latest occurrence of each key and an array of last positions.
+      proof: [OfflineDistinct.track_push, OfflineDistinct.row_spec, OfflineDistinct.solve_spec]
+      cost:
+        kind: exact
+        bound: '\sum_{(l,r)\in Q}\operatorname{popcount}(l)'
+        unit: Fenwick reads including repeated queries. One placement per query and at most $(2n-D)\operatorname{bits}(n)$ Fenwick writes for $D$ distinct keys. Excludes initialization and array copying.
+        proof: [OfflineDistinct.solve_spec, OfflineDistinct.group_spec]
+    Mo block ordering:
+      code: Mo.schedule
+      proof:
+      - Mo.schedule_spec
+      - Mo.movement
+      - Mo.step
+      scope: For q valid windows on n positions, sort by left block, right endpoint and left endpoint. The output is a permutation. Positive block width B.
+      example: OfflineQueries
+      cost:
+        kind: upper
+        bound: 2n(\lfloor n/B\rfloor+1)+2q(B-1)
+        unit: Unit endpoint moves from the empty window. Merge sorting separately uses at most the comparison budget T(q). Excludes answer maintenance.
+        proof:
+        - Mo.schedule_spec
+        highlight: Mo block ordering
+        order: n+n^2/B+qB
+    Optimal zigzag order on a query grid:
+      code: MoGrid.snake
+      proof:
+      - MoGrid.snake_spec
+      - MoGrid.valid
+      - MoGrid.visit
+      - MoGrid.scaling
+      - MoGrid.lower
+      scope: All pairs of k regularly spaced left and right boundaries on $2k^2$ positions, starting at the empty window. The lower bound allows arbitrary order and repeated visits.
+      related:
+      - MoGrid.moves
+      - MoGrid.window
+      example: OfflineQueries
+      cost:
+        kind: exact
+        bound: k^2+k(k^2-1)
+        unit: Endpoint moves. This is the optimum on this family under the single-window model.
+        proof:
+        - MoGrid.lower
+        - MoGrid.snake_spec
+    Mo distinct value queries:
+      code: MoDistinct.solve
+      related: [MoDistinct.visit, MoDistinct.move]
+      example: DistinctCounts
+      scope: Maintain an array of frequencies and the number of nonzero cells. Expand before contracting to handle disjoint or empty windows. Return every query paired with its distinct count in block order.
+      proof: [MoDistinct.move_spec, MoDistinct.visit_spec, MoDistinct.solve_spec]
+      cost:
+        kind: upper
+        bound: '2n(\lfloor n/B\rfloor+1)+2q(B-1)'
+        unit: Exactly one frequency edit per endpoint move on $q$ queries with positive block width $B$. Sorting uses at most $T(q)$ comparisons separately. Excludes initialization and copying.
+        proof: [MoDistinct.solve_spec, MoDistinct.visit_spec]
+  Segment trees:
+    Segment tree construction:
+      code: SegmentTree.build
+      proof: SegmentTree.build_spec
+      scope: Build a perfect tree over an arbitrary monoid using $n-1$ joins for $n$ leaves.
+      cost:
+        kind: exact
+        bound: 2^h-1
+        unit: Joins for a tree of height $h$ with $2^h$ leaves.
+        proof: SegmentTree.build_spec
+    Point update:
+      code: SegmentTree.set
+      proof: SegmentTree.set_spec
+      scope: Replace a value and repair stored products. One join per level for an in-range update and none out of range.
+      cost:
+        kind: exact
+        bound: h
+        unit: Joins for an in-range update. Out-of-range updates cost zero.
+        proof: SegmentTree.set_spec
+    Persistent range products:
+      code: SegmentTree.set
+      proof: &id055
+      - SegmentTree.path_copy
+      - SegmentTree.versions
+      scope: An in-range update copies one path, retaining the other child at each branch. Both versions answer arbitrary interval queries.
+      cost:
+        kind: exact
+        bound: h+1
+        unit: Fresh nodes under structural sharing for $2^h$ leaves.
+        proof: *id055
+      related:
+      - SegmentTree.query
+      target: 53
+    Range query:
+      code: SegmentTree.query
+      proof: [SegmentTree.query_spec, SegmentTree.query_worst, SegmentTree.query_after_set]
+      scope: Ordered product of a clipped half-open range. Sharp worst cost of $\max(0,2h-1)$ joins at height $h$.
+      cost:
+        kind: sharp
+        bound: \max(0,2h-1)
+        unit: Joins for a half-open interval on $2^h$ leaves.
+        proof: SegmentTree.query_worst
+        highlight: Segment tree query
+        order: h
+    Range products on a list:
+      code: RangeIndex.build
+      related: [RangeIndex.set, RangeIndex.query]
+      proof: [RangeIndex.build_spec, RangeIndex.Represents.set_spec, RangeIndex.Represents.query_spec, RangeIndex.read_map, RangeIndex.update_map]
+      scope: Use the least power-of-two capacity. Queries clip to the list and updates outside it do nothing. The charge counts monoid products.
+      cost:
+        kind: exact
+        bound: 2^{L(n)}-1
+        unit: Joins to build. An in-range update takes $L(n)$ joins and a query takes at most $\max(0,2L(n)-1)$.
+        proof: [RangeIndex.build_spec, RangeIndex.Represents.set_spec, RangeIndex.Represents.query_spec]
+    Segment tree boundary descent:
+      code: SegmentTree.seek
+      proof:
+      - SegmentTree.seek_spec
+      scope: Find the first crossing or the length for a right-extension monotone test on ordered products. The initial accumulator fails the test.
+      example: Intervals
+      cost:
+        kind: exact
+        bound: h+1
+        unit: Aggregate tests including the leaf. Applies to successful and unsuccessful searches.
+        proof:
+        - SegmentTree.seek_spec
+    Lazy affine segment tree:
+      code: LazyRange.run
+      proof:
+      - LazyRange.Valid.correct
+      - LazyRange.Tag.compose
+      - LazyRange.same_cost
+      scope: On $2^h$ integer positions, return the old range sum and a new root. Tags support affine changes, addition and assignment. Bounds include empty and clipped requests.
+      related:
+      - LazyRange.increase
+      - LazyRange.assign
+      example: Intervals
+      cost:
+        kind: sharp
+        bound: \max(0,2h-1)
+        unit: Partial-node splits. Each pushes to both children and recombines once.
+        proof:
+        - LazyRange.worst
+        highlight: Lazy affine segment tree
+        order: h+1
+    Sparse segment tree with lazy updates:
+      code: LazyRange.batchEdit
+      proof:
+      - LazyRange.batch_spec
+      - LazyRange.growth
+      scope: Start a uniform interval at a single node. After any batch of q updates the tree encodes the successive edits. Each split adds at most two live nodes.
+      example: Intervals
+      cost:
+        kind: upper
+        bound: 2q\max(0,2h-1)
+        unit: Increase in reachable nodes of the final tree. Old roots may be retained separately.
+        proof:
+        - LazyRange.batch_spec
+    Segment tree beats construction:
+      code: Beats.build
+      related: [Beats.combine, Beats.lower]
+      example: RangeEdits
+      scope: Store the maximum, its multiplicity, a threshold derived from the second distinct maximum and the sum over $n=2^h$ nonnegative keys.
+      proof: [Beats.build_spec, Beats.Valid.summary, Beats.Accurate.combine, Beats.Accurate.lower]
+      cost:
+        kind: exact
+        bound: 'n-1'
+        unit: Summary combinations.
+        proof: Beats.build_spec
+    Segment tree beats range cap:
+      code: Beats.run
+      example: RangeEdits
+      scope: Apply $x\gets\min(x,c)$ on a half-open range and return its sum before the update. Cap a whole node when only its maximum can change and no distinct keys merge. Alternating zeros and ones force full descent for a zero cap.
+      proof: [Beats.Valid.correct, Beats.Valid.limit]
+      cost:
+        kind: sharp
+        bound: '2^h-1'
+        unit: Internal node splits in a single update on a tree of height $h$.
+        proof: [Beats.run_bound, Beats.run_sharp]
+    Segment tree beats batch:
+      code: Beats.batch
+      related: [Beats.potential]
+      example: RangeEdits
+      scope: For $q$ range caps, recover the final array and every pre-update sum. Each fully covered split merges distinct keys. A boundary node can gain at most one distinct key.
+      proof: [Beats.Valid.batch_spec, Beats.Accurate.drop, Beats.edit_card]
+      cost:
+        kind: amortized
+        bound: 'h2^h-(2^h-1)+2q\max(0,2h-1)'
+        unit: Total internal node splits. The potential sums distinct key counts over internal nodes.
+        proof: [Beats.Valid.amortized, Beats.Valid.batch_amortized, Beats.Valid.batch_spec]
+    Segment tree beats range sum:
+      code: Beats.rangeSum
+      example: RangeEdits
+      scope: Use the root maximum as a cap that leaves all keys unchanged. Only partially covered nodes descend, even with pending caps.
+      proof: [Beats.Valid.rangeSum_spec, Beats.Valid.read_cost]
+      cost:
+        kind: sharp
+        bound: '\max(0,2h-1)'
+        unit: Internal node splits on a tree of height $h$.
+        proof: [Beats.Valid.rangeSum_spec, Beats.Valid.rangeSum_sharp]
+  Line minimum queries:
+    Li Chao tree construction:
+      code: LiChao.build
+      proof:
+      - LiChao.put_spec
+      - LiChao.build_spec
+      - LiChao.build_bound
+      - LiChao.sharp
+      scope: Store n arbitrary integer lines for minimum queries on an interval of $2^h$ integer coordinates. Duplicates are allowed. At most n nodes are reachable.
+      related:
+      - LiChao.put
+      example: Envelopes
+      cost:
+        kind: sharp
+        bound: \sum_{i=1}^n\min(i,h+1)
+        unit: Node visits including insertion into an empty slot. Repeating the same line attains the bound.
+        proof:
+        - LiChao.build_bound
+        - LiChao.sharp
+        attainment: LiChao.sharp
+        highlight: Li Chao tree construction
+        order: n\min(n,h+1)
+    Li Chao minimum query:
+      code: LiChao.query
+      proof:
+      - LiChao.build_spec
+      - LiChao.put_spec
+      scope: Return the minimum of the supplied ceiling and all stored line values at a coordinate in the indexed interval.
+      example: Envelopes
+      cost:
+        kind: sharp
+        bound: \min(n,h+1)
+        unit: Occupied nodes on a query path for $n$ insertions at height $h$. Equal lines and the left endpoint attain the bound.
+        proof:
+        - LiChao.query_bound
+        - LiChao.query_fixed
+        - LiChao.query_cost
+        - LiChao.query_sharp
+        highlight: Li Chao query
+        order: \min(n,h+1)
+        attainment: LiChao.query_fixed
+    Monotone convex hull trick:
+      code: MonotoneHull.solve
+      related: [MonotoneHull.insert, MonotoneHull.advance, MonotoneHull.run, MonotoneHull.turn]
+      proof: [MonotoneHull.middle, MonotoneHull.persists, MonotoneHull.insert_spec, MonotoneHull.advance_spec, MonotoneHull.solve_spec]
+      scope: Insert integer lines by nonincreasing slope and ask for a minimizing line at nondecreasing coordinates. Insertions and queries can interleave. Resolve parallel lines by their offsets and report none on an empty envelope.
+      example: Envelopes
+      cost:
+        kind: amortized
+        bound: '2i+q'
+        unit: Deque loop iterations over $i$ insertions and $q$ queries, including stopping tests. Compaction copies at most $i$ entries. Excludes integer arithmetic.
+        proof: [MonotoneHull.run_spec, MonotoneHull.solve_spec]
   Priority queues:
     Floyd heap construction in an array:
       code: BinaryHeap.build
@@ -4390,7 +5128,18 @@ Data structures:
       - Compression.A
       - Compression.bank
       target: 51
-  Tree paths and dynamic forests:
+    Union-find with integer potentials:
+      code: Disjoint.Potential.solve
+      related: [Disjoint.Potential.impose, Disjoint.Potential.lookup, Disjoint.Potential.compare]
+      proof: [Disjoint.Potential.Presents.shift, Disjoint.Potential.Presents.link_spec, Disjoint.Potential.Presents.impose_spec, Disjoint.Potential.solve_spec, Disjoint.Potential.feasible, Disjoint.Potential.Presents.compare_spec]
+      scope: Process equations $p_y-p_x=d$ over the integers. Reject exactly the inconsistent systems. A difference query returns the forced difference if it exists, and otherwise every integer is attainable.
+      example: DisjointQueries
+      cost:
+        kind: upper
+        bound: 2m(1+\ell(n)),\ 2(1+\ell(n))
+        unit: Parent reads for $m$ constraints on $n$ variables and for a difference query, respectively. Excludes integer arithmetic and table updates.
+        proof: [Disjoint.Potential.solve_spec, Disjoint.Potential.Presents.compare_spec]
+  Subtrees and rerooting:
     Subtree preorder intervals:
       code: Reroot.intervals
       proof:
@@ -4400,7 +5149,7 @@ Data structures:
       scope: For each nonroot vertex compute a half-open interval. Path extension is equivalent to entry in the interval. The tree has N vertices including the root.
       related:
       - Reroot.emitIntervals
-      example: Contest
+      example: TreePaths
       cost:
         kind: exact
         bound: 2(N-1)
@@ -4408,6 +5157,39 @@ Data structures:
         proof:
         - Reroot.intervals_spec
         - Reroot.size_eq
+    Fenwick subtree sums:
+      code: SubtreeIndex.subtree
+      related: [SubtreeIndex.build, SubtreeIndex.change]
+      proof: [SubtreeIndex.Layout.subtree, SubtreeIndex.build_spec, SubtreeIndex.change_spec, SubtreeIndex.subtree_spec]
+      scope: Sum precisely the vertices reachable from a named entry by child edges, including the entry itself. The preorder must have distinct labels. A weight change at one vertex costs at most one cell write per binary digit.
+      example: TreeQueries
+      cost:
+        kind: exact
+        bound: \operatorname{popcount}(l)+\operatorname{popcount}(r)
+        unit: Fenwick cells read for a subtree with entry $l$ and exit $r$, given its endpoints.
+        proof: SubtreeIndex.subtree_spec
+    Distinct subtree colors by small-to-large merging:
+      code: SmallToLarge.solve
+      related: [SmallToLarge.merge, SmallToLarge.collect]
+      proof: [SmallToLarge.merge_spec, SmallToLarge.combine, SmallToLarge.totals_spec, SmallToLarge.solve_spec]
+      scope: Merge the smaller hash set into the larger. Count the colors in every preorder subtree of a forest. Overlap is allowed and each attempted insertion is charged.
+      example: TreeQueries
+      cost:
+        kind: upper
+        bound: n+n\ell(n)
+        unit: Hash set insertions for $n$ entries, excluding internal hash table work.
+        proof: SmallToLarge.solve_spec
+    Rerooting with ordered products:
+      code: Reroot.Product.solve
+      related: [Reroot.Product.atPath, Reroot.Product.prepare, Reroot.Product.collect]
+      proof: [Reroot.Product.prepare_spec, Reroot.Product.collect_spec, Reroot.Product.solve_spec]
+      scope: Compute every root's result for an arbitrary monoid and directed message maps. The product sent to a neighbor starts just after it in cyclic order. Agreement holds with direct evaluation from each chosen root.
+      example: TreeQueries
+      cost:
+        kind: exact
+        bound: 8(n-1)+1
+        unit: Monoid products, directed messages and output calls on $n$ vertices including the root.
+        proof: Reroot.Product.solve_spec
     Rerooting for all distance sums:
       code: Reroot.solve
       proof:
@@ -4418,7 +5200,7 @@ Data structures:
       related:
       - Reroot.down
       - Reroot.up
-      example: Contest
+      example: TreePaths
       cost:
         kind: exact
         bound: 2(N-1)
@@ -4428,6 +5210,40 @@ Data structures:
         - Reroot.size_eq
         highlight: Rerooting for all distance sums
         order: N
+    Two-sweep diameter on ordered trees:
+      code: Reroot.Sweep.diameter
+      related: [Reroot.Sweep.scan]
+      proof: [Reroot.Sweep.endpoint, Reroot.Sweep.scan_spec, Reroot.Sweep.diameter_spec]
+      scope: Return both endpoints and the distance between them. A farthest vertex from the root starts a longest path even in a tie. Sibling steps preserve depth.
+      example: TreeQueries
+      cost:
+        kind: exact
+        bound: 2(n-1)
+        unit: Edge visits on a tree of arbitrary degree, including the single-vertex case.
+        proof: Reroot.Sweep.diameter_spec
+  Tree paths and dynamic forests:
+    Path frequencies by tree differences:
+      code: TreeDifference.index
+      related: [TreeDifference.mark, TreeDifference.lookup]
+      proof: [TreeDifference.mark_spec, TreeDifference.updates, TreeDifference.index_spec]
+      scope: Count how many requested paths contain each vertex, including endpoints and singletons. Mark the endpoints, lowest common ancestor and its parent. A sentinel absorbs the last mark at the root. A lookup takes two reads.
+      example: TreeQueries
+      cost:
+        kind: upper
+        bound: nL(n)+q(3L(n)+5)+n
+        unit: Lifting table entries, query tests and parent steps, difference writes and prefix additions for $q$ paths. Given parent, depth and preorder times. Excludes array initialization.
+        proof: TreeDifference.index_spec
+    Heavy-light preprocessing from child lists:
+      code: HeavyOrder.build
+      related: [HeavyOrder.heavyRows, HeavyOrder.make, ChainQueries.solve]
+      proof: [HeavyOrder.heavyRows_spec, HeavyOrder.make_spec, HeavyOrder.build_spec, HeavyOrder.branch, HeavyOrder.Correct.route, HeavyOrder.product]
+      scope: Move a largest child to the front, traverse in heavy order and assign chain heads. For any ancestor and descendant, the segment queries return their path product in downward order using at most $\ell(n+1)(2h+1)$ products at segment tree height $h$.
+      example: TreeHierarchy
+      cost:
+        kind: exact
+        bound: 5n+\sum_v\max(0,d_v-1)
+        unit: Traversal visits, endpoint-pair and chain-head writes and child comparisons for $n$ vertices with child counts $d_v$. Excludes allocation and building the segment tree.
+        proof: HeavyOrder.build_spec
     Heavy-light decomposition:
       code: ChainQueries.solve
       proof: &id058
@@ -4449,6 +5265,31 @@ Data structures:
       - ChainQueries.pieces
       - ChainQueries.evaluate
       target: 54
+    Virtual tree on marked vertices:
+      code: VirtualTree.solve
+      related: [VirtualTree.keyOrder, VirtualTree.augment, VirtualTree.parents]
+      proof: [VirtualTree.consecutive, VirtualTree.augment_spec, VirtualTree.parents_spec, VirtualTree.solve_spec]
+      scope: Sort and deduplicate the marks. Adjacent lowest common ancestors suffice to include all pairwise lowest common ancestors. An ancestor stack attaches each vertex to its closest strict ancestor in the resulting set.
+      example: TreeQueries
+      cost:
+        kind: upper
+        bound: T(q)+(q-1)+(k-1)(3L(n)+1)+T(m)+(m-1)+2m
+        unit: Comparisons, lifting tests, parent steps and stack tests given a lifting table and preorder with its inverse. There are $q$ marks, $k$ distinct marks and $m=k+\max(0,k-1)$ keys before final deduplication.
+        proof: VirtualTree.solve_spec
+    Centroid decomposition and fixed-distance pairs:
+      code: Reroot.Centroid.countPaths
+      related: [Reroot.Centroid.center, Reroot.Centroid.build, Reroot.Centroid.evaluate]
+      proof: [Reroot.Centroid.ordered, Reroot.Centroid.center_spec, Reroot.Centroid.build_spec, Reroot.Centroid.pivot_spec, Reroot.Centroid.evaluate_spec, Reroot.Centroid.countPaths_spec]
+      scope: Split at a centroid with every branch at most half the current size. Count unordered pairs of distinct vertices at a requested distance by querying the depth histogram before inserting each branch. The decomposition can serve other distances.
+      example: TreeHierarchy
+      cost:
+        kind: upper
+        bound: 4n(1+\ell(n))
+        unit: Subtree cache writes, size tests, histogram probes and increments for $n$ vertices including the root. Excludes hashing, allocation and traversal for depth lists.
+        proof: Reroot.Centroid.countPaths_spec
+        highlight: Tree paths at a fixed distance
+        order: n\log(n+1)
+        summary: Subtree size work and histogram operations for centroid decomposition. Excludes forming depth lists.
     Link–cut trees:
       code: DynamicPath.splay
       proof: &id059
@@ -4607,6 +5448,17 @@ Data structures:
       - Succinct.slice
       - Succinct.overhead
       target: 60
+    Binary trie for maximum XOR:
+      code: XorTrie.build
+      related: [XorTrie.insert, XorTrie.query, XorTrie.queryMany]
+      proof: [XorTrie.insert_spec, XorTrie.build_spec, XorTrie.answers]
+      scope: Store a nonempty list of $n$ words below $2^w$. The preferred branch at a fork has the bit opposite the query. The result equals the XOR with an actual stored word and dominates every other choice.
+      example: XorQueries
+      cost:
+        kind: exact
+        bound: 'nw+qw'
+        unit: Branch levels visited in construction followed by $q$ queries.
+        proof: [XorTrie.build_cost, XorTrie.query_cost, XorTrie.queryMany_spec]
   Hash tables and allocation:
     Bloom filter lookup:
       code: Bloom.query
@@ -4728,9 +5580,8 @@ Data structures:
       - Choices.ceiling
       - Choices.probes
       target: 67
-
 Optimization and constraint solving:
-  Grid paths:
+  Grid paths and tilings:
     Counting paths around obstacles:
       code: GridPaths.count
       related: [GridPaths.solve]
@@ -4751,39 +5602,18 @@ Optimization and constraint solving:
         bound: 'mn'
         unit: Cells evaluated in an $m$ by $n$ grid. The table computes the path count and a maximizing witness together.
         proof: GridPaths.best_spec
+    Domino tilings by profiles:
+      code: Domino.count
+      related: [Domino.value, Domino.table, Domino.reserve]
+      proof: [Domino.mem_tilings, Domino.first_cell, Domino.reserve_spec, Domino.value_spec, Domino.table_spec, Domino.count_spec]
+      scope: Count exact covers of a rectangle by unordered sets of adjacent cell pairs. A bit marks a cell already reserved by an earlier placement. Shift the profile as each cell passes and keep only the next table of counts.
+      example: SubsetTables
+      cost:
+        kind: exact
+        bound: 'hw2^w'
+        unit: Profile updates on a board of height $h$ and width $w$.
+        proof: Domino.count_spec
   Exact change and cutting:
-    Bounded compositions by sliding prefix sums:
-      code: Candies.count
-      proof:
-      - Candies.window
-      - Candies.row_spec
-      - Candies.count_spec
-      - Candies.subtractions
-      scope: Count assignments summing to W with one nonnegative integer per position and upper bounds b. Each DP row scans the preceding prefix table and skips zero-boundary subtractions.
-      related:
-      - Candies.table
-      example: Contest
-      cost:
-        kind: exact
-        bound: n(W+1)+\sum_i\max(0,W-b_i)
-        unit: Integer additions and subtractions. The maximum n(2W+1) occurs with all bounds zero.
-        proof:
-        - Candies.table_spec
-        - Candies.sharp
-        highlight: Bounded compositions by sliding prefix sums
-        order: n(W+1)
-    Modular bounded compositions:
-      code: Candies.modular
-      proof:
-      - Candies.modular_spec
-      scope: Reduce each completed row modulo M before scanning the next. Entries agree with the exact counts modulo M.
-      example: Contest
-      cost:
-        kind: exact
-        bound: n(W+1)+\sum_i\max(0,W-b_i)
-        unit: Integer additions and subtractions. Row reductions, initialization and bit complexity are separate.
-        proof:
-        - Candies.modular_spec
     Minimum cost exact fill:
       code: Cutting.solve
       proof: [Cutting.solve_spec, Cutting.no_fill_iff]
@@ -4825,6 +5655,39 @@ Optimization and constraint solving:
         bound: '(n+1)m'
         unit: Table cells including amount zero, for target $n$ and $m$ denominations. Initializing the base row and integer arithmetic are separate.
         proof: Change.unordered_exact
+    Bounded compositions by sliding prefix sums:
+      code: Candies.count
+      proof:
+      - Candies.window
+      - Candies.row_spec
+      - Candies.count_spec
+      - Candies.subtractions
+      scope: Count assignments summing to W with one nonnegative integer per position and upper bounds b. Each DP row scans the preceding prefix table and skips zero-boundary subtractions.
+      related:
+      - Candies.table
+      example: Counting
+      cost:
+        kind: exact
+        bound: n(W+1)+\sum_i\max(0,W-b_i)
+        unit: Integer additions and subtractions. The maximum n(2W+1) occurs with all bounds zero.
+        proof:
+        - Candies.count_spec
+        - Candies.table_spec
+        - Candies.sharp
+        highlight: Bounded compositions by sliding prefix sums
+        order: n(W+1)
+    Modular bounded compositions:
+      code: Candies.modular
+      proof:
+      - Candies.modular_spec
+      scope: Reduce each completed row modulo M before scanning the next. Entries agree with the exact counts modulo M.
+      example: Counting
+      cost:
+        kind: exact
+        bound: n(W+1)+\sum_i\max(0,W-b_i)
+        unit: Integer additions and subtractions. Row reductions, initialization and bit complexity are separate.
+        proof:
+        - Candies.modular_spec
     Rod cutting:
       example: Planning
       code: Cutting.rod
@@ -4850,78 +5713,6 @@ Optimization and constraint solving:
         highlight: Matrix chain
         order: n^3
   Packing and partition:
-    Smallest missing subset sum:
-      code: SubsetSum.missing
-      proof:
-      - SubsetSum.perm
-      - SubsetSum.gap_spec
-      - SubsetSum.missing_spec
-      scope: For nonnegative keys, return the least unattainable sum. Each occurrence may be chosen separately. The sorted scan stops at the first gap.
-      related:
-      - SubsetSum.gap
-      example: Contest
-      cost:
-        kind: upper
-        bound: T(n)+n
-        unit: Key comparisons including the merge sort budget T.
-        proof:
-        - SubsetSum.missing_spec
-    Meet in the middle subset sum:
-      code: SubsetSum.meet
-      proof:
-      - SubsetSum.meet_spec
-      - SubsetSum.multiplicity
-      - SubsetSum.size
-      scope: Count positional subsets of two concatenated signed lists summing to a target. Sort sums of the second part and look up multiplicities for complements of the first part.
-      related:
-      - SubsetSum.sums
-      example: Contest
-      cost:
-        kind: upper
-        bound: T(2^b)+2^{a+1}\lceil\log_2(2^b+1)\rceil
-        unit: Comparisons for parts of lengths a and b with merge sort budget T. Sum generation and arithmetic are separate.
-        proof:
-        - SubsetSum.meet_spec
-        - Frequency.indexed_spec
-    Bounded knapsack by binary grouping:
-      code: Bounded.solve
-      proof:
-      - Bounded.chunks_spec
-      - Bounded.minimal
-      - Bounded.realize
-      - Bounded.decode
-      - Bounded.solve_spec
-      scope: Maximize profit under per-item limits and a capacity. Each item uses the fewest independent binary bundles representing every multiplicity up to its limit. Zero weights and limits are allowed.
-      related:
-      - Bounded.chunks
-      - Bounded.expand
-      example: Contest
-      cost:
-        kind: exact
-        bound: (C+1)\sum_i\operatorname{bits}(b_i)
-        unit: Knapsack cell fills at capacity C for bounds b. Bundle construction is separate.
-        proof:
-        - Bounded.solve_spec
-        - Bounded.minimal
-    Two-seat gondola pairing:
-      code: Gondola.solve
-      proof:
-      - Gondola.Packs.bound
-      - Gondola.Cert.optimal
-      - Gondola.scan_spec
-      - Gondola.solve_spec
-      scope: Minimize the number of boats of capacity c holding one or two riders, given nonnegative weights at most c. The greedy count has a matching lower certificate using prices zero, one and two.
-      related:
-      - Gondola.scan
-      example: Contest
-      cost:
-        kind: exact
-        bound: n
-        unit: Cursor moves after sorting. The separate merge-sort comparison bound is included in the theorem. Reversal and arithmetic are separate.
-        proof:
-        - Gondola.solve_spec
-        highlight: Two-seat gondola pairing
-        order: n
     "0/1 knapsack":
       example: Knapsack
       code: Packing.pack
@@ -4934,6 +5725,40 @@ Optimization and constraint solving:
         proof: Packing.pack_spec
         highlight: 0/1 knapsack
         order: n(c+1)
+    Bounded knapsack by binary grouping:
+      code: Bounded.solve
+      proof:
+      - Bounded.chunks_spec
+      - Bounded.minimal
+      - Bounded.realize
+      - Bounded.decode
+      - Bounded.solve_spec
+      scope: Maximize profit under per-item limits and a capacity. Each item uses the fewest independent binary bundles representing every multiplicity up to its limit. Zero weights and limits are allowed.
+      related:
+      - Bounded.chunks
+      - Bounded.expand
+      example: Knapsack
+      cost:
+        kind: exact
+        bound: (C+1)\sum_i\operatorname{bits}(b_i)
+        unit: Knapsack cell fills at capacity C for bounds b. Bundle construction is separate.
+        proof:
+        - Bounded.solve_spec
+        - Bounded.minimal
+    Bounded knapsack by residue classes:
+      code: BoundedQueue.solve
+      related: [BoundedQueue.table, BoundedQueue.prepare, BoundedQueue.chain, TrailingMin.minima]
+      proof: [BoundedQueue.read_spec, BoundedQueue.Best.optimal, BoundedQueue.solve_spec, BoundedQueue.agrees]
+      scope: For each positive weight, sweep capacities of the same residue with a monotone deque. A zero-weight type contributes its full profit. The maximum over feasible multiplicities equals the value from binary bundling.
+      example: Knapsack
+      cost:
+        kind: exact
+        bound: 'n(C+1)'
+        unit: Capacity cells for $n$ item types. At most twice as many deque comparisons and at most as many compaction copies, independently of the multiplicity limits.
+        proof: [BoundedQueue.solve_spec, BoundedQueue.prepare_spec, BoundedQueue.sum_length]
+        highlight: Bounded knapsack with deques
+        order: n(c+1)
+        summary: Capacity cells. The deque makes at most two key comparisons per cell on average.
     Fractional knapsack in decreasing rate order:
       code: Fractional.scan
       example: Knapsack
@@ -4954,9 +5779,91 @@ Optimization and constraint solving:
         kind: upper
         bound: 'T(n)+n'
         unit: Mergesort key comparisons plus item visits. Forming rates, rational arithmetic and copying are separate.
-        proof: [Fractional.order_spec, Fractional.scan_cost, Fractional.solve_spec]
+        proof: [Fractional.solve_spec, Fractional.order_spec, Fractional.scan_cost]
         highlight: Fractional knapsack
         order: 'n\log(n+1)'
+    Knapsack by value scaling:
+      example: Advanced
+      code: ProfitScaling.solve
+      proof: &id114
+      - ProfitScaling.inverse_exact
+      - ProfitScaling.rounding
+      - ProfitScaling.approximation
+      scope: After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d.
+      cost:
+        kind: upper
+        bound: n(n^2d+1)
+        unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
+        proof: *id114
+      target: 105
+    Two-seat gondola pairing:
+      code: Gondola.solve
+      proof:
+      - Gondola.Packs.bound
+      - Gondola.Cert.optimal
+      - Gondola.scan_spec
+      - Gondola.solve_spec
+      scope: Minimize the number of boats of capacity c holding one or two riders, given nonnegative weights at most c. The greedy count has a matching lower certificate using prices zero, one and two.
+      related:
+      - Gondola.scan
+      example: Knapsack
+      cost:
+        kind: exact
+        bound: n
+        unit: Cursor moves after sorting. The separate merge-sort comparison bound is included in the theorem. Reversal and arithmetic are separate.
+        proof:
+        - Gondola.solve_spec
+        highlight: Two-seat gondola pairing
+        order: n
+    Minimum elevator rides:
+      code: Elevator.solve
+      related: [Elevator.board, Elevator.row, Elevator.Packing]
+      proof: [Elevator.row_spec, Elevator.solve_spec, Elevator.pack_groups, Elevator.groups_pack, Elevator.minimum, Elevator.impossible]
+      scope: For each passenger subset keep the lexicographically least pair of ride count and open ride load. Read the returned order from right to left to achieve the fewest rides among all capacity-respecting groupings, or report infeasibility.
+      example: SubsetTables
+      cost:
+        kind: exact
+        bound: 'n2^{n-1}'
+        unit: Passenger trials for $n$ labeled passengers.
+        proof: Elevator.solve_spec
+    First-fit decreasing:
+      example: Advanced
+      code: FirstFit.pack
+      proof: &id117
+      - FirstFit.insert_ok
+      - FirstFit.feasible
+      - FirstFit.opens
+      - FirstFit.per_bin
+      - FirstFit.crowded
+      - FirstFit.dense
+      - FirstFit.approximation
+      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
+      cost:
+        kind: quality
+        bound: \lceil 3\,\mathrm{OPT}/2\rceil
+        unit: Upper bound on bins used with integral sizes and one common capacity.
+        proof: *id117
+      related:
+      - FirstFit.place
+      - FirstFit.price
+      target: 127
+  Subset sums and partition:
+    Smallest missing subset sum:
+      code: SubsetSum.missing
+      proof:
+      - SubsetSum.perm
+      - SubsetSum.gap_spec
+      - SubsetSum.missing_spec
+      scope: For nonnegative keys, return the least unattainable sum. Each occurrence may be chosen separately. The sorted scan stops at the first gap.
+      related:
+      - SubsetSum.gap
+      example: Knapsack
+      cost:
+        kind: upper
+        bound: T(n)+n
+        unit: Key comparisons including the merge sort budget T.
+        proof:
+        - SubsetSum.missing_spec
     Subset sum:
       code: Packing.subsetSum
       proof: Packing.subsetSum_spec
@@ -4984,6 +5891,45 @@ Optimization and constraint solving:
         bound: n(\lfloor S/2\rfloor+1)
         unit: Table cells for $n$ jobs of total weight $S$.
         proof: Packing.balance_spec
+    Meet in the middle subset sum:
+      code: SubsetSum.meet
+      proof:
+      - SubsetSum.meet_spec
+      - SubsetSum.multiplicity
+      - SubsetSum.size
+      scope: Count positional subsets of two concatenated signed lists summing to a target. Sort sums of the second part and look up multiplicities for complements of the first part.
+      related:
+      - SubsetSum.sums
+      example: Knapsack
+      cost:
+        kind: upper
+        bound: T(2^b)+2^{a+1}\lceil\log_2(2^b+1)\rceil
+        unit: Comparisons for parts of lengths a and b with merge sort budget T. Sum generation and arithmetic are separate.
+        proof:
+        - SubsetSum.meet_spec
+        - Frequency.indexed_spec
+    Ordered subset sums by translated merging:
+      code: MergedSums.grow
+      related: [MergedSums.shift, CountJoin.merge]
+      example: SumQueries
+      scope: Merge the sorted weighted list with a translated copy for each key. Equal sums combine their multiplicities. Successive powers of two interleave the lists at each merge.
+      proof: [MergedSums.grow_spec, MergedSums.grow_mass, MergedSums.eval_cons]
+      cost:
+        kind: sharp
+        bound: 'G(n)=2^{n+1}-n-2'
+        unit: Three-way key comparisons for $n$ inputs. Translation and multiplicity arithmetic are separate.
+        proof: [MergedSums.grow_spec, MergedSums.budget_eq, MergedSums.grow_sharp]
+    Meet in the middle by merging half sums:
+      code: MergedSums.meet
+      related: [MergedSums.grow, CountJoin.join]
+      example: SumQueries
+      scope: Generate sorted complements from the left half and sorted sums from the right half. A linear merge join counts positional subsets of the concatenated signed lists that attain the target.
+      proof: [MergedSums.meet_spec, MergedSums.complements, MergedSums.grow_mass]
+      cost:
+        kind: sharp
+        bound: 'G(a)+G(b)+2^a+2^b-1'
+        unit: Three-way comparisons including ordered generation, with $G(n)=2^{n+1}-n-2$ and half lengths $a,b$. For $a=b$ an interleaved example attains the bound.
+        proof: [MergedSums.meet_spec, MergedSums.meet_sharp, MergedSums.powers_length]
     Subset sum by convolution:
       code: SumProduct.trim
       proof:
@@ -4991,62 +5937,7 @@ Optimization and constraint solving:
       scope: Nonnegative inputs and exact natural coefficients. Truncating above the target preserves every attainable sum at or below it.
       cost: correctness
       target: 26
-    Knapsack by value scaling:
-      example: Advanced
-      code: ProfitScaling.solve
-      proof: &id114
-      - ProfitScaling.inverse_exact
-      - ProfitScaling.rounding
-      - ProfitScaling.approximation
-      scope: After excluding individually infeasible items, discard a minimum scaled value to obtain the required weight reduction. The returned profit is at least $(1-1/d)$ times optimum for positive integer d.
-      cost:
-        kind: upper
-        bound: n(n^2d+1)
-        unit: Dynamic programming cells. The final budget scan and preprocessing are separate.
-        proof: *id114
-      target: 105
-    First-fit decreasing:
-      example: Advanced
-      code: FirstFit.pack
-      proof: &id117
-      - FirstFit.insert_ok
-      - FirstFit.feasible
-      - FirstFit.opens
-      - FirstFit.per_bin
-      - FirstFit.crowded
-      - FirstFit.dense
-      - FirstFit.approximation
-      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
-      cost:
-        kind: quality
-        bound: \lceil 3\,\mathrm{OPT}/2\rceil
-        unit: Upper bound on bins used with integral sizes and one common capacity.
-        proof: *id117
-      related:
-      - FirstFit.place
-      - FirstFit.price
-      target: 127
   Scheduling intervals:
-    Peak attendance by endpoint sweep:
-      code: Attendance.solve
-      proof:
-      - Attendance.scan_spec
-      - Attendance.events
-      - Attendance.solve_spec
-      - Attendance.room_count
-      scope: Peak simultaneous occupancy for half-open intervals, including empty ones. Departures precede arrivals at ties. For positive durations the result equals the optimal room count. Consecutive unit intervals attain the maximum.
-      related:
-      - Attendance.scan
-      example: Contest
-      cost:
-        kind: sharp
-        bound: \max(0,2n-1)
-        unit: Endpoint comparisons after sorting the two streams. The theorem also bounds the separate sorting comparisons.
-        proof:
-        - Attendance.solve_spec
-        - Attendance.solve_sharp
-        highlight: Peak attendance by endpoint sweep
-        order: n+1
     Earliest finish first:
       example: Schedules
       code: Scheduling.greedy
@@ -5057,6 +5948,26 @@ Optimization and constraint solving:
         bound: n
         unit: Compatibility tests in finish order.
         proof: Scheduling.greedy_spec
+    Weighted interval scheduling:
+      code: Scheduling.solve
+      proof: [Scheduling.solve_spec, Scheduling.solve_positive, Scheduling.solve_sharp, Scheduling.solve_budget]
+      scope: Optimal compatible sublist in start order. One reward comparison per job plus binary search probes for compatible successors.
+      cost:
+        kind: sharp
+        bound: n+\sum_{j=1}^n L(j)
+        unit: Reward comparisons and successor probes in start order. Repeating a positive-duration job attains the bound.
+        proof: [Scheduling.solve_budget, Scheduling.solve_sharp]
+    Maximum throughput on identical machines:
+      code: Machines.solve
+      related: [Machines.ordered, Machines.onSorted, Machines.scan, Machines.Program.link]
+      example: GreedyChains
+      scope: Schedule a maximum-cardinality submultiset of positive-duration jobs on at most $k$ machines. Sort by finish, choose the latest compatible machine and reconstruct each chronological row. All jobs fit exactly when simultaneous occupancy stays at most $k$.
+      proof: [Machines.solve_spec, Machines.all_iff, Machines.Plan.optimal, Machines.Leads.step, Machines.Booked.step, Machines.Realized.link]
+      cost:
+        kind: upper
+        bound: 'T(n)+nL(n+1)'
+        unit: Comparisons for sorting and binary search. The Fenwick index takes $n+1-\operatorname{popcount}(n+1)$ pair additions and at most $4n\operatorname{bits}(n+1)$ cell accesses. Reconstruction links each accepted job once.
+        proof: [Machines.solve_spec, Machines.ordered_spec, Machines.scan_spec, Machines.initialTree_spec]
     Interval partitioning:
       example: Schedules
       code: Rooms.schedule
@@ -5068,15 +5979,27 @@ Optimization and constraint solving:
         bound: '\binom n2'
         unit: Availability tests by first-fit in start order, excluding presorting. Identical intervals attain the bound.
         proof: [Rooms.partition_spec, Rooms.repeated]
-    Weighted interval scheduling:
-      code: Scheduling.solve
-      proof: [Scheduling.solve_spec, Scheduling.solve_positive, Scheduling.solve_sharp, Scheduling.solve_budget]
-      scope: Optimal compatible sublist in start order. One reward comparison per job plus binary search probes for compatible successors.
+    Peak attendance by endpoint sweep:
+      code: Attendance.solve
+      proof:
+      - Attendance.scan_spec
+      - Attendance.events
+      - Attendance.solve_spec
+      - Attendance.room_count
+      scope: Peak simultaneous occupancy for half-open intervals, including empty ones. Departures precede arrivals at ties. For positive durations the result equals the optimal room count. Consecutive unit intervals attain the maximum.
+      related:
+      - Attendance.scan
+      example: Schedules
       cost:
         kind: sharp
-        bound: n+\sum_{j=1}^n L(j)
-        unit: Reward comparisons and successor probes in start order. Repeating a positive-duration job attains the bound.
-        proof: [Scheduling.solve_budget, Scheduling.solve_sharp]
+        bound: \max(0,2n-1)
+        unit: Endpoint comparisons after sorting the two streams. The theorem also bounds the separate sorting comparisons.
+        proof:
+        - Attendance.solve_spec
+        - Attendance.solve_sharp
+        attainment: Attendance.solve_sharp
+        highlight: Peak attendance by endpoint sweep
+        order: n+1
   Deadlines and parallel machines:
     Earliest due date:
       code: DueDates.schedule
@@ -5132,7 +6055,7 @@ Optimization and constraint solving:
         unit: Distance evaluations on n clients with k positive.
         proof: *id120
       target: 109
-  Monotone matrix search:
+  Monotone optimization:
     SMAWK row minima:
       code: Smawk.solve
       proof: &id026
@@ -5157,6 +6080,76 @@ Optimization and constraint solving:
       - Smawk.window
       - Smawk.reads
       target: 25
+    Divide and conquer for monotone row minima:
+      code: MonotoneRows.solve
+      related: [MonotoneRows.divide, MonotoneRows.argmin, MonotoneRows.falling]
+      proof: [MonotoneRows.scan_spec, MonotoneRows.ordered_of_crossing, MonotoneRows.divide_spec, MonotoneRows.solve_spec]
+      scope: Find each row’s leftmost minimum and its value when the leftmost minimizing columns are nondecreasing. A midpoint restricts the columns of both children. A strict preference for a later column persisting down the matrix suffices.
+      example: MonotoneTables
+      cost:
+        kind: sharp
+        bound: 'n+m\operatorname{bits}(n)'
+        unit: Matrix entries read on $n$ rows with columns $0$ through $m$. Identical strictly decreasing rows attain the bound. Excludes list assembly.
+        proof: [MonotoneRows.solve_bound, MonotoneRows.sharp]
+        attainment: MonotoneRows.sharp
+        highlight: Divide and conquer for row minima
+        order: 'n+m\log(n+1)'
+    Minimum sum of squared block sums:
+      code: SquarePartition.solve
+      related: [SquarePartition.table, SquarePartition.matrix, BlockSums.prefixes]
+      proof: [SquarePartition.split_iff, SquarePartition.quadrangle, SquarePartition.ordered, SquarePartition.extend, SquarePartition.solve_spec, SquarePartition.none_iff]
+      scope: Split a nonnegative integer sequence into exactly $k$ nonempty consecutive blocks. Prefix differences and the quadrangle inequality give ordered optimal cuts. Return none if the block count is infeasible.
+      example: MonotoneTables
+      cost:
+        kind: upper
+        bound: 'w+(k-1)(w+(w-1)\operatorname{bits}(w))'
+        unit: Initial cells and candidate reads for $1\le k\le n$ with $w=n-k+1$. Excludes forming prefix sums. Empty and infeasible requests use zero trials.
+        proof: [SquarePartition.initial_spec, SquarePartition.table_spec, SquarePartition.solve_spec]
+    Knuth optimization on intervals:
+      code: KnuthTable.solve
+      related: [KnuthTable.optimum, KnuthTable.fill, KnuthTable.diagonal, KnuthTable.cell]
+      proof: [KnuthTable.split, KnuthTable.quadrangle, KnuthTable.right, KnuthTable.left, KnuthTable.restricted, KnuthTable.cell_spec, KnuthTable.solve_spec]
+      scope: On $[i,j]$ split at $i\le k<j$ into $[i,k]$ and $[k+1,j]$. Use a linearly ordered cancellative additive commutative monoid. Singletons cost zero. If interval charges are nondecreasing under containment and satisfy the quadrangle inequality, neighboring roots bracket the leftmost optimum. The diagonal table returns that split and its cost.
+      example: MonotoneTables
+      cost:
+        kind: upper
+        bound: '(3n^2-3n+2)/2'
+        unit: Split trials in the table on positions $0$ through $n$. Adjacent spans share a search endpoint. The widths telescope along each diagonal.
+        proof: [KnuthTable.telescope, KnuthTable.quadratic, KnuthTable.fill_spec, KnuthTable.solve_spec]
+    Minimum cost of merging adjacent piles:
+      code: AdjacentMerge.solve
+      related: [AdjacentMerge.weight, KnuthTable.solve]
+      proof: [AdjacentMerge.plan_iff, AdjacentMerge.regular, AdjacentMerge.attain, AdjacentMerge.Plan.lower, AdjacentMerge.solve_spec, AdjacentMerge.solve_empty]
+      scope: Each move replaces a neighboring pair of nonnegative integer weights by their sum and costs that sum. Minimize the total over legal sequences ending in one pile. An empty input returns zero.
+      example: MonotoneTables
+      cost:
+        kind: upper
+        bound: '(3d^2-3d+2)/2'
+        unit: Candidate splits for $d+1$ piles. Excludes forming prefix sums.
+        proof: AdjacentMerge.solve_spec
+    Jumps with a quadratic cost:
+      code: SquaredJumps.solve
+      related: [SquaredJumps.energy, SquaredJumps.line, SquaredJumps.run, MonotoneHull.advance]
+      proof: [SquaredJumps.via, SquaredJumps.Prices.add, SquaredJumps.Prices.best, SquaredJumps.solve_spec]
+      scope: Reach a mandatory final stone via any subsequence of intermediate stones. Heights are nondecreasing from start to finish. Each jump costs a fixed signed fee plus the squared height difference. A line represents the cost of jumping from an earlier stone.
+      example: Envelopes
+      cost:
+        kind: amortized
+        bound: '3n+2'
+        unit: Deque loop iterations for $n$ intermediate stones, with at most $n+1$ entries copied by compaction.
+        proof: [SquaredJumps.run_spec, SquaredJumps.solve_spec]
+  Expected completion time:
+    Clearing plates by uniform draws:
+      code: Plates.solve
+      related: [Plates.table, Plates.update, Plates.draws, Plates.survival, Plates.hit]
+      proof: [Plates.solve_spec, Plates.sample_size, Plates.bellman, Plates.survival_summable, Plates.expected_spec, Plates.hit_total, Plates.mean, Plates.singles]
+      scope: Choose a plate uniformly with replacement and remove a piece if present. With at most three pieces per plate, the rational table gives the mean of the distribution of the first time all plates are empty. Single portions give the harmonic sum times the number of plates.
+      example: CompletionTime
+      cost:
+        kind: exact
+        bound: '\binom{n+3}{3}'
+        unit: Rational cells for $n$ plates, including the empty configuration. Excludes bit costs.
+        proof: [Plates.tetrahedron, Plates.solve_spec]
   Linear optimization and separation:
     Randomized incremental linear optimization:
       code: Incremental.solve
@@ -5247,13 +6240,23 @@ Optimization and constraint solving:
       - Ellipsoid.budget
       target: 103
   Optimal play:
+    Removal game:
+      code: Removal.score
+      related: [Removal.Guarantees]
+      proof: Removal.score_spec
+      scope: Take the first or last remaining entry on each turn. The result is the largest total the first player can guarantee, including on signed inputs.
+      cost:
+        kind: exact
+        bound: '\binom n2'
+        unit: Interval combinations with all entries taken.
+        proof: Removal.score_spec
     Minimum excluded value:
       code: Grundy.mex
       proof:
       - Grundy.mex_spec
       - Grundy.from_mex
       scope: Find the least natural absent from d successor labels. The value and its exact number of probes give the local Grundy recurrence.
-      example: Contest
+      example: Games
       cost:
         kind: sharp
         bound: d+1
@@ -5270,13 +6273,30 @@ Optimization and constraint solving:
       - Grundy.outcome
       - Grundy.decreasing
       scope: One heap reduction per move under normal play. The exclusive-or of the heaps vanishes exactly on losing positions. The composition theorem applies to arbitrary components satisfying the two mex properties.
-      example: Contest
+      example: Games
       cost:
         kind: exact
         bound: n
         unit: Word XOR operations on n heaps, including combination with zero.
         proof:
         - Grundy.nim_cost
+    Winning move for Nim:
+      code: Grundy.strategy
+      proof:
+      - Grundy.strategy_spec
+      - Grundy.reduction
+      - Grundy.nim_outcome
+      scope: Return a legal reduction to zero XOR or report a losing position. Try heaps in list order.
+      related:
+      - Grundy.reduceBy
+      example: Games
+      cost:
+        kind: sharp
+        bound: 2n
+        unit: Word XOR operations. Every losing input, including n empty heaps, attains the bound.
+        proof:
+        - Grundy.strategy_spec
+        - Grundy.strategy_sharp
     Grundy table on an acyclic game graph:
       code: GameTable.table
       proof:
@@ -5287,7 +6307,7 @@ Optimization and constraint solving:
       scope: Each option points to an earlier vertex. Compute all Grundy labels and characterize normal-play losses. Every label equals its vertex number on the complete descending DAG.
       related:
       - GameTable.row
-      example: Contest
+      example: Games
       cost:
         kind: sharp
         bound: n+M
@@ -5295,35 +6315,34 @@ Optimization and constraint solving:
         proof:
         - GameTable.table_spec
         - GameTable.sharp
+        attainment: GameTable.sharp
         highlight: Grundy table on an acyclic game graph
         order: n+M
-    Winning move for Nim:
-      code: Grundy.strategy
-      proof:
-      - Grundy.strategy_spec
-      - Grundy.reduction
-      - Grundy.nim_outcome
-      scope: Return a legal reduction to zero XOR or report a losing position. Try heaps in list order.
-      related:
-      - Grundy.reduceBy
-      example: Contest
-      cost:
-        kind: sharp
-        bound: 2n
-        unit: Word XOR operations. Every losing input, including n empty heaps, attains the bound.
-        proof:
-        - Grundy.strategy_spec
-        - Grundy.strategy_sharp
-    Removal game:
-      code: Removal.score
-      related: [Removal.Guarantees]
-      proof: Removal.score_spec
-      scope: Take the first or last remaining entry on each turn. The result is the largest total the first player can guarantee, including on signed inputs.
+    Retrograde analysis with draws:
+      code: Retrograde.solve
+      related: [Retrograde.index, Retrograde.run, Retrograde.pending, Retrograde.reserve]
+      proof: [Retrograde.solve_spec, Retrograde.win_iff, Retrograde.loss_iff, Retrograde.draw_iff, Retrograde.Complete.draw, Retrograde.grundy, Retrograde.table_agrees]
+      scope: Classify every vertex of a directed multigraph under normal play with infinite plays drawn. Finite proofs of forced wins and losses characterize the decided positions. On acyclic inputs the losses are exactly the zero Grundy labels.
+      example: Games
       cost:
         kind: exact
-        bound: '\binom n2'
-        unit: Interval combinations with all entries taken.
-        proof: Removal.score_spec
+        bound: n+3m-d
+        unit: Vertex initializations, arc registrations, initial arc tests and notifications for $n$ vertices, $m$ arcs and $d$ arcs ending at draws. Acyclic inputs have $d=0$.
+        proof: [Retrograde.solve_spec, Retrograde.acyclic_cost]
+        highlight: Retrograde analysis with draws
+        order: n+m
+        summary: Vertex initializations, arc registrations, tests and notifications. Arcs ending at draws avoid a notification.
+    Winning and drawing moves:
+      code: Retrograde.strategy
+      related: [Retrograde.choose, Retrograde.escapes, Retrograde.play]
+      proof: [Retrograde.strategy_spec, Retrograde.Correct.duration, Retrograde.Correct.forever]
+      scope: Recommend a move to a loss at each win and a move to another draw at each draw. From a decided position, following winning recommendations guarantees termination against arbitrary replies. Playing the drawing recommendations from a draw gives an infinite play.
+      example: Games
+      cost:
+        kind: exact
+        bound: n+4m-d
+        unit: Retrograde analysis on $n$ vertices and $m$ arcs plus a pass over the arcs for drawing moves. Here $d$ counts arcs ending at draws.
+        proof: Retrograde.strategy_cost
   Backtracking:
     Reflected Gray code:
       code: Enumeration.emit
@@ -5335,19 +6354,32 @@ Optimization and constraint solving:
       scope: Output every n-bit word once, changing exactly one bit between adjacent outputs.
       related:
       - Enumeration.gray
-      example: Contest
+      example: BitTables
       cost:
         kind: exact
         bound: 2^n
         unit: Word emissions. Excludes generating and copying the list of bits.
         proof:
         - Enumeration.emit_spec
+    Materializing Gray words:
+      code: Enumeration.materialize
+      proof:
+      - Enumeration.materialize_spec
+      - Enumeration.gray_chain
+      scope: Write each bit of every emitted n-bit word.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: n2^n
+        unit: Bit writes, excluding construction of the Gray order.
+        proof:
+        - Enumeration.materialize_spec
     Submask enumeration:
       code: Enumeration.submasks
       proof:
       - Enumeration.submasks_spec
       scope: Visit every sublist of k distinct active positions once.
-      example: Contest
+      example: BitTables
       cost:
         kind: exact
         bound: 2^k
@@ -5359,7 +6391,7 @@ Optimization and constraint solving:
       proof:
       - Enumeration.nested_spec
       scope: For each sublist of the n positions, enumerate all of its sublists.
-      example: Contest
+      example: BitTables
       cost:
         kind: exact
         bound: 3^n
@@ -5368,19 +6400,6 @@ Optimization and constraint solving:
         - Enumeration.nested_spec
         highlight: All mask and submask pairs
         order: 3^n
-    Materializing Gray words:
-      code: Enumeration.materialize
-      proof:
-      - Enumeration.materialize_spec
-      - Enumeration.gray_chain
-      scope: Write each bit of every emitted n-bit word.
-      example: Contest
-      cost:
-        kind: exact
-        bound: n2^n
-        unit: Bit writes, excluding construction of the Gray order.
-        proof:
-        - Enumeration.materialize_spec
     Permutation search:
       code: Permute.Rule.solve
       proof: [Permute.Rule.solve_spec, Permute.factorial_bound, Permute.Rule.sharp]
@@ -5438,7 +6457,6 @@ Optimization and constraint solving:
         unit: Single disk moves for n disks.
         proof: *id016
       target: 9
-
 Arithmetic and transforms:
   Fibonacci numbers:
     Recursive Fibonacci:
@@ -5477,12 +6495,25 @@ Arithmetic and transforms:
         unit: Integer products. Doubling uses addition and operand sizes are excluded.
         proof: Fibonacci.fast_spec
   Greatest common divisors:
+    Euclidean algorithm:
+      example: Arithmetic
+      code: Euclid.compute
+      proof: [Euclid.compute_spec, Euclid.threshold, Euclid.worst_case, Euclid.consecutive]
+      scope: For natural inputs $a,b$, compute their greatest common divisor. A run of at least $k+1$ steps with second argument bounded by $B$ exists exactly when $F_{k+2}\le B$.
+      cost:
+        kind: upper
+        bound: '2\ell(b)+1'
+        unit: Remainders, including the final zero remainder if $b>0$.
+        proof: [Euclid.compute_spec, Euclid.worst_case]
+        highlight: 'Euclidean algorithm'
+        order: '1+\log(b+1)'
+        summary: 'Remainders on inputs $a,b$.'
     Extended Euclidean algorithm:
       code: Bezout.extended
       proof:
       - Bezout.specification
       scope: Return the gcd and integer coefficients of a Bézout identity, including input $(0,0)$.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5498,7 +6529,7 @@ Arithmetic and transforms:
       proof:
       - Bezout.solve_spec
       scope: Find integer solutions of $ax+by=c$ for natural coefficients and signed c, or prove impossibility.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5512,7 +6543,7 @@ Arithmetic and transforms:
       proof:
       - Bezout.congruence_spec
       scope: Solve $ax=c$ modulo m for arbitrary natural a and m, or report absence.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5526,7 +6557,7 @@ Arithmetic and transforms:
       proof:
       - Bezout.inverse_spec
       scope: Return an inverse of a modulo m if one exists, with no primality assumption.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5540,7 +6571,7 @@ Arithmetic and transforms:
       proof:
       - Bezout.merge_spec
       scope: Find a common representative of two signed residues, or prove incompatibility. Moduli may share divisors. Modulus zero imposes equality.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5555,7 +6586,7 @@ Arithmetic and transforms:
       - Bezout.class_iff
       - Bezout.canonical_spec
       scope: With the lcm supplied as the period, normalize the merged solution. Every solution belongs to exactly the returned class. A zero period imposes equality.
-      example: Contest
+      example: Arithmetic
       cost:
         kind: exact
         bound: D(a,b)
@@ -5572,44 +6603,19 @@ Arithmetic and transforms:
       scope: Sum the floors of $(ax+b)/m$ for $l\le x<r$ with signed endpoints and coefficients and positive modulus m. Intervals of length at least m always reach the maximum for fixed m and a, regardless of b.
       related:
       - FloorSum.compute
-      example: Contest
+      example: Arithmetic
       cost:
         kind: sharp
         bound: 1+E(m,a\bmod m)
         unit: Reduction rounds, counting the final round, where E counts Euclidean remainders. At most $2\lfloor\log_2 m\rfloor+1$ rounds. The Fibonacci threshold is sharp. Bit costs are separate.
         proof:
+        - FloorSum.interval_spec
         - FloorSum.sharp
         - FloorSum.threshold
         - FloorSum.consecutive
         highlight: Signed affine floor sum
         order: 1+\log m
-    Euclidean algorithm:
-      example: Arithmetic
-      code: Euclid.compute
-      proof: [Euclid.compute_spec, Euclid.threshold, Euclid.worst_case, Euclid.consecutive]
-      scope: For natural inputs $a,b$, compute their greatest common divisor. A run of at least $k+1$ steps with second argument bounded by $B$ exists exactly when $F_{k+2}\le B$.
-      cost:
-        kind: upper
-        bound: '2\ell(b)+1'
-        unit: Remainders, including the final zero remainder if $b>0$.
-        proof: [Euclid.compute_spec, Euclid.worst_case]
-        highlight: 'Euclidean algorithm'
-        order: '1+\log(b+1)'
-        summary: 'Remainders on inputs $a,b$.'
   Exponentiation:
-    Integer kth root:
-      code: Roots.root
-      proof:
-      - Roots.spec
-      scope: Return the greatest natural r with $r^k\le a$ for $k>0$. The square root is the case $k=2$.
-      example: Contest
-      cost:
-        kind: upper
-        bound: \lceil\log_2(a+1)\rceil P(k)
-        unit: Multiplications. Each probe takes exactly the binary powering count $P(k)$.
-        proof:
-        - Roots.spec
-        - Roots.count
     Repeated multiplication:
       example: Arithmetic
       code: Power.linear
@@ -5628,62 +6634,26 @@ Arithmetic and transforms:
       scope: Compute the same monoid power by halving the exponent. Its multiplication count never exceeds that of the direct product.
       cost:
         kind: exact
-        bound: '\max(0,\ell(n)+\operatorname{pop}(n)-1)'
-        unit: Monoid multiplications. The function $\operatorname{pop}$ counts set bits.
+        bound: '\max(0,\ell(n)+\operatorname{popcount}(n)-1)'
+        unit: Monoid multiplications.
         proof: [Power.binary_spec, Power.compare]
         highlight: 'Repeated squaring'
         order: '\log(n+1)'
         summary: 'Monoid multiplications for exponent $n$.'
+    Integer kth root:
+      code: Roots.root
+      proof:
+      - Roots.spec
+      scope: Return the greatest natural r with $r^k\le a$ for $k>0$. The square root is the case $k=2$.
+      example: Arithmetic
+      cost:
+        kind: upper
+        bound: \lceil\log_2(a+1)\rceil P(k)
+        unit: Multiplications. Each probe takes exactly the binary powering count $P(k)$.
+        proof:
+        - Roots.spec
+        - Roots.count
   Binomial coefficients:
-    Factorial and inverse factorial tables:
-      code: Factorials.build
-      proof:
-      - Factorials.forward_spec
-      - Factorials.backward_spec
-      - Factorials.build_spec
-      - Factorials.prime_limit
-      - Factorials.prime_tables
-      scope: Over a field with nonzero final factorial, build both tables up to N in two passes.
-      related:
-      - Factorials.forward
-      - Factorials.backward
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2N+1
-        unit: Two products per positive index and a single inversion for the entire table, with one event each.
-        proof:
-        - Factorials.build_spec
-    Binomial queries from factorial tables:
-      code: Factorials.choose
-      proof:
-      - Factorials.choose_spec
-      scope: For n within table capacity and a nonzero final factorial, compute the field image of the natural binomial coefficient. Out-of-range k gives zero.
-      example: Contest
-      cost:
-        kind: exact
-        bound: 2\mathbf{1}_{k\le n}
-        unit: Field multiplications.
-        proof:
-        - Factorials.choose_spec
-    Multinomial queries from factorial tables:
-      code: Factorials.arrangements
-      proof:
-      - Factorials.divide_spec
-      - Factorials.arrangements_spec
-      - Factorials.prime_tables
-      scope: Count distinct words with given letter multiplicities over a field with nonzero final factorial. The sum of multiplicities must fit in the table. For a prime modulus p the table condition is precisely $N<p$.
-      related:
-      - Factorials.divide
-      example: Contest
-      cost:
-        kind: exact
-        bound: d
-        unit: Field products for d multiplicities including zeros. Computing their sum is separate.
-        proof:
-        - Factorials.arrangements_spec
-        highlight: Multinomial queries from factorial tables
-        order: d+1
     Pascal row prefix:
       example: Layers
       related: [Pascal.row, Pascal.advance]
@@ -5705,34 +6675,56 @@ Arithmetic and transforms:
         bound: k(n-k)
         unit: Additions to obtain coefficient $k$ in row $n$. Zero if $k>n$.
         proof: Pascal.single_spec
-  Integer products and primality:
-    Sieve of Eratosthenes with least factors:
-      code: Sieve.build
+    Factorial and inverse factorial tables:
+      code: Factorials.build
       proof:
-      - Sieve.build_spec
-      scope: For each x from 2 to N, store its smallest prime factor, with a zero cell denoting x itself. Strike multiples starting at the square.
+      - Factorials.forward_spec
+      - Factorials.backward_spec
+      - Factorials.build_spec
+      - Factorials.prime_limit
+      - Factorials.prime_tables
+      scope: Over a field with nonzero final factorial, build both tables up to N in two passes.
       related:
-      - Sieve.read
-      example: Contest
+      - Factorials.forward
+      - Factorials.backward
+      example: BitTables
       cost:
         kind: exact
-        bound: \sum_{p\le\sqrt N}(\lfloor N/p\rfloor-p+1)
-        unit: Markings over primes p. Includes repeated visits, excludes initialization and candidate tests.
+        bound: 2N+1
+        unit: Two products per positive index and a single inversion for the entire table, with one event each.
         proof:
-        - Sieve.build_spec
-        - Sieve.mark_spec
-    Segmented prime sieve:
-      code: Sieve.segment
+        - Factorials.build_spec
+    Binomial queries from factorial tables:
+      code: Factorials.choose
       proof:
-      - Sieve.segment_spec
-      scope: Given correct prime tests through $k+1$ and $H<(k+2)^2$, compute least factors on $[L,H]$ for inputs at least two.
-      example: Contest
+      - Factorials.choose_spec
+      scope: For n within table capacity and a nonzero final factorial, compute the field image of the natural binomial coefficient. Out-of-range k gives zero.
+      example: BitTables
       cost:
         kind: exact
-        bound: \sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil L/p\rceil))
-        unit: Markings over primes p. Storage is exactly the length of the interval. Prime preprocessing is separate.
+        bound: 2\mathbf{1}_{k\le n}
+        unit: Field multiplications.
         proof:
-        - Sieve.segment_spec
+        - Factorials.choose_spec
+    Multinomial queries from factorial tables:
+      code: Factorials.arrangements
+      proof:
+      - Factorials.divide_spec
+      - Factorials.arrangements_spec
+      - Factorials.prime_tables
+      scope: Count distinct words with given letter multiplicities over a field with nonzero final factorial. The sum of multiplicities must fit in the table. For a prime modulus p the table condition is precisely $N<p$.
+      related:
+      - Factorials.divide
+      example: BitTables
+      cost:
+        kind: exact
+        bound: d
+        unit: Field products for d multiplicities including zeros. Computing their sum is separate.
+        proof:
+        - Factorials.arrangements_spec
+        highlight: Multinomial queries from factorial tables
+        order: d+1
+  Integer products and primality:
     Karatsuba multiplication:
       code: Karatsuba.mul
       proof: &id029
@@ -5799,6 +6791,219 @@ Arithmetic and transforms:
       - Primality.probability
       - Primality.bits
       target: 130
+  Sieves and divisors:
+    Sieve of Eratosthenes with least factors:
+      code: Sieve.build
+      proof:
+      - Sieve.build_spec
+      scope: For each x from 2 to N, store its smallest prime factor, with a zero cell denoting x itself. Strike multiples starting at the square.
+      related:
+      - Sieve.read
+      example: Arithmetic
+      cost:
+        kind: exact
+        bound: \sum_{p\le\sqrt N}(\lfloor N/p\rfloor-p+1)
+        unit: Markings over primes p. Includes repeated visits, excludes initialization and candidate tests.
+        proof:
+        - Sieve.build_spec
+        - Sieve.mark_spec
+    Segmented prime sieve:
+      code: Sieve.segment
+      proof:
+      - Sieve.segment_spec
+      scope: Given correct prime tests through $k+1$ and $H<(k+2)^2$, compute least factors on $[L,H]$ for inputs at least two.
+      example: Arithmetic
+      cost:
+        kind: exact
+        bound: \sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil L/p\rceil))
+        unit: Markings over primes p. Storage is exactly the length of the interval. Prime preprocessing is separate.
+        proof:
+        - Sieve.segment_spec
+    Eratosthenes including initialization:
+      code: Sieve.full
+      proof: [Sieve.full_spec, Sieve.primes_in_band, Sieve.band_cost, Sieve.marks_bound]
+      scope: Count all initialized cells, tests and markings through $n$. A central binomial coefficient bounds the primes in each dyadic interval. Applying another dyadic partition to the exponents gives the iterated logarithm.
+      example: Divisibility
+      cost:
+        kind: upper
+        bound: '3n+1+2nL(L(n))'
+        unit: Cell initializations, candidate tests through the integer square root and markings. Repeated markings count separately.
+        proof: Sieve.full_spec
+        highlight: Eratosthenes
+        order: '1+n(1+L(L(n)))'
+    Segmented sieve including initialization:
+      code: Sieve.block
+      proof: Sieve.block_spec
+      scope: Supply exact primality tests for the candidates from $2$ through $k+1$ with $H<(k+2)^2$. Each position of the block $[a,H]$ gets a zero cell before marking.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: '(H+1-a)_+ + k+\sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil a/p\rceil))'
+        unit: Cell initializations, candidate tests and markings. The sum ranges over primes. Constructing the lookup is separate.
+        proof: Sieve.block_spec
+    Euler linear sieve:
+      code: LinearSieve.build
+      proof: [LinearSieve.product, LinearSieve.scan_spec, LinearSieve.build_spec]
+      scope: List the primes in increasing order and return least factors through $n$. A composite $y$ is written once, from the quotient of $y$ by its least prime factor.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: '2(n-1)_+ + C'
+        unit: Candidate classifications and successful or terminal inner loop guards for $C$ composites from $2$ through $n$. Excludes initialization.
+        proof: LinearSieve.build_spec
+        highlight: Euler linear sieve
+        order: n
+    Totient, Möbius and divisor tables:
+      code: DivisorTables.build
+      proof: [DivisorTables.repeated, DivisorTables.extend_spec, DivisorTables.build_spec]
+      scope: Compute $\varphi(i)$, $\mu(i)$ and the number of positive divisors for $1\le i\le n$. Repeated prime factors permit extrapolation from earlier divisor counts.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: '2(n-1)_+ + C+n'
+        unit: Euler sieve events for $C$ composites and one row per positive integer.
+        proof: DivisorTables.build_spec
+    Coprime pairs by Möbius inversion:
+      code: CoprimePairs.count
+      proof: [CoprimePairs.kernel, CoprimePairs.sum_spec, CoprimePairs.count_spec]
+      scope: Count unordered pairs of positions in a list of $s$ integers between $1$ and $n$. Sum the frequency at each multiple of a divisor before applying the signed Möbius weight.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: 'T+s+\sum_{d=1}^n\lfloor n/d\rfloor'
+        unit: Divisor table cost $T$, histogram increments and frequency lookups. Excludes zeroing the histogram and the final arithmetic.
+        proof: CoprimePairs.count_spec
+    Multiples by inclusion and exclusion:
+      code: Multiples.count
+      proof: [Multiples.sweep_spec, Multiples.count_spec]
+      scope: Count positive integers through $n$ divisible by some listed divisor. Carry the lcm to handle shared factors, duplicate entries and zeros.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: '2^k-1'
+        unit: Floor quotients for the nonempty subsets of $k$ positions. Excludes lcm computations.
+        proof: Multiples.count_spec
+  Orbits and symmetries:
+    Burnside orbit counting:
+      code: Orbits.enumerate
+      proof: Orbits.enumerate_spec
+      scope: Average fixed point counts for a finite group action. The quotient is the number of orbits.
+      example: Divisibility
+      cost:
+        kind: exact
+        bound: 'gx'
+        unit: Fixed point tests for a group of order $g$ acting on $x$ objects.
+        proof: Orbits.enumerate_spec
+    Necklaces up to rotation:
+      code: Orbits.necklaces
+      proof: [Orbits.fixed, Orbits.burnside, Orbits.necklaces_spec]
+      scope: Count length $n>0$ necklaces over $q$ colors. A shift by $i$ fixes exactly $q^{\gcd(i,n)}$ colorings. Only rotations enter the average.
+      example: Divisibility
+      cost:
+        kind: upper
+        bound: 'n(4\ell(n)+1)'
+        unit: Euclidean remainders and powering products. The final division and integer bit costs are separate.
+        proof: Orbits.necklaces_spec
+  Bit counts and subset transforms:
+    Population counts by halving:
+      code: BitCounts.counts
+      proof:
+      - BitCounts.counts_spec
+      - BitCounts.pairs
+      scope: Compute the number of set bits in n and the total for all smaller naturals in one recursion.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: \operatorname{bits}(n)
+        unit: Halving steps, with zero steps for zero.
+        proof:
+        - BitCounts.counts_spec
+    Counting bits in a range:
+      code: BitCounts.interval
+      proof:
+      - BitCounts.interval_spec
+      scope: Sum bit weights over the half-open interval from l to r.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: \operatorname{bits}(l)+\operatorname{bits}(r)
+        unit: Halving steps.
+        proof:
+        - BitCounts.interval_spec
+    Subset and superset zeta transforms:
+      code: Mask.transform
+      proof:
+      - Mask.zeta
+      - Mask.inversion
+      scope: All submask or supermask sums on n bits over any abelian group. The reverse stage gives Möbius inversion.
+      related:
+      - Mask.sumMasks
+      example: BitTables
+      cost:
+        kind: exact
+        bound: n2^n/2
+        unit: Butterflies, one addition or subtraction each.
+        proof:
+        - Mask.butterflies
+        highlight: Subset and superset zeta transforms
+        order: n2^n
+    Walsh Hadamard transform:
+      code: Mask.transform
+      proof:
+      - Mask.inversion
+      - Mask.injective_iff
+      - Mask.walsh_injective
+      - Mask.collapse
+      scope: Two transforms scale by $2^n$ over any abelian group. For positive n injectivity is equivalent to injectivity of doubling. In characteristic two every entry equals the total sum.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: n2^n/2
+        unit: Butterflies, each with one addition and one subtraction.
+        proof:
+        - Mask.butterflies
+    Bitwise OR and AND convolution:
+      code: Mask.convolution
+      proof:
+      - Mask.diagonal
+      - Mask.convolution_spec
+      scope: Over a commutative ring, with subset or superset stages, the forward transforms, pointwise products and inverse agree with the pairwise bit truth table.
+      related:
+      - Mask.direct
+      example: BitTables
+      cost:
+        kind: exact
+        bound: (3n+2)2^n/2
+        unit: Butterflies and pointwise products.
+        proof:
+        - Mask.convolution_cost
+    Bitwise XOR convolution:
+      code: Mask.normalized
+      proof:
+      - Mask.normalized_spec
+      scope: Normalize the Walsh product by exact integer division. Signed input tables are allowed.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: (3n+4)2^n/2
+        unit: Butterflies, products and output divisions.
+        proof:
+        - Mask.normalized_cost
+        highlight: Bitwise XOR convolution
+        order: (n+1)2^n
+    Scaled XOR convolution:
+      code: Mask.scaled
+      proof:
+      - Mask.scaled_spec
+      - Mask.field_spec
+      scope: Given an inverse of $2^n$ in a commutative ring, scale the Walsh product to recover the XOR convolution. Covers all fields of characteristic other than two.
+      example: BitTables
+      cost:
+        kind: exact
+        bound: (3n+4)2^n/2
+        unit: Butterflies, pointwise products and output scalings. Obtaining the inverse is separate.
+        proof:
+        - Mask.scaled_spec
   Matrix products:
     Strassen multiplication:
       code: Strassen.tower
@@ -5828,81 +7033,85 @@ Arithmetic and transforms:
         unit: Scalar products in three dense matrix-vector passes per trial.
         proof: *id033
       target: 32
+    Semiring matrix powering and weighted walks:
+      code: MatrixPower.power
+      proof: [MatrixPower.power_spec, MatrixPower.walks]
+      scope: An entry of the $k$th power sums the ordered weights of all walks of length $k$ from its row to its column. Multiplication may be noncommutative. Materialize every product before the next squaring.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: 'n^3(\ell(k)+\operatorname{popcount}(k)-1)_+'
+        unit: Scalar multiplications in dense products of square matrices of order $n$.
+        proof: MatrixPower.power_spec
+    Bird determinant:
+      code: BirdDeterminant.determinant
+      proof: [BirdDeterminant.step_value, BirdDeterminant.iterate_spec, BirdDeterminant.determinant_spec]
+      scope: Evaluate a determinant over a commutative ring without division. Each step stores the matrix of triangular contractions and diagonal corrections.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: '(n-1)n(n+n(n-1)/2)'
+        unit: Scalar multiplications inside the steps. Excludes the final sign adjustment.
+        proof: BirdDeterminant.determinant_spec
+  Linear systems and recurrences:
+    Gaussian elimination:
+      code: Gaussian.eliminate
+      proof: [Gaussian.reduce_iff, Gaussian.eliminate_spec, Gaussian.inconsistent, Gaussian.unique]
+      scope: A rectangular system over a field with decidable equality yields either inconsistency or a family of solutions. The pivot positions determine whether that family has a unique solution.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: 'mn(n+1)/2'
+        unit: Entries written to reduced augmented matrices, including zero rows, with $m$ equations and $n$ unknowns. Pivot searches and the final consistency check are separate.
+        proof: Gaussian.eliminate_cost
+        highlight: Gaussian elimination
+        order: 'mn^2'
+        summary: Reduced matrix entries for $m$ equations in $n$ unknowns.
+    Parametrized back substitution:
+      code: Gaussian.Family.assign
+      proof: [Gaussian.Family.assign_spec, Gaussian.solutions]
+      scope: Prescribing the values at free positions selects exactly one solution. Varying those values yields every solution.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: '\sum_{i\in P}(n-1-i)'
+        unit: Dot product terms for pivot columns $P$ numbered from zero. Excludes divisions.
+        proof: [Gaussian.Family.assign_cost, Gaussian.Family.assign_bound]
+    Recurrence term by companion matrix:
+      code: MatrixPower.term
+      related: [MatrixPower.companion, MatrixPower.Recurs]
+      proof: [MatrixPower.shift, MatrixPower.state, MatrixPower.term_spec]
+      scope: Supply a positive order $d$, coefficients and the first $d$ terms in chronological order. The first row of the powered companion matrix gives term $k$ over any semiring.
+      example: LinearSystems
+      cost:
+        kind: exact
+        bound: 'd^3(\ell(k)+\operatorname{popcount}(k)-1)_+ + d'
+        unit: Scalar multiplications in powering and the final dot product.
+        proof: MatrixPower.term_spec
+    Berlekamp–Massey recurrence discovery:
+      code: RecurrenceDiscovery.learn
+      related: [RecurrenceDiscovery.discrepancy, SequencePrediction.coefficients]
+      proof: [RecurrenceDiscovery.obstruction, RecurrenceDiscovery.repair, RecurrenceDiscovery.learn_spec, SequencePrediction.shortest]
+      scope: Find a shortest linear recurrence for a finite sequence over a field with decidable equality. A failed prediction from an earlier step rules out every smaller order. Coefficients can be read in chronological order.
+      example: Recurrences
+      cost:
+        kind: upper
+        bound: 'n(n+2)'
+        unit: Products in the discrepancy sums and coefficient writes during corrections for $n$ samples. The discrepancy sums alone use $n(n+1)/2$ products.
+        proof: RecurrenceDiscovery.learn_cost
+        highlight: Berlekamp–Massey
+        order: 'n^2'
+    Predicting from an order bound:
+      code: SequencePrediction.predict
+      proof: [SequencePrediction.determines, SequencePrediction.identifies, SequencePrediction.evaluate_spec, SequencePrediction.predict_spec]
+      scope: Suppose the entire sequence obeys a recurrence of order $d$ and $n\ge 2d$ samples are given. Learn a shortest fit and return term $k$ by powering its companion matrix. The zero sequence needs no matrix.
+      example: Recurrences
+      cost:
+        kind: upper
+        bound: 'n(n+2)+d^3(\ell(k)+\operatorname{popcount}(k)-1)_+ + d'
+        unit: Discrepancy products and coefficient writes during discovery, followed by scalar multiplications in evaluation.
+        proof: SequencePrediction.predict_spec
   Polynomials and transforms:
-    Subset and superset zeta transforms:
-      code: Mask.transform
-      proof:
-      - Mask.zeta
-      - Mask.inversion
-      scope: All submask or supermask sums on n bits over any abelian group. The reverse stage gives Möbius inversion.
-      related:
-      - Mask.sumMasks
-      example: Contest
-      cost:
-        kind: exact
-        bound: n2^n/2
-        unit: Butterflies, one addition or subtraction each.
-        proof:
-        - Mask.butterflies
-        highlight: Subset and superset zeta transforms
-        order: n2^n
-    Walsh Hadamard transform:
-      code: Mask.transform
-      proof:
-      - Mask.inversion
-      - Mask.injective_iff
-      - Mask.walsh_injective
-      - Mask.collapse
-      scope: Two transforms scale by $2^n$ over any abelian group. For positive n injectivity is equivalent to injectivity of doubling. In characteristic two every entry equals the total sum.
-      example: Contest
-      cost:
-        kind: exact
-        bound: n2^n/2
-        unit: Butterflies, each with one addition and one subtraction.
-        proof:
-        - Mask.butterflies
-    Bitwise OR and AND convolution:
-      code: Mask.convolution
-      proof:
-      - Mask.diagonal
-      - Mask.convolution_spec
-      scope: Over a commutative ring, with subset or superset stages, the forward transforms, pointwise products and inverse agree with the pairwise bit truth table.
-      related:
-      - Mask.direct
-      example: Contest
-      cost:
-        kind: exact
-        bound: (3n+2)2^n/2
-        unit: Butterflies and pointwise products.
-        proof:
-        - Mask.convolution_cost
-    Bitwise XOR convolution:
-      code: Mask.normalized
-      proof:
-      - Mask.normalized_spec
-      scope: Normalize the Walsh product by exact integer division. Signed input tables are allowed.
-      example: Contest
-      cost:
-        kind: exact
-        bound: (3n+4)2^n/2
-        unit: Butterflies, products and output divisions.
-        proof:
-        - Mask.normalized_cost
-        highlight: Bitwise XOR convolution
-        order: (n+1)2^n
-    Scaled XOR convolution:
-      code: Mask.scaled
-      proof:
-      - Mask.scaled_spec
-      - Mask.field_spec
-      scope: Given an inverse of $2^n$ in a commutative ring, scale the Walsh product to recover the XOR convolution. Covers all fields of characteristic other than two.
-      example: Contest
-      cost:
-        kind: exact
-        bound: (3n+4)2^n/2
-        unit: Butterflies, pointwise products and output scalings. Obtaining the inverse is separate.
-        proof:
-        - Mask.scaled_spec
     Radix-2 FFT:
       code: RadixTwo.fft
       proof: &id031
@@ -5916,6 +7125,41 @@ Arithmetic and transforms:
         unit: Butterflies for $2^k$ coefficients.
         proof: *id031
       target: 29
+    Number theoretic transform:
+      code: NumberTransform.ntt
+      related: [NumberTransform.table, NumberTransform.inverse]
+      proof: [NumberTransform.primitive, NumberTransform.ntt_value, NumberTransform.orthogonality, NumberTransform.roundtrip]
+      scope: Evaluate at powers of a primitive root of order $N=2^k$ in a field, including prime residue fields. Strides in a table of powers supply the smaller transforms. The inverse uses the reciprocal root and scales by $1/N$.
+      example: ResidueTransform
+      cost:
+        kind: exact
+        bound: 'N-1+kN/2'
+        unit: Products for the power table and forward butterflies. The inverse uses a further $N$ scaling products. Field inversions are separate.
+        proof: [NumberTransform.ntt_cost, NumberTransform.inverse_cost]
+        highlight: Number theoretic transform
+        order: N\log N
+        summary: Field products for the power table and forward transform at a primitive root of order $N=2^k$.
+    Cyclic convolution by number theoretic transforms:
+      code: NumberTransform.convolve
+      proof: [NumberTransform.pointwise, NumberTransform.recover, NumberTransform.convolve_spec]
+      scope: Multiply modulo $X^N-1$ with a primitive root of order $N=2^k$. The forward transforms share a power table.
+      example: ResidueTransform
+      cost:
+        kind: exact
+        bound: '2(N-1)+3kN/2+2N'
+        unit: Scalar multiplications including power tables, pointwise products and final scaling. Excludes field inversions.
+        proof: NumberTransform.convolve_cost
+    Polynomial product with automatic padding:
+      code: NumberTransform.polynomial
+      related: [NumberTransform.multiply]
+      proof: [NumberTransform.descend_root, NumberTransform.multiply_spec, NumberTransform.polynomial_spec]
+      scope: Supply a primitive root of order $2^k$ with $m+n-1\le 2^k$ for lengths $m,n$. Repeated squaring gives the root for depth $d=L(m+n-1)$. Return exactly the ordinary product coefficients.
+      example: ResidueTransform
+      cost:
+        kind: exact
+        bound: 'k-d+2(N-1)+3dN/2+2N'
+        unit: Scalar multiplications for transform length $N=2^d$, including root reduction. Excludes field inversions.
+        proof: NumberTransform.polynomial_cost
     Polynomial identity testing:
       code: IdentityTest.passes
       proof: &id034
@@ -5929,7 +7173,49 @@ Arithmetic and transforms:
         unit: False acceptance probability for r independent trials.
         proof: *id034
       target: 33
-
+  Binary linear bases:
+    XOR basis construction:
+      code: XorBasis.build
+      related: [XorBasis.insert, XorBasis.pivots]
+      proof: [XorBasis.unique, XorBasis.insert_rank, XorBasis.build_spec]
+      scope: Insert $n$ words below $2^w$. Clearing an occupied leading bit preserves every subset XOR. Each attainable value has a unique representation by a subset of the pivots.
+      example: XorQueries
+      cost:
+        kind: sharp
+        bound: 'nw'
+        unit: Pivot positions visited during insertion. All zero words attain the bound.
+        proof: [XorBasis.build_cost, XorBasis.sharp]
+    XOR membership by reduction:
+      code: XorBasis.contains
+      proof: XorBasis.contains_spec
+      scope: Decide whether the query is the XOR of a subset of the stored basis vectors.
+      example: XorQueries
+      cost:
+        kind: exact
+        bound: 'w'
+        unit: Levels of a width $w$ basis.
+        proof: XorBasis.contains_spec
+    Distinct subset XORs:
+      code: XorBasis.distinct
+      proof: [XorBasis.rank_le, XorBasis.distinct_spec]
+      scope: The rank $r$ gives $2^r$ distinct subset XORs, including the empty XOR, for $n$ words of width $w$.
+      example: XorQueries
+      cost:
+        kind: upper
+        bound: 'nw'
+        unit: Pivot positions visited during construction. Reading the rank and exponentiation are separate.
+        proof: XorBasis.distinct_spec
+    Maximum subset XOR:
+      code: XorBasis.maximum
+      related: [XorBasis.maximize]
+      proof: [XorBasis.maximize_spec, XorBasis.maximum_spec]
+      scope: Compute the largest attainable subset XOR. A query on an existing basis can start from any word and greedily set bits in decreasing order.
+      example: XorQueries
+      cost:
+        kind: upper
+        bound: '(n+1)w'
+        unit: Levels in construction and maximization for $n$ words of width $w$. A query alone visits exactly $w$ levels.
+        proof: [XorBasis.maximum_spec, XorBasis.maximize_cost]
 Geometry and spatial search:
   Distances and nearest neighbors:
     Manhattan diameter:
@@ -5939,7 +7225,7 @@ Geometry and spatial search:
       - Taxicab.extremes_spec
       - Taxicab.diameter_spec
       scope: For a nonempty planar integer point list, bound every pair distance and prove attainment by a pair from the list.
-      example: Contest
+      example: Plane
       cost:
         kind: exact
         bound: 4(n-1)+1
@@ -6003,6 +7289,31 @@ Geometry and spatial search:
         unit: Grid cells for two sequences of lengths m and n.
         proof: *id028
       target: 98
+    Rotating calipers:
+      code: ConvexChains.farthest
+      related: [ConvexChains.candidates, ConvexChains.distanceSq]
+      proof: [ConvexChains.candidate_mem, ConvexChains.projection_le, ConvexChains.candidate_exists, ConvexChains.farthest_spec]
+      scope: Sweep the lower chain against the reflected upper chain. For every pair of sites, some candidate attains at least their squared distance. The returned sites realize the Euclidean diameter.
+      example: HullQueries
+      cost:
+        kind: exact
+        bound: '2h'
+        unit: One edge advance and one squared distance comparison per boundary edge, with $h$ edges in the supplied chains.
+        proof: ConvexChains.farthest_cost
+        highlight: Rotating calipers
+        order: h
+        summary: Edge advances and squared distance comparisons for $h$ edges of the supplied convex chains.
+    Farthest pair of integer sites:
+      code: ConvexChains.indexed
+      related: [ConvexChains.diameter, ConvexChains.position]
+      proof: [ConvexChains.farthest_prepared, ConvexChains.diameter_spec, ConvexChains.indexed_spec]
+      scope: Build convex chains and use rotating calipers. For at least two input sites return distinct positions maximizing Euclidean distance, even when every site coincides. The coordinate query accepts any nonempty list.
+      example: HullQueries
+      cost:
+        kind: upper
+        bound: 'nL(n)+8n-5'
+        unit: Comparisons, stack inspections and edge advances for $n$ sites, including the searches for the output indices. Coordinates alone cost at most $nL(n)+6(n-1)$.
+        proof: [ConvexChains.diameter_cost, ConvexChains.indexed_cost]
   Hulls and enclosures:
     Minimum enclosing disk:
       code: Disk.answer
@@ -6076,20 +7387,86 @@ Geometry and spatial search:
       - Polygon.stage
       - Polygon.tests
       target: 24
-  Intersections and triangulations:
+    Monotone chains from unordered sites:
+      code: ConvexChains.prepare
+      related: [ConvexChains.sorted, ConvexChains.stack, ConvexChains.body]
+      proof: [ConvexChains.discard, ConvexChains.prune_spec, ConvexChains.stack_spec, ConvexChains.prepare_spec, ConvexChains.prepare_hull]
+      scope: Sort a nonempty list of integer sites and build lower and upper chains. The vertices belong to the input and span its real convex hull. Vertical edges, collinear points and repeated sites are allowed.
+      example: HullQueries
+      cost:
+        kind: upper
+        bound: 'nL(n)+4(n-1)'
+        unit: Lexicographic comparisons and stack inspections for $n$ sites. The bound includes the number of output edges as potential.
+        proof: [ConvexChains.stack_cost, ConvexChains.prepare_cost]
+    Minkowski sum by edge direction:
+      code: ConvexChains.minkowski
+      related: [ConvexChains.walk, ConvexChains.sumPath]
+      proof: [ConvexChains.walk_support, ConvexChains.minkowski_valid, ConvexChains.minkowski_mem, ConvexChains.minkowski_support, ConvexChains.minkowski_spec]
+      scope: Merge the lower chains of two convex polygons and repeat on their reflected upper chains. Each chain advances lexicographically after reflection where needed and has nonnegative turns. The resulting chains span exactly the Minkowski sum of the real polygons.
+      example: HullQueries
+      cost:
+        kind: exact
+        bound: 'm+n'
+        unit: Edge advances for polygons with $m$ and $n$ edges. Tied directions each contribute an edge.
+        proof: ConvexChains.minkowski_cost
+    Minkowski sum of unordered point sets:
+      code: ConvexChains.sumSites
+      proof: ConvexChains.sumSites_spec
+      scope: Return convex boundary chains for the sum of the convex hulls of two nonempty lists of integer sites.
+      example: HullQueries
+      cost:
+        kind: upper
+        bound: 'mL(m)+nL(n)+4(m+n-2)'
+        unit: Lexicographic comparisons, stack inspections and edge advances for input lengths $m,n$.
+        proof: ConvexChains.sumSites_cost
+  Polygons and lattice points:
     Signed shoelace sum:
       code: Taxicab.shoelace
       proof:
       - Taxicab.telescope
       - Taxicab.shoelace_spec
       scope: Return the signed doubled area defined by an oriented triangle fan. Equality holds for every choice of fan origin. No simplicity or nondegeneracy assumption.
-      example: Contest
+      example: Plane
       cost:
         kind: exact
         bound: n
         unit: Edge determinants for n vertices including the closing edge when nonempty.
         proof:
         - Taxicab.shoelace_spec
+    Boundary lattice points:
+      code: Lattice.boundarySize
+      related: [Lattice.steps, Lattice.segment, Lattice.outline]
+      proof: [Lattice.on_edge, Lattice.segment_count, Lattice.halfOpen_count, Lattice.boundary_count, Lattice.boundary_value]
+      scope: A segment contains one more lattice point than the gcd of its coordinate differences. For a polygon triangulated by diagonals, removing each edge’s final endpoint partitions the boundary. Summing the gcds counts its lattice points.
+      example: LatticePoints
+      cost:
+        kind: upper
+        bound: 'n(2\ell(H)+1)'
+        unit: Euclidean remainders for $n$ edges whose vertical spans are at most $H$. Each edge starts with the horizontal difference as dividend.
+        proof: [Lattice.boundary_cost, Lattice.boundary_bound]
+    Pick’s theorem:
+      code: Lattice.latticePoints
+      related: [Lattice.Polygon, Lattice.interior]
+      proof: [Lattice.extra_point, Lattice.triangle_count, Lattice.region, Lattice.pick_abs, Lattice.latticePoints_spec]
+      scope: Count interior and boundary lattice points in either orientation using the shoelace sum and edge gcds. The boundary must admit a triangulation along diagonals in which the pieces at each split meet in lattice points only on the shared diagonal. The program reads only the vertices.
+      example: LatticePoints
+      cost:
+        kind: upper
+        bound: 'n(2\ell(H)+2)'
+        unit: Determinants and Euclidean remainders for $n$ vertices with edge heights at most $H$.
+        proof: [Lattice.latticePoints_cost, Lattice.latticePoints_bound]
+    Point in a polygon:
+      code: PointLocation.locate
+      related: [HorizontalRay.crosses, HorizontalRay.ray]
+      proof: [HorizontalRay.crosses_iff, HorizontalRay.triangle_test, PointLocation.parity_iff, PointLocation.locate_spec]
+      scope: Classify a lattice point as inside, outside or on the boundary. Crossings to the right include the lower endpoint and exclude the upper one. For either orientation of a polygon triangulated along diagonals, the parity rule holds even when the query lies on an internal diagonal.
+      example: LatticePoints
+      cost:
+        kind: exact
+        bound: 'n'
+        unit: Boundary edge visits for $n$ vertices, with integer orientation and bounding box tests.
+        proof: PointLocation.locate_cost
+  Sweep lines and intersections:
     Sweep line for segment intersections:
       code: Sweep.queued
       proof: &id106
@@ -6113,6 +7490,43 @@ Geometry and spatial search:
       - Sweep.edits
       - Sweep.work
       target: 96
+    Range sums and covered length on compressed coordinates:
+      code: SlabSweep.Tree.run
+      related: [SlabSweep.compress, SlabSweep.Tree.read, SlabSweep.Summary.covered]
+      proof: [SlabSweep.compress_spec, SlabSweep.elementary, SlabSweep.Tree.Valid.correct, SlabSweep.Tree.Valid.info, SlabSweep.Summary.Valid.positive]
+      scope: Sort the vertical endpoints, padding by the last endpoint. Add a signed increment on a half-open range between cuts and return its previous sum. The root stores the minimum depth and the length attaining it, which give the covered length whenever depths are nonnegative. Uniform subtrees occupy a single node.
+      example: PlaneSweep
+      cost:
+        kind: upper
+        bound: '2h'
+        unit: Node splits per operation at height $h=L(k)$ for $k$ endpoint occurrences. Each interior endpoint causes at most one split per level. Sorting the cuts takes at most $kL(k)$ comparisons.
+        proof: [SlabSweep.Tree.split_budget, SlabSweep.Tree.run_cost, SlabSweep.compress_spec]
+    Rectangle union area:
+      code: RectangleUnion.area
+      related: [RectangleUnion.events, RectangleUnion.rectangles, RectangleUnion.cells, SlabSweep.schedule]
+      proof: [RectangleUnion.depth_spec, RectangleUnion.decomposition, RectangleUnion.sweep_spec, RectangleUnion.area_spec, RectangleUnion.tiled, RectangleUnion.area_volume]
+      scope: Sweep the vertical sides of closed rectangles with integer corners. Each strip contributes its width times the covered length. The result equals both the number of covered unit cells and the Lebesgue area of the union. Coincident sides, repeated rectangles and zero spans are allowed.
+      example: PlaneSweep
+      cost:
+        kind: upper
+        bound: 'm(L(m)+4L(2m)+1)'
+        unit: Comparisons for sorting events and cuts, tree splits and event visits for $m=2n$ sides of $n$ rectangles.
+        proof: [RectangleUnion.area_cost, SlabSweep.execute_cost]
+        highlight: Area of a rectangle union
+        order: n\log(n+1)
+        summary: Sorting comparisons, tree splits and event visits on $n$ rectangles with integer corners.
+    Orthogonal segment intersections:
+      code: Orthogonal.count
+      related: [Orthogonal.events, Orthogonal.crossings, Orthogonal.intersections]
+      proof: [SlabSweep.Event.before, Orthogonal.at_head, Orthogonal.query_result, Orthogonal.sweep_spec, Orthogonal.count_spec, Orthogonal.count_points]
+      scope: Count intersecting horizontal and vertical segment pairs with integer endpoints. At equal abscissae, insertions precede queries and deletions follow them. Both endpoints count. When parallel segments are pairwise disjoint, the result counts distinct intersection points.
+      example: PlaneSweep
+      cost:
+        kind: upper
+        bound: 'm(L(m)+4L(2m)+1)'
+        unit: Comparisons for sorting events and cuts, tree splits and event visits for $m=2H+V$ events from $H$ horizontal and $V$ vertical segments.
+        proof: [SlabSweep.execute_cost, Orthogonal.count_cost]
+  Triangulations and corridors:
     Delaunay conflict lists:
       code: Delaunay.active
       proof: &id107
@@ -6214,7 +7628,6 @@ Geometry and spatial search:
       - Projection.dimension
       - Projection.failure
       target: 117
-
 Streaming and online algorithms:
   Stream summaries:
     MinHash:
@@ -6378,7 +7791,6 @@ Streaming and online algorithms:
       - Paging.touch
       - Paging.cache
       target: 126
-
 Reusable analysis:
   Recurrences and repeated work:
     Measured fold:
@@ -6545,6 +7957,17 @@ Reusable analysis:
         bound: L(n+1),\ cL(n+1)
         unit: Oracle calls and internal work for a monotone decision with per-call budget $c$.
         proof: Boundary.priced_spec
+    Tables indexed by subsets:
+      code: MaskTable.solve
+      related: [MaskTable.fill, MaskTable.collect, MaskTable.orders]
+      proof: [MaskTable.clear_spec, MaskTable.solve_spec, MaskTable.mem_orders, MaskTable.split_orders]
+      scope: Clearing a present bit leads to an earlier array row. A local rule that preserves the row invariant along such reads yields the invariant for the full set. For counting problems, group all orders by their first element.
+      example: SubsetTables
+      cost:
+        kind: exact
+        bound: 'rn2^{n-1}'
+        unit: Charges for $r$ trials per member of each subset of $n$ labels. Excludes forming the member lists and array operations.
+        proof: [MaskTable.solve_spec, MaskTable.total]
   Generic graph scans:
     Forward chaining:
       code: Forward.closure

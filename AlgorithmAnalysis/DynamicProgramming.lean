@@ -1,22 +1,43 @@
 module
+public import AlgorithmAnalysis.DynamicProgramming.AdjacentMerge
 public import AlgorithmAnalysis.DynamicProgramming.Attendance
+public import AlgorithmAnalysis.DynamicProgramming.BlockSums
 public import AlgorithmAnalysis.DynamicProgramming.Bounded
+public import AlgorithmAnalysis.DynamicProgramming.BoundedQueue
 public import AlgorithmAnalysis.DynamicProgramming.Candies
 public import AlgorithmAnalysis.DynamicProgramming.Change
 public import AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 public import AlgorithmAnalysis.DynamicProgramming.Cutting
 public import AlgorithmAnalysis.DynamicProgramming.Digits
+public import AlgorithmAnalysis.DynamicProgramming.Domino
+public import AlgorithmAnalysis.DynamicProgramming.Elevator
 public import AlgorithmAnalysis.DynamicProgramming.Fractional
 public import AlgorithmAnalysis.DynamicProgramming.Grid
 public import AlgorithmAnalysis.DynamicProgramming.GridPaths
 public import AlgorithmAnalysis.DynamicProgramming.Grundy
+public import AlgorithmAnalysis.DynamicProgramming.HamiltonianPaths
 public import AlgorithmAnalysis.DynamicProgramming.Intervals
+public import AlgorithmAnalysis.DynamicProgramming.KnuthTable
+public import AlgorithmAnalysis.DynamicProgramming.MachineAvailability
+public import AlgorithmAnalysis.DynamicProgramming.MachineGreedy
+public import AlgorithmAnalysis.DynamicProgramming.MachineIndex
+public import AlgorithmAnalysis.DynamicProgramming.MachineRows
+public import AlgorithmAnalysis.DynamicProgramming.MachineScan
+public import AlgorithmAnalysis.DynamicProgramming.MachineSchedules
+public import AlgorithmAnalysis.DynamicProgramming.Machines
+public import AlgorithmAnalysis.DynamicProgramming.MaskTable
 public import AlgorithmAnalysis.DynamicProgramming.MatrixChain
+public import AlgorithmAnalysis.DynamicProgramming.MonotoneRows
 public import AlgorithmAnalysis.DynamicProgramming.Packing
 public import AlgorithmAnalysis.DynamicProgramming.Palindrome
 public import AlgorithmAnalysis.DynamicProgramming.Pascal
+public import AlgorithmAnalysis.DynamicProgramming.PerfectMatching
+public import AlgorithmAnalysis.DynamicProgramming.Plates
 public import AlgorithmAnalysis.DynamicProgramming.Removal
+public import AlgorithmAnalysis.DynamicProgramming.RequiredPattern
 public import AlgorithmAnalysis.DynamicProgramming.Rooms
 public import AlgorithmAnalysis.DynamicProgramming.Scheduling
+public import AlgorithmAnalysis.DynamicProgramming.SquarePartition
+public import AlgorithmAnalysis.DynamicProgramming.SquaredJumps
 
-/-! Table recurrences, exact change, cutting, matrix chains, packing and scheduling. -/
+/-! Table recurrences, subset states, monotone optimization, packing and scheduling. -/

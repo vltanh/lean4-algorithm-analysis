@@ -155,6 +155,17 @@ scan of $M$ adjacency entries at each stage, for at most
 $(\lfloor n/2\rfloor+1)(n+1)M$ entries. It leaves data structure
 costs for representatives and matching reconstruction separate.
 
+\subsection{Counting compatible assignments}
+In an $n$ by $n$ Boolean matrix, each perfect matching specifies
+a permutation of columns in row order. If $S$ is the set of unused
+columns, the next row is $n-|S|$, starting at zero. For each
+compatible $x\in S$ add the answer at $S\setminus\{x\}$. The empty
+mask contributes one. The classes indexed by $x$ are disjoint and
+exhaust all compatible permutations. The table tests every member
+even when incompatible, giving $n2^{n-1}$ candidate tests by
+Section~\ref{ss:subset-tables}.
+\src{PerfectMatching.mem\_matchings, row\_spec, count\_spec}
+
 \subsection{Maintaining slacks in weighted assignment}
 Use a partial assignment on a set of rows and fix an unused
 column as the root. A reached column carries a list of substitutions
