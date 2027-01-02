@@ -448,6 +448,15 @@ CP Algorithms, Algorithms for Competitive Programming:
   "Chinese Remainder Theorem":
     url: https://cp-algorithms.com/algebra/chinese-remainder-theorem.html
     entries: ["Generalized Chinese remainder merge"]
+  "Gray code":
+    url: https://cp-algorithms.com/algebra/gray-code.html
+    entries: ["Reflected Gray code"]
+  "Bit manipulation":
+    url: https://cp-algorithms.com/algebra/bit-manipulation.html
+    entries: ["Population counts by halving"]
+  "Enumerating submasks of a bitmask":
+    url: https://cp-algorithms.com/algebra/all-submasks.html
+    entries: ["Submask enumeration", "All mask and submask pairs"]
   "Fast Fourier transform":
     url: https://cp-algorithms.com/algebra/fft.html
     entries: ["Radix-2 FFT"]
@@ -465,7 +474,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Fenwick tree construction", "Fenwick range sum", "Fenwick point addition", "Fenwick range addition", "Fenwick point query", "Fenwick order statistics", "Two Fenwick trees for range additions", "Range sums after range additions"]
   "Segment Tree":
     url: https://cp-algorithms.com/data_structures/segment_tree.html
-    entries: ["Segment tree construction", "Point update", "Range query", "Persistent range products", "Lazy affine segment tree", "Sparse segment tree with lazy updates"]
+    entries: ["Segment tree construction", "Point update", "Range query", "Persistent range products", "Lazy affine segment tree", "Sparse segment tree with lazy updates", "Segment tree boundary descent"]
   "Treap":
     url: https://cp-algorithms.com/data_structures/treap.html
     entries: ["Treap insertion"]
@@ -502,6 +511,9 @@ CP Algorithms, Algorithms for Competitive Programming:
   "Convex hull construction":
     url: https://cp-algorithms.com/geometry/convex-hull.html
     entries: ["Jarvis march, Graham scan and Chan’s algorithm"]
+  "Convex hull trick and Li Chao tree":
+    url: https://cp-algorithms.com/geometry/convex_hull_trick.html
+    entries: ["Li Chao tree construction", "Li Chao minimum query"]
   "Search for a pair of intersecting segments":
     url: https://cp-algorithms.com/geometry/intersecting_segments.html
     entries: ["Sweep line for segment intersections"]
@@ -833,13 +845,43 @@ CSES, Problem Set:
     entries: ["Two dimensional prefix sums", "Rectangle sum query"]
   "List Removals":
     url: https://cses.fi/problemset/task/1749/
-    entries: ["Fenwick order statistics"]
+    entries: ["Fenwick order statistics", "Segment tree boundary descent"]
   "Range Updates and Sums":
     url: https://cses.fi/problemset/task/1735/
     entries: ["Lazy affine segment tree"]
   "SOS Bit Problem":
     url: https://cses.fi/problemset/task/1654/
     entries: ["Subset and superset zeta transforms"]
+  "Gray Code":
+    url: https://cses.fi/problemset/task/2205/
+    entries: ["Reflected Gray code"]
+  "Missing Coin Sum":
+    url: https://cses.fi/problemset/task/2183/
+    entries: ["Smallest missing subset sum"]
+  "Meet in the Middle":
+    url: https://cses.fi/problemset/task/1628/
+    entries: ["Meet in the middle subset sum"]
+  "Range Xor Queries":
+    url: https://cses.fi/problemset/task/1650/
+    entries: ["Range XOR query"]
+  "Subarray Sums II":
+    url: https://cses.fi/problemset/task/1661/
+    entries: ["Subarray sums by prefix frequencies"]
+  "Monster Game II":
+    url: https://cses.fi/problemset/task/2085/
+    entries: ["Li Chao tree construction"]
+  "Counting Bits":
+    url: https://cses.fi/problemset/task/1146/
+    entries: ["Counting bits in a range"]
+  "Tree Distances II":
+    url: https://cses.fi/problemset/task/1133/
+    entries: ["Rerooting for all distance sums"]
+  "Subtree Queries":
+    url: https://cses.fi/problemset/task/1137/
+    entries: ["Subtree preorder intervals"]
+  "Tree Matching":
+    url: https://cses.fi/problemset/task/1130/
+    entries: ["Maximum tree matching"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]

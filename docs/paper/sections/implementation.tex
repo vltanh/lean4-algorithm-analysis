@@ -124,6 +124,17 @@ as in Theorem~\ref{thm:linear}.
 
 \input{sections/recursive-costs}
 
+A bound on a sequence can be sharper than multiplying its length
+by the largest single charge. In the companion's Li Chao tree,
+insertion $i$ visits at most $i$ positions because the previous
+$i-1$ insertions created at most that many nodes. It also visits at
+most $h+1$ positions by height. Identical lines attain both constraints
+as a minimum at every step under the stated tie rule. Consequently
+the sum of these pointwise minima is an exact worst case here.
+In general, separate witnesses for different steps need not combine
+into a single input.
+\src{\code{LiChao.build\_bound} and \code{LiChao.sharp}.}
+
 \subsection{Reproducibility and scope}
 The \href{https://github.com/vltanh/lean4-algorithm-analysis}{source repository}
 contains the Lean development, executable comparisons with direct

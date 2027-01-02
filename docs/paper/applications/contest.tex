@@ -172,3 +172,142 @@ Finally $B_0=0$ and $B_{n+1}=2B_n+2^n$ for the butterfly count.
 There are $2^n$ products and, for XOR, $2^n$ exact divisions.
 \end{proof}
 \src{Mask.zeta, inversion, diagonal, butterflies, convolution\_cost, normalized\_spec, normalized\_cost}
+
+\subsection{Searching an aggregate in one descent}
+The segment tree case allows a noncommutative monoid. Assume a
+predicate $P$ such that $P(u)$ implies $P(uv)$ for every $v$, and an
+accumulator $a$ with $P(a)$ false. At each internal node test $P(aL)$,
+where $L$ is the cached left product. If true, go left with $a$.
+Otherwise all left prefixes fail, so pass $aL$ to the right child and
+add the left length to its answer. At a leaf the result is zero for
+success and one for failure. By induction the returned length $k$
+satisfies
+\[
+ \neg P(a x_1\cdots x_j) \quad\Longleftrightarrow\quad j\le k
+ \qquad (0\le j\le 2^h).
+\]
+Even failure visits one leaf. The exact number of tests is $h+1$.
+\src{SegmentTree.seek\_spec}
+
+\subsection{Sparse lower envelopes}
+A Li Chao tree stores integer lines on $[a,a+2^h)$ at integer
+coordinates. Given a ceiling $c$, a query returns the minimum of $c$
+and the stored values. This interface also covers an empty tree.
+\begin{prop}
+Building the tree from $n$ lines uses at most $n$ occupied nodes.
+The exact worst-case visit count, including the final empty slot
+when one is used, is
+\[
+                  \sum_{i=1}^n \min(i,h+1).
+\]
+A subsequent query visits at most $h+1$ occupied nodes. Both bounds
+are attained when $n\ge h+1$.
+\end{prop}
+\begin{proof}
+Let $u$ be the better line at the midpoint and $v$ the other.
+The difference $v-u$ is nonnegative there. If the slope of $v$ is
+at least that of $u$, the difference remains nonnegative to the
+right, so only the left child needs $v$. Otherwise only the right
+child needs it. Thus insertion takes the pointwise minimum on the
+entire interval. It visits one path, creates at most one node, and
+can inspect at most the old number of nodes plus one. At insertion
+$i$ these bounds give the stated summand. For identical lines our
+tie rule always descends left until it encounters a missing node or
+a leaf. This grows a single chain and attains each summand even
+before saturation. Query the left endpoint to traverse the chain.
+Discarding equal slopes early would change this example.
+\end{proof}
+\src{LiChao.put\_spec, build\_spec, build\_bound, sharp, query\_sharp}
+
+\subsection{A tree with no degree bound}
+Encode the children of a node as a forest. The first child has
+its own forest and a list of remaining siblings. Entering a child
+uses one edge. Skipping a sibling changes the address at that level
+without moving down an edge. This gives an independent distance
+definition on paths.
+\begin{prop}
+All $N$ distance sums in preorder take $2(N-1)$ edge visits.
+Computing subtree intervals instead takes the same number of visits.
+\end{prop}
+\begin{proof}
+In postorder accumulate each subtree size $k$ and its internal
+distance sum from its own root. Moving that sum up to the parent adds
+$k$. In the second pass, moving the root of the whole tree down this
+edge shortens $k$ distances by one and lengthens $N-k$ by one, hence
+changes the sum by $N-2k$. Induction carries the entire external
+contribution as a constant plus a multiple of depth. Passing an
+output tail avoids repeated concatenation. Alternatively give the
+first child the next position $i$ and reserve $[i,i+k)$ for its
+subtree. Subsequent siblings begin at $i+k$. Induction on paths
+shows that membership of an entry time in this interval is exactly
+the path prefix relation. The distinguished root is outside the
+numbering of descendants. Each pass processes each child once.
+\end{proof}
+\src{Reroot.down\_spec, up\_spec, solve\_spec, Stamp.subtree, intervals\_spec}
+
+For matching, let $(a,b)$ be the optimum cardinalities on the child
+forest of the first child when its parent is blocked or available.
+Use $(c,d)$ for the remaining siblings. The combined pair is
+\[
+               (b+c,\max(b+d,1+a+c)).
+\]
+This exhausts the alternatives of skipping and taking the first
+edge. For covers, the parent is unselected or selected and its own
+cost is excluded. With these new meanings of the same letters the
+combined pair is $(1+b+c,\min(1+b,a)+d)$. Both algorithms start with
+$(0,0)$ and take $N-1$ edge visits. For any forest with cover pair
+$(u,v)$ the matching pair is $(v,\min(1+v,u))$. Substitution in the
+two recurrences proves the identity using $v\le u$. The second
+coordinate proves equality of the two unrestricted optima when the
+parent is included.
+\src{TreeMatching.match\_spec, cover\_spec, dual}
+
+\subsection{Counting choices and comparing keys}
+Write $T(n)=n\lceil\log_2 n\rceil+1-2^{\lceil\log_2 n\rceil}$
+for the merge sort budget with $T(0)=0$. After sorting, eliminating
+adjacent repetitions takes $\max(0,n-1)$ comparisons. With $d$
+distinct keys, each original occurrence takes at most
+$\lceil\log_2(d+1)\rceil$ further comparisons for its dense rank.
+Lookup in the strictly increasing dictionary inverts the rank on
+represented keys, which proves order reflection.
+\src{Coordinates.runs\_spec, lookup, order\_iff, compress\_spec}
+
+For nonnegative coin values, suppose the sweep has covered $[0,b]$.
+A sorted next coin $x\le b+1$ extends coverage to $b+x$ since the
+intervals with and without it touch or overlap. Otherwise the
+remaining coins are all too large to supply $b+1$. The least
+unattainable sum therefore takes at most $T(n)+n$ comparisons.
+For signed values and an exact target, split the positions into
+parts of sizes $a,b$. The two lists have $2^a,2^b$ sums, retaining
+multiplicity. For every sum in the first list count complementary
+sums in the sorted second list by two boundary searches. The
+comparison budget is
+\[
+       T(2^b)+2^{a+1}\lceil\log_2(2^b+1)\rceil .
+\]
+Induction on inclusion of each position proves agreement with
+exhaustive counting. This budget excludes sum generation.
+\src{SubsetSum.missing\_spec, multiplicity, meet\_spec}
+
+For contiguous signed sums, visit the $n+1$ prefixes in reverse,
+inserting the final one first. Query the frequency of the current
+prefix plus the target before each remaining insertion. This counts
+each nonempty solution once, even when several prefixes coincide.
+There are $2n+1$ dictionary operations. Implementing the dictionary
+as a chain of functional updates can make a lookup expensive.
+For range XOR, cancellation instead gives one XOR per query after
+$n$ XORs of preprocessing.
+\src{Prefixes.countSum\_spec, build\_spec, query\_spec}
+
+Reflected Gray order prefixes zero to the old order and one to its
+reverse. The boundary words share a suffix, so every adjacent pair
+differs in one bit. Every word occurs once. The output count is $2^n$.
+All mask and submask pairs take exactly $3^n$ inner emissions, since
+each position is absent, in the outer mask alone or in both masks.
+These counts exclude the cost of copying words. For total population
+counts below a bound, pair $2i$ with $2i+1$. Their weights sum to
+twice the weight of $i$ plus one. Computing the weight of the bound
+alongside the total resolves the unpaired term with exactly one
+halving per binary digit.
+\src{Enumeration.gray\_chain, gray\_complete, emit\_spec, nested\_spec,
+BitCounts.counts\_spec, interval\_spec}

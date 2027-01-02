@@ -1,11 +1,21 @@
 import AlgorithmAnalysis.Arithmetic.Bezout
-import AlgorithmAnalysis.Arithmetic.Roots
+import AlgorithmAnalysis.Arithmetic.BitCounts
 import AlgorithmAnalysis.Arithmetic.Mask
+import AlgorithmAnalysis.Arithmetic.Roots
 import AlgorithmAnalysis.Arithmetic.Sieve
 import AlgorithmAnalysis.DataStructures.FenwickOrder
-import AlgorithmAnalysis.DataStructures.Rectangle
 import AlgorithmAnalysis.DataStructures.LazyRange
+import AlgorithmAnalysis.DataStructures.LiChao
+import AlgorithmAnalysis.DataStructures.Rectangle
+import AlgorithmAnalysis.DataStructures.Reroot
+import AlgorithmAnalysis.DataStructures.SegmentBoundary
+import AlgorithmAnalysis.DataStructures.Subtree
+import AlgorithmAnalysis.DataStructures.TreeMatching
 import AlgorithmAnalysis.Sequences.Capacity
+import AlgorithmAnalysis.Sequences.Coordinates
+import AlgorithmAnalysis.Sequences.Enumeration
+import AlgorithmAnalysis.Sequences.Prefixes
+import AlgorithmAnalysis.Sequences.SubsetSum
 
 /-! Concrete checks at the interfaces, including failed searches and empty ranges. -/
 open AlgorithmAnalysis
@@ -59,4 +69,39 @@ def y := Table.node (.cell 3) (.cell 4)
 #guard entry (convolution .sup x y).value (fun _ => false) == 13
 #guard entry (normalized x y).value (fun _ => false) == 11
 #guard entry (normalized x y).value (fun _ => true) == 10
+
+#guard (Coordinates.compress [4,9,2,4]).value == ([2,4,9],[1,2,0,1])
+#guard (Coordinates.compress ([] : List ℕ)).value == ([],[])
+#guard (BitCounts.interval 0 8).value == 12
+#guard (BitCounts.counts 7).value == (3,9)
+#guard (Enumeration.nested [1,4,7]).cost == 27
+#guard (Enumeration.emit 0).value == [[]]
+#guard (Enumeration.emit 2).value ==
+  [[false,false],[false,true],[true,true],[true,false]]
+#guard (Prefixes.countSum 0 [1,-1,0]).value == 3
+#guard (Prefixes.countSum 0 []).cost == 1
+#guard (Prefixes.xorRange (Prefixes.build [1,2,3,4]).value 1 4).value == 5
+#guard (SubsetSum.meet [0,-3] [3,0] 0).value == 8
+#guard (SubsetSum.missing [5,1,0,1,9]).value == 3
+#guard (SubsetSum.missing []).value == 1
+
+def factors := (SegmentTree.build (fun i => i+1) 3 0).value
+#guard (SegmentTree.seek (fun n => decide (6 ≤ n)) 3 factors 1).value == 2
+#guard (SegmentTree.seek (fun n => decide (50000 ≤ n)) 3 factors 1).value == 8
+#guard (SegmentTree.seek (fun n => decide (50000 ≤ n)) 3 factors 1).cost == 4
+
+def lines := (LiChao.build (-4) 3 [⟨2,-1⟩,⟨-3,1⟩,⟨0,-2⟩]).value
+#guard (LiChao.query (-4) (-4) 100 3 lines).value == -9
+#guard (LiChao.query (-4) 0 100 3 lines).value == -2
+#guard (LiChao.query (-4) 3 100 3 lines).value == -8
+#guard (LiChao.query (-4) 3 (-20) 3 lines).value == -20
+#guard (LiChao.build 0 3 (List.replicate 6 ⟨1,1⟩)).cost == 18
+
+def tree : Reroot.Forest := .cons (.cons .nil .nil) (.cons .nil .nil)
+#guard (Reroot.solve tree).value == [4,4,6,6]
+#guard (Reroot.solve tree).cost == 6
+#guard (Reroot.solve .nil).value == [0]
+#guard (Reroot.intervals tree).value == [(0,2),(1,2),(2,3)]
+#guard (TreeMatching.matchDP tree).value == (1,2)
+#guard (TreeMatching.coverDP tree).value == (2,1)
 end Contest

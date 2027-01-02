@@ -2126,6 +2126,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Bezout.merge_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L123)
 * [`AlgorithmAnalysis.Bezout.merge_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L126)
 
+## [`AlgorithmAnalysis.Arithmetic.BitCounts`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean)
+
+* [`AlgorithmAnalysis.BitCounts.pop_double`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean#L28)
+* [`AlgorithmAnalysis.BitCounts.pairs`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean#L33)
+* [`AlgorithmAnalysis.BitCounts.counts_spec`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean#L43)
+* [`AlgorithmAnalysis.BitCounts.interval_spec`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean#L69)
+
 ## [`AlgorithmAnalysis.Arithmetic.Euclid`](../AlgorithmAnalysis/Arithmetic/Euclid.lean)
 
 * [`AlgorithmAnalysis.Euclid.stop`](../AlgorithmAnalysis/Arithmetic/Euclid.lean#L28)
@@ -2500,6 +2507,18 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Leftist.Heap.rank_sharp`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L270)
 * [`AlgorithmAnalysis.Leftist.Heap.meld_sharp`](../AlgorithmAnalysis/DataStructures/Leftist.lean#L277)
 
+## [`AlgorithmAnalysis.DataStructures.LiChao`](../AlgorithmAnalysis/DataStructures/LiChao.lean)
+
+* [`AlgorithmAnalysis.LiChao.pair_spec`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L22)
+* [`AlgorithmAnalysis.LiChao.query_cost`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L73)
+* [`AlgorithmAnalysis.LiChao.put_cost`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L83)
+* [`AlgorithmAnalysis.LiChao.put_spec`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L112)
+* [`AlgorithmAnalysis.LiChao.build_spec`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L151)
+* [`AlgorithmAnalysis.LiChao.size_cost`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L165)
+* [`AlgorithmAnalysis.LiChao.build_bound`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L187)
+* [`AlgorithmAnalysis.LiChao.sharp`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L212)
+* [`AlgorithmAnalysis.LiChao.query_sharp`](../AlgorithmAnalysis/DataStructures/LiChao.lean#L218)
+
 ## [`AlgorithmAnalysis.DataStructures.LinkedList`](../AlgorithmAnalysis/DataStructures/LinkedList.lean)
 
 * [`AlgorithmAnalysis.LinkedList.append_spec`](../AlgorithmAnalysis/DataStructures/LinkedList.lean#L25)
@@ -2559,6 +2578,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Rectangle.corner_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L64)
 * [`AlgorithmAnalysis.Rectangle.update_spec`](../AlgorithmAnalysis/DataStructures/Rectangle.lean#L82)
 
+## [`AlgorithmAnalysis.DataStructures.Reroot`](../AlgorithmAnalysis/DataStructures/Reroot.lean)
+
+* [`AlgorithmAnalysis.Reroot.n_cons`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L41)
+* [`AlgorithmAnalysis.Reroot.root`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L53)
+* [`AlgorithmAnalysis.Reroot.enter`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L58)
+* [`AlgorithmAnalysis.Reroot.skip`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L66)
+* [`AlgorithmAnalysis.Reroot.size_eq`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L83)
+* [`AlgorithmAnalysis.Reroot.down_spec`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L97)
+* [`AlgorithmAnalysis.Reroot.up_spec`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L116)
+* [`AlgorithmAnalysis.Reroot.solve_spec`](../AlgorithmAnalysis/DataStructures/Reroot.lean#L140)
+
 ## [`AlgorithmAnalysis.DataStructures.SearchTree`](../AlgorithmAnalysis/DataStructures/SearchTree.lean)
 
 * [`AlgorithmAnalysis.SearchTree.popMin_spec`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L52)
@@ -2576,6 +2606,10 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SearchTree.put_duplicate`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L288)
 * [`AlgorithmAnalysis.SearchTree.erase_absent`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L292)
 * [`AlgorithmAnalysis.SearchTree.search_height`](../AlgorithmAnalysis/DataStructures/SearchTree.lean#L297)
+
+## [`AlgorithmAnalysis.DataStructures.SegmentBoundary`](../AlgorithmAnalysis/DataStructures/SegmentBoundary.lean)
+
+* [`AlgorithmAnalysis.SegmentTree.seek_spec`](../AlgorithmAnalysis/DataStructures/SegmentBoundary.lean#L32)
 
 ## [`AlgorithmAnalysis.DataStructures.SegmentTree`](../AlgorithmAnalysis/DataStructures/SegmentTree.lean)
 
@@ -2605,6 +2639,14 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.SparseTable.range_min`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L185)
 * [`AlgorithmAnalysis.SparseTable.range_max`](../AlgorithmAnalysis/DataStructures/SparseTable.lean#L189)
 
+## [`AlgorithmAnalysis.DataStructures.Subtree`](../AlgorithmAnalysis/DataStructures/Subtree.lean)
+
+* [`AlgorithmAnalysis.Reroot.Stamp.bounds`](../AlgorithmAnalysis/DataStructures/Subtree.lean#L16)
+* [`AlgorithmAnalysis.Reroot.Stamp.nonempty`](../AlgorithmAnalysis/DataStructures/Subtree.lean#L23)
+* [`AlgorithmAnalysis.Reroot.Stamp.subtree`](../AlgorithmAnalysis/DataStructures/Subtree.lean#L25)
+* [`AlgorithmAnalysis.Reroot.interval_spec`](../AlgorithmAnalysis/DataStructures/Subtree.lean#L52)
+* [`AlgorithmAnalysis.Reroot.intervals_spec`](../AlgorithmAnalysis/DataStructures/Subtree.lean#L83)
+
 ## [`AlgorithmAnalysis.DataStructures.Traversal`](../AlgorithmAnalysis/DataStructures/Traversal.lean)
 
 * [`AlgorithmAnalysis.Traversal.listing_perm`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L30)
@@ -2614,6 +2656,12 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Traversal.split_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L88)
 * [`AlgorithmAnalysis.Traversal.layers_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L129)
 * [`AlgorithmAnalysis.Traversal.levelOrder_spec`](../AlgorithmAnalysis/DataStructures/Traversal.lean#L162)
+
+## [`AlgorithmAnalysis.DataStructures.TreeMatching`](../AlgorithmAnalysis/DataStructures/TreeMatching.lean)
+
+* [`AlgorithmAnalysis.TreeMatching.match_spec`](../AlgorithmAnalysis/DataStructures/TreeMatching.lean#L41)
+* [`AlgorithmAnalysis.TreeMatching.cover_spec`](../AlgorithmAnalysis/DataStructures/TreeMatching.lean#L83)
+* [`AlgorithmAnalysis.TreeMatching.dual`](../AlgorithmAnalysis/DataStructures/TreeMatching.lean#L126)
 
 ## [`AlgorithmAnalysis.DataStructures.TreeMetrics`](../AlgorithmAnalysis/DataStructures/TreeMetrics.lean)
 
@@ -4807,6 +4855,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Huffman.TwoQueue.encode_spec`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L421)
 * [`AlgorithmAnalysis.Huffman.TwoQueue.agrees`](../AlgorithmAnalysis/Sequences/Coding/TwoQueue.lean#L428)
 
+## [`AlgorithmAnalysis.Sequences.Coordinates`](../AlgorithmAnalysis/Sequences/Coordinates.lean)
+
+* [`AlgorithmAnalysis.Coordinates.runs_spec`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L17)
+* [`AlgorithmAnalysis.Coordinates.Index.order`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L45)
+* [`AlgorithmAnalysis.Coordinates.Index.owns`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L46)
+* [`AlgorithmAnalysis.Coordinates.Index.size`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L47)
+* [`AlgorithmAnalysis.Coordinates.dictionary_spec`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L49)
+* [`AlgorithmAnalysis.Coordinates.lookup`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L62)
+* [`AlgorithmAnalysis.Coordinates.order_iff`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L79)
+* [`AlgorithmAnalysis.Coordinates.compress_spec`](../AlgorithmAnalysis/Sequences/Coordinates.lean#L93)
+
 ## [`AlgorithmAnalysis.Sequences.Delimiters`](../AlgorithmAnalysis/Sequences/Delimiters.lean)
 
 * [`AlgorithmAnalysis.Delimiters.Completion.prepend`](../AlgorithmAnalysis/Sequences/Delimiters.lean#L35)
@@ -4822,6 +4881,17 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Distribution.countingSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L59)
 * [`AlgorithmAnalysis.Distribution.gather_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L90)
 * [`AlgorithmAnalysis.Distribution.bucketSort_spec`](../AlgorithmAnalysis/Sequences/Distribution.lean#L116)
+
+## [`AlgorithmAnalysis.Sequences.Enumeration`](../AlgorithmAnalysis/Sequences/Enumeration.lean)
+
+* [`AlgorithmAnalysis.Enumeration.Flip.symm`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L16)
+* [`AlgorithmAnalysis.Enumeration.gray_length`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L27)
+* [`AlgorithmAnalysis.Enumeration.gray_nodup`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L32)
+* [`AlgorithmAnalysis.Enumeration.gray_complete`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L44)
+* [`AlgorithmAnalysis.Enumeration.gray_chain`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L52)
+* [`AlgorithmAnalysis.Enumeration.emit_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L68)
+* [`AlgorithmAnalysis.Enumeration.submasks_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L76)
+* [`AlgorithmAnalysis.Enumeration.nested_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L100)
 
 ## [`AlgorithmAnalysis.Sequences.Flag`](../AlgorithmAnalysis/Sequences/Flag.lean)
 
@@ -5035,6 +5105,16 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Postfix.eval_spec`](../AlgorithmAnalysis/Sequences/Postfix.lean#L96)
 * [`AlgorithmAnalysis.Postfix.eval_code`](../AlgorithmAnalysis/Sequences/Postfix.lean#L104)
 
+## [`AlgorithmAnalysis.Sequences.Prefixes`](../AlgorithmAnalysis/Sequences/Prefixes.lean)
+
+* [`AlgorithmAnalysis.Prefixes.shifted`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L38)
+* [`AlgorithmAnalysis.Prefixes.sweep_spec`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L48)
+* [`AlgorithmAnalysis.Prefixes.countSum_spec`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L62)
+* [`AlgorithmAnalysis.Prefixes.fold_xor`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L69)
+* [`AlgorithmAnalysis.Prefixes.extend_spec`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L85)
+* [`AlgorithmAnalysis.Prefixes.build_spec`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L110)
+* [`AlgorithmAnalysis.Prefixes.query_spec`](../AlgorithmAnalysis/Sequences/Prefixes.lean#L122)
+
 ## [`AlgorithmAnalysis.Sequences.Radix`](../AlgorithmAnalysis/Sequences/Radix.lean)
 
 * [`AlgorithmAnalysis.Radix.scatter_spec`](../AlgorithmAnalysis/Sequences/Radix.lean#L36)
@@ -5124,6 +5204,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Subsequence.put_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L479)
 * [`AlgorithmAnalysis.Subsequence.step_repeat`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L485)
 * [`AlgorithmAnalysis.Subsequence.repeat_last`](../AlgorithmAnalysis/Sequences/Subsequence.lean#L503)
+
+## [`AlgorithmAnalysis.Sequences.SubsetSum`](../AlgorithmAnalysis/Sequences/SubsetSum.lean)
+
+* [`AlgorithmAnalysis.SubsetSum.size`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L18)
+* [`AlgorithmAnalysis.SubsetSum.multiplicity`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L30)
+* [`AlgorithmAnalysis.SubsetSum.meet_spec`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L38)
+* [`AlgorithmAnalysis.SubsetSum.perm`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L56)
+* [`AlgorithmAnalysis.SubsetSum.gap_spec`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L102)
+* [`AlgorithmAnalysis.SubsetSum.missing_spec`](../AlgorithmAnalysis/Sequences/SubsetSum.lean#L134)
 
 ## [`AlgorithmAnalysis.Sequences.Substring`](../AlgorithmAnalysis/Sequences/Substring.lean)
 

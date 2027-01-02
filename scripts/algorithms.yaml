@@ -1217,6 +1217,19 @@ Graph algorithms:
       scope: Given a tree and certified bonds, a separating side and a chain certify a single pair cut. The fallback solves that pair directly.
       cost: checked
   Matching and assignment:
+    Maximum tree matching:
+      code: TreeMatching.matchDP
+      proof:
+      - TreeMatching.match_spec
+      - TreeMatching.dual
+      scope: Compute maximum cardinalities with the parent blocked or available on an arbitrary sibling forest. The available state solves the whole tree.
+      example: Contest
+      cost:
+        kind: exact
+        bound: N-1
+        unit: Edge visits on N vertices including the parent.
+        proof:
+        - TreeMatching.match_spec
     Greedy maximal matching:
       code: Matching.greedy
       related: [Matching.measuredGreedy]
@@ -1468,6 +1481,19 @@ Graph algorithms:
       - MetricTours.Circuit
       target: 108
   Coloring and independent sets:
+    Minimum tree vertex cover:
+      code: TreeMatching.coverDP
+      proof:
+      - TreeMatching.cover_spec
+      - TreeMatching.dual
+      scope: Optimize conditional on the parent state. Taking the better total including the parent gives exactly the maximum matching size.
+      example: Contest
+      cost:
+        kind: exact
+        bound: N-1
+        unit: Edge visits on N vertices including the parent.
+        proof:
+        - TreeMatching.cover_spec
     Bipartite coloring:
       related: [Search.paint]
       alternative: [Search.bipartite, Total.color]
@@ -1805,6 +1831,24 @@ Search and ordering:
         - Capacity.inspection_count
         highlight: Minimum largest block sum
         order: n\log(S+2)
+    Coordinate compression:
+      code: Coordinates.compress
+      proof:
+      - Coordinates.compress_spec
+      - Coordinates.order_iff
+      - Coordinates.lookup
+      - Coordinates.runs_spec
+      scope: Sort and coalesce equal keys. Binary search assigns dense zero-based ranks preserving and reflecting strict order.
+      related:
+      - Coordinates.dictionary
+      - Coordinates.rank
+      example: Contest
+      cost:
+        kind: upper
+        bound: T(n)+\max(0,n-1)+n\lceil\log_2(d+1)\rceil
+        unit: Key comparisons. T is the merge sort budget and d the number of distinct keys.
+        proof:
+        - Coordinates.compress_spec
     Linear search:
       code: Boundary.linear
       proof: Boundary.linear_spec
@@ -1889,6 +1933,20 @@ Search and ordering:
       - Cascade.words
       target: 61
   Batch frequencies:
+    Subarray sums by prefix frequencies:
+      code: Prefixes.countSum
+      proof:
+      - Prefixes.countSum_spec
+      - Prefixes.sweep_spec
+      - Prefixes.shifted
+      scope: Count nonempty intervals with a given signed sum. Count a matching future prefix before inserting the current one.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2n+1
+        unit: Dictionary operations counting an increment as one. The functional model does not bound implementation time for the dictionary.
+        proof:
+        - Prefixes.countSum_spec
     Repeated scans:
       example: Preprocessing
       code: Frequency.linear
@@ -2992,6 +3050,31 @@ Data structures:
         unit: Tail advances for a zero-based offset $k$ from the end.
         proof: LinkedList.fromEnd_spec
   Queues and counters:
+    Population counts by halving:
+      code: BitCounts.counts
+      proof:
+      - BitCounts.counts_spec
+      - BitCounts.pairs
+      scope: Compute the number of set bits in n and the total for all smaller naturals in one recursion.
+      example: Contest
+      cost:
+        kind: exact
+        bound: \operatorname{bits}(n)
+        unit: Halving steps, with zero steps for zero.
+        proof:
+        - BitCounts.counts_spec
+    Counting bits in a range:
+      code: BitCounts.interval
+      proof:
+      - BitCounts.interval_spec
+      scope: Sum bit weights over the half-open interval from l to r.
+      example: Contest
+      cost:
+        kind: exact
+        bound: \operatorname{bits}(l)+\operatorname{bits}(r)
+        unit: Halving steps.
+        proof:
+        - BitCounts.interval_spec
     FIFO queue from two stacks:
       related: [Queue.step]
       code: Queue.run
@@ -3463,6 +3546,30 @@ Data structures:
         unit: Logical cell writes, including coincident corners. No RAM bound on function evaluation.
         proof:
         - Rectangle.update_spec
+    Prefix XOR table:
+      code: Prefixes.build
+      proof:
+      - Prefixes.build_spec
+      scope: Store the empty prefix and one XOR for each longer prefix.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n
+        unit: Bitwise XOR operations.
+        proof:
+        - Prefixes.build_spec
+    Range XOR query:
+      code: Prefixes.xorRange
+      proof:
+      - Prefixes.query_spec
+      scope: Cancel the prefix before a half-open interval, including an empty interval.
+      example: Contest
+      cost:
+        kind: exact
+        bound: '1'
+        unit: Bitwise XOR on two prefix values.
+        proof:
+        - Prefixes.query_spec
     Prefix sums:
       example: RangeSums
       code: RangeSums.build
@@ -3596,6 +3703,52 @@ Data structures:
         unit: Increase in reachable nodes of the final tree. Old roots may be retained separately.
         proof:
         - LazyRange.batch_spec
+    Segment tree boundary descent:
+      code: SegmentTree.seek
+      proof:
+      - SegmentTree.seek_spec
+      scope: Find the first crossing or the length for a right-extension monotone test on ordered products. The initial accumulator fails the test.
+      example: Contest
+      cost:
+        kind: exact
+        bound: h+1
+        unit: Aggregate tests including the leaf. Applies to successful and unsuccessful searches.
+        proof:
+        - SegmentTree.seek_spec
+    Li Chao tree construction:
+      code: LiChao.build
+      proof:
+      - LiChao.put_spec
+      - LiChao.build_spec
+      - LiChao.build_bound
+      - LiChao.sharp
+      scope: Store n arbitrary integer lines for minimum queries on an interval of $2^h$ integer coordinates. Duplicates are allowed. At most n nodes are reachable.
+      related:
+      - LiChao.put
+      example: Contest
+      cost:
+        kind: sharp
+        bound: \sum_{i=1}^n\min(i,h+1)
+        unit: Node visits including insertion into an empty slot. Repeating the same line attains the bound.
+        proof:
+        - LiChao.build_bound
+        - LiChao.sharp
+        highlight: Li Chao tree construction
+        order: n\min(n,h+1)
+    Li Chao minimum query:
+      code: LiChao.query
+      proof:
+      - LiChao.build_spec
+      - LiChao.put_spec
+      scope: Return the smaller of a supplied ceiling and every stored line value at the query coordinate.
+      example: Contest
+      cost:
+        kind: sharp
+        bound: h+1
+        unit: Occupied nodes visited on one root-to-leaf path.
+        proof:
+        - LiChao.query_cost
+        - LiChao.query_sharp
     Range products on a list:
       code: RangeIndex.build
       related: [RangeIndex.set, RangeIndex.query]
@@ -3977,6 +4130,43 @@ Data structures:
       - Compression.bank
       target: 51
   Tree paths and dynamic forests:
+    Subtree preorder intervals:
+      code: Reroot.intervals
+      proof:
+      - Reroot.Stamp.subtree
+      - Reroot.Stamp.bounds
+      - Reroot.intervals_spec
+      scope: For each nonroot vertex compute a half-open interval. Path extension is equivalent to entry in the interval. The tree has N vertices including the root.
+      related:
+      - Reroot.emitIntervals
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2(N-1)
+        unit: Edge visits across subtree sizing and interval emission.
+        proof:
+        - Reroot.intervals_spec
+        - Reroot.size_eq
+    Rerooting for all distance sums:
+      code: Reroot.solve
+      proof:
+      - Reroot.solve_spec
+      - Reroot.down_spec
+      - Reroot.up_spec
+      scope: For an ordered tree of arbitrary degree return all sums of path distances in preorder, starting with the root.
+      related:
+      - Reroot.down
+      - Reroot.up
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2(N-1)
+        unit: Edge visits on a tree with N vertices including the root.
+        proof:
+        - Reroot.solve_spec
+        - Reroot.size_eq
+        highlight: Rerooting for all distance sums
+        order: N
     Heavy-light decomposition:
       code: ChainQueries.solve
       proof: &id058
@@ -4367,6 +4557,39 @@ Optimization and constraint solving:
         highlight: Matrix chain
         order: n^3
   Packing and partition:
+    Smallest missing subset sum:
+      code: SubsetSum.missing
+      proof:
+      - SubsetSum.perm
+      - SubsetSum.gap_spec
+      - SubsetSum.missing_spec
+      scope: For nonnegative keys, return the least unattainable sum. Each occurrence may be chosen separately. The sorted scan stops at the first gap.
+      related:
+      - SubsetSum.gap
+      example: Contest
+      cost:
+        kind: upper
+        bound: T(n)+n
+        unit: Key comparisons including the merge sort budget T.
+        proof:
+        - SubsetSum.missing_spec
+    Meet in the middle subset sum:
+      code: SubsetSum.meet
+      proof:
+      - SubsetSum.meet_spec
+      - SubsetSum.multiplicity
+      - SubsetSum.size
+      scope: Count positional subsets of two concatenated signed lists summing to a target. Sort sums of the second part and look up multiplicities for complements of the first part.
+      related:
+      - SubsetSum.sums
+      example: Contest
+      cost:
+        kind: upper
+        bound: T(2^b)+2^{a+1}\lceil\log_2(2^b+1)\rceil
+        unit: Comparisons for parts of lengths a and b with merge sort budget T. Sum generation and arithmetic are separate.
+        proof:
+        - SubsetSum.meet_spec
+        - Frequency.indexed_spec
     "0/1 knapsack":
       example: Knapsack
       code: Packing.pack
@@ -4683,6 +4906,49 @@ Optimization and constraint solving:
         unit: Interval combinations with all entries taken.
         proof: Removal.score_spec
   Backtracking:
+    Reflected Gray code:
+      code: Enumeration.emit
+      proof:
+      - Enumeration.gray_chain
+      - Enumeration.gray_complete
+      - Enumeration.gray_nodup
+      - Enumeration.emit_spec
+      scope: Output every n-bit word once, changing exactly one bit between adjacent outputs.
+      related:
+      - Enumeration.gray
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2^n
+        unit: Word emissions. Excludes generating and copying the list of bits.
+        proof:
+        - Enumeration.emit_spec
+    Submask enumeration:
+      code: Enumeration.submasks
+      proof:
+      - Enumeration.submasks_spec
+      scope: Visit every sublist of k distinct active positions once.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2^k
+        unit: Submask emissions.
+        proof:
+        - Enumeration.submasks_spec
+    All mask and submask pairs:
+      code: Enumeration.nested
+      proof:
+      - Enumeration.nested_spec
+      scope: For each sublist of the n positions, enumerate all of its sublists.
+      example: Contest
+      cost:
+        kind: exact
+        bound: 3^n
+        unit: Inner emissions. The empty submask is included for every mask.
+        proof:
+        - Enumeration.nested_spec
+        highlight: All mask and submask pairs
+        order: 3^n
     Permutation search:
       code: Permute.Rule.solve
       proof: [Permute.Rule.solve_spec, Permute.factorial_bound, Permute.Rule.sharp]

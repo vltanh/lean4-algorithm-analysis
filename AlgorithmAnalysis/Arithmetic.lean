@@ -1,5 +1,6 @@
 module
 public import AlgorithmAnalysis.Arithmetic.Bezout
+public import AlgorithmAnalysis.Arithmetic.BitCounts
 public import AlgorithmAnalysis.Arithmetic.Euclid
 public import AlgorithmAnalysis.Arithmetic.Fibonacci
 public import AlgorithmAnalysis.Arithmetic.Mask
