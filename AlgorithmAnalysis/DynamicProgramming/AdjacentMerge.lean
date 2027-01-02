@@ -202,4 +202,97 @@ theorem solve_spec (xs : List ℕ) (non : xs ≠ []) :
 
 theorem solve_empty : (solve []).value = 0 ∧ (solve []).cost = 0 := by decide
 
+/-- A heavy pile at each end, with m unit piles between them. -/
+def heavyEnds (m : ℕ) := (m*m+1) :: (List.replicate m 1 ++ [m*m+1])
+
+theorem ends_length (m : ℕ) : (heavyEnds m).length = m + 2 := by
+  simp [heavyEnds]
+
+private theorem prefix_ends (m t : ℕ) (le : t ≤ m) :
+    prefixes (heavyEnds m) (t+1) = (m*m+1) + t := by
+  rw [prefix_eq, heavyEnds, List.take_succ_cons, List.sum_cons,
+    List.take_append_of_le_length (by simpa using le)]
+  simp [List.take_replicate, min_eq_left le]
+
+private theorem outer (m : ℕ) :
+    weight (heavyEnds m) 0 0 = m*m+1 ∧ weight (heavyEnds m) (m+1) (m+1) = m*m+1 := by
+  unfold weight
+  rw [prefix_ends m 0 (by omega), prefix_ends m m le_rfl, prefix_eq, prefix_eq]
+  simp [show m + 1 + 1 = (heavyEnds m).length by rw [ends_length],List.take_length]
+  simp [heavyEnds]
+  omega
+
+private theorem inside (m i j : ℕ) (pos : 0 < i) (le : i ≤ j) (cap : j ≤ m) :
+    cost (weight (heavyEnds m)) i j ≤ (j-i)*m := by
+  by_cases h : i=j
+  · subst j; simp [base]
+  have prior := inside m (i+1) j (by omega) (by omega) cap
+  have step := trial (weight (heavyEnds m)) (le_refl i) (show i < j by omega)
+  have bound : weight (heavyEnds m) i j ≤ m := by
+    dsimp only [weight]
+    have start := prefix_ends m (i-1) (by omega)
+    rw [Nat.sub_add_cancel pos] at start
+    rw [start, prefix_ends m j cap]
+    omega
+  rw [base] at step
+  have e : j-i = j-(i+1)+1 := by omega
+  rw [e, Nat.succ_mul]
+  omega
+termination_by j-i
+
+private theorem middle (m i j : ℕ) (pos : 0 < i) (le : i ≤ j) (cap : j ≤ m) :
+    cost (weight (heavyEnds m)) i j < m*m+1 :=
+  Nat.lt_succ_of_le ((inside m i j pos le cap).trans (Nat.mul_le_mul_right m (by omega)))
+
+/-- Isolating the left endpoint costs less than merging it even once below the root. -/
+theorem first_split (m j : ℕ) (pos : 0 < j) (cap : j ≤ m) :
+    root (weight (heavyEnds m)) 0 j = 0 := by
+  let w := weight (heavyEnds m)
+  have a := trial w le_rfl pos
+  simp only [base, zero_add] at a
+  have b := middle m 1 j (by omega) pos cap
+  have c := chosen w pos
+  by_contra! h
+  have step := chosen w (show 0 < root w 0 j by exact Nat.pos_of_ne_zero h)
+  have e := (regular (heavyEnds m)).nested le_rfl le_rfl (Nat.zero_le (root w 0 j))
+  rw [(outer m).1] at e
+  dsimp only [w, Nat.succ_eq_add_one] at *
+  omega
+
+/-- A proper suffix must isolate its right endpoint. -/
+theorem last_split (m i : ℕ) (pos : 0 < i) (cap : i ≤ m) :
+    root (weight (heavyEnds m)) i (m+1) = m := by
+  let w := weight (heavyEnds m)
+  have a := trial w cap (Nat.lt_succ_self m)
+  rw [base] at a
+  have b := middle m i m pos cap le_rfl
+  have c := chosen w (show i < m+1 by omega)
+  have r := (position w (show i < m+1 by omega)).2
+  by_contra! h
+  change root w i (m+1) ≠ m at h
+  have step := chosen w (show root w i (m+1)+1 < m+1 by omega)
+  have e := (regular (heavyEnds m)).nested (show root w i (m+1)+1 ≤ m+1 by omega) le_rfl le_rfl
+  rw [(outer m).2] at e
+  dsimp only [w, Nat.succ_eq_add_one] at *
+  omega
+
+/-- The final cell inspects every possible split of the whole input. -/
+theorem full_window (m : ℕ) :
+    width (weight (heavyEnds m)) 0 m = m+1 := by
+  cases m with
+  | zero => rfl
+  | succ m =>
+    simp only [width,hi,lo,zero_add,show 1+m = m+1 by omega]
+    rw [first_split _ _ (by omega) (by omega), last_split _ _ (by omega) (by omega)]
+    omega
+
+/-- The split budget is attained for every input length above one,
+even with all pile weights strictly positive. -/
+theorem sharp (m : ℕ) :
+    2 * (solve (heavyEnds m)).cost = 3*m*(m+1) + 2 := by
+  have eq := (solve_spec (heavyEnds m) (by simp [heavyEnds])).2.2.1
+  rw [ends_length] at eq
+  rw [eq]
+  exact extremes (regular _) m (first_split m) (last_split m)
+
 end AlgorithmAnalysis.AdjacentMerge

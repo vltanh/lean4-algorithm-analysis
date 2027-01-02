@@ -1,5 +1,6 @@
 module
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Tactic.FieldSimp
@@ -163,6 +164,78 @@ theorem variance {n k : ℕ} (h : k ≤ n) :
   · field_simp; ring
   · field_simp
     nlinarith
+
+open MeasureTheory
+
+private theorem shape (n k : ℕ) :
+    ∃ c : ℝ, 0 < c ∧ ∀ x : ℝ, point (n+k) k x = c * x^k * (1-x)^n := by
+  induction k with
+  | zero =>
+    refine ⟨1,one_pos, fun x => ?_⟩
+    simp only [Nat.add_zero,pow_zero,one_mul]
+    induction n with
+    | zero => simp [point,tail]
+    | succ n ih => rw [zero,ih,pow_succ,mul_comm]
+  | succ k ih =>
+    obtain ⟨c,hc,e⟩ := ih
+    refine ⟨c*((n+k:ℕ)+1 : ℝ)/((k:ℝ)+1), by positivity, fun x => ?_⟩
+    rw [← Nat.add_assoc]
+    have h := marked (n+k) k x
+    rw [e] at h
+    field_simp
+    linear_combination h
+
+private theorem singular (n : ℕ) :
+    ¬ IntervalIntegrable (fun x : ℝ => (1-x)^n / x) volume 0 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    intro h
+    have poly : Continuous (fun x : ℝ => (1-x)^n) :=
+      (continuous_const.sub continuous_id).pow _
+    apply ih
+    refine (h.add (poly.intervalIntegrable 0 1)).congr ?_
+    intro x hx
+    rw [Set.uIoc_of_le zero_le_one] at hx
+    have p := hx.1
+    dsimp only
+    rw [pow_succ]
+    field_simp
+    ring
+
+/-- With N = n+k+2 distinct items and K = k+2 retained hashes, the p-th
+moment of the unbiased estimator is finite exactly when p < K. -/
+theorem moment_iff (n k p : ℕ) :
+    IntervalIntegrable (fun x => estimate (k+1) x ^ p * density (n+k+1) (k+1) x)
+      volume 0 1 ↔ p ≤ k+1 := by
+  obtain ⟨c,hc,e⟩ := shape n (k+1)
+  let a := (((k+1:ℕ) : ℝ)^p * (((n+k+1:ℕ) : ℝ)+1) * c)
+  constructor
+  · intro h
+    by_contra! low
+    obtain ⟨d,rfl⟩ := Nat.exists_eq_add_of_le (show k+1+1 ≤ p from low)
+    apply singular n
+    have poly : Continuous (fun x : ℝ => x^d) := continuous_id.pow d
+    refine ((h.mul_continuousOn poly.continuousOn).div_const a).congr ?_
+    intro x hx
+    rw [Set.uIoc_of_le zero_le_one] at hx
+    have pos := hx.1
+    dsimp only [density,estimate,a]
+    rw [Nat.add_assoc n k, e]
+    simp only [pow_add,pow_one,div_pow]
+    field_simp
+  · intro high
+    obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le high
+    have poly : Continuous (fun x : ℝ => a * x^d * (1-x)^n) :=
+      (continuous_const.mul (continuous_id.pow _)).mul ((continuous_const.sub continuous_id).pow _)
+    refine (poly.intervalIntegrable 0 1).congr ?_
+    intro x hx
+    rw [Set.uIoc_of_le zero_le_one] at hx
+    have pos := hx.1
+    have ex : x^(k+1) = x^p*x^d := by rw [hd,pow_add]
+    dsimp only [density,estimate,a]
+    rw [Nat.add_assoc n k, e,ex,div_pow]
+    field_simp
 
 end
 

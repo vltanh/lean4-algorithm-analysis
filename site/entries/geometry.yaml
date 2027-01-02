@@ -1,0 +1,519 @@
+Manhattan diameter:
+  time: Θ(n) work
+  work: For a nonempty list, scan all n positions to maintain extrema of x + y and x − y. Each later
+    point needs four comparisons, then compare the two spans once.
+  space: Θ(1) words
+  storage: Keep four extremal values, optionally with the points that attain them. Coordinate sums and
+    differences must fit the chosen word type.
+  insight: For a fixed pair, one of these two projected differences in absolute value equals its Manhattan
+    distance. Maximizing their spans therefore gives an attained distance, including on a singleton.
+  pseudocode: |
+    initialize both extrema of each projection with the first point
+    for (x,y) in the remaining points
+      update minimum and maximum for x + y
+      update minimum and maximum for x − y
+    return the larger of the two maximum minus minimum spans
+  aliases: taxicab diameter, L1 distance, farthest Manhattan pair
+
+Closest pair by merging and grid rebuilding:
+  time: O(n log(n + 1)) deterministic, O(n) expected with a grid
+  work: Horizontal order and merging vertical lists give linear work per depth. The strip contains at
+    most 25 candidates per left point in each relevant height window. In random order, a rebuild of
+    size i has probability at most 2/i.
+  space: O(1 + n) words
+  storage: The merge procedure keeps linear sorted buffers plus a logarithmic recursion stack. The randomized
+    method stores processed points in a grid with expected constant time dictionary operations.
+  insight: Ties between closest pairs cannot increase the rebuild bound. Fix any closest pair in a prefix.
+    Removing a point outside it leaves that pair intact. Only removing one of its endpoints could strictly
+    increase the minimum.
+  pseudocode: |
+    divide(points sorted by x)
+      if size ≤ 1 then return (points,initial squared cap)
+      split at the median with divider x₀
+      L,a ← divide(left half)
+      R,b ← divide(right half)
+      h ← min(a,b)
+      strip ← points q of R with (q.x − x₀)² < h, in y order
+      best ← h
+      for p in L in y order
+        slide two cursors to keep (q.y − p.y)² < h in strip
+        for q between the cursors
+          best ← min(best,squaredDistance(p,q))
+      return (mergeByY(L,R),best)
+    grid(points in random order)
+      h ← initial positive squared cap
+      grid ← empty dictionary
+      for p in points
+        test the 5 by 5 cells around p at side length √h/2
+        lower h if a closer pair with p is found
+        if h = 0 then return 0
+        if h fell then rebuild with all points seen including p
+        else insert p into the current grid
+      return h
+  aliases: closest points, divide and conquer, Rabin grid, nearest pair
+
+Nearest neighbor in a k-d tree:
+  time: Θ(n) worst case
+  work: Evaluate one squared distance per visited node. Even on a perfect planar tree of height h the
+    strict split-plane test can visit all n = 2^h − 1 sites. Tight box pruning has a linear worst case
+    as well.
+  space: O(1 + h) frames
+  storage: Keep the current best distance and the deferred child on each active level. The stored tree
+    is an input. Perfect balance limits stack depth even when the search is exhaustive.
+  insight: A rational arc raised slightly above the unit circle gives strictly different distances.
+    Every split plane and every axis-aligned box containing multiple sites reaches closer than the nearest
+    point.
+  pseudocode: |
+    query(node,d)
+      if node is empty then return d
+      p ← node.point
+      c ← coordinate of p on the splitting axis
+      near,far ← children ordered by the side containing the origin
+      d ← query(near,min(d,p.x² + p.y²))
+      if c² < d then d ← query(far,d)
+      return d
+    return query(root,initial squared bound)
+  aliases: kd tree, kdtree, exact nearest neighbor, branch and bound
+
+Discrete Fréchet distance:
+  time: Θ(1 + mn) cell work
+  work: For nonempty sequences of lengths m and n, each cell compares three continuation values, then
+    combines the best one with one dissimilarity. Empty inputs can be decided at once.
+  space: O(1 + n) entries
+  storage: Keep the row below and the current row for a distance value. Recovering a coupling by storing
+    all predecessor choices would require a larger table.
+  insight: This recurrence minimizes the largest dissimilarity along the path. Replacing the outer maximum
+    with addition would optimize an accumulated cost. The threshold equivalence requires no triangle
+    inequality.
+  pseudocode: |
+    if m = 0 or n = 0 then return 0 if m = n else ∞
+    next[0…n] ← ∞
+    next[n] ← 0
+    for i from m − 1 down to 0
+      row[n] ← ∞
+      for j from n − 1 down to 0
+        tail ← min(next[j],row[j + 1],next[j + 1])
+        row[j] ← max(distance(A[i],B[j]),tail)
+      swap row and next
+    return next[0]
+  aliases: discrete Frechet, dog leash, monotone coupling
+
+Rotating calipers:
+  time: Θ(1 + h) work
+  work: Merge the edge directions of the lower chain and the reflected upper chain. Each of the h edge
+    advances produces one new pair to compare by squared distance.
+  space: Θ(1) extra words when streamed
+  storage: The given chains allow sequential access. Keep their cursors and the best pair. Materializing
+    the candidate walk before selecting its maximum takes O(1 + h) pairs.
+  insight: Reflection turns a pair difference into a sum. Some candidate has a projection along any
+    chosen difference at least as large as that difference’s length, so comparing the candidates suffices.
+  pseudocode: |
+    P ← lower chain
+    Q ← upper chain reflected through the origin
+    i,j ← 0,0
+    best ← (P[i],−Q[j])
+    while either chain has an unused edge
+      advance the chain with the earlier next direction, breaking ties in favor of P
+      pair ← (P[i],−Q[j])
+      if squaredDistance(pair) > squaredDistance(best) then best ← pair
+    return best
+  aliases: convex polygon diameter, antipodal pairs
+
+Farthest pair of integer sites:
+  time: O(n log(n + 1)) work
+  work: Sort the n sites, build convex chains by popping invalid turns and sweep their directions. The
+    hull phase after sorting and the final scans for the original indices are linear.
+  space: O(n) words
+  storage: Keep the sorted sequence and its two chains. The caliper scan can stream pairs, and locating
+    two original positions requires only the input list.
+  insight: When all coordinates coincide, the maximum distance is zero. Looking up both returned coordinates
+    independently would give the same position twice. Any two distinct input positions then form an
+    optimal pair.
+  pseudocode: |
+    hull ← convexChains(points)
+    a,b ← rotatingCalipers(hull)
+    if a = b then return (0,1)
+    i ← first position of a in points
+    j ← first position of b in points
+    return (i,j)
+  aliases: Euclidean diameter, farthest two points, convex hull
+
+Minimum enclosing disk:
+  time: O(n) expected primitive work
+  work: Uniform random deletion gives at most 16(n − 1) expected containment tests with a permanent
+    anchor. The binary recursion has at most one more base call than tests. This prices each small constrained
+    solve as a primitive.
+  space: O(n) words
+  storage: A permutation and a recursion stack suffice. Remove and restore a site in place. The forced
+    set contains at most three sites at any feasible call.
+  insight: The anchor must be contained, but need not be on the boundary. A failed containment test
+    forces the removed site onto the boundary in the second call. The small optimization primitive uses
+    classical choice in Lean.
+  pseudocode: |
+    solve(S,T)
+      if S is empty
+        return smallest disk containing anchor with T on its boundary
+      p ← uniform site from S
+      D ← solve(S without p,T)
+      if D contains p then return D
+      return solve(S without p,T with p forced)
+    anchor ← first site
+    return solve(remaining sites,empty set)
+  aliases: minimum enclosing circle, smallest enclosing disk, Welzl, randomized incremental
+
+Jarvis march, Graham scan and Chan’s algorithm:
+  time: O(n · (1 + log h)) for Chan’s chain
+  work: For h steps, Jarvis scans n sites per step. Graham sorts and then scans in linear work. Chan
+    builds groups of size 2^d, uses binary tangent searches and doubles d after failure. The geometric
+    sum pays for the failed guesses.
+  space: O(n) words
+  storage: Sorted groups and their convex chains occupy linear space. Keep only the current trial, one
+    candidate per group and the growing output.
+  insight: It is the logarithm of the group size that doubles. Merely doubling the group size gives
+    a different sum of trial costs. The tangent argument here assumes generic axes and no collinear
+    triples.
+  pseudocode: |
+    d ← 1
+    loop
+      m ← 2^d
+      split sites into groups of at most m
+      sort each group by x and pop invalid turns to get its lower chain
+      p ← leftmost site
+      path ← [p]
+      repeat at most m times
+        if p is rightmost then return path
+        find each chain’s rightward supporting candidate by binary search
+        p ← candidate giving the least slope from p
+        append p to path
+      if p is rightmost then return path
+      d ← 2d
+  aliases: gift wrapping, Chan hull, Graham scan, output sensitive convex hull
+
+Maximum perimeter in convex order:
+  time: O((1 + k)n²) work
+  work: For each starting vertex, take k dynamic programming stages with linear row-minimum search and
+    then try the closing edge. Compute each stage once per start. Constant time distance access is assumed.
+  space: O(n) working cells
+  storage: Stream the starting vertices. The previous and next score vectors, together with the row
+    search workspace, are linear. Storing the selected polygon would require retaining or recomputing
+    choices.
+  insight: The parameter k counts interior vertices of the chain. Its endpoints make a polygon of k
+    + 2 vertices. The four-point inequality comes from crossing diagonals and can fail in an arbitrary
+    order.
+  pseudocode: |
+    best ← −∞
+    for s from 0 through n − k − 2
+      f[i] ← distance(s,i) for i > s
+      for j from 1 through k
+        cost(i,x) ← −(f[x] + distance(x,i)) if s + j ≤ x < i else ∞
+        col ← SMAWK row minima of cost
+        f ← new vector with f[i] = −cost(i,col[i]) for i > s + j
+      for i > s + k
+        best ← max(best,f[i] + distance(i,s))
+    return best
+  aliases: maximum perimeter polygon, convex k-gon, SMAWK
+
+Monotone chains from unordered sites:
+  time: O(n log(n + 1)) work
+  work: Sort the n sites lexicographically. Each chain pushes each distinct site once and each pop discards
+    a previous push. The sort dominates these linear scans.
+  space: O(n) words
+  storage: Keep the sorted sequence, a stack and the output chains. Reflected sites can be read from
+    the other end of the same sequence.
+  insight: A strict clockwise test retains collinear sites. A straight segment with many integer sites
+    can have a long returned chain even though its convex hull has only two extreme points.
+  pseudocode: |
+    lower(S)
+      chain ← empty deque
+      for p in S from right to left
+        if chain is nonempty and p equals its first site then skip p
+        while chain begins with q,r and det(q − p,r − q) < 0
+          pop the first site
+        prepend p to chain
+      return chain
+    S ← sort points by (x,y)
+    lo ← lower(S)
+    hi ← negate every site of lower(negate each site of reverse(S))
+    return lo,hi
+  aliases: Andrew monotone chain, convex hull, lower and upper hull
+
+Minkowski sum by edge direction:
+  time: Θ(1 + m + n) work
+  work: Merge the edge directions on the lower chains and then on the reflected upper chains. Each step
+    consumes exactly one input edge, even on parallel directions.
+  space: Θ(1 + m + n) output words
+  storage: Write the boundary as it is traversed. The merge itself uses a cursor and a current point
+    per chain, with constant extra space.
+  insight: A tie uses the first edge and leaves the other for a later step. The intermediate collinear
+    point belongs to the returned chain. A representation that removes such points can be shorter.
+  pseudocode: |
+    merge(A,B)
+      start at the first points a,b and emit a + b
+      while an edge remains
+        if B is exhausted or A has an edge and det(nextEdge(A),nextEdge(B)) ≥ 0
+          advance a along A
+        else
+          advance b along B
+        emit a + b
+    lo ← merge(lower(P),lower(Q))
+    hi ← negate merge(negate upper(P),negate upper(Q))
+    return lo,hi
+  aliases: convex polygon sum, Minkowski addition, edge angle merge
+
+Minkowski sum of unordered point sets:
+  time: O(m log(m + 1) + n log(n + 1)) work
+  work: Sort and build hulls for the m and n sites separately. The total output edge count of preparation
+    bounds the remaining merge work. Forming all mn sums is unnecessary.
+  space: O(m + n) words
+  storage: Keep the sorted sites, their hulls and the merged chains. Each input site contributes to
+    at most two hull chains.
+  insight: Each output site is a sum of actual input sites. The represented region also includes convex
+    combinations of those sums, so it can contain points absent from the finite set of pairwise sums.
+  pseudocode: |
+    P ← convexChains(first nonempty list)
+    Q ← convexChains(second nonempty list)
+    return mergeHullDirections(P,Q)
+  aliases: convex hull of sums, Minkowski sum, pairwise vector sums
+
+Signed shoelace sum:
+  time: Θ(1 + n) work
+  work: Take a determinant for every directed edge of the cyclic list. The closing edge contributes
+    even when n = 1. Integer bit costs depend on the coordinates and running sum.
+  space: Θ(1) integers
+  storage: Keep the first and preceding vertices and an accumulator. The vertices can be streamed.
+  insight: The walk (0,0), (2,2), (0,2), (2,0) has zero signed sum. Its two lobes have positive areas
+    that cancel. Taking an absolute value at the end cannot recover their total.
+  pseudocode: |
+    if vertices are empty then return 0
+    total ← 0
+    for each cyclic edge from (x,y) to (u,v)
+      total ← total + x·v − y·u
+    return total
+  aliases: shoelace formula, oriented area, Gauss area, signed area
+
+Boundary lattice points:
+  time: O(n · (1 + log(H + 1))) work
+  work: For each boundary edge apply Euclid to the absolute horizontal and vertical differences, in
+    that order. The second argument is at most H. A horizontal edge needs no remainder steps.
+  space: Θ(1) integers
+  storage: An iterative gcd and a running sum suffice. Coordinate bit lengths affect division costs
+    independently of the remainder count.
+  insight: A segment with coordinate differences 6 and 4 contains three lattice points including both
+    endpoints. On a polygon it contributes two because the next edge accounts for its final endpoint.
+  pseudocode: |
+    B ← 0
+    for each cyclic edge p,q
+      a ← abs(q.x − p.x)
+      b ← abs(q.y − p.y)
+      B ← B + gcd(a,b)
+    return B
+  aliases: lattice boundary, lattice segment, gcd geometry
+
+Pick’s theorem:
+  time: O(n · (1 + log(H + 1))) work
+  work: Take one determinant and one gcd per boundary edge. The maximum vertical span H controls the
+    number of remainders. The triangulation justifies the identity without being computed by the algorithm.
+  space: Θ(1) integers
+  storage: The boundary count and signed area can be accumulated in one cyclic pass. Use a wide integer
+    for the determinant sum.
+  insight: Reversing orientation negates the signed sum and preserves both counts. The absolute value
+    belongs around the full sum. Taking absolute values term by term would lose necessary cancellations.
+  pseudocode: |
+    D ← abs(shoelace(vertices))
+    B ← boundarySize(cyclic edges)
+    I ← (D + 2 − B)/2
+    return (I,B)
+  aliases: Pick theorem, interior lattice points, integer polygon
+
+Point in a polygon:
+  time: Θ(1 + n) work
+  work: Every edge receives a boundary test and a right-ray crossing test. A determinant handles the
+    sign of the intersection without division. The final verdict prioritizes boundary membership.
+  space: Θ(1) words
+  storage: Retain a boundary flag, one parity bit and a constant number of points and integer temporaries.
+  insight: At the height of a vertex, a local minimum contributes two crossings or none. An ordinary
+    pass through the height contributes one. Counting both endpoints inclusively would break parity.
+  pseudocode: |
+    hit,odd ← false,false
+    for each cyclic edge a,b
+      z ← det(b − a,p − a)
+      if z = 0 and p lies in the closed box of a,b then hit ← true
+      if a.y ≤ p.y < b.y and z > 0 then flip odd
+      if b.y ≤ p.y < a.y and z < 0 then flip odd
+    if hit then return boundary
+    return inside if odd else outside
+  aliases: point in polygon, ray casting, even odd rule
+
+Sweep line for segment intersections:
+  time: O((n + z) log(n + 1)) work
+  work: There are two endpoints per segment and z proper crossings. Each event changes only a bounded
+    number of adjacencies. Balanced ordered dictionaries take logarithmic work per edit.
+  space: O(n) working entries
+  storage: Keep the active order, endpoints and at most one future event per neighboring pair. Delete
+    invalidated events. Storing every reported intersection adds O(z).
+  insight: A pair becomes adjacent before its next proper crossing. This uses distinct event abscissae
+    and the exclusion of triple contacts. Simultaneous events need a separate batching rule.
+  pseudocode: |
+    queue ← all endpoint events in increasing x order
+    status ← empty vertical order
+    while queue is nonempty
+      event ← extract earliest event
+      if start then insert segment in status
+      if end then remove segment from status
+      if crossing then report pair and swap its order
+      cancel queued crossings of destroyed adjacencies
+      queue future crossings of newly adjacent pairs
+  aliases: Bentley Ottmann, segment sweep, line intersections
+
+Range sums and covered length on compressed coordinates:
+  time: O(1 + log(k + 1)) per operation
+  work: Sort k cut occurrences once in O(k log(k + 1)) work. During an update, only nodes containing
+    a range endpoint can need a partial split. At most two such nodes occur per level.
+  space: O(1 + k) words
+  storage: Keep the cuts and a tree whose full expansion is linear in their padded length. Uniform spans
+    can stay compressed. The recursion stack uses logarithmic space.
+  insight: A minimum depth of zero exposes uncovered length. If the minimum is positive, the whole span
+    is covered. Negative depths invalidate this interpretation, even though range sums still work.
+  pseudocode: |
+    edit(node,u,v,d)
+      if disjoint from [u,v) then return 0
+      if fully contained in [u,v)
+        old ← node.sum
+        add d to node.minimum and pending increment
+        node.sum ← old + d · node.length
+        return old
+      expand if uniform and push pending increments
+      a ← edit(left,u,v,d)
+      b ← edit(right,u,v,d)
+      combine sums, minimum depth and length attaining it
+      return a + b
+  aliases: lazy propagation, segment tree, range add, union length, coordinate compression
+
+Rectangle union area:
+  time: O(n log(n + 1)) work
+  work: Sort the vertical sides and their height cuts. Each event updates one compressed range and reads
+    the root to price a strip. Equal x coordinates enclose zero width.
+  space: O(1 + n) words
+  storage: The event array, cuts and depth tree use linear memory. The area accumulator can exceed the
+    coordinate word size.
+  insight: Closed rectangles and their half-open versions have the same area. With integer coordinates
+    the area also equals the number of covered unit cells. Repeated rectangles change depths without
+    adding area.
+  pseudocode: |
+    emit (left,+1,low,high) and (right,−1,low,high) per rectangle
+    sort by x with insertions first
+    build a zero depth tree on all height cuts
+    area ← 0
+    for (x,d,u,v) in sorted events
+      if a previous x exists then area ← area + (x − previous) · coveredLength(root)
+      edit(root,u,v,d)
+      previous ← x
+    return area
+  aliases: Klee measure, sweep rectangle area, union of rectangles
+
+Orthogonal segment intersections:
+  time: O(m log(m + 1)) work
+  work: With H horizontal and V vertical segments there are m = 2H + V events. Sort events and cuts,
+    then perform one logarithmic range sum or update per event.
+  space: O(1 + m) words
+  storage: Keep the events, compressed height cuts and a tree of multiplicities. Accumulate the pair
+    count without listing the intersections.
+  insight: Two coincident horizontals crossed by one vertical give two intersecting pairs at one geometric
+    point. Pairwise disjointness within each parallel family rules out this ambiguity.
+  pseudocode: |
+    for each horizontal segment [l,r] at height y
+      emit (l,+1,y,y + 1) and (r,−1,y,y + 1)
+    for each vertical span [a,b] at x
+      emit (x,0,a,b + 1)
+    sort by x and then by decreasing increment
+    build a zero depth tree from the height cuts
+    answer ← 0
+    for (x,d,u,v) in sorted events
+      old ← edit(root,u,v,d)
+      if d = 0 then answer ← answer + old
+    return answer
+  aliases: axis aligned intersections, orthogonal sweep, horizontal vertical
+
+Delaunay conflict lists:
+  time: O(n log(n + 1)) expected work
+  work: With uniform insertion, backward counting bounds expected new records per step by a constant.
+    Weighting record creation by conflict list lengths gives a harmonic sum. Assume constant time per
+    incident edge and list entry with reverse pointers.
+  space: O(n) expected live entries at a fixed step
+  storage: At a fixed prefix size the expected conflict mass is linear. The cumulative bound gives O(n
+    log(n + 1)) expected space even if old records are retained. A fixed-time estimate alone does not
+    bound the peak.
+  insight: The geometric interface assumes the record structure and planar edge count. Constant expected
+    structural change per insertion does not make the total conflict redistribution cost linear.
+  pseudocode: |
+    start with the enclosing triangle and lists of conflicting sites
+    for p in a uniform random order
+      follow reverse pointers to the cavity of p
+      save incident lists along its boundary
+      remove destroyed records
+      connect p to boundary vertices
+      for each new incident disk
+        filter the relevant old lists by the new disk test
+        register each conflict in both directions
+    return the triangulation restricted to input sites
+  aliases: randomized incremental Delaunay, conflict graph, circumcircle
+
+Euclidean funnel through a triangle corridor:
+  time: O(1 + m) work
+  work: Process m portals with constant overhead per edit and deleted wedge. A wedge leaves the deque
+    at most once. The final fan scan and reconstruction also fit the linear budget.
+  space: O(1 + m) records
+  storage: Keep a deque of visible sectors and share predecessor records for paths. Each edit creates
+    at most a constant number of records. The corridor is supplied.
+  insight: The result is shortest among routes crossing the ordered gates. Finding the corridor in a
+    larger domain and implementing the geometric clipping predicates are separate tasks.
+  pseudocode: |
+    fan ← deque containing the source wedge
+    for portal in corridor order
+      clip the fan to the new portal
+      pop excluded wedges from both ends
+      retain the consecutive surviving sectors
+      add needed endpoint wedges with links to their predecessor turns
+    find a final wedge whose sector contains the target
+    follow its turn links back to the source
+    return the reversed path ending at the target
+  aliases: funnel algorithm, shortest path in a simple polygon, string pulling
+
+Shifting unit squares:
+  time: O(k⁴ C) pair tests per occupied cell and shift
+  work: For m surviving sites in a cell let C be the sum of binomial(m,j) for 0 ≤ j ≤ min(m,(k − 1)²). Generate
+    these subsets and test all pairs. Grouping n sites by sorting costs O(n log(n + 1)) per shift before
+    the cell searches.
+  space: O(1 + n + k²) words
+  storage: Process the k shifts successively. Keep one grouping, a current candidate, local winners
+    and the best packing. Enumerate subsets one at a time.
+  insight: A point can be lost for only its horizontal and vertical residues. Trying the same shift
+    on both axes therefore suffices for the 1 − 2/k guarantee. Touching along an edge is allowed.
+  pseudocode: |
+    best ← empty packing
+    for t from 0 through k − 1
+      discard p if ⌊p.x⌋ or ⌊p.y⌋ equals t modulo k
+      group survivors by (⌊(p.x − t)/k⌋,⌊(p.y − t)/k⌋)
+      for each group
+        enumerate subsets of size at most (k − 1)²
+        retain a largest subset whose square interiors do not overlap
+      combine group winners and update best by cardinality
+    return best
+  aliases: shifting technique, PTAS, unit square packing, independent set
+
+Random sign projection:
+  time: O(kd + nk(d + 1)) work
+  work: Draw a k by d matrix of independent signs. For each of n points compute k dot products and normalize.
+    The stated dimension is sufficient for the desired error probability and can exceed d.
+  space: O(kd + nk) entries
+  storage: Keep the sign matrix and the projected points. When the results are consumed one point at
+    a time only k output coordinates need be buffered.
+  insight: The same matrix acts on all points. Drawing a different matrix for each point can separate
+    two identical inputs. The concentration estimate concerns relative error in squared distances.
+  pseudocode: |
+    A ← k by d matrix of independent uniform signs
+    for each point x
+      for i from 0 through k − 1
+        y[i] ← dot(A[i],x) / √k
+      emit y
+  aliases: Johnson Lindenstrauss, JL lemma, random projection, dimension reduction

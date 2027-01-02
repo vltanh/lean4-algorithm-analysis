@@ -1,0 +1,3097 @@
+Depth-first search (DFS):
+  time: O(n + s + M)
+  work: Initialize n marks, push the s starts and scan each reached row once. Each stored arc triggers
+    at most one push.
+  space: O(n + s + M)
+  storage: The stack can hold many copies of a vertex before its first visit, in addition to the n marks.
+  insight: Marking on removal lets parallel arcs and repeated starts produce duplicate pops. An arc
+    is scanned only when its tail is first processed. A bound of one pop per reached vertex would fail.
+  pseudocode: |
+    seen ← array of n false values
+    stack ← starts in reverse order
+    while stack is not empty
+      v ← stack.pop()
+      if seen[v] then continue
+      seen[v] ← true
+      for u in reverse(adj[v])
+        stack.push(u)
+    return seen
+  aliases: DFS, depth first, stack traversal
+
+Breadth-first search (BFS):
+  time: O(n + s + M)
+  work: Initialize the labels and process each reached row once. With s initial requests, the queue
+    receives at most s + M entries.
+  space: O(n + s + M)
+  storage: Distances need n cells. A full level of pending requests can include many copies of the same
+    vertex.
+  insight: The distance is the minimum over all starting vertices. Duplicate queue entries can coexist
+    because settling happens on removal. Counting changes of level adds a separate charge.
+  pseudocode: |
+    distance ← array of n infinities
+    current ← queue(starts)
+    level ← 0
+    while current is not empty
+      next ← empty queue
+      for v in current
+        if distance[v] is finite then continue
+        distance[v] ← level
+        next.appendAll(adj[v])
+      current ← next
+      level ← level + 1
+    return distance
+  aliases: BFS, breadth first, unweighted shortest paths
+
+0–1 BFS:
+  time: O(n + s + M)
+  work: Each request comes from a start or a stored arc. The level advances only when the next bucket
+    contains work.
+  space: O(n + s + M)
+  storage: The buckets share the request budget. Store one final label per vertex.
+  insight: Zero length offers stay at the current distance and unit offers wait for the next level.
+    This is the deque argument expressed with buckets.
+  pseudocode: |
+    d ← array of n infinities
+    current, later ← deque(starts), empty deque
+    level ← 0
+    while current or later is nonempty
+      if current is empty
+        current, later ← later, empty deque
+        level ← level + 1
+      v ← current.popFront()
+      if d[v] is finite then continue
+      d[v] ← level
+      current.prependAll(zeroNeighbors[v])
+      later.appendAll(unitNeighbors[v])
+    return d
+  aliases: 01 BFS, zero one BFS, binary weights, deque
+
+Indexed reachability:
+  time: O(n + M)
+  work: Given constant-time vertex indexing, the search reads each reachable row once and initializes
+    all marks.
+  space: O(n + M)
+  storage: Indexed labels and pending DFS requests dominate the workspace.
+  insight: Reflexivity matters for a vertex queried against itself, even without an incident edge. The
+    bound concerns the indexed search.
+  pseudocode: |
+    s, t ← index(source), index(target)
+    seen ← DFS(rows, [s])
+    return seen[t]
+
+Reachability from an edge list:
+  time: O(n + m)
+  work: Allocate n rows, insert m directed edges and traverse the reachable part.
+  space: O(n + m)
+  storage: The rows and the search stack can both grow with the edge list.
+  insight: The adjacency construction preserves multiplicity and input order. Counting only the subsequent
+    pops omits the pass over the edge list.
+  pseudocode: |
+    rows ← n empty lists
+    for (u, v) in reverse(edges)
+      rows[u].prepend(v)
+    seen ← DFS(rows, [source])
+    return seen[target]
+
+Batch reachability:
+  time: O((q + 1)(n + m))
+  work: Build the graph once. Each of q queries can initialize all n marks and traverse all m edges.
+  space: O(n + m + q)
+  storage: Reuse search storage between requests and retain q Boolean answers.
+  insight: The requests share the built rows. A repeated question can still pay for a fresh traversal
+    every time.
+  pseudocode: |
+    rows ← buildAdjacency(edges)
+    answers ← empty list
+    for (s, t) in queries
+      seen ← DFS(rows, [s])
+      answers.append(seen[t])
+    return answers
+
+Four-neighbor flood fill:
+  time: O(N)
+  work: Each of N grid cells offers a constant number of neighbor positions. Checking row and column
+    boundaries takes constant time.
+  space: O(N)
+  storage: The table of labels and the pending cell stack are bounded by the grid size.
+  insight: Diagonal contact leaves open cells in separate regions. Blocked cells share an absent label,
+    which must be excluded when testing connectivity.
+  pseudocode: |
+    label ← array of N empty entries
+    for cell in row-major order
+      if blocked[cell] or label[cell] exists then continue
+      stack ← [cell]
+      while stack is not empty
+        x ← stack.pop()
+        if label[x] exists then continue
+        label[x] ← cell
+        for y in open side-neighbors of x
+          stack.push(y)
+    return label
+  aliases: flood fill, grid search, connected pixels
+
+Counting grid regions:
+  time: O(N)
+  work: Flood fill reads the grid once up to a constant factor. A final pass counts open roots.
+  space: O(N)
+  storage: Keep one representative label per cell and reuse the flood stack.
+  insight: The forest contributes a representative exactly when an open component is first entered.
+    Filtering these representatives adds a cell scan.
+  pseudocode: |
+    label ← floodFill(grid)
+    rooms ← 0
+    for x in open cells
+      if label[x] = x then rooms ← rooms + 1
+    return rooms
+  aliases: counting rooms, islands
+
+Transitive closure:
+  time: O(n(n + M))
+  work: Run DFS from each vertex and write n Boolean entries per start. A strongly connected graph exposes
+    every row every time.
+  space: O(n² + M)
+  storage: The result takes n² bits or cells. The searches share a stack that can contain O(n + M) requests.
+  insight: Every start pays the full arc budget exactly when the graph has no arcs or is strongly connected.
+    The empty arc case matters even with isolated vertices.
+  pseudocode: |
+    R ← Boolean matrix of size n × n
+    for s in vertices
+      R[s] ← DFS(adj, [s])
+    return R
+  aliases: all pairs reachability, reflexive closure
+
+Regular language constrained BFS:
+  time: O(q(n + M))
+  work: With q automaton states and constant-time transitions, each graph row can be explored in q different
+    states.
+  space: O(q(n + M))
+  storage: A materialized product stores qn vertices and qM arcs. Generating neighbors on demand avoids
+    storing the arcs.
+  insight: A search state must retain the automaton state. Reaching the same graph vertex again with
+    a different state can be necessary for acceptance. The product arc count excludes level changes.
+  pseudocode: |
+    for each vertex v and state p
+      for (u, symbol) in adj[v]
+        product[v,p].append((u, transition(p, symbol)))
+    d ← BFS(product, [(source, initialState)])
+    return min d[target,p] over accepting states p
+  aliases: automaton product, regular path query, DFA
+
+Shortest path by reverse BFS:
+  time: O(n + M)
+  work: Build reverse rows by scattering the stored arcs. Run one BFS and scan forward rows only along
+    the reconstructed path.
+  space: O(n + M)
+  storage: The reverse lists and the BFS frontier dominate. The returned route has at most n vertices.
+  insight: Greedy reconstruction can choose the first successor whose reverse distance drops by one.
+    It selects the lexicographically least shortest route when the forward rows are sorted.
+  pseudocode: |
+    d ← BFS(reverseArcs(graph), [target])
+    if d[source] = ∞ then return none
+    path ← [source]
+    while path.last ≠ target
+      v ← path.last
+      u ← first x in adj[v] with d[x] + 1 = d[v]
+      path.append(u)
+    return path
+  aliases: lexicographic shortest path, message route
+
+Shortest path membership:
+  time: O(n + M)
+  work: Build reverse rows in one arc pass, search in each direction and filter the vertex set.
+  space: O(n + M)
+  storage: The reversed graph, distance arrays and pending requests fit in linear space.
+  insight: Equality in the distance sum with finite endpoints means membership in some shortest route.
+    In a diamond neither middle vertex is compulsory.
+  pseudocode: |
+    a ← BFS(graph, [s])
+    if a[t] = ∞ then return ∅
+    b ← BFS(reverseArcs(graph), [t])
+    return {x in vertices where a[x] + b[x] = a[t]}
+
+Eccentricity:
+  time: O(n + M) per source
+  work: Each source needs a BFS and a maximum over the n distances. The all-source table repeats this
+    for every source.
+  space: O(n + M)
+  storage: Discard the distance row once its maximum is known.
+  insight: An unreachable destination makes the outward eccentricity infinite. A vertex can have finite
+    outward eccentricity while some other vertex cannot reach it.
+  pseudocode: |
+    d ← BFS(graph, [v])
+    return maximum d[u] over all vertices u
+
+Radius:
+  time: O(n(n + M))
+  work: Run one outward search per vertex and keep the smallest row maximum.
+  space: O(n + M)
+  storage: Reuse the search buffer and a single running minimum.
+  insight: A single arc a → b gives radius one and infinite diameter. The source reaches every vertex
+    even though strong connectivity fails.
+  pseudocode: |
+    radius ← ∞
+    for v in vertices
+      radius ← min(radius, eccentricity(graph, v))
+    return radius
+
+Diameter:
+  time: O(n(n + M))
+  work: Each of n outward searches examines at most M arcs. Taking maxima fits within the scans.
+  space: O(n + M)
+  storage: One distance row, its frontier and the largest value so far suffice.
+  insight: Even strong connectivity does not restore the factor of two. Add arcs from 0 to every vertex
+    of the directed cycle 0 → 1 → 2 → 3 → 0. The radius is one and the distance from 1 to 0 is three.
+  pseudocode: |
+    diameter ← 0
+    for v in vertices
+      diameter ← max(diameter, eccentricity(graph, v))
+    return diameter
+
+Center:
+  time: O(n(n + M))
+  work: Compute the row maxima once. A scan for the minimum and another for all ties take linear time.
+  space: O(n + M)
+  storage: Keep the eccentricities, the result set and one search buffer.
+  insight: With isolated vertices and no arcs on a nontrivial graph all eccentricities are infinite.
+    Every vertex then attains the minimum under this definition of center.
+  pseudocode: |
+    for v in vertices
+      e[v] ← eccentricity(graph, v)
+    radius ← min(e, default = ∞)
+    return {v in vertices where e[v] = radius}
+  aliases: graph centre
+
+Cycle detection by reachability:
+  time: O(n + M(n + M))
+  work: Try a return search for each of M arcs. The first successful search ends the test.
+  space: O(n + M)
+  storage: Each search reuses the same marks and request stack.
+  insight: A genuine arc followed by a return path detects a nonempty cycle. A loop needs only the empty
+    return path.
+  pseudocode: |
+    for u in vertices
+      for v in adj[u]
+        if DFS(adj, [v])[u] then return true
+    return false
+
+Kahn by repeated source tests:
+  time: O(n²(n + M))
+  work: A source test can scan the entire remaining graph. Summing the remaining list lengths bounds
+    the number of tests by n(n + 1)/2.
+  space: O(n)
+  storage: Keep the pending list, emitted prefix and scan indices.
+  insight: In a ↔ b → c, source deletion leaves c behind although c lies on no cycle. The remainder
+    includes every vertex reachable from a cycle. A descending chain attains the source test bound.
+  pseudocode: |
+    remaining ← all vertices in input order
+    order ← empty list
+    while remaining is not empty
+      v ← first x in remaining with no incoming arc from remaining
+      if v is absent then break
+      order.append(v)
+      remaining.remove(v)
+    return (order, remaining)
+  aliases: toposort, source removal
+
+Kahn with an indegree queue:
+  time: O(n + M)
+  work: Build incoming counts in one scan. Each removal decrements the count of each successor once
+    per stored arc.
+  space: O(n)
+  storage: Counts, the queue and the output have one slot per vertex.
+  insight: Queue scheduling can change the output order but leaves the same blocked set. The full event
+    budget is attained precisely on acyclic inputs because a blocked row never gets released.
+  pseudocode: |
+    degree ← array of n zeros
+    for (v, u) in arcs
+      degree[u] ← degree[u] + 1
+    queue ← all vertices with degree zero
+    order ← empty list
+    while queue is not empty
+      v ← queue.popFront()
+      order.append(v)
+      for u in adj[v]
+        degree[u] ← degree[u] − 1
+        if degree[u] = 0 then queue.pushBack(u)
+    return (order, vertices with positive degree)
+  aliases: Kahn, indegrees, toposort, prerequisites
+
+DFS topological sort:
+  time: O(n + M)
+  work: Discover each vertex once, inspect every arc and prepend on return. Checking the order takes
+    another linear scan.
+  space: O(n)
+  storage: A recursive traversal needs at most n active calls plus the seen and order arrays. An explicit
+    stack of arc requests can use O(n + M).
+  insight: Reverse finishing order always exists. Checking every arc against it distinguishes the acyclic
+    inputs on which it is a topological order.
+  pseudocode: |
+    visit(v)
+      if seen[v] then return
+      seen[v] ← true
+      for u in adj[v] do visit(u)
+      order.prepend(v)
+    seen, order ← empty set, empty list
+    for v in vertices do visit(v)
+    return order
+  aliases: toposort, reverse postorder
+
+Transitive reduction:
+  time: O(n(n + M) + n³)
+  work: Repeated DFS produces the closure. For each ordered pair the test can examine every possible
+    intermediate vertex.
+  space: O(n² + M)
+  storage: Keep the reachability matrix, the reduced rows and one DFS stack.
+  insight: On a DAG any reachability equivalent graph must contain each cover pair. A directed cycle
+    and its reversal have the same reachability, so uniqueness would fail without acyclicity.
+  pseudocode: |
+    R ← transitiveClosure(graph)
+    out ← n empty rows
+    for distinct vertices u, v with R[u,v]
+      if no w outside {u,v} satisfies R[u,w] and R[w,v]
+        out[u].append(v)
+    return out
+  aliases: DAG reduction, Hasse diagram
+
+Path counting in a DAG:
+  time: O(n + M)
+  work: With a topological order available, each incoming entry adds one count. The cost of adding long
+    integers depends on their bit lengths.
+  space: O(n) counters
+  storage: Counts for earlier vertices must remain available. Their values can grow exponentially in
+    n.
+  insight: Parallel entries give different choices even when the resulting vertex lists coincide. The
+    source contributes its empty route.
+  pseudocode: |
+    for v in topological order
+      ways[v] ← 1 if v = source else 0
+      for u in incoming[v]
+        ways[v] ← ways[v] + ways[u]
+    return ways
+  aliases: game routes, DAG paths
+
+Critical path method:
+  time: O(n + M)
+  work: Take one maximum per job over its incoming dependencies. The row lengths sum to M.
+  space: O(n)
+  storage: Store the finish time for every job. A predecessor attaining each maximum can be saved in
+    another linear array.
+  insight: With unlimited processors a chain witnesses the earliest finishing time. A resource conflict
+    between unrelated jobs would change this model.
+  pseudocode: |
+    for v in topological order
+      start ← 0
+      for u in prerequisites[v]
+        start ← max(start, finish[u])
+      finish[v] ← start + duration[v]
+    return finish
+  aliases: CPM, precedence, earliest completion
+
+Project makespan:
+  time: O(n + M)
+  work: Computing all finish times takes one precedence scan. The last maximum adds n comparisons.
+  space: O(n)
+  storage: The finish table holds n times and the final reduction needs a single accumulator.
+  insight: The largest earliest finish is attainable simultaneously and is a lower bound for every feasible
+    deadline. An empty project has deadline zero.
+  pseudocode: |
+    finish ← criticalPath(prerequisites, duration)
+    deadline ← 0
+    for t in finish do deadline ← max(deadline, t)
+    return deadline
+  aliases: critical path length
+
+Connected components:
+  time: O(n + M)
+  work: Every vertex enters a component once. The DFS scans both copies of each undirected edge.
+  space: O(n + M)
+  storage: The tag array is linear in the vertices. A pending request per incident edge gives the additional
+    M term.
+  insight: The root tags describe ordinary connected components under symmetric adjacency. On a directed
+    arc, reachability lacks the symmetry of label equality.
+  pseudocode: |
+    tag ← n empty entries
+    for root in vertices
+      stack ← [root]
+      while stack is not empty
+        v ← stack.pop()
+        if tag[v] exists then continue
+        tag[v] ← root
+        stack.pushAll(adj[v])
+    return tag
+  aliases: connected components, CC
+
+Kosaraju SCC:
+  time: O(n + M)
+  work: Scatter arcs into reverse lists, then run a forest in each direction. A transpose built by repeated
+    membership tests can cost more.
+  space: O(n + M)
+  storage: The transpose, discovery flags, reverse finish order and component labels require linear
+    storage.
+  insight: The transpose and the finishing order make the second forest partition the vertices by mutual
+    reachability. Constructing the transpose is outside the stack charge.
+  pseudocode: |
+    order ← DFS reverse finish order of graph
+    back ← reverseArcs(graph)
+    tag ← n empty entries
+    for root in order
+      if tag[root] is empty
+        DFS from root in back, tagging only untagged vertices with root
+    return tag
+  aliases: strongly connected components, SCC
+
+Tarjan SCC in one pass:
+  time: O(n + M)
+  work: Index and stack flags give constant time per arc. Each discovery is pushed once and removed
+    in exactly one component.
+  space: O(n)
+  storage: The search frames, stack of unfinished vertices, indices and low values are all linear.
+  insight: Only unfinished discoveries influence the low value. A later DFS tree can have an arc into
+    a completed component without belonging to it. Loops and repeated entries are allowed.
+  pseudocode: |
+    visit(v)
+      index[v] ← low[v] ← next discovery number
+      active.push(v)
+      for u in adj[v]
+        if u is unseen
+          visit(u)
+          low[v] ← min(low[v], low[u])
+        else if u is active
+          low[v] ← min(low[v], index[u])
+      if low[v] = index[v]
+        pop through v from active and give those vertices one label
+    for each unseen vertex v do visit(v)
+    return labels
+  aliases: strongly connected components, SCC, lowlink
+
+Tarjan SCC candidate:
+  time: O(n(n + M))
+  work: One linear SCC proposal is followed by reachability from every vertex and a comparison over
+    ordered pairs.
+  space: O(n² + M)
+  storage: The checker stores the closure alongside the proposed labels and a traversal stack.
+  insight: The guarantee is for the relation returned after comparison with mutual reachability. Bad
+    labels can trigger a reference answer, so this gives no independent linear bound for the proposal.
+  pseudocode: |
+    label ← Tarjan(graph)
+    R ← transitiveClosure(graph)
+    same(x, y) ← R[x,y] and R[y,x]
+    if every pair agrees with (label[x] = label[y])
+      return the relation induced by label
+    return same
+  aliases: SCC checker
+
+Component ranks:
+  time: O(n + M)
+  work: Reverse the arcs with one scatter and build an inverse position array. The two forests and all
+    rank lookups then fit within the bound.
+  space: O(n + M)
+  storage: Store reverse rows, component roots and positions in the first order.
+  insight: The component ranks agree exactly on a strongly connected component. Their ordering is a
+    valid choice among possible orders of incomparable components.
+  pseudocode: |
+    order ← reverse finish order of graph
+    root ← DFS forest tags on reversed graph using order
+    for i in indices(order)
+      position[order[i]] ← i
+    return [position[root[v]] for v in vertices]
+  aliases: SCC topological numbering
+
+Predecessor set ranks:
+  time: O(n(n + M) + n³)
+  work: Form the predecessor sets from the closure. Looking up each set by a linear search through n
+    bit rows can take n² bit comparisons per vertex.
+  space: O(n² + M)
+  storage: The closure, predecessor sets and a reusable DFS stack dominate.
+  insight: Two isolated vertices have equal predecessor counts but different predecessor sets. The extra
+    set index in the rank separates them.
+  pseudocode: |
+    R ← transitiveClosure(graph)
+    for y in vertices
+      past[y] ← {x where R[x,y]}
+    for y in vertices
+      i ← first index of past[y] in past
+      rank[y] ← (n + 1) × size(past[y]) + i
+    return rank
+  aliases: SCC by reachability
+
+Bridges and articulation points by deletion:
+  time: O((m + n³)(n + m) + nm²)
+  work: Run a search per edge and per requested vertex pair, with and without a removed vertex. Checking
+    all pairs of edge identities adds O(nm²).
+  space: O(n³ + m² + m)
+  storage: The deletion tables store vertex pairs by removed vertex. The block relation has one entry
+    per pair of edges.
+  insight: Removing either of two parallel edges leaves the endpoints connected. Deleting an endpoint
+    pair wholesale would misidentify a bridge. Each charged reachability test may itself involve a search.
+  pseudocode: |
+    R ← pairwise reachability in G
+    for edge e = (u, v)
+      bridge[e] ← v is unreachable from u in G without e
+    for vertex x
+      D[x] ← pairwise reachability in G without x
+      cut[x] ← some surviving pair connected in R is split in D[x]
+    for edges e, f
+      same[e,f] ← for every x their surviving ends are linked in D[x]
+    return (bridge, cut, same)
+  aliases: cut vertex, biconnected, multigraph
+
+Lowlink bridges, cut vertices and blocks by DFS:
+  time: O(n + m)
+  work: With the DFS tree supplied, accumulate minima up the tree and pass block names down. Each incident
+    edge contributes constant work.
+  space: O(n + m)
+  storage: Store low values, the traversal stack and labels for vertices and edges.
+  insight: Equality of the child low value with the parent depth separates the cut vertex and bridge
+    tests. The former uses a weak inequality for a nonroot and the latter a strict one. The DFS tree
+    is supplied.
+  pseudocode: |
+    for v in postorder
+      low[v] ← min depth of v and its upward non-tree neighbors
+      for child u of v do low[v] ← min(low[v], low[u])
+      if v is a root then cut[v] ← childCount(v) ≥ 2
+      else cut[v] ← some child u has low[u] ≥ depth[v]
+    for nonroot v in preorder with parent p
+      bridge[p,v] ← low[v] > depth[p]
+      id[v] ← v if low[v] ≥ depth[p] else id[p]
+    label each edge by the id of its deeper endpoint
+  aliases: articulation points, biconnected components, cut edges
+
+Lowlink candidate:
+  time: O((m + n³)(n + m) + nm²)
+  work: The DFS proposal is linear with indexed flags. A full comparison against the deletion algorithm
+    dominates that cost.
+  space: O(n³ + m² + m)
+  storage: The checker retains the vertex deletion tables and edge relations alongside the candidate.
+  insight: The deletion characterization tests the returned relations. This reliability guarantee includes
+    verification work that a direct DFS bound would omit.
+  pseudocode: |
+    proposal ← lowlink DFS using a parent edge identifier
+    reference ← compute cuts and blocks by deletion
+    if bridge flags, cut flags and edge relations all agree
+      return proposal
+    return reference
+  aliases: lowlink checker
+
+Maximum reward on a condensation DAG:
+  time: O(n + m)
+  work: Compute components, sum rewards and scan each crossing arc in reverse component order. Repeated
+    arcs can be retained.
+  space: O(n + m)
+  storage: The component map and best values use linear vertex space. Projected rows may retain every
+    arc.
+  insight: Collecting an entire component relies on nonnegative rewards and the freedom to revisit vertices
+    without getting paid again. A simple path cannot visit all leaves of a bidirected star with three
+    leaves.
+  pseudocode: |
+    id ← stronglyConnectedComponents(graph)
+    reward ← zero for each component
+    for v in vertices do reward[id[v]] += value[v]
+    D ← project arcs to component pairs and omit internal arcs
+    for c in reverse topological order of D
+      best[c] ← reward[c] + max({0} ∪ {best[d] for d in D[c]})
+    return max(best, default = 0)
+  aliases: SCC, coin collector, maximum weight walk
+
+Immediate dominator tree:
+  time: O(n(n + M))
+  work: Run a reachability search with each candidate blocked. Dominators of a given vertex form a chain,
+    so a scan can select its last strict dominator.
+  space: O(n² + M)
+  storage: A dominance table supports comparisons in constant time. Reuse the traversal stack.
+  insight: Blocking exits from a candidate, with the endpoint case handled separately, recovers the
+    dominators. The source is its own parent. An unreachable vertex has no parent, avoiding vacuous
+    dominance.
+  pseudocode: |
+    live ← DFS(graph, [s])
+    for u in vertices
+      seen ← DFS(graph with row u emptied, [s])
+      for v in vertices
+        dom[u,v] ← live[v] and (u = v or not seen[v])
+    parent ← n empty entries
+    parent[s] ← s
+    for v in live except s
+      p ← s
+      for u ≠ v with dom[u,v] and dom[p,u] do p ← u
+      parent[v] ← p
+    return parent
+  aliases: idom, control flow graph, dominators
+
+k-core:
+  time: O(n(n + M))
+  work: Each shrinking round deletes a vertex or more. Scan the remaining rows with timestamp marks
+    to count distinct neighbors in O(n + M) per round.
+  space: O(n)
+  storage: Membership flags for each round and a reusable array of timestamps suffice.
+  insight: An induced subgraph needs enough distinct outgoing neighbors other than the vertex itself.
+    Repeating a loop cannot qualify a singleton for the first positive threshold.
+  pseudocode: |
+    S ← all vertices
+    repeat
+      T ← empty set
+      for v in S
+        U ← distinct elements of adj[v] in S except v
+        if size(U) ≥ k then T.insert(v)
+      if T = S then return S
+      S ← T
+  aliases: core decomposition, graph peeling
+
+Core numbers:
+  time: O(n²(n + M))
+  work: Computing the layers separately introduces a factor of n over simultaneous pruning at one threshold.
+  space: O(n)
+  storage: Reuse the membership buffers and store the latest surviving threshold for each vertex.
+  insight: Membership persists down through all smaller thresholds. Simultaneous peeling at each threshold
+    charges degree tests, so a linear bound for a bucket implementation concerns different work.
+  pseudocode: |
+    number ← n zeros
+    for k from 0 through n
+      S ← kCore(graph, k)
+      for v in S do number[v] ← k
+    return number
+
+Degeneracy:
+  time: O(n²(n + M))
+  work: The repeated core searches dominate the final scan for a maximum. This bound belongs to the
+    threshold-by-threshold procedure.
+  space: O(n)
+  storage: Compute layers in sequence and retain only membership buffers and the core numbers.
+  insight: The minimum degree obstruction in every induced subgraph characterizes the maximum core number
+    with outgoing degrees as well. The empty input gives zero.
+  pseudocode: |
+    core ← coreNumbers(graph)
+    d ← 0
+    for k in core do d ← max(d, k)
+    return d
+
+Floyd cycle finding:
+  time: Θ(μ + λ)
+  work: The first meeting needs at most μ + λ iterations for stem length μ and period λ. Finding the
+    entry and measuring a lap take μ and λ further iterations.
+  space: O(1)
+  storage: Only the walkers and counters survive between iterations when written as loops.
+  insight: A pure cycle and a long stem into a fixed point compete for the largest bill. Looking only
+    at the collision misses the work of recovering the entry and period.
+  pseudocode: |
+    slow, fast ← f(x), f(f(x))
+    while slow ≠ fast
+      slow, fast ← f(slow), f(f(fast))
+    μ, slow ← 0, x
+    while slow ≠ fast
+      slow, fast, μ ← f(slow), f(fast), μ + 1
+    λ, fast ← 1, f(slow)
+    while fast ≠ slow
+      fast, λ ← f(fast), λ + 1
+    return (slow, μ, λ)
+  aliases: tortoise and hare, cycle detection
+
+Functional graph decomposition and directed distance:
+  time: O(n log n) build, O(log n) query
+  work: Double successor windows until they exceed n. Each label needs a period jump and a joint lift.
+    Each distance test needs one jump.
+  space: O(n log n)
+  storage: Store the powers of the successor map and one orbit label per vertex. Reuse the working window
+    rows.
+  insight: Equal cycle anchors imply that the orbits intersect. Distinct leaves pointing to the same
+    fixed point cannot reach each other. The final jump check is essential for a directed distance.
+  pseudocode: |
+    W ← smallest power of two greater than n
+    double jump and first-minimum windows up to width W
+    for v in vertices
+      anchor[v], phase[v] ← minimum and offset after W steps over width W
+      period[v] ← 1 + first minimum offset from successor(anchor[v])
+      stem[v] ← first meeting time of v and jump(v, period[v]) at equal speed
+    distance(x, y)
+      if stem[y] > 0 then d ← max(0, stem[x] − stem[y])
+      else d ← least i ≥ stem[x] with i + phase[y] ≡ phase[x] mod period[x]
+      return d if jump(x, d) = y else none
+  aliases: successor graph, planets queries, functional graphs
+
+Binary lifting:
+  time: Θ(nh)
+  work: Every one of h levels needs n entries. Squaring an indexed map takes two reads per output cell.
+  space: Θ(nh)
+  storage: Retain the table of jumps for all vertices and levels.
+  insight: Each level composes the previous iterate with itself. The table size counts cached entries
+    independently of the size of later jump arguments.
+  pseudocode: |
+    row ← successor
+    for j from 0 to h − 1
+      table[j] ← row
+      row ← [row[row[v]] for v in vertices]
+    return table
+  aliases: doubling, sparse ancestors
+
+Ancestor queries:
+  time: Θ(h)
+  work: The loop tests one bit at every level, including zero bits after the quotient vanishes.
+  space: O(1) per query
+  storage: Keep a vertex and the unconsumed jump distance. The shared index occupies O(nh) cells.
+  insight: A table of height h reads only the low h bits. Asking for exactly 2^h steps returns the starting
+    vertex, even on a chain where the true jump reaches a different root.
+  pseudocode: |
+    for row in table from low to high powers
+      if d is odd then v ← row[v]
+      d ← floor(d / 2)
+    return v
+  aliases: kth ancestor, successor jump
+
+Lowest common ancestor (LCA):
+  time: O(h + 1)
+  work: Align the vertices with binary jumps. If needed, compare their ancestors from the highest level
+    down to the lowest.
+  space: O(1) per query
+  storage: The query reuses the O(nh) jump table and the depths. The loop needs only the current pair
+    and a level.
+  insight: Once depths agree an ancestor query can finish immediately. Distinct aligned vertices require
+    another lifting pass and the final parent step.
+  pseudocode: |
+    k ← min(depth[x], depth[y])
+    x ← jump(x, depth[x] − k)
+    y ← jump(y, depth[y] − k)
+    if x = y then return x
+    for row in table from high to low powers
+      if row[x] ≠ row[y] then x, y ← row[x], row[y]
+    return parent[x]
+  aliases: LCA, binary lifting
+
+Preorder intervals from adjacency:
+  time: Θ(n)
+  work: Enter each vertex once and record its interval when the last child returns. The child lists
+    together contain n − 1 entries.
+  space: O(n)
+  storage: Entry and exit times take linear space. The recursion reaches the height of the tree.
+  insight: Containment detects ancestry when child rows enumerate the rooted tree without repetition.
+    Repeating a child would invalidate the unique scatter position.
+  pseudocode: |
+    clock ← 0
+    visit(v)
+      enter[v] ← clock
+      clock ← clock + 1
+      for u in children[v] do visit(u)
+      exit[v] ← clock
+    visit(root)
+    return half-open intervals [enter[v], exit[v])
+  aliases: Euler tour, subtree flattening, tin tout
+
+Tarjan offline common ancestors:
+  time: O((n + q) log(n + 1))
+  work: With reverse preorder and q queries, link each nonroot once. A potential on link lengths bounds
+    the aggregate path compression work.
+  space: O(n + q)
+  storage: Parent links, traversal order, buckets and answers are linear in the tree and the batch.
+  insight: Reverse preorder and the orientation of each query bucket are part of this algorithm. Its
+    path compression accounting gives a logarithmic bound for the selected events. Faster disjoint set
+    bounds require their own linking rules.
+  pseudocode: |
+    order ← preorder(root)
+    for (u, v, id) in queries
+      if u follows v in order then swap(u, v)
+      bucket[u].append((v, id))
+    link[v] ← v for every vertex v
+    for u in reverse(order)
+      for (v, id) in bucket[u]
+        answer[id] ← findWithCompression(link, v)
+      if u ≠ root then link[u] ← parent[u]
+    return answer
+  aliases: Tarjan offline LCA, path compression
+
+Rooted tree isomorphism by sorted child signatures:
+  time: O(m² log(m + 2))
+  work: With m edges, sorting uses O(m log(m + 2)) whole-word comparisons. Charging up to m symbols
+    each and copying every subtree word gives this conservative bound.
+  space: O(1 + m²)
+  storage: On a chain the retained word lengths run from zero to m. Storing all of them can require
+    quadratic space.
+  insight: Sorting removes the arbitrary order of siblings. A single comparison may inspect a long common
+    prefix of two subtree words. The comparison bound alone does not bound symbol work.
+  pseudocode: |
+    encode(v)
+      keys ← [encode(u) for u in children[v]]
+      keys ← mergeSort(keys)
+      code[v] ← empty word
+      for w in keys
+        code[v].append(length(w))
+        code[v].appendAll(w)
+      return code[v]
+    return encode(rootA) = encode(rootB)
+  aliases: unordered rooted tree isomorphism, AHU
+
+Dijkstra with a hollow heap:
+  time: O(M + n log n)
+  work: Load the M real-weight arcs, then charge each improvement to its arc. The hollow heap pays logarithmic
+    amortized cost for each of n removals.
+  space: O(n + M)
+  storage: Store the arc lists, vertex labels, parents and heap. Every key improvement can leave behind
+    a hollow node.
+  insight: The source mask may be empty. The program still puts every vertex in the heap, so the vertex
+    term uses all vertices even if no distance is finite.
+  pseudocode: |
+    load outgoing lists from the arc arrays
+    d[v] ← 0 for sources and ∞ otherwise
+    Q ← hollow heap containing all vertices keyed by d
+    while Q is not empty
+      u ← Q.extractMin()
+      for (v, w) in adj[u] with v still in Q
+        if d[u] + w < d[v]
+          d[v], parent[v] ← d[u] + w, u
+          Q.decreaseKey(v, d[v])
+    return (d, parent)
+  aliases: Dijkstra, nonnegative SSSP, multisource
+
+Sparse Dijkstra by lazy insertion:
+  time: O(n + m log(m + 2))
+  work: Initialize the table and perform at most one heap insertion per outgoing arc and one for the
+    source. A leftist heap of this size uses logarithmic time per insertion and removal.
+  space: O(n + m)
+  storage: The heap can retain a stale entry for each arc, in addition to the distance row.
+  insight: Stale keys cost heap operations. A bound in terms of the number of live vertices alone misses
+    the queued copies, particularly on a multigraph.
+  pseudocode: |
+    d ← n unknown labels
+    Q ← min-heap containing (0, source)
+    while Q is not empty
+      (cost, u) ← Q.extractMin()
+      if d[u] is known then continue
+      d[u] ← cost
+      for (v, w) in adj[u] do Q.insert(cost + w, v)
+    return d
+  aliases: Dijkstra, sparse SSSP, priority queue
+
+Dijkstra with seed costs:
+  time: O(M + n log n)
+  work: Each arc makes at most one offer and each vertex causes one extraction from the hollow heap.
+  space: O(n + M)
+  storage: Distances and node handles use linear vertex space. The heap can also allocate a node per
+    improvement.
+  insight: A seed may have a negative price. Subtracting the minimum seed price from all seeds preserves
+    priority order. Monotone extensions along arcs are the key condition.
+  pseudocode: |
+    d ← copy of seed prices
+    Q ← indexed hollow heap of (d[v], v) for every vertex
+    while Q is not empty
+      u ← Q.extractMin()
+      for (v, w) in adj[u] with v in Q
+        if d[u] + w < d[v]
+          d[v] ← d[u] + w
+          Q.decreaseKey(v, d[v])
+    return d
+  aliases: multi source Dijkstra, potentials
+
+Dijkstra with a target:
+  time: O(n² + M)
+  work: Scanning all remaining labels for the next minimum gives a triangular comparison bound. The
+    target row is skipped on selection.
+  space: O(n)
+  storage: With supplied adjacency lists, keep distances and the pending flags.
+  insight: A direct edge s → t of weight 9 can be beaten by s → u → t of cost 2. Stopping at the first
+    offer to t would miss the improvement.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    pending ← all vertices
+    while pending is not empty
+      u ← remove vertex minimizing d in pending
+      if u = t then return d[u]
+      for (v, w) in adj[u] with v in pending
+        d[v] ← min(d[v], d[u] + w)
+  aliases: Dijkstra early exit, point to point
+
+A* with a consistent heuristic:
+  time: O(n² + M)
+  work: Consistency makes each selected key final. Linear minimum selection costs O(n²) in all and each
+    outgoing arc is used at most once.
+  space: O(n)
+  storage: Keep shifted distances, a vector of heuristic values and the unsettled set.
+  insight: The reduced cost w + h(v) − h(u) is nonnegative even if w is signed. Subtracting h(t) at
+    the end permits a nonzero target heuristic.
+  pseudocode: |
+    key ← n infinities
+    key[s] ← h(s)
+    pending ← all vertices
+    while pending is not empty
+      u ← remove vertex of minimum key from pending
+      if u = t then return key[t] − h(t)
+      for (v, w) in adj[u] with v in pending
+        key[v] ← min(key[v], key[u] + w + h(v) − h(u))
+  aliases: A star, Astar, reduced costs
+
+A* with reopening:
+  time: O(2ⁿ log(n + 2)) on these families
+  work: With n gates the direct-arc graph takes 3·2ⁿ − 2 non-goal expansions. The chain of n diamonds
+    takes 4·2ⁿ − 3. Each expansion scans at most two arcs. Each heap operation takes logarithmic time
+    with an indexed binary heap.
+  space: O(n) words
+  storage: Each state needs its best label and at most one live heap key. The numerical precision of
+    these words matters.
+  insight: At every fork the expensive path wins first. Opening the cheaper gate forces a strictly better
+    label and a repeat of the entire lower search. The path costs become more finely spaced as n grows.
+  pseudocode: |
+    g ← ∞ everywhere except g[start] ← 0
+    open ← indexed min-heap containing start with key h(start)
+    while open is not empty
+      u ← open.extractMin()
+      if u = goal then return g[u]
+      for (v, w) in adj[u]
+        if g[u] + w < g[v]
+          g[v] ← g[u] + w
+          open.insertOrDecrease(v, g[v] + h(v))
+    return ∞
+  aliases: A star, Astar, inconsistent heuristic, re-expansion
+
+Bellman–Ford:
+  time: O(n(n + M))
+  work: Run n full row sweeps, then follow outgoing arcs from the vertices improved on the last sweep.
+    A flat edge list gives O(nM + n) with propagation.
+  space: O(n + M)
+  storage: Keep previous and current labels, the improved set and a reachability stack.
+  insight: A single-source pass cannot see a disconnected negative cycle when unreachable labels are
+    true infinities. Give every vertex initial label zero to test the whole graph.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    for round from 1 through n
+      changed ← empty set
+      for (u, v, w) in arcs
+        if d[u] is finite and d[u] + w < d[v]
+          d[v] ← d[u] + w
+          changed.insert(v)
+    for v reachable from changed do d[v] ← −∞
+    return d
+  aliases: Bellman Ford, negative cycles, signed SSSP
+
+Priced Bellman–Ford:
+  time: O(nM + n)
+  work: Scan a flat list of M arcs in each of n passes. A single graph search propagates all final improvements.
+  space: O(n + M)
+  storage: Rows for propagation and the search stack can be linear in the number of arcs. Keep a price
+    counter beside the labels.
+  insight: With positive prices the work depends both on attempts and on how far the last improvements
+    spread. Setting the propagation price to zero reports only the pass budget.
+  pseudocode: |
+    d ← source labels
+    charge ← 0
+    repeat n times
+      changed ← empty set
+      for e in arcs
+        charge ← charge + priceAttempt
+        if relaxing e improves its head then add that head to changed
+    marked, pops ← DFS with pop counter from changed
+    for v in marked do d[v] ← −∞
+    return (d, charge + pricePop × pops)
+
+Hop-limited shortest walks:
+  time: O(n + k(n + M))
+  work: Every synchronous layer copies n labels and inspects M incoming entries. The initial source
+    row is needed even for zero hops.
+  space: O(n)
+  storage: The next row reads only the previous one. Swap their roles after each pass.
+  insight: An in-place sweep over s → a then a → b can traverse both arcs in one pass. Separate rows
+    enforce the hop limit. A negative cycle is harmless for a fixed finite budget.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    repeat k times
+      next ← copy of d
+      for each vertex v
+        for (u, w) in incoming[v]
+          next[v] ← min(next[v], d[u] + w)
+      d ← next
+    return d
+  aliases: bounded Bellman Ford, k edges
+
+FIFO relaxation on a positive DAG:
+  time: Θ(r²) on this family
+  work: The r leaves each get a fresh offer after every hub improvement. A FIFO with constant-time membership
+    flags spends constant work per arc scan or removal.
+  space: O(r)
+  storage: At most one queued copy per vertex suffices. The positive DAG has linear size in r.
+  insight: Counting every strict improvement can trigger a spurious negative-cycle alarm. An improvement
+    while a vertex is waiting does not enqueue another copy. This distinction matters even on a positive
+    DAG.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    Q ← FIFO containing s
+    while Q is not empty
+      u ← Q.popFront()
+      for (v, w) in adj[u] in stored order
+        if d[u] + w < d[v]
+          d[v] ← d[u] + w
+          if v is absent from Q then Q.pushBack(v)
+    return d
+  aliases: SPFA, queue Bellman Ford, label correcting
+
+Integer shortest paths by scaling:
+  time: Expected O(r log n (C + n(K + 1)H))
+  work: Each binary scale has logarithmic depth. A level costs C for separation plus H per vertex batch,
+    with O(K + 1) batches per vertex in expectation. The final nonnegative search is separate.
+  space: O((n + M) log n) plus oracles
+  storage: Retaining the graph, marks and prices at each level uses this much space. Scales run sequentially.
+    A word must fit O(r + log(n + 1)) bits.
+  insight: The separator needs marginal marking bounds. Linearity of expectation controls the marks
+    on a fixed shortest path without independence between marks. The theorem treats separation and incremental
+    closure as interfaces.
+  pseudocode: |
+    w ← (n + 1) × input weights
+    choose r with 2^r ≥ max absolute weight
+    for j from r − 1 down to 0
+      B ← 2^j
+      u ← w + B on each arc
+      separate clipped costs max(u, 0) at decreasing diameters
+      solve internal components and shift prices by topological rank
+      alternate marked relaxations and unmarked closure to stability
+      q ← resulting shortest u-labels from zero seeds
+      w[x,y] ← w[x,y] + q[x] − q[y] on each arc
+    return shortest paths with nonnegative weights w + 1
+  aliases: negative SSSP, weak diameter decomposition
+
+DAG shortest paths:
+  time: O(n + M)
+  work: In topological order each outgoing row runs once. A separate topological sort fits within the
+    same asymptotic bound.
+  space: O(n)
+  storage: Keep distances and the supplied order. Computing the order with indegrees uses linear auxiliary
+    space.
+  insight: A negative arc cannot lead back to a settled vertex on a DAG. Processing all predecessors
+    first justifies the single sweep.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    for u in topological order
+      for (v, w) in adj[u]
+        d[v] ← min(d[v], d[u] + w)
+    return d
+
+DAG longest paths:
+  time: O(n + M)
+  work: Negate each weight on access. The shortest path sweep reads each arc once and the final sign
+    change visits each vertex.
+  space: O(n)
+  storage: Keep one row of negated distances and reuse it for the result.
+  insight: Negating weights is valid because a directed walk in a DAG cannot repeat a vertex. In a general
+    graph a positive cycle can make maximum walk length unbounded.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← 0
+    for u in topological order
+      for (v, w) in adj[u]
+        d[v] ← min(d[v], d[u] − w)
+    return [−d[v] for v in vertices]
+  aliases: longest path in a DAG
+
+Checking a shortest-path row:
+  time: O(n + M) for the check
+  work: Identify tight arcs, search from the source and inspect the outgoing inequalities. An optional
+    all-pairs fallback takes O(n³) on a matrix.
+  space: O(n + M)
+  storage: Store tight arcs and the DFS stack. A matrix fallback needs O(n²) cells.
+  insight: Triangle inequalities alone accept labels smaller than every attainable length. A source
+    edge of weight 5 and proposed distance 2 pass the inequality but fail the tight-path test.
+  pseudocode: |
+    if d[s] ≠ 0 or some label is −∞ then reject
+    tight ← arcs (u, v, w) with finite d[u] and d[v] = d[u] + w
+    seen ← DFS(tight, [s])
+    for v with finite d[v]
+      if v is unseen then reject
+      for (u, w) in adj[v]
+        if d[u] > d[v] + w then reject
+    accept
+  aliases: shortest path certificate, tight arcs
+
+One special arc with distance lookups:
+  time: Θ(m) after preprocessing
+  work: Each offer needs two constant-time distance lookups, tagged addition and a comparison. Distances
+    must already be available.
+  space: O(1) extra
+  storage: Iterate over supplied offers while retaining the best price. The distance tables are inputs.
+  insight: The offer is compulsory. A missing prefix or suffix disqualifies an offer even when the other
+    half has unboundedly negative cost.
+  pseudocode: |
+    best ← ∞
+    for (u, v, price) in offers
+      if forward[u] = ∞ or backward[v] = ∞ then continue
+      best ← min(best, forward[u] + price + backward[v])
+    return best
+  aliases: discount edge, special ticket
+
+Half-price flight on a signed graph:
+  time: O(n³ + m)
+  work: Signed closure fills an n by n table over n pivots. A subsequent scan evaluates each of the
+    m ticket choices.
+  space: O(n²)
+  storage: Retain a constant number of distance matrices. Compute the discounted price while scanning
+    the edge list.
+  insight: Halving a negative fare can raise its price. An edge of weight −3 becomes −2, so allowing
+    the ticket to go unused would solve a different problem.
+  pseudocode: |
+    d ← signedFloyd(graph)
+    best ← ∞
+    for (u, v, w) in arcs
+      if d[s,u] = ∞ or d[v,t] = ∞ then continue
+      best ← min(best, d[s,u] + floor(w / 2) + d[v,t])
+    return best
+
+Sparse half-price travel:
+  time: O(n + m log(m + 2))
+  work: Build forward and reverse lists, run lazy Dijkstra in each direction and inspect m offers. The
+    graph with a ticket flag has the same order of growth.
+  space: O(n + m)
+  storage: The reversed lists and stale heap entries can each take linear edge space. The two distance
+    rows use O(n).
+  insight: Each ticketed walk splits at the chosen edge. This decomposition explains why the forward
+    and reverse scans give the same optimum as a graph with separate unused and spent states.
+  pseudocode: |
+    f ← dijkstra(graph, s)
+    b ← dijkstra(reverseArcs(graph), t)
+    best ← ∞
+    for (u, v, w) in arcs
+      best ← min(best, f[u] + floor(w / 2) + b[v])
+    return best
+  aliases: flight discount, coupons
+
+Counting shortest routes:
+  time: O(n + m log(m + 2))
+  work: Lazy Dijkstra determines the extraction order. With incoming rows, combining counts and extrema
+    takes O(n + m) arithmetic operations.
+  space: O(n + m) words
+  storage: Store the incoming lists, heap and per-vertex statistics. Exact route counts can require
+    many bits.
+  insight: Zero-cost arcs can tie predecessor and successor labels. A single extraction-order pass can
+    then miss routes even on a DAG. A tight zero-cost cycle can supply infinitely many shortest walks.
+  pseudocode: |
+    d, order ← Dijkstra distances and settling order from s
+    count ← n zeros
+    lo, hi ← n infinities, n negative infinities
+    count[s], lo[s], hi[s] ← 1, 0, 0
+    for v in order
+      for (u, w) in incoming[v] where d[u] + w = d[v]
+        count[v] += count[u]
+        lo[v] ← min(lo[v], lo[u] + 1)
+        hi[v] ← max(hi[v], hi[u] + 1)
+    return (d, count, lo, hi)
+  aliases: Investigation, shortest path counts
+
+k shortest walks:
+  time: O(n + (1 + km) log(km + 2))
+  work: At most k accepted tickets per vertex can each emit its outgoing row. Heap work is logarithmic
+    in the resulting ticket budget.
+  space: O(n + km)
+  storage: Store quotas, the heap and accepted tickets. Except for the initial source ticket, each accepted
+    walk arose from an arc extension.
+  insight: A walk can revisit a city. Parallel arcs and tied fares preserve multiplicity, so deduplicating
+    prices changes the answer.
+  pseudocode: |
+    Q ← min-heap containing (0, s)
+    used ← n zeros
+    costs ← empty list
+    while Q is not empty and length(costs) < k
+      (d, v) ← Q.extractMin()
+      if used[v] = k then continue
+      used[v] += 1
+      if v = t then costs.append(d)
+      for (u, w) in adj[v] do Q.insert(d + w, u)
+    return costs
+  aliases: k shortest paths, Flight Routes
+
+Floyd–Warshall closure:
+  time: Θ(n³)
+  work: Each pivot updates every ordered pair. A tagged comparison and the check for a repeatable negative
+    walk take constant time per cell.
+  space: Θ(n²)
+  storage: Alternate between the previous and next matrices of finite or infinite labels.
+  insight: Unboundedness belongs to ordered pairs. A negative cycle affects a pair only if its source
+    reaches the cycle and the cycle can reach its destination.
+  pseudocode: |
+    d ← arc weights with ∞ for absence and zero-length diagonal walks
+    for k in vertices
+      for i, j in vertices
+        via ← ∞
+        if d[i,k] ≠ ∞ and d[k,j] ≠ ∞
+          via ← −∞ if d[k,k] < 0 else d[i,k] + d[k,j]
+        next[i,j] ← min(d[i,j], via)
+      swap(d, next)
+    return d
+  aliases: Floyd Warshall, signed APSP
+
+Floyd matrix machine:
+  time: Θ(n³)
+  work: The machine charges loop guards, matrix updates and page changes as well as initialization.
+    Its exact instruction polynomial depends on that instruction set.
+  space: Θ(n²)
+  storage: Two pages each hold a tagged value per ordered vertex pair.
+  insight: Multiplying the number of pivots by the matrix area gives the cell count. The machine also
+    executes instructions outside the innermost update.
+  pseudocode: |
+    load tagged costs and empty diagonal walks into page A
+    for k from 0 to n − 1
+      for i from 0 to n − 1
+        for j from 0 to n − 1
+          via ← combine A[i,k], star(A[k,k]), A[k,j]
+          B[i,j] ← min(A[i,j], via)
+      swap page identifiers A and B
+    return page A
+  aliases: Floyd Warshall RAM, matrix machine
+
+Floyd–Warshall loop orders:
+  time: Θ(n³)
+  work: Each pass inspects n³ triples. The required number of passes for these loop permutations is
+    constant.
+  space: Θ(n²)
+  storage: Update one distance matrix in place. The loop indices require constant additional storage.
+  insight: The wrong nesting can miss a unit path in a single sweep. For graphs without negative cycles,
+    repeating IKJ twice or IJK three times suffices, and the repetition budgets are tight.
+  pseudocode: |
+    d ← arc costs with zero-length diagonal walks
+    passes ← 2 if order = IKJ else 3
+    repeat passes times
+      for (i, j, k) in the requested nested-loop order
+        d[i,j] ← min(d[i,j], d[i,k] + d[k,j])
+    return d
+  aliases: IJK, IKJ, incorrect Floyd Warshall
+
+Johnson potentials:
+  time: O(n + nM)
+  work: Starting from zero, each of n − 1 sweeps of a flat edge list attempts M relaxations. A final
+    sweep checks feasibility.
+  space: O(n)
+  storage: One label per vertex suffices since updates are in place.
+  insight: Zero seeds simulate a super-source reaching every component. A feasible potential makes all
+    reduced costs nonnegative because the potential terms telescope on every closed walk.
+  pseudocode: |
+    p ← n zeros
+    repeat n − 1 times
+      for (u, v, w) in arcs
+        p[v] ← min(p[v], p[u] + w)
+    if any arc has p[v] > p[u] + w then reject
+    return p
+  aliases: feasible potential, negative cycle detection
+
+Johnson all-pairs paths:
+  time: O(n³ + nM)
+  work: Feasibility takes O(nM + n). Each of n successful searches uses linear minimum selection for
+    O(n² + M) work.
+  space: O(n² + M)
+  storage: Keep the returned distance matrix, a reweighted adjacency list and one temporary row.
+  insight: A disconnected negative cycle invalidates global reweighting. This interface rejects the
+    whole request even when some individual source rows have finite answers.
+  pseudocode: |
+    p ← Johnson potentials or return failure
+    for (u, v, w) in arcs do reduced[u,v] ← w + p[u] − p[v]
+    for s in vertices
+      r ← Dijkstra with linear selection on reduced weights
+      for t in vertices do d[s,t] ← r[t] − p[s] + p[t]
+    return d
+  aliases: Johnson APSP, reweighting
+
+Johnson with a tournament priority queue:
+  time: O(n(n + M) log(n + 1))
+  work: Each source builds a tournament and executes n removals plus M leaf resets. Each reset walks
+    one root path.
+  space: O(n² + M)
+  storage: The complete tournament has O(n) slots after padding. Retain the output matrix and the weighted
+    rows.
+  insight: Even a failed relaxation resets a leaf. Counting only improvements would miss work, as would
+    stopping before the infinite keys are removed.
+  pseudocode: |
+    p ← Johnson potentials or return failure
+    for s in vertices
+      Q ← tournament of all vertices, with s at zero and others at ∞
+      while Q has active leaves
+        u ← remove root winner and rebuild its path
+        for (v, w) in adj[u]
+          if v is active then key[v] ← min(key[v], key[u] + w + p[u] − p[v])
+          replay tournament path from leaf v
+      undo the potential shift for row s
+    return all rows
+  aliases: Johnson APSP, tournament tree
+
+Johnson with ordered sets:
+  time: O(n³ + n(n + M) log(n + 1))
+  work: Allow for potential checks, balanced-set searches and row validation. Failed validation can
+    require a full cubic closure.
+  space: O(n² + M)
+  storage: The reference closure and proposed rows are quadratic. An ordered set with one key per vertex
+    is linear.
+  insight: A failed potential test can lead to signed closure, which classifies each pair. The resulting
+    matrix can therefore exist even when no feasible potential exists.
+  pseudocode: |
+    p ← compute all-zero potentials
+    if p is infeasible then return signedFloyd(graph)
+    for s in vertices
+      maintain an ordered set of reduced labels
+      extract minima and replace improved keys until empty
+      undo the shift and check row s using tight arcs
+      if the row fails then return signedFloyd(graph)
+    return the checked matrix
+  aliases: checked Johnson, signed APSP
+
+Widest paths:
+  time: O(n + M(n + M))
+  work: Extract M thresholds from arc lists and filter one graph per threshold. The corresponding reachability
+    tests each cost O(n + M).
+  space: O(n + M)
+  storage: One threshold graph and its DFS stack are enough. Reuse them as the threshold changes.
+  insight: At a feasible threshold a path supplies the lower bound. Just above the best threshold the
+    reachable set separates the endpoints and certifies optimality.
+  pseudocode: |
+    if s = t then return emptyWalk
+    best ← unreachable
+    for w in arc weights
+      G ← keep arcs of capacity at least w
+      if t in DFS(G, [s]) then best ← greater feasible value of best and w
+    return best
+  aliases: maximum capacity path, bottleneck
+
+Minimax paths:
+  time: O(n + M(n + M))
+  work: Negating the arc weights takes one scan. The repeated threshold searches dominate.
+  space: O(n + M)
+  storage: Reuse one filtered graph and search stack across thresholds.
+  insight: A path whose largest edge is at most b is exactly a path in the graph restricted to edges
+    at most b. Reversing signs turns this into the widest-path test.
+  pseudocode: |
+    H ← graph with all weights negated
+    result ← widest(H, s, t)
+    if result is a finite bound b then return −b
+    return result
+  aliases: minimum bottleneck path
+
+Minimax label setting:
+  time: O(n² + M)
+  work: Scan the pending labels for a minimum once per vertex. Each outgoing entry makes one bottleneck
+    offer.
+  space: O(n)
+  storage: The pending flags and path maxima suffice when the graph is supplied as rows.
+  insight: A negative arc cannot reduce the current maximum. This monotone path extension allows label
+    setting even on signed inputs. Initialize the empty walk below all arc values.
+  pseudocode: |
+    d ← ∞ everywhere except d[s] ← −∞
+    pending ← all vertices
+    while pending is not empty
+      u ← remove vertex of smallest d from pending
+      for (v, w) in adj[u] with v in pending
+        d[v] ← min(d[v], max(d[u], w))
+    return d
+
+Maximum seed propagation:
+  time: O(M + n log n)
+  work: An indexed hollow heap removes n keys. At most one improvement is attempted per arc.
+  space: O(n + M)
+  storage: Keep labels and heap handles, allowing one additional heap node per successful offer.
+  insight: Propagating an unchanged seed makes the best label at v the largest seed among all vertices
+    reaching v, including v itself.
+  pseudocode: |
+    value ← seed values
+    Q ← max-heap on all vertices keyed by value
+    while Q is not empty
+      u ← Q.extractMax()
+      for v in adj[u] still in Q
+        if value[u] > value[v]
+          value[v] ← value[u]
+          Q.increaseKey(v, value[v])
+    return value
+
+Prim:
+  time: O(M + n log n)
+  work: Each extraction adds a forest vertex. With a hollow heap, improvements cost constant amortized
+    work per arc.
+  space: O(n + M)
+  storage: Labels, parents and heap handles need O(n) cells. Replaced heap nodes can accumulate over
+    M offers.
+  insight: This is the maximum-weight version. A sentinel strictly below every edge weight signals the
+    start of a new component even if all real incident weights are negative.
+  pseudocode: |
+    key ← n copies of a strict lower sentinel
+    parent ← n empty entries
+    Q ← max-heap of all vertices
+    while Q is not empty
+      u ← Q.extractMax()
+      for (v, w) in adj[u] with v still in Q
+        if w > key[v]
+          key[v], parent[v] ← w, u
+          Q.increaseKey(v, w)
+    return parent
+  aliases: maximum spanning tree, Prim MST
+
+Kruskal:
+  time: O(n + m log(m + 2) + nk)
+  work: Sort m edges, inspect each pair of labels and rewrite the label array after each of k accepted
+    edges.
+  space: O(n + m)
+  storage: The labels and chosen edges fit in O(n) cells. A sorted copy and merge buffer can use O(m)
+    more.
+  insight: Eager relabeling can be quadratic on a tree even if the edges arrive in weight order. A forest
+    preserves connectivity at every weight threshold.
+  pseudocode: |
+    label[v] ← v for every vertex
+    F ← empty list
+    for (u, v, w) in nondecreasing weight order
+      a, b ← label[u], label[v]
+      if a = b then continue
+      append this edge to F
+      for x with label[x] = a do label[x] ← b
+    return F
+  aliases: MST, MSF, quick find
+
+Kruskal with union by size:
+  time: O(n + m log(m + 2) + m log(n + 1))
+  work: Merge sorting accounts for the first logarithm. Union by size keeps every parent chain logarithmic
+    even without path compression.
+  space: O(n + m)
+  storage: A parent and a size per vertex accompany the sorted edge list, merge buffer and forest.
+  insight: With a common tie order, changing the component representation preserves the identities of
+    accepted edges. Equal total weight alone would be a weaker assertion.
+  pseudocode: |
+    initialize one singleton per vertex
+    F ← empty list
+    for edge (u, v, w) in stableMergeSort(edges by weight)
+      a, b ← find(u), find(v)
+      if a ≠ b
+        link the smaller root to the larger and update size
+        F.append(this edge)
+    return F
+  aliases: DSU, Kruskal MST, union find
+
+Kruskal reconstruction forest:
+  time: O(n + m log n) build, O(log n) query
+  work: Each of m arrivals needs two root searches. A query climbs two size-balanced parent paths, always
+    taking the earlier next link.
+  space: O(n)
+  storage: Successful unions create at most n − 1 internal nodes. Dates, sizes and parent pointers fit
+    in linear storage.
+  insight: The chronological merge tree can be a chain. A second set of dated links, built by size,
+    keeps queries logarithmic without changing any prefix partition.
+  pseudocode: |
+    initialize singleton trees and roots with link date ∞
+    for edge (u, v) arriving on day d
+      a, b ← find(u), find(v)
+      if a = b then continue
+      swap if needed so size[a] ≤ size[b]
+      tree[b] ← fork(d, tree[a], tree[b])
+      parent[a], date[a] ← b, d
+      size[b] += size[a]
+    first(x, y)
+      t ← 0
+      while x ≠ y
+        if date[x] > date[y] then swap(x, y)
+        if date[x] = ∞ then return none
+        t, x ← max(t, date[x]), parent[x]
+      return t
+  aliases: Kruskal reconstruction tree, first connection, New Roads Queries
+
+Borůvka edge scans:
+  time: O(n + m log n) scan work
+  work: Every surviving active component incorporates at least two active predecessors. The edge list
+    is read at most logarithmically many times.
+  space: O(n + m)
+  storage: Labels, component choices and an edge buffer fit in linear storage. This estimate allows
+    rebuilding the contracted rows.
+  insight: The halving argument concerns active components, so isolated components can retire. The scan
+    budget omits the work of maintaining contraction labels.
+  pseudocode: |
+    active ← components with outgoing edges
+    while active is not empty
+      clear the choices of active components
+      scan edges and keep a least outgoing edge for each active component
+      contract all chosen connections
+      discard loops and retire components with no outgoing edge
+  aliases: Boruvka, Sollin, parallel MST
+
+Borůvka candidate:
+  time: O(n + m log(m + 2) + mn + n²)
+  work: A scan implementation with component relabeling can spend O(n + m) per contraction. Sorting
+    and running eager Kruskal gives the reference forest.
+  space: O(n + m)
+  storage: Keep two forests, labels, choices and sorted edge identities.
+  insight: The returned forest is certified by comparison with Kruskal. The logarithmic round bound
+    for edge scans alone does not pay for the reference computation.
+  pseudocode: |
+    F ← forest proposed by Borůvka rounds
+    R ← Kruskal(graph)
+    if F is acyclic, spans every input component and costs as little as R
+      return F
+    return R
+  aliases: Boruvka validator
+
+Karger–Klein–Tarjan sampling:
+  time: Expected O(n + m)
+  work: With independent half samples, contracting twice shrinks the remaining forest rank by a factor
+    of four. The expectation assumes a linear-time filter for light edges.
+  space: O((n + m) log(n + 1)) plus filter
+  storage: A conservative recursive implementation can retain one input-sized edge buffer per depth.
+    The depth is logarithmic.
+  insight: Fixed tie priorities make the forest independent of the sample choices. Randomness is used
+    to bound work. Sorting the input in advance would introduce a separate cost.
+  pseudocode: |
+    solve(G)
+      if no edge joins different components then return ∅
+      B, H ← edges chosen and graph left by two Borůvka rounds
+      S ← keep each edge of H independently with probability 1/2
+      F ← solve(S)
+      L ← edges of H joining different F-trees
+      also put in L any edge no heavier than the maximum on its F-path
+      return B ∪ solve(L)
+  aliases: KKT, randomized minimum spanning forest
+
+Strict second-best spanning tree:
+  time: O(m log(m + 2) + n(n + m))
+  work: Build one minimum spanning tree. For each of its n − 1 edges, identify the cut by DFS and scan
+    all m possible replacements.
+  space: O(n + m)
+  storage: Reuse the cut marks and sorted edge list. Save the best exchange and materialize the runner-up
+    once.
+  insight: A rerun that forbids one tree edge can return another optimum every time. Searching each
+    fundamental cut for a strictly heavier replacement finds the next distinct weight even with ties.
+  pseudocode: |
+    T ← Kruskal(graph)
+    if T does not span all vertices then return disconnected
+    best ← none
+    for edge e in T
+      S ← vertices reached from one end in T without e
+      for edge f crossing S
+        if weight[f] > weight[e]
+          keep the pair (e, f) with smallest positive difference
+    if best is absent then return (T, none)
+    return (T, T with best.e replaced by best.f)
+  aliases: strict second best MST, next spanning tree, alternative MST
+
+Minimum weight rooted arborescence:
+  time: O(n(n + m))
+  work: Each price change reduces the sum of component and source counts in the tight graph. SCC search,
+    edge scans and repair cost O(n + m) per level.
+  space: O(n(n + m))
+  storage: Saving every price vector and component mask along the recursion gives this conservative
+    bound.
+  insight: Choosing a cheapest incoming arc independently can produce a directed cycle. Pricing an entire
+    source component accounts for the cost of entering it from the root side.
+  pseudocode: |
+    shift every weight by the same constant to make it positive
+    solve(w)
+      H ← arcs of zero current weight
+      X ← a source SCC of H excluding the root
+      if X is absent then return H
+      if no original arc enters X then return failure
+      b ← least weight of an arc entering X
+      P ← solve(w with b subtracted from every entrance to X)
+      if P failed then return failure
+      retain one entrance from a tail reachable before entering X
+      restore tight internal arcs in X and return the repaired P
+  aliases: Chu Liu Edmonds, directed MST, optimum branching
+
+Simultaneous growth for Steiner forest:
+  time: O(n(n + m + q)) with explicit demands
+  work: For q demand pairs, recompute active components and rates by scans. At most n − 1 contractions
+    and as many connectivity checks suffice for reverse pruning.
+  space: O(n + m + q)
+  storage: A mutable implementation keeps labels, residual costs, the contraction order and traversal
+    buffers.
+  insight: The factor of two bounds cost relative to any feasible forest. It says nothing about the
+    cost of evaluating the mathematical cut predicates directly.
+  pseudocode: |
+    F ← empty list
+    residual ← edge costs
+    while some demand has endpoints in different components
+      mark the components of all unsatisfied endpoints active
+      rate[e] ← active endpoints of crossing edge e, zero for internal edges
+      choose e minimizing residual[e] / rate[e] among positive rates
+      δ ← residual[e] / rate[e]
+      for each f do residual[f] ← residual[f] − δ × rate[f]
+      F.append(e)
+      contract e
+    in reverse order remove each edge of F whose deletion preserves all demands
+    return F
+  aliases: primal dual, Steiner forest approximation
+
+Weighted trees directed toward a root:
+  time: O(m + n⁴)
+  work: Build a minor from m arcs over n nonroot vertices. Bird’s recurrence makes O(n) dense matrix
+    steps of cubic cost over the ring.
+  space: O(n²)
+  storage: Reuse the current and next matrix, retaining the original minor.
+  insight: Loops cancel because they contribute equally to the diagonal sum and the adjacency term.
+    Arbitrary commutative ring weights allow cancellation between different trees.
+  pseudocode: |
+    L ← zero square matrix on nonroot vertices
+    for arc (u, v, w) with u ≠ root
+      L[u,u] += w
+      if v ≠ root then L[u,v] ← L[u,v] − w
+    return birdDeterminant(L)
+  aliases: directed matrix tree theorem, Kirchhoff, in arborescence
+
+Undirected spanning trees by a Laplacian minor:
+  time: O(m + n⁴)
+  work: Make the Laplacian minor on n nonroot vertices, then use the division-free dense determinant
+    routine.
+  space: O(n²)
+  storage: Only the minor and a constant number of working matrices need to be retained.
+  insight: Orienting a tree toward a fixed root gives exactly one parent for each nonroot. A computation
+    in a residue ring returns the count in that ring and can vanish even for a connected graph.
+  pseudocode: |
+    choose any root
+    L ← diagonal degree matrix minus adjacency matrix
+    delete the row and column for the root from L
+    return birdDeterminant(L)
+  aliases: Kirchhoff matrix tree theorem, count spanning trees
+
+Stoer–Wagner:
+  time: O(nM + n² log n)
+  work: Each maximum-adjacency phase reads at most M stored arcs and performs at most n heap extractions.
+    Each contraction eliminates a vertex.
+  space: O(n + M)
+  storage: Keep the contracted adjacency rows, membership of the current supervertices, the heap and
+    the best side.
+  insight: A phase key is the sum of incident capacities into the growing set. Replacing this sum with
+    a single best edge would turn the selection rule into Prim’s.
+  pseudocode: |
+    best ← ∞
+    while more than one supervertex remains
+      grow an order by repeatedly taking the largest total adjacency to its prefix
+      s, t ← last two supervertices in the order
+      if incident capacity of t < best
+        best, side ← incident capacity of t, original members of t
+      merge s and t, combining parallel capacities
+    return (best, side)
+  aliases: Stoer Wagner, global min cut
+
+CAPFOREST:
+  time: O(m + n log n)
+  work: The maximum-adjacency scan extracts each vertex once. A hollow heap handles each incident increase
+    with constant amortized work.
+  space: O(n + m)
+  storage: Store adjacency, vertex keys, heap nodes and a label for each edge identity.
+  insight: The label on an edge is the accumulated adjacency of its later endpoint just after the edge
+    is scanned. It gives a lower bound on the capacity needed to separate its ends.
+  pseudocode: |
+    key ← n zeros
+    Q ← max-heap of all vertices
+    while Q is not empty
+      u ← Q.extractMax()
+      for edge e from u to v still in Q
+        key[v] += capacity[e]
+        label[e] ← key[v]
+        Q.increaseKey(v, key[v])
+    return labels and extraction order
+  aliases: CAPFOREST, maximum adjacency ordering
+
+Nagamochi–Ibaraki min cut:
+  time: O(m + pn + n² log n)
+  work: Merging parallel capacities leaves p distinct endpoint pairs. Each contraction phase works on
+    at most p surviving entries. Loading and lifting the answer cost O(m) in all.
+  space: O(n + m)
+  storage: Keep the original edge identities, grouped capacities, representatives and a phase heap.
+  insight: With many copies of each edge, grouping once matters. Replacing every edge of a tree by n²
+    copies gives cubic input size and a cubic upper bound even with repeated contractions.
+  pseudocode: |
+    combine capacities by unordered endpoint pair
+    best ← ∞
+    while at least two supervertices remain
+      δ, v ← minimum weighted degree and a vertex attaining it
+      record the original members of v if δ improves best
+      if δ = 0 or only two vertices remain then break
+      label ← CAPFOREST(current graph)
+      contract an edge with label at least δ and discard loops
+    return best and the original edges crossing the recorded side
+  aliases: Nagamochi Ibaraki, undirected weighted mincut
+
+Edge connectivity by contraction:
+  time: O(1 + mn)
+  work: When m + 1 < n the empty cut suffices. Otherwise each linear bucket scan and contraction takes
+    O(m) time on at most n phases.
+  space: O(n + m)
+  storage: Working lists keep individual edges. Buckets, vertex representatives and output flags are
+    linear.
+  insight: The early disconnected case matters to the formula. Scanning all n vertices on an edgeless
+    input would violate a constant bound at m = 0.
+  pseudocode: |
+    if m + 1 < n then return (0, ∅)
+    best ← ∞
+    while at least two supervertices remain
+      δ, v ← minimum degree and a vertex attaining it
+      record the members of v if δ improves best
+      if δ = 0 or only two vertices remain then break
+      label ← forest layer ranks from a maximum-adjacency scan
+      contract an edge of rank at least δ and discard loops
+    return best and the original crossing edges
+  aliases: TESTEC, unweighted minimum cut
+
+Edge connectivity by doubling:
+  time: O(1 + m + λn²)
+  work: Build the forest layers once. A prefix of length K costs O(Kn²) to test. The geometric series
+    stops when K exceeds the connectivity λ.
+  space: O(n + m)
+  storage: Keep the layers and reuse the contraction buffers from one trial to the next.
+  insight: Equality is inconclusive for lifting a cut. Waiting until the prefix value falls strictly
+    below its length ensures that all crossing edges are present.
+  pseudocode: |
+    return (0, ∅) if the graph is disconnected, testing m + 1 < n first
+    layers ← maximum-adjacency forests
+    K ← 2
+    repeat
+      value, side ← minimum cut by contraction on layers 1 through K
+      if value < K then return value and original edges crossing side
+      K ← 2K
+
+Hybrid edge connectivity:
+  time: O(1 + m + min(λn², pn + n² log n))
+  work: Stop doubling at a cutoff derived from p distinct endpoint pairs. Beyond the cutoff the unit-capacity
+    solver fits the smaller asymptotic budget.
+  space: O(n + m)
+  storage: The grouped and individual edge representations coexist. Prefix work buffers are reusable.
+  insight: The switching threshold depends on the number of distinct endpoint pairs. Counting all parallel
+    copies again in each phase would lose the advantage.
+  pseudocode: |
+    return (0, ∅) if disconnected, testing m + 1 < n first
+    group edges with unit capacities and count distinct pairs p
+    T ← floor(p/n) + floor(log₂ n) + 1
+    build the unweighted forest layers
+    K ← 2
+    repeat
+      c, S ← minimum cut of the first K layers
+      if c < K then return c and the original crossing edges of S
+      if K > T then return capacitatedMinCut(grouped graph) lifted to original edges
+      K ← 2K
+
+Threshold connectivity:
+  time: O(m + kn²)
+  work: For k positive, the extra layer leaves O(kn) edges. Run contraction on this prefix and scan
+    the original edge list for the answer.
+  space: O(n + m)
+  storage: The prefix is a subgraph. Layer labels, representatives and answer flags fit in linear space.
+  insight: For a minimum cut at equality, the first k layers suffice to decide whether λ ≥ k. Reliability
+    of an arbitrary cut witness at that boundary needs the next layer.
+  pseudocode: |
+    build forest layers in maximum-adjacency order
+    value, S ← minimum cut of layers 1 through k + 1
+    if value ≤ k then F ← original edges crossing S
+    else F ← none
+    return (value ≥ k, F)
+
+Karger random contraction:
+  time: O(n(n + m)) per trial
+  work: A direct implementation rebuilds the list of live edges after each contraction. The success
+    theorem concerns the probability of avoiding a fixed minimum cut.
+  space: O(n + m)
+  storage: Represent the current partition and keep an array of surviving edge identities for uniform
+    sampling.
+  insight: Sampling uniformly among endpoint pairs would bias the experiment. Parallel copies are distinct
+    choices. The probability bound concerns one specified minimum cut.
+  pseudocode: |
+    start with singleton components
+    while more than two components remain
+      live ← all edge IDs joining distinct components
+      e ← uniform sample from live
+      merge the endpoint components of e
+    return the edges crossing the final partition
+  aliases: Karger min cut, randomized contraction
+
+Minimum isolating cuts:
+  time: O(log k) cut calls
+  work: Encode k terminals in binary. Each bit needs one separating cut and the restricted regions share
+    one final call. Constructing and solving the final network costs extra.
+  space: O(n log k) plus networks
+  storage: Storing membership in every bit side takes O(n log k) flags. Add the space of the restricted
+    network and the cut oracle.
+  insight: The regions are disjoint by construction. The call count gives no bound on the size of the
+    final oracle input or the time spent solving it.
+  pseudocode: |
+    assign distinct binary codes of length ceil(log₂ k) to terminals
+    for bit j
+      S[j] ← minimum side containing the 1-terminals and excluding the others
+    for terminal t
+      region[t] ← vertices with the membership pattern of code[t]
+    combine the constrained problems inside these disjoint regions
+    solve their disjoint union and return the side for each terminal
+  aliases: isolating cuts lemma
+
+Multiway cut partition:
+  time: O(k) cut calls plus O(k(n + m))
+  work: Obtain the k isolating sides, scan the edges for their costs and assign each vertex by scanning
+    side membership. The oracle can also batch calls.
+  space: O(kn) plus cut workspace
+  storage: Explicit flags for all sides take kn cells. The returned assignment needs n labels.
+  insight: Overlaps between minimum isolating sides are permitted. A consistent assignment to any retained
+    side containing the vertex suffices for the factor 2 − 2/k.
+  pseudocode: |
+    for terminal i do S[i] ← minimum side isolating i
+    skip ← index of a most expensive S[i]
+    for v in vertices
+      choose any i ≠ skip with v in S[i], if one exists
+      label[v] ← that i or skip if none exists
+    return label
+  aliases: multi terminal cut, isolating cuts approximation
+
+Offline dynamic connectivity by rollback:
+  time: O(nT + m(1 + log T) log(n + 1))
+  work: For T times, install each of m lifetimes at logarithmically many nodes and use size-balanced
+    unions. Copying every leaf partition costs O(nT). Answering only counts avoids that copying.
+  space: O(nT + m(1 + log T))
+  storage: This explicit snapshot version stores every partition. A count-only traversal needs the interval
+    lists, rollback history, n forest entries and T counts.
+  insight: The end time of a lifetime is excluded. Both children must start from the same parent state.
+    Rolling back the parent pointer alone would leave stale sizes or component counts.
+  pseudocode: |
+    store each lifetime [a,b) at the maximal covered time-tree nodes
+    visit(node)
+      saved ← history size
+      for (u,v) stored at node do unionBySize(u, v) and log changes
+      if node is a leaf then emit component count and a copy of the partition
+      else visit both children
+      undo all changes after saved
+    visit(root)
+  aliases: DSU rollback, offline deletions, dynamic graph
+
+Sparse subgraph construction:
+  time: O(n + m)
+  work: Integer buckets support maximum-adjacency selection. Each edge increases one label once. The
+    final marking pass visits the m edge identifiers.
+  space: O(n + m)
+  storage: Store incidence lists, bucket links and a layer number and flag for each edge.
+  insight: A cut of the input of size at most k keeps all its edges. The reverse implication fails for
+    a cut that first becomes small in the prefix.
+  pseudocode: |
+    degree ← n zeros
+    put all vertices in bucket zero
+    while a bucket is nonempty
+      u ← remove a vertex from the highest occupied bucket
+      for each edge e from u to an unscanned v
+        move v up one bucket and increment degree[v]
+        rank[e] ← degree[v]
+    return edges of rank at most k
+  aliases: Nagamochi Ibaraki certificate, k forests
+
+Simple graph prefix repair:
+  time: O(n + m)
+  work: Scan the graph for layer ranks, then retain the first k + 1 layers. Given the ordered backward
+    rows this needs just a pass over the rows.
+  space: O(n + m)
+  storage: Ranks and the repaired edge set fit in linear storage. The theorem bounds how many edges
+    must be restored, a separate quantity.
+  insight: Even with a unique original minimum cut, tie breaking cannot always eliminate spurious minimum
+    sides. A clique with independent neighbors can make their true cut sizes arbitrarily large.
+  pseudocode: |
+    for each vertex v in maximum-adjacency order
+      B ← backward neighbors of v in scan order
+      keep the first k entries of B
+      if size(B) > k then restore entry k + 1 of B
+    return the retained edges
+
+Multigraph prefix repair:
+  time: O(n + m)
+  work: Count each individual edge toward the later endpoint’s layer. Recover the next layer by one
+    additional marking scan.
+  space: O(n + m)
+  storage: The graph and flags keep parallel edges distinct. Only one candidate restoration per later
+    endpoint is needed.
+  insight: A star with bundles of k + 1 parallel copies forces one extra copy at each such leaf. A bound
+    that subtracts k from the number of candidate vertices relies on simplicity.
+  pseudocode: |
+    for v in maximum-adjacency order
+      B ← backward edge IDs in scan order with fixed ties
+      keep IDs of rank at most k in B
+      restore the ID of rank k + 1 if present
+    return the retained IDs
+
+Ford–Fulkerson path choice:
+  time: Θ(U) in the worst order
+  work: Each path and bottleneck takes constant work on this diamond. At most 2U unit increases fit
+    through the source, and alternating the cross arc attains the limit.
+  space: Θ(1)
+  storage: Store the flows on the fixed network and the current path. A word must hold U.
+  insight: With capacities written in binary, the slow choice can take exponentially many steps in the
+    input length. Choosing the straight paths finishes in two.
+  pseudocode: |
+    give sa, sb, at, bt capacity U and ab capacity 1
+    start with zero flow
+    repeat U times
+      send 1 along s → a → b → t
+      send 1 along s → b → a → t, undoing ab
+    return the flow
+  aliases: maximum flow, bad augmenting paths
+
+Ford–Fulkerson on irrational capacities:
+  time: Θ(p) for a prefix of p steps
+  work: Each path has constant length and takes a constant number of exact field operations. There is
+    no finite stopping time for this choice of paths.
+  space: Θ(1) field elements
+  storage: Keep the current flows and cyclic role assignment. Exact representations of powers of r can
+    require growing bit lengths.
+  insight: The augmentations shrink to zero and even the individual arc flows converge. The limiting
+    residual graph still admits large improvements.
+  pseudocode: |
+    r ← (√5 − 1)/2
+    give Lᵢ → Rᵢ capacities 1, r, 1 in index order
+    give s → Lᵢ, Lᵢ → t, Rᵢ → Lᵢ₊₁, Rᵢ → Rᵢ₊₁ and R₂ → t capacity 10 (indices modulo 3)
+    send 1 along s → L₂ → R₂ → t
+    x, y, z ← 0, 1, 2
+    forever
+      push the bottleneck on s → L[x] → R[x] → L[y] → R[y] → R[z] → L[z] → t
+      x, y, z ← z, x, y
+  aliases: nontermination, irrational maximum flow
+
+Edmonds–Karp:
+  time: O(n²(1 + min(F, nA)))
+  work: On a capacity matrix each BFS and predecessor search takes O(n²). Integral flow value F and
+    the level potential on A eligible oriented pairs both bound the augmentations. Include the final
+    BFS.
+  space: O(n²)
+  storage: The matrix stores skew flow. Distances, BFS queue, cut flags and the current path use linear
+    space.
+  insight: A reverse residual arc can have zero original capacity. Include its orientation in the support.
+    The potential bound can be reduced further by subtracting the initial potential.
+  pseudocode: |
+    f ← zero skew flow
+    repeat
+      d ← BFS from s using pairs with f[u,v] < c[u,v]
+      if t is unreachable then return f and the reached side
+      P ← trace t to s along residual predecessors one level earlier
+      Δ ← minimum residual capacity along P
+      for (u,v) in P do increase f[u,v] and decrease f[v,u] by Δ
+  aliases: maximum flow, minimum cut, Edmonds Karp
+
+Edmonds–Karp on indexed arcs:
+  time: O((V + E)(1 + min(F, VE)))
+  work: A sweep, queue search and path passes cost O(V + E) per attempt with E oriented entries. For
+    V ≤ 2E the capacity-independent estimate simplifies to O(VE²).
+  space: O(V + E)
+  storage: Every arc has a reverse index and residual entry. Queue slots, predecessor arcs and reached
+    flags are per vertex.
+  insight: The usual VE² shorthand needs care with isolated vertices. Reading V labels takes time even
+    when the residual support is tiny.
+  pseudocode: |
+    pair every support slot with its reverse, adding zero capacities as needed
+    repeat
+      BFS from s over positive residual slots, saving incoming slot IDs
+      if t is unseen then return flow and reached vertices
+      follow incoming slots from t to s to compute bottleneck Δ
+      on a second pass subtract Δ and add it to each reverse slot
+  aliases: sparse max flow, Edmonds Karp adjacency list
+
+Shortest residual augmentation:
+  time: O(n²) on a matrix
+  work: BFS scans at most n rows. Each backwards step can scan a whole predecessor column, and levels
+    strictly decrease.
+  space: O(n) beyond the flow matrix
+  storage: Retain the BFS labels, queue and a path of at most n − 1 arcs. Update the matrix in place.
+  insight: A shortest residual path has minimum arc count. Its bottleneck need not be the widest among
+    shortest paths. The attained bottleneck still equals the increase in source outflow.
+  pseudocode: |
+    d ← residual BFS distances from s
+    if d[t] = ∞ then return no path
+    v, Δ, P ← t, ∞, empty list
+    while v ≠ s
+      choose u with residual[u,v] > 0 and d[u] + 1 = d[v]
+      Δ ← min(Δ, residual[u,v])
+      prepend (u,v) to P and set v ← u
+    augment P by Δ and return P, Δ
+
+Layered shortest augmentation:
+  time: O(n⁵) with the loop guard
+  work: At most n³ + 1 iterations each build a dense layering and try one path in O(n²). The matrix
+    check is quadratic. A direct shortest-flow fallback fits the same worst-case bound.
+  space: O(n²)
+  storage: Residual rows, capacity updates and the result fit in dense tables with linear BFS and DFS
+    state.
+  insight: Finite loop guards ensure termination. A flow can be accepted only when a separating cut
+    has exactly its value and all feasibility tests pass.
+  pseudocode: |
+    f ← 0
+    repeat at most n³ + 1 times
+      build residual levels by BFS
+      if t is unreachable then break
+      send one bottleneck along a level path with DFS
+    S ← vertices reachable from s in the residual graph
+    if feasible(f) and S separates s from t and value(f) = capacity(S)
+      return f, S
+    return shortestFlow(c, s, t)
+  aliases: checked Edmonds Karp
+
+Dinic with current arcs:
+  time: O(n(n + E) + n²E)
+  work: At most n BFS searches inspect n vertices and E oriented entries each. Per level graph, retire
+    O(E) arcs and traverse at most E successful paths of length below n.
+  space: O(n + E)
+  storage: Adjacency lists with reverse indices store residuals. The level array, current positions,
+    queue and search stack are linear in n.
+  insight: An exhausted arc stays useless within this layering. Reverse updates point down a level.
+    A fresh BFS can change those roles, so the cursors must be reset between phases.
+  pseudocode: |
+    f ← 0
+    repeat
+      level ← residual BFS from s
+      if t is unseen then return f and the reached side
+      set each cursor to its first adjacency slot
+      while DFS from s finds a path to t using consecutive levels
+        skip unusable arcs and permanently advance after a failed descent
+        push the path bottleneck, retaining successful cursors
+  aliases: Dinic, Dinitz, blocking flows
+
+Dinic candidate:
+  time: O(n⁴) proposal, O(n⁵) with fallback
+  work: Each of n guarded phases has O(n²) retired arcs and O(n²) successful paths of length O(n). Add
+    the dense checker and, on rejection, the matrix shortest-flow bound.
+  space: O(n²)
+  storage: Keep residual rows and a flow matrix across searches. Levels, cursors and recursion need
+    O(n) more cells.
+  insight: A blocked phase certifies the absence of further paths at its current length. For a maximum-flow
+    certificate, test the final cut and flow together.
+  pseudocode: |
+    f ← 0
+    repeat at most n times
+      build levels by residual BFS and stop if t is unreachable
+      initialize current arcs
+      try up to n² + 1 level DFS calls, augmenting until one fails
+    S ← residual reachable side
+    if f is feasible and S separates the terminals and value(f) = capacity(S)
+      return f, S
+    return shortestFlow(c, s, t)
+  aliases: Dinitz candidate, blocking flow certificate
+
+Generic push–relabel:
+  time: O(n + E + n²E)
+  work: With E oriented support entries, height increases bound relabel scans and saturating pushes.
+    A potential on active heights bounds the other pushes. Cache excess and active status.
+  space: O(n + E)
+  storage: Store paired residual entries and one height, excess, current arc and active-list position
+    per vertex.
+  insight: A preflow may have positive excess at internal vertices. Reaching the maximum sink inflow
+    alone need not give a feasible flow. Continue discharging the remaining excess.
+  pseudocode: |
+    h[s] ← n, all other heights ← 0
+    saturate arcs from s and record all excesses
+    while an internal vertex x has positive excess
+      scan from its current arc for residual x → y with h[x] = h[y] + 1
+      if found then push min(excess[x], residual[x,y]) and update active vertices
+      else raise h[x] to 1 + min residual-neighbor height and reset its cursor
+    return flow and the residual side of s
+  aliases: preflow push, Goldberg Tarjan
+
+Push–relabel candidate:
+  time: O(n⁶) with dense rescanning
+  work: The guard allows O(n⁴) steps. Searching for an active vertex can sum an entire row for each
+    vertex. The final quadratic check and direct fallback fit this bound.
+  space: O(n²)
+  storage: Use dense flow storage and linear height and search arrays. No table of past preflows is
+    needed.
+  insight: Scanning all vertex divergences at each step can cost much more than selecting from an active
+    list with cached excesses. The certificate is independent of this choice.
+  pseudocode: |
+    saturate the arcs out of s and set h[s] ← n, other heights ← 0
+    repeat at most 4(n + 1)⁴ times
+      find an internal x of negative net outflow, or break
+      if an admissible residual arc leaves x then push as much excess as possible
+      else set h[x] one above the smallest residual-neighbor height
+    S ← residual reachable side
+    if feasible(f) and S separates the terminals and value(f) = capacity(S)
+      return f, S
+    return shortestFlow(c, s, t)
+  aliases: checked push relabel, preflow certificate
+
+Path and cycle decomposition:
+  time: O(V + E + VE)
+  work: Maintain lists of positive arcs and a live starting edge. Each walk reaches the sink or repeats
+    a vertex in O(V) steps. Subtracting the bottleneck removes at least one of E initial arcs.
+  space: O(V + E + VE)
+  storage: The working lists and walk use O(V + E). Storing every component explicitly can add up to
+    VE arc identifiers.
+  insight: A positive walk starting at the source can encounter a cycle first. Strip just that cycle
+    and leave its incoming prefix available for the next walk.
+  pseudocode: |
+    while positive arcs remain
+      start at s if it has an outgoing arc, otherwise at a positive arc
+      follow positive arcs until reaching t or revisiting a vertex
+      P ← the path to t or just the cycle closed by the revisit
+      Δ ← smallest flow on P
+      emit (Δ, P)
+      subtract Δ along P and unlink emptied arcs
+  aliases: flow decomposition, circulation decomposition
+
+All-pairs cut values:
+  time: O(nT + n³)
+  work: Each split calls a flow solver on the original network at cost T. Summing the cuts directly
+    costs O(n²) per split. Filtering the active vertex groups takes O(n²) in total.
+  space: O(n² + S)
+  storage: Reuse S cells for a flow solve. Copied group lists along a recursion stack can take O(n²).
+    The resulting tree has linear size.
+  insight: A tree can answer every pair value exactly and still give an arbitrarily bad partition when
+    a lightest path edge is deleted. The recursive split need not agree with that final partition.
+  pseudocode: |
+    build(s, remaining)
+      if remaining is empty then return vertex s
+      t, rest ← first vertex and remaining tail
+      S ← minimum s,t side containing s in the original network
+      L ← build(s, vertices of rest in S)
+      R ← build(t, vertices of rest outside S)
+      return L and R linked at s,t with weight capacity(S)
+    return build(root, all other vertices)
+  aliases: flow equivalent tree, cut value tree
+
+Gomory–Hu pair queries:
+  time: O(n³ + B) per check
+  work: Try deleting each parent edge and scan all n possible neighbors per visited vertex. Sum the
+    chosen cut and search a list graph of B certified bonds. A rejection adds a direct flow solve.
+  space: O(n + B) per check
+  storage: Reuse DFS marks and one candidate side. Certified bonds store endpoints and values. A direct
+    matrix solve adds O(n²) space.
+  insight: Parent changes can move a stored weight to a different link. Use the original terminal pairs
+    of the certified flows when proving the chain lower bound.
+  pseudocode: |
+    try each parent link deletion and traverse from x
+    choose the lightest link whose deletion leaves y unreachable
+    if a candidate (b, S) exists and S separates x,y with capacity b
+      H ← adjacency lists of verified directed terminal pairs carrying at least b
+      if y is reachable from x in H then return b, S
+    return a minimum x,y cut by direct flow
+  aliases: Gusfield, Gomory Hu cut tree
+
+Circulation with lower bounds:
+  time: O(n²(1 + min(D, nA)))
+  work: Build and recover dense tables in O(n²). D is total positive lower-bound imbalance. The auxiliary
+    network has A eligible oriented pairs, and each matrix search costs O(n²).
+  space: O(n²)
+  storage: Keep auxiliary capacities, skew flow, balances and the recovered directed entries.
+  insight: Antiparallel capacities need no intermediate vertex here. Taking positive parts in both directions
+    preserves the net imbalance because max(0,x) − max(0,−x) = x.
+  pseudocode: |
+    if any lower bound exceeds its upper bound then return infeasible
+    c[i,j] ← upper[i,j] − lower[i,j]
+    b[i] ← incoming lower sum − outgoing lower sum at i
+    add source → i of capacity max(b[i], 0) and i → sink of capacity max(−b[i], 0)
+    F ← maximum skew flow on the auxiliary network
+    if value(F) ≠ sum of positive b[i] then return infeasible
+    return lower[i,j] + max(0, F[i,j]) for each original ordered pair
+  aliases: feasible circulation, demands
+
+Minimum cost flow:
+  time: O(n + m + Dn(n + m))
+  work: Each of D initial deficit units may grow a tight forest by n steps. Scan m arcs and update up
+    to n prices per step. Computing initial balances is linear.
+  space: O(n + m)
+  storage: Store the flows and costs by arc ID, including parallel arcs. Prices, balances and forest
+    predecessors need linear vertex space.
+  insight: With zero demand, an arc of cost −1 and capacity U from a to b and no return path creates
+    U units of imbalance at initialization. A unit-at-a-time algorithm can undo U units before returning
+    the zero flow.
+  pseudocode: |
+    reject prescribed net outflows whose sum is nonzero
+    fill every negative-cost arc to capacity, leave other arcs empty
+    p ← zero prices
+    while some vertex needs more net outflow
+      mark all such roots and clear their predecessors
+      until a marked vertex has excess net outflow
+        choose an exiting residual arc minimizing cost + p[tail] − p[head]
+        if none exists then return infeasible
+        increase outside prices by this minimum, mark the head and record the arc
+      send one unit along the marked path from a root to the excess vertex
+    return the flow
+  aliases: min cost flow, transshipment, successive shortest paths
+
+Greedy maximal matching:
+  time: Θ(n²)
+  work: Scan every ordered pair of an n-vertex matrix, including diagonal entries. A Boolean occupied
+    array makes each decision constant time.
+  space: O(n)
+  storage: Store a flag per vertex and at most floor(n/2) accepted pairs.
+  insight: On a path of length three, processing the middle edge first leaves a maximal matching of
+    size one. The two outside edges attain size two, so the factor of two is sharp.
+  pseudocode: |
+    M ← ∅, occupied ← all false
+    for (u,v) in reverse matrix order
+      if u ≠ v and allowed[u,v] and neither endpoint is occupied
+        add (u,v) to M
+        mark u and v occupied
+    return M
+  aliases: greedy matching, approximate maximum matching
+
+Endpoint vertex cover:
+  time: Θ(n²)
+  work: The greedy matching pass marks the endpoints as it goes. Enumerating the marked vertices costs
+    only O(n) afterward.
+  space: O(n)
+  storage: A flag per vertex doubles as the cover membership table. Saving the matching is optional.
+  insight: A star attains the factor of two. Accepting the first spoke selects its center and one leaf,
+    although the center alone covers every edge.
+  pseudocode: |
+    C ← empty vertex set with a membership array
+    for (u,v) in reverse matrix order
+      if u ≠ v and allowed[u,v] and u ∉ C and v ∉ C
+        insert u and v into C
+    return C
+  aliases: approximate vertex cover
+
+Weighted vertex cover rounding:
+  time: Θ(n) for rounding
+  work: Test a supplied fractional value once per vertex. Checking feasibility over m edges would add
+    O(m). Computing the fractional solution is a separate optimization problem.
+  space: O(n)
+  storage: The chosen set uses at most n indices. Only a running total and cursor are needed during
+    a streamed pass.
+  insight: The cost bound compares with the supplied fractional objective. A factor-two guarantee against
+    the integral optimum follows when that objective is a lower bound, as for an optimal relaxation.
+  pseudocode: |
+    require nonnegative weights and feasible nonnegative fractions x
+    C ← ∅
+    for v in vertices
+      if 2x[v] ≥ 1 then insert v into C
+    return C
+  aliases: LP relaxation, weighted vertex cover
+
+Maximum tree matching:
+  time: Θ(N)
+  work: Split the child forest into a first child and its siblings. Each of the N − 1 edges contributes
+    one constant-time combination.
+  space: O(N) worst case
+  storage: Keep a pair of counts per active call. The first-child and next-sibling representation can
+    make even a star use a linear recursion stack.
+  insight: The blocked state concerns the parent’s ability to accept another incident edge. Its children
+    may still be matched further down their own branches.
+  pseudocode: |
+    solve(children)
+      if children is empty then return (0, 0)
+      v, rest ← head and tail
+      a, b ← solve(children of v)
+      c, d ← solve(rest)
+      blocked ← b + c
+      free ← max(b + d, 1 + a + c)
+      return blocked, free
+    return the free count from solve(children of root)
+  aliases: tree DP matching
+
+Reconstructing a maximum tree matching:
+  time: Θ(n)
+  work: Build constant-size shared plan nodes at each tree edge. Traverse the chosen plan once to emit
+    its selected edges.
+  space: O(n)
+  storage: Keep two plan handles per sibling state and linear shared storage. The output has at most
+    floor(n/2) edges.
+  insight: Copying an entire tentative answer at every merge can turn a linear recurrence into a quadratic
+    implementation. Link the plans and emit only after selecting the root answer.
+  pseudocode: |
+    plans(parent, children)
+      if children is empty then return two empty plans
+      v, rest ← head and tail in preorder
+      A ← plans(v, children of v)
+      B ← plans(parent, rest)
+      blocked ← join(A.free, B.blocked)
+      skip ← join(A.free, B.free)
+      take ← prepend((parent,v), join(A.blocked, B.blocked))
+      return blocked and the longer of skip and take, preferring skip on ties
+    emit the free plan at the root
+  aliases: tree matching witness, traceback
+
+Counting perfect matchings:
+  time: Θ(1 + n2ⁿ) arithmetic operations
+  work: Enumerate the set bits of every mask. Each column belongs to half of all subsets when n > 0.
+    Testing all candidates costs n·2ⁿ⁻¹, even on an empty board.
+  space: Θ(2ⁿ) counters
+  storage: Store one integer per mask. Exact counts may need Θ(n log n) bits each since a full board
+    has n! assignments.
+  insight: Each completed assignment contributes once. The empty board has one empty assignment, so
+    the base value is one. No additional state dimension for the row is needed.
+  pseudocode: |
+    dp[∅] ← 1
+    for each nonempty set S of columns in increasing mask order
+      row ← n − size(S)
+      dp[S] ← 0
+      for j in S
+        if allowed[row,j] then dp[S] ← dp[S] + dp[S without j]
+    return dp[all columns]
+  aliases: permanent, bitmask DP, compatibility matrix
+
+Bipartite matching and minimum cover:
+  time: O((q + 1)N²)
+  work: For N network vertices and maximum matching size q, every successful matrix BFS adds one unit.
+    Include construction, the final search and extraction.
+  space: O(N²)
+  storage: Dense capacities and skew flows dominate. Match pairs and cover flags use O(N) additional
+    space.
+  insight: Give each permitted middle arc capacity greater than the entire left side. A minimum cut
+    can then cross only terminal arcs, so its left and right portions directly describe a cover.
+  pseudocode: |
+    put capacity 1 on source → left and right → sink arcs
+    put capacity size(left) + 1 on each permitted left → right arc
+    f, S ← shortest-augmentation max flow and source side
+    M ← middle arcs carrying positive flow
+    C ← left vertices outside S together with right vertices in S
+    return M, C
+  aliases: König, Konig theorem, bipartite vertex cover
+
+Hall assignment:
+  time: O((q + 1)N²)
+  work: Use the same q successful unit augmentations on N vertices and a final matrix search. Extracting
+    the injection or deficient set costs at most a matrix scan.
+  space: O(N²)
+  storage: The matching solver uses a dense auxiliary network. The assignment or deficient set is linear
+    in the vertex count.
+  insight: The witness gives the largest possible deficit. If q left vertices can be matched, its deficit
+    is exactly the number of left vertices minus q.
+  pseudocode: |
+    solve bipartite matching with unit terminal arcs and large middle capacities
+    if every left vertex has a mate then return the mate map
+    X ← left vertices on the residual source side
+    return X and its neighbor set N(X)
+  aliases: Hall marriage theorem, systems of distinct representatives
+
+Hopcroft–Karp phases:
+  time: O((N + M)√N)
+  work: On a unit network with N vertices and M directed support entries, build layers and block shortest
+    paths in linear work per phase. After the shortest length reaches √N only O(√N) disjoint improvements
+    can remain.
+  space: O(N + M)
+  storage: Store residual adjacency with reverse entries, mates, BFS levels, queue and current DFS positions.
+  insight: On a path, a maximal first phase can leave gaps of successively increasing odd lengths. The
+    next shortest augmenting interval is then forced, even when the same input admits a perfect first
+    phase.
+  pseudocode: |
+    M ← empty matching
+    repeat
+      build alternating BFS layers from all free left vertices
+      if no free right vertex is reached then return M
+      use current arcs to find a maximal disjoint family of shortest augmenting paths
+      flip matched status along every path in the family
+  aliases: Hopcroft Karp, shortest augmenting paths
+
+Hopcroft–Karp candidate:
+  time: O(n²) check plus generation and fallback
+  work: Test the proposed matching and cover on the matrix. With m permitted ordered pairs a direct
+    fallback can check 2ᵐ subsets in O((n + m)2ᵐ) time.
+  space: O(n) for the check
+  storage: Use endpoint and cover flags. A streamed subset fallback adds O(n + m) storage. Materializing
+    all subsets can use O((m + 1)2ᵐ).
+  insight: A bad bipartition can spoil the candidate. Equality with a valid cover still certifies optimality,
+    and exhaustive fallback does not require the supplied bipartition to be correct.
+  pseudocode: |
+    M ← augment a matching by alternating layers using the supplied sides
+    Z ← vertices alternating-reachable from free left vertices
+    C ← unreached left vertices and reached right vertices
+    if M is valid and C covers every nonloop edge and size(M) = size(C) then return M
+    return a largest valid subset of the permitted oriented pairs
+  aliases: matching certificate, Hopcroft Karp checker
+
+Edmonds blossom search:
+  time: O(n²M) adjacency inspections
+  work: Each search can grow or contract at most n times, scanning M entries per stage. Every successful
+    search reduces the exposed count by two. Tracking blocks and expanding paths incur separate costs.
+  space: O(n + M) with compact blocks
+  storage: Maintain the matching, forest parents and a nested record of contractions over the original
+    adjacency lists. Saving a graph copy per contraction would cost more.
+  insight: Contracting a blossom preserves more than reachability. The contracted outer block can be
+    internally matched with any one of its vertices exposed, allowing an alternating path to be lifted.
+  pseudocode: |
+    M ← empty matching
+    repeat
+      root an alternating forest at the exposed vertices
+      scan edges leaving outer blocks
+        if the other endpoint is unseen then grow through it and its mate
+        if it is in another outer block of the same tree then contract the odd cycle
+        if it is outer in a different tree then join the paths and stop scanning
+      if no joining path exists then return M
+      expand the path through contracted blocks and flip it in M
+  aliases: Edmonds maximum matching, blossom algorithm, odd cycles
+
+Edmonds blossom candidate:
+  time: O(n²(1 + b)) for verification
+  work: With b proposed blocks, build membership flags and ask whether each edge touches a paid vertex
+    or lies in some block. Add proposal time and, on rejection, O((n + m)2ᵐ) for a direct subset search
+    over m permitted pairs.
+  space: O(n(1 + b)) for verification
+  storage: Keep endpoint and block masks. Generating fallback subsets one at a time takes O(n + m) space.
+    Saving them all can require exponential space.
+  insight: A triangle has a matching of size one, but every vertex cover uses at least two vertices.
+    Charging one block of size three proves the exact bound. Blocks may even overlap.
+  pseudocode: |
+    M, U, blocks ← propose using blossom contractions and a final alternating search
+    bound ← size(U) + sum of floor(size(B)/2) over blocks B
+    check every permitted nonloop edge touches U or is internal to a block
+    if the check passes and M is valid and size(M) = bound then return M
+    return the largest valid subset of permitted pairs
+  aliases: odd set certificate, blossom verifier
+
+Hungarian algorithm on dense costs:
+  time: O(n³)
+  work: With k matched rows a search takes at most k + 1 rounds. Scan n cached row slacks, update prices
+    and incorporate at most one new column per round.
+  space: O(n)
+  storage: Beyond the cost matrix, maintain row and column prices, mates, reached flags, slack witnesses
+    and shared predecessor links.
+  insight: A single witness column per unreached row suffices. All its old slacks fall by the same amount
+    at a price update. Only a newly reached column can change which one is smallest.
+  pseudocode: |
+    u ← row minima, v ← zero column prices, M ← ∅
+    for each free column root
+      reach root and initialize slack witnesses from it
+      repeat
+        pick an unreached row i minimizing slack c[i,j] − u[i] − v[j] over reached columns j
+        raise reached column prices by this slack and lower reached row prices equally
+        reach i through its witness j
+        if i is free then flip the tight path to root and break
+        reach the mate column of i and compare it with every remaining witness
+    return M, u, v
+  aliases: Kuhn Munkres, linear sum assignment, primal dual
+
+Hungarian candidate:
+  time: O(n²) check plus generation and fallback
+  work: Scan the permutation and all price constraints. A failed check may trigger an exhaustive scan
+    of nⁿ maps, each testable and scoreable in O(n) with flags.
+  space: O(n) for the check
+  storage: Use flags for occupied columns and store the accepted assignment. Streaming the fallback
+    uses O(n) working cells. Materializing all maps can require O(n·nⁿ).
+  insight: Tightness only on the chosen pairs is insufficient. The prices must satisfy every other matrix
+    entry so that their sum bounds every competing permutation.
+  pseudocode: |
+    p, u, v ← Hungarian proposal
+    if p is a permutation and u[i] + v[j] ≤ c[i,j] for every i,j
+      if every assigned entry is tight then return p
+    enumerate maps from rows to columns and discard repeated columns
+    return a remaining map minimizing the sum of assigned costs
+  aliases: assignment dual certificate, Hungarian checker
+
+Gale–Shapley stable matching:
+  time: O(n²)
+  work: Invert recipient preference lists for constant-time comparisons. Each offer is new and the last
+    offer is preceded by an untouched recipient. There are at most n² − n + 1 offers for n positive.
+  space: O(n²)
+  storage: A dense inverse ranking table dominates. Given ranks as input, holds, proposal cursors and
+    the free list need only O(n) space.
+  insight: The proposer-optimal answer survives arbitrary sequential choices of the next free proposer.
+    Strict preferences and complete lists are essential to this version of the guarantee.
+  pseudocode: |
+    rank each proposer in each recipient’s preference order
+    put all proposers on the free list
+    while the list is nonempty
+      take a free proposer p
+      r ← next untried recipient on p’s list
+      r holds its favorite of p and its current offer, if any
+      put any rejected proposer back on the free list
+    return the held offers
+  aliases: deferred acceptance, stable marriage, Gale Shapley
+
+Hierholzer Euler trail:
+  time: O(n + m)
+  work: With outgoing lists and cursors, each of m arc IDs is consumed once and each stack frame is
+    popped once. Validate the sequence in one scan.
+  space: O(n + m)
+  storage: Keep the next position per vertex, a stack of incoming arc IDs and the reversed answer.
+  insight: Parallel arcs are distinct. Consuming every arc is insufficient on arbitrary input unless
+    the resulting reversed list also forms a continuous walk with the specified endpoints.
+  pseudocode: |
+    push (start, none) on a stack
+    while the stack is nonempty
+      v, incoming ← top
+      if v has an unused outgoing arc e then consume e and push (head(e), e)
+      else pop and append incoming to output if present
+    reverse output
+    return it if it is a trail from start to finish using every arc ID, otherwise fail
+  aliases: Hierholzer, Eulerian path, Euler circuit
+
+De Bruijn sequences:
+  time: Θ(aᵏ + k) with packed words
+  work: Encode a length-(k − 1) suffix by its base-a index. Each of aᵏ edges is generated once. Writing
+    the initial prefix and the Euler circuit attains the output length bound.
+  space: Θ(aᵏ + k)
+  storage: Store a cursor per suffix, an Euler traversal stack and the emitted word. Packed vertex codes
+    must fit the index model.
+  insight: A cyclic word needs aᵏ symbols. A linear presentation repeats the first k − 1 symbols to
+    expose windows that cross the end. For k = 1 all edges are loops at the empty suffix.
+  pseudocode: |
+    use length-(k − 1) words as vertices
+    for each suffix u and alphabet symbol c define edge uc to the last k − 1 symbols of uc
+    s ← a constant word of length k − 1
+    circuit ← Euler circuit from s consuming each such edge once
+    return s followed by the appended symbol of each circuit edge
+  aliases: de Bruijn graph, universal cycle
+
+Hamiltonian path:
+  time: O((n − 1)!)
+  work: Fix the start and try each remaining vertex. With constant-time removal and restoration, the
+    trial budget satisfies P(0) = 1 and P(j) = j(1 + P(j − 1)).
+  space: O(n)
+  storage: Reuse a permutation buffer with a boundary separating the chosen prefix from unused vertices.
+    The recursion is at most n deep.
+  insight: A failed search rules out paths from the prescribed start. Rotating a Hamiltonian path to
+    change that start need not preserve adjacency.
+  pseudocode: |
+    search(last, remaining)
+      if remaining is empty then return the current path
+      for v in remaining
+        if last → v is present
+          append v, recurse with v removed, and return on success
+          undo the choice
+      return failure
+    start the path at s and search(s, all vertices except s)
+  aliases: Hamilton path, permutation search
+
+Hamiltonian cycle:
+  time: Θ((n − 1)!) worst case
+  work: The same permutation tree adds a closing-edge test at each leaf. All internal trials can succeed
+    even when every closing test fails.
+  space: O(n)
+  storage: Keep the fixed start, an in-place permutation and a recursion stack. The returned cycle can
+    omit the repeated start.
+  insight: Delete all arcs entering the start from an otherwise complete directed graph. Every visiting
+    order passes every extension test. All fail only at closure. A singleton cycle likewise requires
+    a loop.
+  pseudocode: |
+    visit(x, unused)
+      if unused is empty then accept exactly when x → s exists
+      for v in unused with x → v
+        add v to the path and visit(v, unused without v)
+        if accepted then return the current path
+        undo the choice
+      return failure
+    visit(s, all vertices except s)
+  aliases: Hamilton circuit
+
+Counting Hamiltonian paths:
+  time: O(1 + n²2ⁿ) arithmetic operations
+  work: On n + 1 vertices excluding the start from masks leaves 2ⁿ subsets. Every subset member is tried
+    at every current vertex. Products and sums may involve large counts.
+  space: O((n + 1)2ⁿ) integers
+  storage: Keep a table per current vertex and mask, plus the arc multiplicities. Exact integer sizes
+    depend on the number of routes.
+  insight: A visiting order contributes the product of its arc multiplicities. Collapsing parallel edges
+    to a Boolean matrix would count vertex orders instead of edge-distinct paths.
+  pseudocode: |
+    U ← vertices other than s
+    for x in vertices do F[x,∅] ← 1 if x = t else 0
+    for each nonempty subset S of U in increasing mask order
+      for x in vertices
+        F[x,S] ← sum over y in S of multiplicity[x,y] · F[y,S without y]
+    return F[s,U]
+  aliases: Hamiltonian flights, subset DP, parallel edges
+
+Held–Karp traveling salesman:
+  time: O(n²2ⁿ)
+  work: For n cities, fill n rows over masks of the n − 1 cities away from home. Each state tries at
+    most n successors. Use indexed costs and parent choices.
+  space: O(n2ⁿ)
+  storage: One cost and one successor per state suffice for traceback. Copying a full itinerary into
+    each state can add a factor of n.
+  insight: Negative costs do not introduce a cycle in the DP. Every recursive dependency removes a city
+    from the mask, and the base case includes the cost of the final return.
+  pseudocode: |
+    U ← cities except home
+    for x in cities do D[x,∅] ← cost[x,home]
+    for nonempty S ⊆ U in increasing mask order
+      for x in cities
+        choose y in S minimizing cost[x,y] + D[y,S without y]
+        D[x,S], next[x,S] ← the minimum and its witness
+    return D[home,U] and the tour obtained by following choices back home
+  aliases: Bellman Held Karp, TSP, travelling salesman
+
+Double-tree tour:
+  time: Θ(n) given the tree
+  work: Build its adjacency lists and walk every tree edge in both directions. Retain the first visit
+    to each vertex and close the tour. Finding a minimum tree costs extra.
+  space: O(n)
+  storage: Traversal stack, visit flags and the output tour have linear size.
+  insight: The minimum tree lower-bounds a tour by removing its closing edge. Shortcutting the doubled
+    walk uses the triangle inequality. Arbitrary signed or nonmetric weights do not give this argument.
+  pseudocode: |
+    start at the root of a minimum spanning tree
+    make a depth-first walk returning along each edge
+    append each vertex to the tour only at its first visit
+    close the tour at the root
+    return the tour
+  aliases: double tree approximation, metric TSP
+
+Christofides tour:
+  time: O(n) given the witnesses
+  work: The minimum tree and matching together have O(n) edges. Reading and shortcutting their supplied
+    Euler circuit is linear. Computing the tree and weighted general matching costs extra.
+  space: O(n)
+  storage: Store parity flags, individual multigraph edges, a traversal stack if needed and the shortcut
+    tour.
+  insight: The matching must minimize total weight on the odd-degree vertices. Merely finding any perfect
+    matching makes the circuit Eulerian but loses the half-optimum estimate.
+  pseudocode: |
+    T ← a minimum spanning tree of the metric
+    O ← vertices of odd degree in T
+    M ← a minimum-weight perfect matching on O
+    W ← Euler circuit of the multiset union of T and M
+    retain each vertex’s first occurrence in W and return the closed tour
+  aliases: Christofides Serdyukov, metric TSP
+
+Minimum tree vertex cover:
+  time: Θ(N)
+  work: A sibling forest with its parent has N − 1 edges. Each edge needs a constant-size merge of conditional
+    optimum values.
+  space: O(N) worst case
+  storage: Store a pair of scores at each live call. A long chain of children or siblings can give linear
+    stack depth.
+  insight: The smallest cover of a tree has exactly the size of a largest matching. The two parent states
+    omit the parent’s own price, which is charged only if selected.
+  pseudocode: |
+    cost(children)
+      if children is empty then return (0, 0)
+      v, rest ← head and tail
+      a, b ← cost(children of v)
+      c, d ← cost(rest)
+      return (1 + b + c, min(1 + b, a) + d)
+    excluded, included ← cost(children of root)
+    return min(excluded, 1 + included)
+  aliases: tree DP vertex cover, König theorem on trees
+
+Bipartite coloring:
+  time: O(n + m)
+  work: Make two parity copies of each vertex and a constant number of lifted arcs per input edge. A
+    component pass on this graph takes linear time with adjacency lists.
+  space: O(n + m)
+  storage: Keep the lifted graph and its transpose, traversal stacks, component order and the coloring.
+  insight: A self-loop connects opposite copies of a single vertex. It prevents a proper two-coloring
+    even though a loopless-support coloring task would discard it.
+  pseudocode: |
+    for each arc u → v and each bit b
+      connect (u,b) and (v,1 − b) in both directions
+    rank ← topological component keys on the doubled graph
+    if opposite copies ever share a component then return impossible
+    return color[v] ← rank[v,0] < rank[v,1]
+  aliases: bipartite test, two coloring, odd cycle
+
+First-fit coloring:
+  time: Θ(n²)
+  work: Scan all n potential neighbors per vertex. Timestamped color marks and a search from zero for
+    the first unused color also take O(n) per vertex.
+  space: O(n)
+  storage: Keep an assigned color per vertex and a reusable array of marks for colors 0 through n −
+    1.
+  insight: The degree bound is local. With colors indexed from zero, each vertex gets at most its own
+    degree. Different processing orders can use different numbers of colors.
+  pseudocode: |
+    for v in reverse vertex order
+      start a fresh round of color marks
+      for u in vertices
+        if u is colored and adjacent to v in either direction then mark color[u]
+      color[v] ← smallest nonnegative unmarked color
+    return color
+  aliases: greedy coloring, mex
+
+Exact k-coloring:
+  time: O(nkⁿ) for k ≥ 2
+  work: Search all prefixes over k colors. A tentative assignment can test all earlier neighbors in
+    O(n). With a unary palette the scan takes O(n²), and the empty palette works only on an empty graph.
+  space: O(n)
+  storage: Maintain one partial coloring and one cursor per recursion depth. Use the given matrix for
+    adjacency.
+  insight: Both orientations impose the same inequality. This search ignores loops, so it answers the
+    question on the loopless support.
+  pseudocode: |
+    paint(i)
+      if i = n then return the current coloring
+      for c in 0 through k − 1
+        if no earlier neighbor of i uses c
+          set color[i] ← c and try paint(i + 1)
+          return the first success or undo the choice
+      return failure
+    return paint(0)
+  aliases: graph k coloring, graph coloring backtracking
+
+Chromatic number:
+  time: O(n·nⁿ log(n + 1))
+  work: For n ≥ 2, bisect the feasible palette threshold in [0,n]. Each call uses at most a full n-way
+    search of depth n with O(n) work per extension.
+  space: O(n)
+  storage: Reuse the coloring search stack. The outer binary search keeps only interval endpoints.
+  insight: The property used by bisection is monotonicity in palette size. It places no monotonicity
+    requirement on the running time of the coloring search.
+  pseudocode: |
+    lo, hi ← 0, n
+    while lo < hi
+      k ← lo + floor((hi − lo − 1)/2)
+      if exactColoring(k) succeeds then hi ← k
+      else lo ← k + 1
+    return lo
+  aliases: minimum coloring, chromatic number
+
+Maximal independent set:
+  time: Θ(n²)
+  work: First-fit makes one neighbor scan per vertex. Read the zero class in a final linear pass without
+    further adjacency tests.
+  space: O(n)
+  storage: Store the color and mark arrays and the selected vertex list.
+  insight: Visit the center of a star first. Its color class is a maximal independent set of size one,
+    while the leaves form an arbitrarily large independent set.
+  pseudocode: |
+    use first-fit in reverse order on the loopless undirected support
+    S ← ∅
+    for v in vertices
+      if color[v] = 0 then insert v into S
+    return S
+  aliases: maximal stable set, independent dominating set
+
+Independence number:
+  time: O(n·nⁿ log(n + 1))
+  work: For n ≥ 2 use a coarse n-way assignment bound per clique search, checking O(n) earlier choices.
+    Bisection needs O(log(n + 1)) searches.
+  space: O(n)
+  storage: Test complement adjacency on demand. Reuse a single choice stack for each clique query.
+  insight: Complement the loopless undirected support. Flipping entries of a directed adjacency matrix
+    before combining directions may turn a one-way arc into a false complement edge.
+  pseudocode: |
+    adjacentInComplement(u,v) ← u ≠ v and neither original orientation exists
+    lo, hi ← 0, n
+    while lo < hi
+      k ← lo + floor((hi − lo − 1)/2)
+      if complement has a clique of size k + 1 then lo ← k + 1
+      else hi ← k
+    return lo
+  aliases: maximum independent set, stable set number
+
+Minimum vertex cover size:
+  time: O(n·nⁿ log(n + 1))
+  work: For n ≥ 2, the search for the independence number dominates. This uniform bound allows O(n)
+    checks per trial in each full assignment tree.
+  space: O(n)
+  storage: An implicit complement and a reused backtracking stack keep auxiliary space linear.
+  insight: The complement of any independent set covers every edge. Maximizing its size gives the exact
+    minimum cover size. A maximal independent set can give a much larger cover.
+  pseudocode: |
+    G ← loopless undirected support
+    α ← largest k admitting k pairwise nonadjacent vertices, by bisection
+    return number of vertices of G − α
+  aliases: exact vertex cover, minimum vertex cover
+
+Maximum independent set on a tree:
+  time: Θ(n)
+  work: Visit each nonempty binary node once, compare the two possible scores and pass both parent states
+    upward.
+  space: O(h + 1)
+  storage: A postorder recursion keeps constant information per level of a tree of height h. The result
+    is a score.
+  insight: Negative weights permit the empty set to win. When a parent is selected, its child must be
+    skipped but its grandchildren remain eligible.
+  pseudocode: |
+    solve(v)
+      if v is empty then return (0, 0)
+      a, b ← solve(left child)
+      c, d ← solve(right child)
+      skip ← a + c
+      take ← weight[v] + b + d
+      return (max(skip,take), skip)
+    return the first score at the root
+  aliases: maximum weight independent set, tree DP, house robber
+
+Clique search:
+  time: O(k·nᵏ) for n ≥ 2 and k positive
+  work: Try n possibilities at each of k positions. Testing against earlier choices uses at most k adjacency
+    lookups. Repeated or incompatible choices prune whole branches.
+  space: O(k)
+  storage: Store the current sequence and a recursion cursor per position. No list of all sequences
+    is required.
+  insight: The requested size is exact. Any larger clique contains one of that size. A search over ordered
+    positions can revisit different permutations of the same vertex set.
+  pseudocode: |
+    extend(C)
+      if size(C) = k then return C
+      for v in vertices
+        if every u in C is distinct from and adjacent to v
+          try extend(C with v appended) and return on success
+      return failure
+    return extend(∅)
+  aliases: k clique, complete subgraph
+
+Clique number:
+  time: O(n·nⁿ log(n + 1))
+  work: For n ≥ 2 there are O(log(n + 1)) trials of sizes up to n. A full ordered assignment search
+    has O(nⁿ) nodes, each check costing O(n) at most.
+  space: O(n)
+  storage: Retain the binary search endpoints and one clique-search stack.
+  insight: Testing for a clique of size j + 1 detects whether the optimum exceeds j. This lets n serve
+    as a known upper endpoint even on the complete graph.
+  pseudocode: |
+    lo, hi ← 0, n
+    while lo < hi
+      j ← lo + floor((hi − lo − 1)/2)
+      if cliqueSearch(j + 1) succeeds then lo ← j + 1
+      else hi ← j
+    return lo
+  aliases: maximum clique
+
+Subgraph embedding:
+  time: O(n·mⁿ) for m ≥ 2 and n positive
+  work: Assign n pattern vertices to m host vertices and check at most n earlier or self pairs per trial.
+    Injectivity often prunes far earlier.
+  space: O(n)
+  storage: Keep the partial map and search cursors. Scan earlier images to detect collisions without
+    allocating a host-sized table.
+  insight: Preserving only existing pattern arcs allows extra host arcs. In induced mode both absence
+    and presence must agree, even on the diagonal.
+  pseudocode: |
+    for the next unmapped pattern vertex x
+      try every unused host image y
+      compare the loops at x and y and both directions to every mapped pair
+      require every pattern arc to survive, and in induced mode require equality
+      on success extend the map recursively, undoing failed choices
+    return a complete map if found, otherwise failure
+  aliases: subgraph isomorphism, induced embedding
+
+Graph isomorphism:
+  time: O(n·nⁿ) for n ≥ 2
+  work: Induced embedding between equally sized graphs tries n possible images at each position, with
+    O(n) previous-pair checks. This bounds this backtracking procedure.
+  space: O(n)
+  storage: Store one partial permutation and its next choices on the stack.
+  insight: Equal orders promote injectivity to bijectivity. Arc preservation alone still allows a target
+    with extra arcs, so the induced test is required here.
+  pseudocode: |
+    if graph orders differ then return false
+    for each tentative vertex image in an injective search
+      check equality of loops and all arcs to and from earlier images
+      reject this branch on a mismatch
+    return true exactly when a full map is found
+  aliases: directed graph isomorphism, graph equivalence
+
+Bron–Kerbosch maximal clique enumeration:
+  time: O(n min(2ⁿ, 1 + n2ᵈ))
+  work: Each branch scans O(n) candidates or excluded vertices. Every inclusion leaves at most d candidates,
+    where d bounds degree. Along the initial exclusion chain there are at most n inclusion subtrees.
+  space: O(n²) plus output
+  storage: Filtered lists along a depth-n stack can use quadratic space. Streaming the cliques avoids
+    retaining the total output length.
+  insight: The excluded list prevents duplicates. If an excluded vertex is adjacent to every remaining
+    candidate, it extends every possible completion, so that whole branch can stop.
+  pseudocode: |
+    visit(C, P, X)
+      if P and X are empty then emit C and return
+      if X is empty then choose any v in P
+      else choose v in P nonadjacent to the first vertex of X, or return if none
+      visit(C ∪ {v}, P ∩ neighbors(v), X ∩ neighbors(v))
+      visit(C, P without v, X ∪ {v})
+    visit(∅, all vertices, ∅)
+  aliases: Bron Kerbosch, maximal cliques, pivot
+
+2-SAT:
+  time: O(n + m)
+  work: Use two literal vertices per variable and two arcs per clause. Build both orientations and run
+    linear traversals with component identifiers ordered along the condensation graph.
+  space: O(n + m)
+  storage: Store the two graphs, DFS stacks, component labels and truth values.
+  insight: A path from a literal to its opposite only forces the starting literal false. Contradiction
+    requires both directions. The numeric comparison assumes component keys that increase along arcs.
+  pseudocode: |
+    for each clause (a or b) insert ¬a → b and ¬b → a
+    compute strongly connected components and topologically rank them
+    for variable x
+      if rank[x] = rank[¬x] then return unsatisfiable
+      value[x] ← rank[¬x] < rank[x]
+    return value
+  aliases: 2SAT, two satisfiability, Kosaraju
+
+Checking an implication model:
+  time: O(n + m) per certificate scan
+  work: Check every complementary pair and implication once, or run two reachability searches for a
+    claimed conflict. Generating proposals can cost more. A fallback encoding has O(n + m) size and
+    admits a linear SCC solver.
+  space: O(n + m)
+  storage: Keep traversal buffers and the implication lists for the encoded problem. A supplied truth
+    assignment alone can be checked with constant extra space.
+  insight: An arbitrary opposite map may fail to be an involution. Encoding each required inequality
+    of Boolean values by two clauses lets a conventional solver handle this case.
+  pseudocode: |
+    p ← propose values from component order
+    if p[opp[i]] = ¬p[i] everywhere and every implication holds then return p
+    if a proposed conflict i and opp[i] reach each other then return unsatisfiable
+    encode each implication i → j as (¬i or j)
+    for each i add (i or opp[i]) and (¬i or ¬opp[i])
+    return the result of 2-SAT on these clauses
+  aliases: implication checker, 2SAT certificate
+
+Implication closure:
+  time: O(n + s + Mᵣ)
+  work: Create n flags, push s assumptions and scan the outgoing lists of reached literals once. Mᵣ
+    counts the stored entries of those lists.
+  space: O(n + s + Mᵣ)
+  storage: The pop-marking stack can contain repeated starts and repeated neighbors. The result has
+    one bit per literal.
+  insight: This operation computes everything reachable from the assumptions. Its result need not itself
+    be a model. Complement conflicts and unforced choices remain to be handled.
+  pseudocode: |
+    stack ← all supplied assumptions including repetitions
+    mark every literal unseen
+    while stack is nonempty
+      x ← pop
+      if x was seen then continue
+      mark x seen and push every outgoing neighbor
+    return the seen literals
+  aliases: unit propagation, forward chaining
+
+Nearest satisfying model:
+  time: O(n + s + Mᵣ)
+  work: Propagate from s assumptions through Mᵣ reached arcs, check for opposite literals and build
+    an n-literal valuation by indexed lookups.
+  space: O(n + s + Mᵣ)
+  storage: Keep the closure flags, possible duplicate entries in the traversal stack and the output
+    valuation.
+  insight: Starting from a valid model changes the problem. Every forced flip is unavoidable, and all
+    other literals can keep their original values together. An arbitrary starting assignment lacks this
+    property.
+  pseudocode: |
+    require paired implications and a satisfying valuation p
+    U ← forward closure of the assumptions
+    if the complement of any assumption belongs to U then return infeasible
+    for literal x
+      if x ∈ U then q[x] ← true
+      else if ¬x ∈ U then q[x] ← false
+      else q[x] ← p[x]
+    return q
+  aliases: closest model, 2SAT assumptions, Hamming distance
+
+Indexed 2-SAT:
+  time: O(n + m)
+  work: For n variables and m clauses build both graph orientations in one pass. Stamp positions once,
+    traverse each orientation and compare one complementary pair per variable.
+  space: O(n + m)
+  storage: Store duplicate implication entries, traversal state, order positions and component keys.
+  insight: A linear graph traversal can be followed by a quadratic rank computation if every literal
+    searches the finishing list again. Indexing positions once removes that repeated work.
+  pseudocode: |
+    for clause (a or b)
+      append ¬a → b and ¬b → a to forward lists and their reverses to backward lists
+    order ← decreasing DFS finish order on forward lists
+    stamp each literal with its index in order
+    traverse backward lists from order, assigning each component its first stamp
+    if any literal shares a component with its opposite then return that conflict
+    return the assignment choosing the later component of each opposite pair
+  aliases: linear 2SAT, implication graph
+
+Horn satisfiability:
+  time: O(n + m + L)
+  work: Allocate flags for n variables, counters for m clauses and reverse lists for L premise occurrences.
+    Each true variable triggers its list once and each counter reaches zero at most once.
+  space: O(n + m + L)
+  storage: Keep the incidence lists, counters, work queue and forced variable set.
+  insight: Even if a premise repeats a variable, its occurrences count separately in both the counter
+    and the reverse list. Empty premises must fire immediately, including an empty premise implying
+    false.
+  pseudocode: |
+    index every occurrence of a premise variable by its clause
+    remaining ← premise lengths
+    enqueue all clauses with zero remaining premises
+    while the queue is nonempty
+      x ← conclusion of the next clause
+      if x is false then return unsatisfiable
+      if x is already marked then continue
+      mark x true
+      for each clause occurrence indexed by x
+        decrement its counter and enqueue it if the counter reaches zero
+    return the marked variables as true and the rest as false
+  aliases: Horn SAT, Horn clauses, least model
+
+Randomized MAX SAT rounding:
+  time: O(n + m + L) per trial
+  work: Choose a distribution once, sample n variables independently given that choice and scan m clauses
+    with L literal occurrences to score the result. The relaxation is supplied.
+  space: O(n)
+  storage: Store the random assignment and the running total. Evaluating each clause needs only its
+    current truth flag.
+  insight: Mixing at the level of whole assignments preserves the average of the two guarantees. Choosing
+    the distribution separately for every variable changes the joint law. Clauses can share variables.
+  pseudocode: |
+    choose a fair bit b
+    for each variable i
+      p ← its fractional value if b = 1, otherwise 1/2
+      set x[i] true independently with probability p
+    evaluate the weighted normalized clauses on x
+    return x and its satisfied weight
+  aliases: MAX SAT, LP rounding, randomized approximation
+
+Moser–Tardos resampling:
+  time: O(n + C(1 + Σuᵢ)) expected
+  work: For n initial draws let C bound a full violation scan, event choice and one scope redraw. Under
+    the neighborhood criterion the expected total number of resamplings is at most the sum of the witnesses
+    uᵢ.
+  space: O(n) plus event tests
+  storage: Retain the current assignment and evaluation workspace. A direct scan needs no resampling
+    log or dependency table.
+  insight: The probability bound includes the event itself in its neighborhood. Redraw the entire selected
+    scope using its product law. The count controls expected work and permits long individual runs.
+  pseudocode: |
+    draw all variables independently from their specified laws
+    repeat
+      find the bad events true in the current state
+      if none hold then return the state
+      choose a violated event i by a fixed rule on this state
+      redraw every variable of i independently, leaving the rest untouched
+  aliases: Lovász local lemma, algorithmic LLL, Moser Tardos
+
+Weighted Max Cut:
+  time: Θ(n + m)
+  work: Store each edge at its later endpoint. Two scans of each row give the two possible gains, for
+    2m edge inspections and n choices.
+  space: O(n)
+  storage: Keep the chosen side per vertex. Only the two gain totals are live while scanning a supplied
+    row.
+  insight: Each pair of gains sums to the full row weight. A deterministic choice achieves at least
+    half that row’s weight regardless of earlier tie breaking.
+  pseudocode: |
+    for v in vertex order
+      gain0 ← sum of weights from v to earlier vertices on side 1
+      gain1 ← sum of weights from v to earlier vertices on side 0
+      put v on a side with larger gain, breaking ties consistently
+    return the partition and its weight
+  aliases: maximum cut, conditional expectation
+
+Goemans–Williamson hyperplane rounding:
+  time: O(nd + m) per rounding trial
+  work: Given n unit vectors of dimension d and a sampled normal, compute n dot products and score m
+    edges. Solving the semidefinite relaxation and generating the sampler are separate.
+  space: O(n + d)
+  storage: Store the shared normal and one sign per vertex. The supplied vector matrix occupies nd coordinates.
+  insight: Every edge uses the same normal. Correlation between cut events does not affect the sum of
+    their expectations. The sharp edgewise coefficient lies between 0.87856720578 and 0.87856720579.
+  pseudocode: |
+    draw one normal with uniform projected angle in each edge plane
+    for vertex v
+      side[v] ← sign(dot(normal, vector[v]))
+    sum the nonnegative weights of edges whose endpoint signs differ
+    return side and the cut weight
+  aliases: Goemans Williamson, SDP Max Cut, random projection
+
+3-SAT to independent set:
+  time: O(m²)
+  work: For m clauses build the clause triangles and test up to nine occurrence pairs per pair of clauses.
+    Literal comparisons use variable IDs and signs.
+  space: O(m²)
+  storage: The output has 3m vertices and potentially quadratically many incompatible pairs. An edge
+    stream needs only loop indices.
+  insight: Repeated literals still occupy distinct positions. A size-m independent set must pick exactly
+    one occurrence from each triangle, and the chosen occurrences cannot contradict one another.
+  pseudocode: |
+    make a triangle of the three occurrence vertices of each clause
+    for every pair of distinct clauses
+      join each pair of occurrences with the same variable and opposite signs
+    return the graph and target independent-set size m
+  aliases: 3SAT reduction, conflict graph
+
+Vertex cover to subset sum:
+  time: Θ((n + k + m + 1)(m + 1)) digits
+  work: Output one length-(m + 1) vector per vertex, padding item, slack item and target. A digit in
+    base n + k + 4 needs O(log(n + k + 4)) bits.
+  space: Θ((n + k + m + 1)(m + 1)) digits
+  storage: Storing the instance explicitly dominates. It can be streamed vector by vector with O(m +
+    1) digit workspace.
+  insight: Padding represents a cover smaller than k. A single slack digit per edge can lift one covered
+    endpoint to two but cannot rescue zero. Capping k at n before expanding padding keeps the construction
+    polynomial in a binary budget.
+  pseudocode: |
+    use base n + k + 4 with count digit first, followed by m edge digits
+    for vertex v emit (1, number of endpoints equal to v on each edge)
+    emit k copies of (1, 0, …, 0)
+    for each edge emit a unit in its digit and zeros elsewhere
+    return the packed items and target (k, 2, …, 2)
+  aliases: subset sum reduction, carry free encoding
+
+3-SAT to graph coloring:
+  time: Θ(n + m)
+  work: For n variables and m clauses, each variable has a fixed triangle and each clause uses a constant-size
+    pair of wiring gadgets.
+  space: Θ(n + m)
+  storage: Store the base colors, literal vertices and edges, and a fixed number of private vertices
+    and edges per clause.
+  insight: A wire forces equal input colors onto its output. Distinct inputs allow any output color.
+    Chaining two wires to the true vertex forbids exactly the all-false clause.
+  pseudocode: |
+    wire(x,y,z)
+      create fresh a,b and add edges ax, by, ab, az, bz
+    create a triangle F, T, B
+    for each variable x add the triangle x, ¬x, B
+    for clause (x or y or z)
+      create a fresh u
+      wire(x, y, u)
+      wire(u, z, T)
+    return the graph for three-coloring
+  aliases: 3SAT to 3 coloring, graph reduction

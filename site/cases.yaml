@@ -1,0 +1,431 @@
+Diameter:
+  headline: A directed graph can have radius one and arbitrarily large finite diameter
+  text: |
+    Start with the directed cycle 0 → 1 → … → n − 1 → 0. Add arcs from 0 to every other vertex. From 0, everyone is one hop away. From 1, the only way to reach 0 follows the cycle for n − 1 hops.
+    The graph is strongly connected. The usual diameter bound of twice the radius uses symmetry, since routing via the center first requires a short path to the center.
+  sources:
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L56
+Kahn with an indegree queue:
+  headline: A task can remain blocked without lying on a cycle
+  text: |
+    Give A and B a mutual dependency and make C depend on B. None of them enters the queue. C has no outgoing edge and cannot belong to a cycle.
+    The blocked set is exactly the set reachable from cycles, including the vertices of those cycles. To locate the circular dependencies themselves, inspect the strongly connected components.
+  sources:
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L52
+A* with reopening:
+  figure: diamonds
+  headline: Nearly unit edges and an accurate heuristic still permit exponential reopening
+  text: |
+    Start at the top of a chain of n diamonds. Both branches at level i take two steps to the next main vertex. The cheap branch costs 1 + 1. The other costs (1 + a·2ⁱ) + 1. One unit edge leads from the bottom to the goal.
+    The true distance is the number of remaining steps. Underestimate it by aT at main vertices, by a(T + 2ⁱ) on the expensive branch and by a(T − Dᵢ₊₁) on the cheap branch. Here D₀ = 0, Dᵢ₊₁ = 2ⁱ + Dᵢ + 1 and T = Dₙ + 1. Set the goal heuristic to zero.
+    The expensive branch inherits its parent’s priority. The cheap branch waits just long enough for the entire lower search to finish. Its improvement makes that search run again. On 3n + 2 vertices A* makes exactly 4·2ⁿ − 3 non-goal expansions. Every priority win is strict.
+    Given tolerance ε > 0, set a = min(1, ε)/(2T + 1). Every edge costs less than 1 + ε. Absolute error and relative error at every non-goal vertex are below ε. The heuristic is admissible and inconsistent.
+    The numerical precision grows. On an integer grid each strict improvement drops the label by at least one grid unit. Theorem 1 of Felner and coauthors uses the size of that unit.
+  sources:
+    Graph, priorities and Lean proof: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Advanced/Diamonds.lean#L292
+    Counting the expansions: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/targets.tex
+    Felner et al., Theorem 1: https://tzin.bgu.ac.il/~felner/2011/ARTINT_2581.pdf#page=14
+Bellman–Ford:
+  headline: A negative cycle can be invisible to a single-source search
+  text: |
+    Give vertex s no outgoing edges. In another component put arcs a → b of weight −2 and b → a of weight 1. From s neither endpoint ever acquires a finite label. A further sweep makes no improvement, although the graph contains a negative cycle.
+    For a global test initialize every label to zero, or add a super-source. For a source-specific distance row, propagate final improvements only downstream. Keep infinity as a distinct value. A finite sentinel plus a negative number could otherwise invent an improvement at an unreachable vertex.
+  sources:
+    Laaksonen, Shortest paths, p. 125: https://cses.fi/book/book.pdf#page=135
+    Bellman–Ford initialization: https://cp-algorithms.com/graph/bellman_ford.html
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L60
+FIFO relaxation on a positive DAG:
+  headline: A fifth improvement on five vertices need not mean a negative cycle
+  text: |
+    Start at s. Scan its outgoing arcs in the order t, a, b, c, with weights 13, 9, 5, 1. From a, b, c offer t the additional costs 3, 6, 9 respectively. After those offers, b also offers a at cost 1 and c offers b at cost 1. Every arc points forward in the order s, c, b, a, t.
+    The label at t drops through 13, 12, 11, 10, 9, 8, 6. It enters the queue only at 13, 12, 9, 6. Counting every successful relaxation would report a cycle at 9. The linked implementation increments its counter only on a fresh queue insertion.
+    The gap grows. Use vertices s, t and x₁ through xᵣ. Scan s → t of cost r² + r + 1 first, then s → xᵢ of cost 1 + (r + 1)(r − i) in increasing i. Each xᵢ offers t cost ri before taking a unit edge to xᵢ₋₁ when i > 1.
+    In wave j starting at zero, x₁ through xᵣ₋ⱼ offer r² + r + 1 − i − rj in that order. Each offer improves the label, yet t enters the queue only once per wave. Including the direct arc gives 1 + r(r + 1)/2 improvements and r + 1 insertions. The Lean scan-count theorem below concerns a separate hub-and-leaves family.
+  sources:
+    SPFA description and queue code: https://cp-algorithms.com/graph/bellman_ford.html#shortest-path-faster-algorithm-spfa
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L66
+Counting shortest routes:
+  headline: Correct distances can come with an incorrect route count
+  text: |
+    Add s → a and s → b of cost 1, b → a of cost 0, and a → t of cost 1. A distance of 2 to t is correct. If a settles before b, a single forward pass sends only the direct route through a to t. The route via b arrives at a too late to be propagated.
+    Even this graph is acyclic. Strictly positive fares force every tight predecessor to settle earlier. The distance theorem for nonnegative fares alone cannot supply this ordering.
+  sources:
+    Investigation, fare constraints: https://cses.fi/problemset/task/1202/
+Floyd–Warshall loop orders:
+  headline: Repeating a misordered loop can recover every distance
+  text: |
+    Use the unit path 0 → 1 → 3 → 2 → 5 → 6 → 4. Iterate indices in increasing order with i outermost, j next and pivot k innermost. After two full sweeps the entry from 0 to 4 is still infinite. The third gives 6.
+    With the pivot in the middle, the shorter path 0 → 2 → 1 → 3 needs a second sweep. The respective limits of three and two hold for every nonempty input without negative cycles. With the pivot outermost, one sweep suffices.
+  sources:
+    Hide, Kumabe and Maehara, Theorems 1 and 2: https://arxiv.org/abs/1904.01210
+Karger–Klein–Tarjan sampling:
+  headline: Treating every tie as light can destroy the sampling bound
+  text: |
+    Give every edge of a complete graph weight one. An edge joining distinct sampled components is light. Inside a sampled component its weight equals the maximum on the tree path. If equality always qualifies, every edge survives every sample.
+    A fixed total priority order, for example weight followed by edge ID, breaks these ties. The sampling lemma uses that order consistently in the forest and the filter.
+  sources:
+    Karger, Klein and Tarjan, sampling lemma: https://www.columbia.edu/~cs2035/courses/ieor6614.S11/mst-paper.pdf#page=2
+Strict second-best spanning tree:
+  headline: Forbidding each tree edge can miss the next weight entirely
+  text: |
+    Give the triangle AB, BC, CA unit weights. Connect D to both A and B at cost 2 each. Every optimum uses two triangle edges and one edge incident to D, for a total of 4.
+    Delete any chosen edge and rerun Kruskal. Another weight-4 tree remains every time. Discarding ties therefore leaves no candidate, yet DA, DB and BC form a tree of weight 5. Always removing the heaviest tree edge on the new cycle also gives only ties.
+    The distinction is between a different tree and a strictly greater total. For each fundamental cut, seek the cheapest replacement strictly heavier than the removed edge. In a cycle-based implementation, a tie at the maximum can require the next distinct weight.
+  sources:
+    Edge exclusion and the distinct-weight implementation: https://cp-algorithms.com/graph/second_best_mst.html
+    OI Wiki, strict and non-strict versions: https://oi-wiki.org/graph/mst/
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L93
+Threshold connectivity:
+  headline: The minimum value can be right while the edge set fails to disconnect
+  text: |
+    Take a triangle abc with a leaf d attached to a. With k = 1, the scan a, b, c, d can retain ab, ac, ad. Both the prefix and the original graph have minimum value 1. Removing ab disconnects the prefix. In the original graph b can still reach a through c.
+    The proof of Corollary 4.1(1) transfers a cut strictly below the threshold. At equality, keep k + 1 layers to make the same argument apply. The corollary and the asymptotic time bound stand.
+  sources:
+    Nagamochi and Ibaraki, pp. 59–60: https://doi.org/10.1137/0405004
+    Proof details, item E5: https://github.com/formal-network-science/lean4-nagamochi1992/blob/8b0d817a1ef2a510cde1fa489c44a80cf36e13da/docs/Nagamochi1992/REPORT.md
+Simple graph prefix repair:
+  headline: Even the best tie breaking can leave arbitrarily misleading cuts
+  text: |
+    Take a clique of size s ≥ k + 2. Connect each of r independent vertices to the entire clique, and one additional vertex p to exactly k clique members, with k positive and r at least two. Only the cut isolating p is minimum in the original graph.
+    At most one independent vertex can precede the last clique member. Once such a vertex is selected, every remaining clique member has strictly more scanned neighbors than another independent vertex could have. Each late independent vertex then keeps exactly k of its s incident edges.
+    Every maximum-adjacency order therefore gives at least r − 1 spurious minimum sides in the prefix. Their true size divided by their reported size is s/k. The ratio and the number of spurious sides can grow independently.
+  sources:
+    Split-graph proof: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/repair.tex
+Ford–Fulkerson on irrational capacities:
+  headline: Even convergence of every arc can leave most of the flow unsent
+  text: |
+    Put r = (√5 − 1)/2. Use pairs Lᵢ, Rᵢ for i = 0, 1, 2, reading indices modulo three. Their forward arcs have capacities 1, r, 1. Give capacity 10 to s → Lᵢ, Lᵢ → t, Rᵢ → Lᵢ₊₁, Rᵢ → Rᵢ₊₁ and R₂ → t. The direct routes through the L vertices can carry 30, saturating the source cut.
+    Send one unit through L₂ and R₂. At round j the remaining capacities in role order are rʲ, rʲ⁺¹ and 0. The path below undoes part of the saturated third arc. Its bottleneck is rʲ⁺¹. Since 1 − r = r², rotating the roles restores the pattern at the next exponent.
+    The total converges to 1/(1 − r) = (3 + √5)/2. The sum of absolute changes on each arc is bounded by this same series. The limiting flow exists, yet its value is below 3.
+  sources:
+    Network and geometric series: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/augmentation.tex
+All-pairs cut values:
+  headline: Every path minimum is right, but cutting the path can be arbitrarily expensive
+  text: |
+    Use the complete graph on vertices 0, 1, 2, 3 with every capacity one. Every pair has minimum cut value 3. Running the recursive construction from 0 gives the path 0 → 1 → 2 → 3, each link of weight 3. Removing the middle link splits the vertices into pairs. Four original edges cross that partition.
+    On 2k vertices a side of size j has capacity j(2k − j). The minimum is 2k − 1. Every maximum flow saturates the source’s entire outgoing capacity, so residual reachability isolates the source. The recursion keeps peeling off the first terminal, producing a path.
+    Removing its middle link gives capacity k². The ratio k²/(2k − 1) grows without bound. A Gomory–Hu tree with the cut property supplies the stronger guarantee that deleting a lightest path edge recovers an actual minimum cut.
+  sources:
+    Gomory–Hu cut property in NetworkX: https://networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.flow.gomory_hu_tree.html
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L125
+Hopcroft–Karp phases:
+  headline: A path can finish in one phase or force square-root growth
+  text: |
+    Number a path on 4k² vertices from 0. Pair consecutive vertices and the first phase already gives a perfect matching. Another legal first phase leaves exactly the positions i(i + 2) exposed for 0 ≤ i < 2k. The gaps have lengths 3, 5, 7 and so on. Pair up the interior vertices of each gap.
+    No two exposed vertices are adjacent, so this matching is maximal. Only consecutive exposed vertices can delimit an augmenting interval. The shortest interval is unique. Flipping it removes its two endpoints from the exposed list and leaves every later gap intact.
+    That initial choice forces k further phases. No unfavorable tie breaking is needed after the first phase.
+  sources:
+    Hegerfeld and Kratsch, Lemma 5.1: https://arxiv.org/pdf/1904.11244#page=14
+    Path construction: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/matching.tex
+Nearest satisfying model:
+  headline: A single traversal can find the unique nearest repair
+  text: |
+    Begin with a satisfying assignment and require some additional literals to be true. Close those assumptions under implications. Every reachable literal must be true in every feasible repair, and every opposite must be false.
+    If the two sets intersect, the assumptions contradict each other. Otherwise keep every untouched value. An implication with a newly true premise forces its conclusion. If a conclusion becomes false, the contrapositive forces its premise false too. The untouched part already satisfied the implications.
+    Every changed value was forced. Any different repair must change something extra. For an arbitrary starting assignment this reasoning fails. Use one clause (u or v) per edge of a graph and start from all false. Finding a nearest model then finds a minimum vertex cover. Even a single edge has two equally near solutions.
+  sources:
+    Implication closure and Hamming distance: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/separation.tex
+    Solving Min Ones 2-SAT as Fast as Vertex Cover: https://doi.org/10.1016/j.tcs.2013.07.019
+Randomized Quickselect:
+  headline: No fixed linear budget succeeds with probability tending to one
+  text: |
+    Choose each pivot uniformly among the remaining distinct keys and ask for the median. The expected comparison count is at most 4n. Fix any positive integer C, let j = 3C + 1 and take n ≥ 4j.
+    For the first j pivots, require each to land among the smallest m = floor(n/(2j)) remaining keys. At most jm keys disappear from below the median, so it survives all these steps. Each step costs at least floor(n/2) comparisons. Together they exceed Cn.
+    Each conditional probability is at least m/n ≥ 1/(4j). The whole streak therefore has probability at least (1/(4j))ʲ. This may be tiny, but it is positive and independent of n. A linear expectation and a fixed linear cutoff with vanishing failure probability are different guarantees.
+  sources:
+    Finite streak and limiting tails: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/selection.tex
+    Vigoda, Classical Median Finding Algorithms: https://sites.cs.ucsb.edu/~vigoda/6550/Notes/Lec2.pdf
+Sliding minimum with a monotone deque:
+  headline: Two values suffice to force the exact worst case
+  text: |
+    Use width w > 1. Put 0 at indices divisible by w − 1 and 1 everywhere else, starting at index zero. Discard equal rear keys and expire the departing front just after each report.
+    For w = 4 the sequence begins 0, 1, 1, 0, 1, 1, 0. Its insertions use 0, 1, 2, 2, 1, 2, 2 comparisons. A high key just after a low key needs one test. Other insertions pop a high key and test the low key too.
+    With d = max(0,n − 1), exactly ceil(d/(w − 1)) insertions after the first use a single test. The rest use two. The bound is 2d − ceil(d/(w − 1)), including widths larger than the input, when the scan emits no full window.
+  sources:
+    Potential and matching input: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/patterns.tex
+Longest common subsequence (LCS):
+  headline: An optimal common subsequence of a word and its reversal can fail to be a palindrome
+  text: |
+    Write ACBAC over its reversal CABCA. Read ABC at positions 1, 3, 5 of the first word and 2, 3, 4 of the second, numbering from one. Deleting one symbol in each word never produces the same length-four string. So ABC is optimal.
+    The length is correct for the longest palindromic subsequence, but ABC is asymmetric. Backtracking matters. The suffix grid with the tie rule below and the first-split Hirschberg routine both return CAC on this input. The palindrome interval recurrence returns ACA.
+    The classical Wagner–Fischer backtracking strategy is known to return a palindrome in this setting. A guarantee that a routine returns some LCS is weaker.
+  sources:
+    Brodal, Fagerberg and Rysgaard, ESA 2024: https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ESA.2024.35
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L138
+Manacher longest palindrome:
+  headline: The same word forces the maximum in both scans
+  text: |
+    For n ≥ 4 put n − 2 copies of b between a and d, with all three symbols distinct. The radius at each center in the run extends through identical b symbols until an end letter prevents another match.
+    When the mirror already certifies a mismatch strictly inside the active window, this implementation copies the radius without another comparison. On the displayed family the mirror cannot save that last test. The even scan spends 2n − 4 comparisons and the odd scan spends 2n − 6.
+    These are counts of symbol comparisons. The maximum for the combined scans is 4n − 10. The construction uses three symbols and gives no lower bound of that size for a smaller fixed alphabet.
+  sources:
+    Comparison bound and bookend construction: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/patterns.tex
+Palindrome queries under replacements:
+  headline: Logarithmically many products can involve linearly many bits
+  text: |
+    In base two the word 001 has forward code 1 and reverse code 4. They are equal modulo 3, yet the word is asymmetric. A test using only those residues would accept it.
+    The exact segment tree keeps the power of the base along with both unreduced codes. That power records block length, so leading zeros are harmless. For a block of length k the power alone needs about k log₂ b bits.
+    An edit rebuilds logarithmically many ancestors. The last product can involve integers whose lengths grow with the whole string. Counting those products gives an arithmetic bound. A bit-time estimate must charge for their sizes.
+  sources:
+    Exact encoding and range products: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/patterns.tex
+Inverse Burrows–Wheeler transform:
+  headline: The inverse can return to its starting row before the word ends
+  text: |
+    Sort the rotations of abab. The rows are abab, abab, baba, baba, and the last column is bbaa. Sorting the symbol and row-index pairs gives (a,2), (a,3), (b,0), (b,1) using zero-based positions.
+    Starting from row 0 visits rows 0, 2, 0, 2 and emits abab. Stopping when the first row repeats would give only ab. Starting from row 2 with the same column gives baba. The original length and primary row tell the decoder how many symbols to read and where to start.
+    A unique least terminator at the beginning is another way to identify a primary row. It is unnecessary when the row is supplied explicitly.
+  sources:
+    Sorted rotations with multiplicities: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/suffixes.tex
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L134
+DFA equivalence:
+  headline: A quadratic search space can have a linear witness bound
+  text: |
+    The joint search can visit pq state pairs. A shortest distinguishing word visits different pairs along its successive prefixes, so it has length less than pq.
+    A sharper argument for complete deterministic machines puts all p + q states in a disjoint union. Group states according to acceptance of the empty word. If the languages differ, there are two nonempty groups. Refine each group by the groups reached on each letter.
+    After r refinements, states together agree on all words of length at most r. An unchanged round prevents any future split. Every strict round adds a group, so at most p + q − 2 rounds can contribute. By then the starting states must have separated.
+  sources:
+    Finite Automata, distinguishing words: https://soumadip.github.io/courses/toc-theory/content/materials/lecture-02/slide-set-2.pdf#page=125
+Trie erasure:
+  headline: Erasing an absent key can make future misses slower
+  text: |
+    Start with an empty binary trie and look up 0110. The first missing node is the root, so the lookup costs one visit. Erase 0110, then look it up again. The result is still absent, but the lookup costs five visits.
+    This implementation clears a binding by writing an empty value at the terminal node. The write builds missing nodes along the path. For a key of length m, the next lookup must therefore spend exactly m + 1 visits, even when the original trie was empty.
+    The binding map has the same contents in this example. Its physical shape and its lookup costs differ. A deletion that stops at a missing branch would behave differently.
+  sources:
+    Lookup cost after clearing a binding: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean
+    Lean proof and input: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L179
+AVL rotations under mixed edits:
+  headline: Reinsertion can restore the expensive deletion without a single rotation
+  text: |
+    Deleting every node from an AVL tree of initial size n and height h takes at most 3n − 2h rotations. Averaged over this sequence, the rotation cost is constant.
+    The mixed example starts with a leaf. Combine two height-(2k + 1) examples A and B and a height-2k middle subtree M into (A,(M,B)) or its reflection. Deleting the designated leaf in A reduces its height by one. A rotation transforms the top into ((A′,M),B).
+    Restore the leaf at its rank. No rotation is needed, yet the tree is back in the family with the opposite orientation. Repeating the construction by height gives arbitrarily long sequences of pairs at fixed size, each deletion requiring logarithmically many rotations. No claim about repeated deletion of one fixed key is needed.
+  sources:
+    Amani, Lai and Tarjan, Amortized Rotation Cost in AVL Trees: https://arxiv.org/abs/1506.03528
+    Ranked tree construction: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/dictionaries.tex
+Mo block ordering:
+  headline: One left block can consume the entire order of the movement budget
+  text: |
+    The linked analysis sorts by the block of the left endpoint, then by the right endpoint. Its per-block argument multiplies the difference between successive maximum left endpoints by √n. This would be enough for a block with O(√n) requests. Bounding the number of possible left positions does not bound the number of requests there.
+    Take n = B² with B ≥ 3, zero-based positions and half-open windows. For each r from 1 to 2B − 1 ask for [0,r). For each r from 2B through n ask for [l,r), alternating l between B and 2B − 1. There are n distinct valid windows. The second block must process its requests in exactly that alternating order because all right endpoints differ.
+    Its internal left moves alone cost (n − 2B)(B − 1), of order n√n. The difference between the two block maxima is only 2B − 1, so the proposed per-block estimate gives order n.
+    The overall O(n√n) conclusion stands. Charge at most B − 1 left moves per within-block transition, plus O(n) movement per block for right sweeps and crossings. For q requests the resulting bound is O(n + n²/B + qB), as in the general-width analysis.
+  sources:
+    OI Wiki, block rule and local estimate: https://github.com/OI-wiki/OI-wiki/blob/0f3e2826f02e6b01a9454850a3f2502f236b6fa7/docs/misc/mo-algo.md#L13-L41
+    OI Wiki, general width analysis: https://github.com/OI-wiki/OI-wiki/blob/0f3e2826f02e6b01a9454850a3f2502f236b6fa7/docs/misc/mo-algo.md#L65
+    Scheduler on the alternating family: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L203
+Optimal zigzag order on a query grid:
+  headline: Even the best ordering can need cubic movement on a square grid
+  text: |
+    Use n = 2k² positions and the k² valid intervals [ki, k² + kj) for 0 ≤ i,j < k. From the empty window at (0,0), the first visit costs at least k². Moving between distinct grid points costs at least k, even if the walk may revisit earlier points.
+    Start at (0,k²) and traverse successive rows in alternating directions. Every step to a new point costs exactly k. Total movement is k² + k(k² − 1), equal to 76 when k = 4.
+    This lower bound applies to algorithms that move one maintained window. A right-endpoint sweep with a separate index pays for different operations.
+  sources:
+    OI Wiki, spacing argument: https://github.com/OI-wiki/OI-wiki/blob/0f3e2826f02e6b01a9454850a3f2502f236b6fa7/docs/misc/mo-algo.md#L71
+    Grid with valid intervals and exact optimum: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/applications/windows.tex
+Segment tree beats range cap:
+  headline: A single full-range update can visit every leaf
+  text: |
+    Cap [0, 1, 0, 1, 0, 1, 0, 1] at zero. Every internal interval has maximum 1 and second distinct maximum 0. The shortcut requires the cap to be strictly above that second maximum. Equality would merge the two classes.
+    The update splits all seven internal nodes. Each fully covered split consumes a distinct value somewhere in the tree. That decrease pays for work across a sequence of caps, even though this call alone takes linear time.
+  sources:
+    USACO Guide, amortized analysis: https://usaco.guide/adv/segtree-beats
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L119
+Two-pass pairing heap:
+  headline: One link on a decrease can leave many links for the next deletion
+  text: |
+    Give root 0 a single child 1, with k leaves of key 3 below it. Deleting the root costs no links. Instead, decrease each leaf to 2, cut it and link it to the root. The root has k + 1 children. Deleting it takes k links. This measures a single deletion. Amortized bounds account for the entire sequence.
+    The abstract of Xu and Tarjan’s December 2026 preprint announces O(log log n) amortized time per decrease. Theorem 5.16 of version 1 proves O((log log n)² log log log n). Section 6 explicitly defers the sharper argument.
+    The algebraic example in the Lean analysis shows why the stated rank budget alone cannot yield the announced rate. Whether a heap actually realizes those counts is a separate question.
+  sources:
+    Xu and Tarjan, abstract: https://arxiv.org/abs/2612.27212v1
+    Theorem 5.16 and Section 6: https://arxiv.org/pdf/2612.27212v1#page=26
+Distinct subtree colors by small-to-large merging:
+  figure: colors
+  headline: One color can move Θ(√n) times
+  text: |
+    Start with {0}. At step j, merge the set containing zero into {1, …, 2j}. Their sizes are 2j − 1 and 2j. Zero always moves into the strictly larger set and survives. Everything else in its set is already there.
+    After k moves the union has size 2k + 1. The input used 1 + k(k + 1) color occurrences. This is optimal. A successful move to a strictly larger set grows the current set by at least two, so the jth destination needs at least 2j fresh input occurrences. If ties can move the source, the exact minimum falls to 1 + k(k + 1)/2.
+    The doubling argument for a single surviving key in the Swiss Olympiad guide fails when other keys overlap. The total bound survives. Charge the smaller number of distinct colors to vertices on the smaller side by vertex count. These groups of vertices are disjoint, so the group of each charged vertex at least doubles.
+  sources:
+    Lean construction and minimum: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/ColorTransfers.lean
+    Swiss Olympiad in Informatics, formal proof: https://soi.ch/wiki/smaller-to-larger/
+    USACO Guide, disjoint-set argument: https://usaco.guide/plat/merging
+Bloom filter lookup:
+  headline: Even independent hashes give 5/8 where the mean-field formula gives 9/16
+  text: |
+    Take two empty slots and insert one key with two independent uniform hashes, allowing repeats. Half the time one slot fills. Half the time both fill. An absent key has two fresh independent addresses.
+    When one slot is full, the probability both probes hit is 1/4. When both are full, it is 1. Averaging gives 5/8. Squaring the mean occupancy instead gives (3/4)² = 9/16.
+    Both probes see the same random table. Condition on that table first, then average. With k hashes and occupied fraction X, the exact answer is E[Xᵏ]. Convexity makes (E[X])ᵏ a lower bound for k ≥ 1.
+  sources:
+    Christensen, Roginsky and Jimeno, NIST: https://www.nist.gov/publications/new-analysis-false-positive-rate-bloom-filter
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L112
+Linear probing and graveyard hashing:
+  headline: Leaving deliberate tombstones can speed up insertion
+  text: |
+    In ordinary linear probing, a long occupied run absorbs new arrivals and can merge with its neighbor. At load 1 − 1/x, the stationary queue calculation gives (1 + x²)/2 expected probes for insertion.
+    In ordered probing, a rebuild can place artificial deletion markers at evenly spaced hash values. These markers absorb insertions before a scan has to cross the entire run. Replenishing them frequently gives linear dependence on x in the expected scan bound.
+    The Lean calculation uses workload moments and an ordered scan invariant. The finite-table analysis in the paper has separate assumptions. Leaving arbitrary tombstones without a rebuild policy does not imply this guarantee.
+  sources:
+    Bender, Kuszmaul and Kuszmaul, Section 8: https://arxiv.org/pdf/2107.01250#page=32
+Coin combinations:
+  headline: The loop order changes the answer from eight to three
+  text: |
+    Pay 9 with coins 2, 3 and 5. There are three multisets. The payment 5 + 2 + 2 admits three orders, 3 + 3 + 3 admits one, and 3 + 2 + 2 + 2 admits four.
+    CSES Coin Combinations II uses the word “ordered”, yet its sample gives 3. The sample treats each multiset once. To get that answer, put denominations on the outside and scan amounts upward. To get 8, put amounts on the outside and try each possible first coin.
+  sources:
+    CSES Coin Combinations I: https://cses.fi/problemset/task/1635
+    CSES Coin Combinations II: https://cses.fi/problemset/task/1636
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L147
+First-fit decreasing:
+  headline: A bigger bin can make the packing worse
+  text: |
+    Process 14, 14, 8, 8, 8, 8, 6, 5, 5, 5 in that order. Capacity 27 gives bins [14, 8, 5], [14, 8, 5] and [8, 8, 6, 5]. Each is full.
+    At capacity 28, the two largest items fit together. The result is [14, 14], [8, 8, 8], [8, 6, 5, 5] and [5]. At 29 the last 5 fits beside the three 8s, bringing the count back to three.
+    Feasibility with a fixed bin count is monotone in capacity. Success of this greedy heuristic is not. Using it as a binary search predicate can skip a feasible capacity.
+  sources:
+    Dósa et al., tight approximation guarantee: https://doi.org/10.1016/j.tcs.2013.09.007
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L161
+Earliest finish first:
+  headline: With zero-duration jobs, a tie can cost an entire booking
+  text: |
+    Both (1,1) and (0,1) finish at time 1. Taking the instantaneous job first stops the second one from starting at 0. Taking (0,1) first allows both jobs because the first ends when the second starts.
+    The scan is optimal over compatible sublists of a given finish order. If all durations are positive, it is optimal across all permutations. To allow zero durations under this start-after-finish rule, sort equal finishes by increasing start.
+    For weighted scheduling in start order the symmetric example is (0,1) followed by (0,0). Break equal starts by increasing finish so that the instantaneous job can come first.
+  sources:
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L151
+Knuth optimization on intervals:
+  headline: The last cell can still test every possible split
+  text: |
+    Merge adjacent piles [26, 1, 1, 1, 1, 1, 26], paying the sum of each pair. The best last merge for every nonsingleton proper prefix isolates the leftmost pile. Every nonsingleton proper suffix isolates the rightmost one.
+    The neighbor bounds for the whole array therefore leave all six choices open. Across the entire table the algorithm tests exactly 46 splits. The quadratic guarantee comes from summing the window widths along each diagonal.
+    More generally put m unit piles between two of weight m² + 1. Merging any block of unit piles costs at most m². A heavy endpoint merged before the last step in a proper prefix or suffix costs more than that by itself. This forces the extreme splits, making every diagonal sum as large as the bound allows.
+  sources:
+    Lean proof for all m: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/DynamicProgramming/AdjacentMerge.lean#L205
+    Quadrangle inequality and telescoping: https://cp-algorithms.com/dynamic_programming/knuth-optimization.html
+SMAWK row minima:
+  headline: Sorted answers alone do not make column elimination safe
+  text: |
+    Take rows [0, 2, 1], [0, 2, 1], [2, 0, 1]. The leftmost minimum columns are 0, 0, 1. A divide-and-conquer search using those monotone positions works here.
+    In SMAWK’s reduction, column 2 beats column 1 on the middle row. The stack discards column 1. On the last row that comparison reverses, and the surviving columns give answer 2 instead of 1.
+    Total monotonicity requires the preference to persist even after restricting the columns. The full list of minimum positions conceals this reversal.
+  sources:
+    Illinois, Advanced Dynamic Programming: https://courses.grainger.illinois.edu/cs498dl1/sp2015/notes/06-sparsedynprog.pdf#page=7
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L168
+Winning and drawing moves:
+  headline: A policy that always moves to a loss can still draw
+  text: |
+    Let 0 be terminal. From 1 choose either 0 or 2. From 2 the only move returns to 1. The labels are loss, win, loss. Choosing 0 at 1 immediately wins.
+    A player who always chooses 2 at 1 gives the opponent a losing position on every turn. Yet play alternates forever between 1 and 2, which is a draw. A losing label assumes the opponent will use a winning strategy.
+    Record the move that first established each win. The proof order then advances on that move and on every reply from a loss. This rules out returning to the same vertex.
+  sources:
+    Retrograde classification: https://cp-algorithms.com/game_theory/games_on_graphs.html
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L174
+Grundy table on an acyclic game graph:
+  headline: A quadratic probe count can hide cubic list work
+  text: |
+    Give each vertex i one move to every smaller index. Its successor labels are exactly 0 through i − 1 and its own label is i. Computing its minimum excluded value takes i successful membership calls and one failure.
+    Each successful call begins at the front of the list. The hit positions total i(i + 1)/2 regardless of list order, and the final miss examines i more entries. Over n vertices that is n(n − 1)(n + 4)/6 element comparisons, while the number of membership calls is n(n + 1)/2.
+    An array of marks indexed by label avoids the repeated scans. Use a fresh timestamp for each vertex so clearing marks does not dominate sparse rows.
+Signed affine floor sum:
+  figure: intercepts
+  headline: A short interval can force the longest run for every intercept
+  text: |
+    Let m be the modulus, u the nonzero slope residue and g = gcd(m,u). The reduction follows every Euclidean step exactly when a numerator has a residue in the last g slots, from m − g through m − 1.
+    For m = 8 and u = 5, a single term at index 0 reaches the maximum only at intercept 7. With two terms, intercept 2 also reaches it. For m = 12 and u = 8, the final slots are 8 through 11. Every intercept reaches one of them within three terms.
+    Each position accounts for g starting residues. A fixed intercept cannot hit twice within a period of m/g positions. Thus exactly min(m,ng) intercepts modulo m give a longest run at length n. Slope residue zero always takes one round.
+  sources:
+    Lean criterion and exact count: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Arithmetic/FloorSum.lean#L303
+Miller–Rabin:
+  headline: Changing which residues you sample changes the error bound
+  text: |
+    Take n = 9. The strong test starts at a and checks for 1 there or −1 among a, a² and a⁴ modulo 9. The passing bases are 1 and 8.
+    Among all nonzero residues, the passing fraction is 2/8. If the sampler only draws invertible residues, it becomes 2/6. The familiar one-quarter bound for every odd composite uses the first population. The stronger statement in terms of the number of units has a small exception.
+  sources:
+    FLINT on the bound for n greater than nine: https://flintlib.org/doc/algorithms/number-theory/strong-probable-prime.html
+Walsh Hadamard transform:
+  headline: An injective transform can still lack an inverse on the full table space
+  text: |
+    Over the integers a one-bit butterfly sends (a,b) to (a + b,a − b). Both outputs have the same parity. No integer input maps to (1,0), yet every pair in the image has a unique preimage.
+    Applying the transform twice multiplies by the table length. This allows exact integer division after a convolution, because the product calculation guarantees divisibility. Arbitrary tables lack that guarantee.
+    In characteristic two, subtraction and addition coincide. Even the inputs (1,0) and (0,1) give the same output. With more bits every coefficient becomes the total sum.
+  sources:
+    Injectivity and integer normalization: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Arithmetic/Mask.lean#L248
+Predicting from an order bound:
+  headline: A perfect short fit can leave every next value possible
+  text: |
+    Suppose the true recurrence has order at most five. The sequence 1, 0, 1, 0, 1, 0 has a shortest fit of order two. Even with three full repeats, the next value can be any y. The rule a[t + 5] = a[t] + y·a[t + 1] − a[t + 2] produces exactly that continuation through index 6.
+    If the next term is 1, the shortest order stays two. Seven observations then force every future term to alternate. The usual guarantee of twice the order bound would ask for ten observations.
+    More generally, let L be the shortest fit to n samples and d a valid upper bound on the order of the whole sequence. At n ≥ d + L the continuation is unique. Below that threshold every block of d + L − n further values is possible. This is the longest length for which every block works.
+  sources:
+    Lean proof of the exact threshold: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Arithmetic/SequencePrediction.lean#L199
+    Alternating sequence in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Recurrences.lean#L29
+Nearest neighbor in a k-d tree:
+  figure: sites
+  headline: Every split can fail even when the nearest point is unique
+  text: |
+    Use the origin as the query. For each integer t starting at 2, take the point (x,y) = ((t² − 1)/(t² + 1), 2t/(t² + 1)) on the unit circle. Raise it by r = (1 − x)/4. The new squared distance 1 + r(2y + r) strictly decreases as t grows.
+    Every point is outside the unit circle, yet both coordinates are between zero and one. An exact median split along either axis is closer to the origin than every site. Even a perfectly balanced tree visits every site with the strict split-plane test.
+    What about tight bounding boxes? Each raised point is still lower than the preceding point before that point was raised. The lower left corner of any box containing two sites lies closer than the nearest site. Box pruning alone must leave all internal nodes of this median tree, though it can skip leaves.
+  sources:
+    Distinct query distances: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Advanced/KDTree.lean#L191
+    Split-plane cost and box lower bound: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Advanced/KDTree.lean#L245
+Shifting unit squares:
+  headline: Every shift can lose the same fraction of an optimal packing
+  text: |
+    Put a unit square at each lower-left corner (i, i + 1) for 0 ≤ i < k, with k ≥ 2. All the squares fit together. At shift t the vertical strips remove the square with i = t. The horizontal strips remove its predecessor, wrapping around at zero.
+    Exactly k − 2 squares survive every simultaneous shift. Even solving each surviving cell optimally cannot improve that fraction. This example uses the same offset on both axes.
+    Within a cell the surviving integer residues on each axis range from 1 through k − 1. A packing has at most one corner per residue pair. The integer grid fills every one of the (k − 1)² positions, since touching boundaries are allowed.
+  sources:
+    Staircase and grid proofs: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Advanced/Shifts.lean#L272
+Bottom-k distinct counting:
+  headline: An unbiased estimate can have infinite variance even when every hash fits
+  text: |
+    Retain the two least distinct hashes. Feed in just two distinct items. In the independent uniform model the largest retained hash X has distribution P(X ≤ x) = x² on the unit interval. Its density is 2x.
+    The estimator returns 1/X. Its mean is the integral of 2, which gives the correct answer 2. Its second moment would integrate 2/x all the way down to zero. That integral diverges.
+    At exactly k retained hashes, the sketch cannot tell whether it has discarded any larger hashes. With N ≥ k ≥ 2, the density is proportional to x^(k − 1)(1 − x)^(N − k). The moment of integer order p ≥ 0 is finite exactly for p < k. A finite hash range changes the model.
+  sources:
+    Lean proof of the moment threshold: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Advanced/Bottom.lean#L208
+Reservoir sampling:
+  headline: A uniform sample need not be in random order
+  text: |
+    Fill two slots with A and B. When C arrives, draw a uniform integer from 0, 1 and 2. The possible arrays are [C,B], [A,C] and [A,B]. Every pair has probability one third. The reverse order of each pair has probability zero.
+    Uniform inclusion probabilities alone would not even prove uniform subsets. On A, B, C, D a sampler choosing only AB or CD with equal probabilities includes every item half the time and misses four possible pairs.
+    Here every subset of the right size has the same number of draw histories. If the order matters, apply an independent uniform shuffle to the final sample.
+  sources:
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L224
+Alias sampling:
+  headline: Uniform columns and uniform thresholds can still give the wrong distribution
+  text: |
+    Use weights 1 and 3 for labels A and B. The first column returns A at thresholds 0 and 1, otherwise B. The second column always returns B. Independent uniform choices give A probability one quarter.
+    Draw just the threshold uniformly from 0 through 3 and choose the first column for thresholds below 2. Both the column and the threshold have the right individual distributions. Their dependence doubles the chance of A to one half.
+    A single uniform integer from 0 through 7 works if its quotient and remainder upon division by 4 select the column and threshold. Each pair then occurs once.
+  sources:
+    Run the example in Lean: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Catalogue.lean#L231
+Linear repricing:
+  figure: prices
+  headline: Passing every linear price can still exceed the available budgets
+  text: |
+    A job needs one read and one write. The available plans allow two reads and no writes, or two writes and no reads. Neither plan works.
+    Give reads a nonnegative price u and writes a nonnegative price v. The job costs u + v, which never exceeds max(2u,2v). It passes every weighted comparison, even if you try every possible pair of prices.
+    Pay only for the first use of each resource instead. The job costs two and each plan costs one. This diminishing price exposes the shortfall. For vector budgets, one plan must cover every coordinate of the same job.
+  sources:
+    Read and write example: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/examples/Budgets.lean
+Minimum price ceiling:
+  headline: A symmetric chain decomposition can require unnecessarily large prices
+  text: |
+    Let each of two counters range from 0 to 2. The middle layer contains (2,0), (1,1) and (0,2). These points force at least three monotone tests.
+    A symmetric chain through (0,0) visits every rank up to (2,2). Exposing that entire chain with a single diminishing price requires a ceiling of at least eight. Using asymmetric chains reaches six with the same number of tests.
+    For counters x and y, use 2x + min(y,1), min(x,1) + 2y and x + y + min(x,1) + min(y,1). The largest values are five, five and six. No family of three diminishing tests has a lower ceiling.
+  sources:
+    Optimal tradeoff: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Profile/Optimization/Square.lean#L105
+    Symmetric chains: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/AlgorithmAnalysis/Profile/Optimization/Square.lean#L161
+Per-state classification:
+  headline: A stable row can hide an unbounded cost
+  text: |
+    Only e is accepting. From s, go directly to e at cost (100,1) or go to t for free. At t, loop for (1,0) as often as desired, then go to e for (0,1). A separate state d has only a loop for (1,0).
+    At s the frontier after rounds four and five is unchanged at {(100,1)}. The direct route hides every short looped route. At t the frontier grows from {(2,1)} to {(3,1)}. Propagating that change backward reveals the unbounded first coordinate at s.
+    The second coordinate at s still has maximum one. The positive loop at d gives no successful run, so d is unreachable in the sense of the exit query.
+  sources:
+    Finite transition systems: https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/sections/iteration.tex#L74

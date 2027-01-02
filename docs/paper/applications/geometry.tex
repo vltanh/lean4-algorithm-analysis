@@ -205,6 +205,32 @@ coupling staying within it. There are $mn$ interior combinations, even
 for dissimilarities that violate the triangle inequality.
 \src{Frechet.exact}
 
+\subsection{Unit squares with a common shift}
+Represent a unit square by its lower left corner $(x,y)$.
+A packing has disjoint interiors. For a positive integer $k$, try
+each $0\le t<k$ as a common offset on both axes. Discard a square
+if $\lfloor x\rfloor$ or $\lfloor y\rfloor$ equals $t$ modulo $k$.
+Group surviving corners by the two quotients after subtracting $t$
+and dividing by $k$, rounding down even for negative coordinates.
+
+Corners in different groups have a coordinate separated by at least
+one, so optimal packings within groups combine. Within a group the
+two residues are in $\{1,\ldots,k-1\}$. Equal residue pairs would
+put the corners in the same half-open unit cell, forcing interior
+overlap. Thus a group contributes at most $(k-1)^2$ squares. Every
+integer pair in $\{1,\ldots,k-1\}^2$ can be used together at shift
+zero. In a group of size $m$ the search enumerates exactly
+$\sum_{j=0}^{(k-1)^2}\binom mj$ candidates.
+
+Each member of a fixed packing is discarded at most twice. Summing
+over shifts and retaining the best combined packing gives at least
+$(k-2)/k$ of optimum for $k\ge2$. To attain equality, take corners
+$(i,i+1)$ for $0\le i<k$. These squares pack together. Shift $t$
+loses $i=t$ and $i=t-1\pmod k$, which are distinct. Every shift
+therefore retains exactly $k-2$ squares.
+\src{Shifts.apart, Shifts.survivor\_capacity, Shifts.full\_cell,
+Shifts.search\_size, Shifts.fixed, Shifts.approximation, Shifts.tight}
+
 \subsection{A sign projection with two exponential tails}
 For a vector $v$ with $M=\|v\|^2$, write $Z$ for the inner product
 with independent fair signs. For either sign of $t$, if

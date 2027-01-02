@@ -1,0 +1,2 @@
+PyYAML==6.0.5
+latex2mathml==3.81.1

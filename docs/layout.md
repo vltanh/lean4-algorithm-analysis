@@ -20,6 +20,8 @@
 
 ## Find the implementation
 
+The [online catalog](https://vltanh.me/algorithm-analysis/) has searchable pseudocode, time and space estimates and worked cases. The [static build](../site/) draws its problem hierarchy and proof references from the [algorithm registry](../scripts/algorithms.yaml).
+
 | Subject import under `AlgorithmAnalysis` | Where to look |
 | --- | --- |
 | [`Graphs`](../AlgorithmAnalysis/Graphs.lean) | The [graph directory guide](../AlgorithmAnalysis/Graphs/) groups traversal, paths, forests, cuts, flow, matching, constraints and tours. [Topological tables](../AlgorithmAnalysis/Graphs/Paths/Topological.lean) count paths and schedule jobs. [Shared routes](../examples/Components.lean) illustrate components and dominators. [Forward chaining](../AlgorithmAnalysis/Graphs/Constraints/Forward.lean) gives the least closure used by the [Horn solver](../AlgorithmAnalysis/Graphs/Constraints/Horn.lean). [Checked](../AlgorithmAnalysis/Graphs/Checked.lean) handles unsuccessful certificates. |

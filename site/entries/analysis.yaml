@@ -1,0 +1,740 @@
+Measured fold:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: Visit the n inputs once. Tᵢ is the actual work of the step in the state reached at i. State-independent
+    event prices give the simpler sum displayed below.
+  space: O(1 + S + W) cells
+  storage: Carry the current state of peak size S and reuse one step’s scratch space of peak size W.
+    The running cost adds one counter.
+  insight: When the charge depends on the current state, multiplying n by the initial charge can fail.
+    A potential can transfer costs across steps and leaves an explicit final balance.
+  pseudocode: |
+    total ← 0
+    for x in inputs
+      state,cost ← step(state,x)
+      total ← total + cost
+    return (state,total)
+  aliases: foldl, reduce, accumulator, state machine
+
+Batch evaluation:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: Invoke the function once per occurrence, adding the actual call work Tᵢ to linear traversal
+    and output construction. Repeated arguments incur repeated calls.
+  space: O(1 + B + W) cells
+  storage: Keep answers totaling B cells and reuse the peak W cells of call workspace. For fixed-size
+    results B is proportional to n.
+  insight: The returned answers preserve input order. Adding individual charges measures sequential
+    work. Wall time under a parallel scheduler would need a separate model.
+  pseudocode: |
+    results ← empty list
+    total ← 0
+    for x in inputs
+      y,c ← evaluate(x)
+      append y to results
+      total ← total + c
+    return (results,total)
+  aliases: measured map, batch processing
+
+Measured existential test:
+  time: Θ(1 + p + Σᵢ≤p Tᵢ) work
+  work: Only a prefix of length p is inspected, ending at the first true result or the end. Tᵢ is the
+    ith predicate cost, indexed from one. Summing all per-element limits gives a valid upper bound.
+  space: O(1 + W) cells
+  storage: Keep the current position and the accumulated charge while reusing the predicate workspace
+    W.
+  insight: A very expensive final test can be absent from the actual trace. When the first test succeeds,
+    the procedure reads no later elements.
+  pseudocode: |
+    total ← 0
+    for x in inputs
+      ok,c ← predicate(x)
+      total ← total + c
+      if ok then return (true,total)
+    return (false,total)
+  aliases: any, exists, short circuit
+
+Measured filtering:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: All n items are tested. Add each actual predicate cost Tᵢ and append every success to an output
+    buffer in amortized constant time.
+  space: O(1 + r + W) cells
+  storage: Store r passing elements and reuse W cells of predicate workspace. The input itself can be
+    streamed.
+  insight: Repeated values remain repeated if they pass. The charge counts each occurrence whether it
+    passes or fails.
+  pseudocode: |
+    out ← empty list
+    total ← 0
+    for x in inputs
+      ok,c ← predicate(x)
+      total ← total + c
+      if ok then append x to out
+    return (out,total)
+  aliases: list filter, stable filtering
+
+Finite set filtering:
+  time: O(1 + n + Σₓ Tₓ) expected work
+  work: Enumerate the n distinct elements once. Store each predicate result of cost Tₓ together with
+    its input and use expected constant time hash insertion to construct the result set.
+  space: O(1 + n + W) cells
+  storage: The table of tested elements and output use linear storage. Predicate calls share peak scratch
+    W. A direct streaming filter can omit the table.
+  insight: Reordering distinct elements leaves the sum of independent charges unchanged. Converting
+    a list with repetitions to a set can reduce both the output multiplicities and the charged work.
+  pseudocode: |
+    table ← empty list
+    for x in S
+      ok,c ← predicate(x)
+      append (x,ok,c) to table
+    return (set of x where ok, sum of c in table)
+  aliases: finite set filter, Finset
+
+Table construction:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: Evaluate and store one value per finite index. The n writes are the measured events. Callback
+    work Tᵢ can dominate the writes.
+  space: Θ(1 + n) entries plus scratch
+  storage: The result retains every cell. Reuse the space needed by one callback after its value is
+    stored.
+  insight: A table filled eagerly pays for indices that may never be read. Repeated access then retrieves
+    a cached value. A function that recomputes its answer at every lookup has different costs.
+  pseudocode: |
+    allocate A with n slots
+    for i from 0 through n − 1
+      A[i] ← g(i)
+    return A
+  aliases: tabulate, memoization, materialize
+
+Rectangular table construction:
+  time: Θ(1 + n + nm + Σᵢⱼ Tᵢⱼ) work
+  work: Allocate n rows and fill m entries in each. Tᵢⱼ is the work of producing cell (i,j). The write
+    count alone is nm.
+  space: Θ(1 + n + nm) cells plus scratch
+  storage: Retain a row descriptor and its values for each row. Callback workspace can be reused across
+    the grid.
+  insight: At zero width the write count is zero even when row creation is still required. A rectangular
+    representation must account for this overhead separately.
+  pseudocode: |
+    allocate A with n rows
+    for i from 0 through n − 1
+      A[i] ← array of length m
+      for j from 0 through m − 1
+        A[i][j] ← g(i,j)
+    return A
+  aliases: dense table, matrix tabulation
+
+First match:
+  time: Θ(1 + p) predicate stages
+  work: Inspect p entries including the first success or the whole list. With constant-time tests this
+    is linear in the inspected prefix. Both a miss and a final-position hit can inspect all n items.
+  space: Θ(1) words plus predicate scratch
+  storage: Keep a cursor and return the first accepted element directly. No collection of later matches
+    is built.
+  insight: An empty list returns no answer without invoking the predicate. The search order matters
+    when several elements pass.
+  pseudocode: |
+    for x in inputs
+      if predicate(x) then return x
+    return none
+  aliases: linear search, find first, sequential search
+
+Shrinking passes:
+  time: O(1 + n²) work under the pass bound
+  work: Each continuing pass strictly reduces the nonnegative size from n. If pass work is at most the
+    current size, the event budget is at most n + (n − 1) + ⋯ + 1. Fuel can shorten the run.
+  space: O(1 + S + W) cells
+  storage: An iterative loop keeps the current state, its successor and a fuel counter. S bounds the
+    state size and W the pass workspace.
+  insight: Finishing because the fuel ran out does not certify that the state is terminal. The triangular
+    cost estimate holds for every fuel limit.
+  pseudocode: |
+    repeat at most fuel times
+      next ← pass(state)
+      if next is absent then break
+      state ← next
+    return state
+  aliases: elimination, decreasing measure, triangular numbers
+
+Choosing by cost bound:
+  time: O(1 + min(a,b)) under the given prices
+  work: Compare supplied upper bounds sharing one cost unit. Only the selected computation runs. Computing
+    bounds and comparing large integers need separate prices if they are expensive.
+  space: O(1 + W) cells
+  storage: Keep the budgets and deferred calls. Only the chosen branch needs its workspace W, including
+    its result.
+  insight: The smaller worst-case budget need not identify the cheaper execution on a particular input.
+    An algorithm bounded by 100 may finish in one step while a rival bounded by 10 takes all ten.
+  pseudocode: |
+    if a ≤ b then return left()
+    return right()
+  aliases: algorithm selection, cheaper bound, dispatch
+
+Divide and conquer:
+  time: Θ(v + Σᵢ Tᵢ) work
+  work: For v nodes of the recursion tree, Tᵢ covers local planning and finishing or joining work. Sum
+    both child costs in a fork. A decreasing rank ensures termination but gives no universal logarithmic
+    depth.
+  space: O(h) frames plus live data
+  storage: Depth first traversal keeps one frame per active level up to h. Stored subproblems and left
+    answers waiting on right children add their own sizes.
+  insight: A fork can call the same smaller problem twice. Rank still decreases, while the recursion
+    tree can be exponential. Sharing equal subproblems requires explicit caching.
+  pseudocode: |
+    solve(x)
+      plan ← rule(x)
+      if done then return plan.answer
+      if single then return finish(solve(plan.child))
+      a ← solve(plan.left)
+      b ← solve(plan.right)
+      return join(a,b)
+  aliases: divide and conquer recurrence, well founded recursion
+
+Layered dynamic programming:
+  time: Θ(1 + k + kn + Σ Tᵢⱼ) work
+  work: Fill n cells per layer for k layers. Add each cell computation Tᵢⱼ to the loop overhead. If
+    each cell charges c events, the total charge is knc.
+  space: O(1 + n) cells plus callback scratch
+  storage: Keep the previous and current layers. Swap them after every complete layer. A reconstruction
+    that needs all earlier layers would require additional storage.
+  insight: Reading from the current partially filled layer can mix different stages. Separate buffers
+    ensure that every cell sees the entire preceding layer, regardless of iteration order.
+  pseudocode: |
+    prev ← supplied initial layer
+    for t from 0 through k − 1
+      for i from 0 through n − 1
+        next[i] ← rule(t,prev,i)
+      swap prev and next
+    return prev
+  aliases: rolling array, staged DP, double buffering
+
+Tables with earlier entries:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: Compute each entry once with access to the full earlier prefix. Tᵢ includes whatever work the
+    step performs on that prefix. Appending to a growing vector has amortized constant cost.
+  space: Θ(1 + n) entries plus callback scratch
+  storage: Store the entire vector and pass a read-only view to each step. Copying that prefix for every
+    call would add quadratic copying work.
+  insight: An entry can depend on any earlier index. Retaining only the most recent row would be justified
+    only after restricting these dependencies.
+  pseudocode: |
+    A ← empty vector
+    for i from 0 through n − 1
+      x ← rule(i,read-only view of A)
+      append x to A
+    return A
+  aliases: prefix DP, tabulation, memo table
+
+Topological table:
+  time: Θ(1 + n + M + Σᵥ Tᵥ) work
+  work: Visit n vertices in the supplied topological order. Read all M predecessor occurrences and pay
+    the local combination work Tᵥ at each vertex. Ordering the vertices is separate.
+  space: O(1 + n + Δ) cells plus rule scratch
+  storage: Keep the n answers and build one temporary predecessor list at a time. Δ is the largest incoming
+    row length, counting repetitions.
+  insight: Reading a predecessor twice can change the answer for a sum recurrence but leave a minimum
+    unchanged. The cost counts both occurrences in either case.
+  pseudocode: |
+    for v from 0 through n − 1
+      inputs ← empty list
+      for each u in parents[v]
+        append A[u] to inputs
+      A[v] ← rule(v,inputs)
+    return A
+  aliases: DAG DP, dynamic programming on DAGs
+
+Minimum feasible candidate:
+  time: Θ(1 + n + Σᵢ Tᵢ) work
+  work: Make one trial per alternative. Tᵢ includes constructing its candidate and scoring a success.
+    A failed trial contributes to the count even if every trial fails.
+  space: O(1) candidate records plus scratch
+  storage: Keep a current best result and the next candidate. Their internal sizes depend on the problem.
+    The pseudocode streams alternatives.
+  insight: Covering every feasible score from below is enough for optimality. A search may omit some
+    feasible solutions, provided each omitted solution is matched or beaten by a returned candidate.
+  pseudocode: |
+    best ← none
+    for a in alternatives
+      x ← attempt(a)
+      if x exists and (best is absent or score(x) < score(best))
+        best ← x
+    return best
+  aliases: argmin, feasible optimization, optional result
+
+Interval dynamic programming:
+  time: Θ(1 + n²) with constant-time rules
+  work: There are n singleton initializations and one combination per interval containing both endpoints
+    at different positions. These longer intervals correspond to unordered pairs of positions.
+  space: Θ(1 + n) cells
+  storage: The row for the next starting position supplies the right and inner subintervals. Build the
+    current row from shorter prefixes and release the prior row after use.
+  insight: A quadratic cell count can conceal longer work, such as copying a witness string per cell.
+    This space estimate uses constant-size answers and retains just the rows needed for the final value.
+  pseudocode: |
+    below[0] ← emptyValue
+    for i from n − 1 down to 0
+      row[0],row[1] ← emptyValue,single(x[i])
+      for length from 2 through n − i
+        b ← x[i + length − 1]
+        row[length] ← combine(x[i],b,row[length − 1],below[length − 1],below[length − 2])
+      swap below and row
+    return below[n]
+  aliases: interval DP, substring table
+
+Suffix grid:
+  time: Θ((m + 1)(n + 1)) with constant-time rules
+  work: Form a boundary row and one boundary cell per remaining row. Each of the mn interior calls then
+    combines the values below, to the right and diagonally below it.
+  space: Θ(1 + n) cells
+  storage: Keep two rows, working right to left. Use suffix views for boundary callbacks. The estimate
+    assumes constant-size cells and excludes callback scratch.
+  insight: When one input is empty there are no combination events. Constructing the appropriate boundary
+    can still take work. Slicing copies of every suffix would add avoidable cost.
+  pseudocode: |
+    below[j] ← ruleForEmptyFirst(B[j…]) for 0 ≤ j ≤ n
+    for i from m − 1 down to 0
+      row[n] ← ruleForEmptySecond(A[i…])
+      for j from n − 1 down to 0
+        row[j] ← combine(A[i],B[j],below[j],row[j + 1],below[j + 1])
+      swap below and row
+    return below[0]
+  aliases: sequence alignment grid, edit recurrence, suffix DP
+
+Parametric search:
+  time: O(1 + (1 + c) log(n + 1)) work
+  work: Halve an interval of n + 1 possible boundaries, assuming each decision takes at most c work.
+    The oracle call count and the total internal charges are tracked separately.
+  space: O(1 + W) words
+  storage: The driver needs the endpoints and a midpoint. Reuse the decision oracle’s peak workspace
+    W for every call.
+  insight: The upper endpoint is never queried. A minimum is guaranteed only when feasibility there
+    is known and the predicate stays true thereafter. Otherwise the returned endpoint may be a sentinel.
+  pseudocode: |
+    lo,hi ← 0,n
+    while lo < hi
+      m ← lo + ⌊(hi − lo − 1)/2⌋
+      if feasible(m) then hi ← m
+      else lo ← m + 1
+    return lo
+  aliases: binary search on answer, lower bound, feasibility oracle
+
+Tables indexed by subsets:
+  time: O((1 + n + rn) · 2^n) work
+  work: Scan n candidate members per mask and perform r unit-cost trials per member. Each bit occurs
+    in exactly half the masks for n positive. There is one row even when n is zero.
+  space: Θ(2^n) cells plus rule scratch
+  storage: Cache all subset values in a dense array. Iterating members of the current mask can use O(n)
+    additional indices. The estimate assumes fixed-size answers.
+  insight: Clearing a present bit strictly decreases the mask as an integer. The numerical order is
+    therefore topological without sorting by subset size. Querying an absent member lacks that guarantee.
+  pseudocode: |
+    for s from 0 through 2^n − 1
+      members ← indices of the set bits of s
+      previous(x) ← A[s with bit x cleared] for x in members
+      A[s] ← rule(members,previous)
+    return A[2^n − 1]
+  aliases: subset DP, bitmask dynamic programming, subproblem masks
+
+Forward chaining:
+  time: O(1 + m + L) work with indexed labels
+  work: Initialize m rule counters and index L premise occurrences by label. Every rule reaches zero
+    at most once. Deriving a label for the first time releases its full list of occurrences.
+  space: O(1 + m + L) entries
+  storage: Store the reverse lists, counters, queue and set of derived labels. Use compact label indices
+    or expected constant-time dictionary operations.
+  insight: In the rule [x,x] ⇒ y, learning x once releases both occurrences. Deduplicating only the
+    reverse list would leave the counter at one and suppress y. The full budget is attained when all
+    prerequisites are eventually derived.
+  pseudocode: |
+    for each rule i
+      missing[i] ← length(body[i])
+      for x in body[i] append i to watch[x]
+    queue ← rules with empty bodies
+    derived ← empty set
+    while queue is nonempty
+      i ← pop a rule
+      x ← head[i]
+      if x is in derived then continue
+      insert x into derived
+      for j in watch[x]
+        decrement missing[j]
+        if missing[j] = 0 then push j
+    return derived
+  aliases: Horn rules, Horn SAT, least fixed point, inference
+
+Worklist expansion:
+  time: O(1 + s + R₀ − Rf) work
+  work: Every scheduled request has a test. Successful tests consume a whole row and remove it from
+    the pending set. With unit-time access and updates the entry count is the fall in pending row mass.
+  space: O(1 + p + S) cells
+  storage: Represent the p initial pending labels with a mutable set. Besides the given rows and schedule,
+    store the client state of peak size S. No expanded history is required.
+  insight: Repeating an already served request costs a test but releases no entries. Omitted rows stay
+    pending, so their unspent potential remains available to the next scan.
+  pseudocode: |
+    for v in schedule
+      if v is pending
+        remove v from pending
+        for e in rows[v]
+          state ← update(state,v,e)
+    return (pending,state)
+  aliases: worklist, amortized scan, pending rows
+
+Label setting:
+  time: O(1 + n² + M) work
+  work: Scan all unsettled labels to pick a minimum. Across n complete selections the comparisons sum
+    to n(n − 1)/2. The M row entries cost one relaxation each with constant-time label operations.
+  space: O(1 + n) labels and indices
+  storage: Maintain tentative labels and a list or flags for unsettled vertices. Rows and the extension
+    functions are given.
+  insight: Extension must preserve order and never reduce its argument. At an early target stop only
+    the target’s optimality is guaranteed by the stated result. Its outgoing row remains unread.
+  pseudocode: |
+    d ← seed labels, using ∞ for absent seeds
+    U ← all vertices
+    while U is nonempty
+      x ← first vertex minimizing d in U
+      if stop(x) then return d
+      for y in row[x]
+        offer ← ∞ if d[x] = ∞ else extend(x,y,d[x])
+        d[y] ← min(d[y],offer)
+      remove x from U
+    return d
+  aliases: generalized Dijkstra, monotone path labels, label setting
+
+Priority scan on the real RAM:
+  time: O(1 + M + n log(n + 1)) RAM steps
+  work: Insert n seeded vertices in a maximum-priority hollow heap. Each vertex is extracted once and
+    its outgoing list is scanned. Heap increases amortize across the M arc occurrences. The instruction
+    bound includes heap maintenance.
+  space: O(1 + n + M) words
+  storage: Store keys, parents, completion flags and heap records. Each successful increase can allocate
+    another record, giving room for n initial records and M further ones.
+  insight: A maximum key can represent a minimum distance by sign reversal. The client still has to
+    establish its invariant. The generic execution bound alone cannot certify an arbitrary update rule.
+  pseudocode: |
+    set key[v] ← seed[v] and done[v] ← false for all vertices
+    insert all vertices into a max heap
+    while heap is nonempty
+      x ← extract maximum
+      done[x] ← true
+      for each arc e from x to y
+        if done[y] then continue
+        offer ← rule(x,e,y,key)
+        if offer > key[y]
+          key[y],parent[y] ← offer,x
+          increase the heap key of y
+    return keys and parent updates
+  aliases: greedy graph scan, hollow heap, priority queue, real RAM
+
+Linear repricing:
+  time: Θ(1 + d) arithmetic work
+  work: For d event kinds, apply one price and accumulate the product at each coordinate. Adding event
+    vectors before pricing gives the same result as adding their individual bills.
+  space: Θ(1) integers
+  storage: Given both vectors, keep the running total and one product. Their bit lengths depend on the
+    charges and prices.
+  insight: At all nonnegative prices, (1,1) costs at most the worse of (2,0) and (0,2). Yet neither
+    vector covers (1,1) coordinate by coordinate. Maximizing over alternatives loses the identity of
+    the paying alternative.
+  pseudocode: |
+    bill ← 0
+    for i in event types
+      bill ← bill + price[i] · events[i]
+    return bill
+  aliases: linear prices, dot product, weighted sum, scalarization
+
+RAM instruction prices:
+  time: O(1 + pk) work for a trace
+  work: For k executed events with maximum fee including base charge p, sum one plus the expression
+    charge for each. A precomputed fee table reduces billing a given trace to Θ(1 + k) operations.
+  space: O(1 + h) words
+  storage: Stream the trace. Walking a charged expression needs stack depth at most its height h. A
+    precomputed fee lookup instead needs only an accumulator beyond the table.
+  insight: A branch pays for its tested guard and the branch actually taken. A loop pays for its final
+    failing guard too. A large unused branch can raise the static peak without raising the actual bill.
+  pseudocode: |
+    bill ← 0
+    for event in executed trace
+      if assignment then fee ← expression sizes including any destination index
+      else if guard then fee ← sizes of the tested operands
+      else fee ← 0
+      bill ← bill + 1 + fee
+    return bill
+  aliases: instruction counts, real RAM, cost transfer
+
+Pareto pruning:
+  time: Θ(1 + n² · (1 + d)) with dense tests
+  work: Examine all ordered pairs of n distinct points. A full dominance check inspects d coordinates.
+    The measured routine pays even for the self-comparison and after finding a dominator.
+  space: O(1 + n) references
+  storage: Stream each row of comparisons and retain references to the maximal points. Copying their
+    d-dimensional vectors would need up to O(nd) additional cells.
+  insight: Keep the maximal costs because the task is to cover worse executions. A discarded point is
+    covered by one retained witness. Combining the largest coordinate from several witnesses can invent
+    an unattainable vector.
+  pseudocode: |
+    out ← empty set
+    for x in points
+      dominated ← false
+      for y in points
+        if x ≤ y coordinatewise and x ≠ y then dominated ← true
+      if not dominated then insert x into out
+    return out
+  aliases: Pareto maxima, skyline, nondominated points, antichain
+
+Sequential composition:
+  time: O(1 + a + (p + r²) · (1 + d)) expected work
+  work: For a initial outcomes, form p compatible pairs in d dimensions. With hashed deduplication and
+    constant-time result comparisons, r distinct outcomes need r² ordered dominance tests. Obtaining
+    the continuation tables is separate.
+  space: O(1 + r · (1 + d)) cells
+  storage: Stream compatible pairs into a set before pruning. Keep the result label attached to each
+    vector. The given tables need no copies.
+  insight: A cheap first step returning red can trigger an expensive continuation while a costlier step
+    returning blue stops. Comparing their prefix costs without keeping the result would discard a possible
+    worst run.
+  pseudocode: |
+    pairs ← empty set
+    for (answer,x) in first
+      for (result,y) in continuations[answer]
+        insert (result,x + y) into pairs
+    keep each pair with no strictly larger vector for the same result
+    return the retained pairs
+  aliases: sequential composition, continuation, Pareto frontier
+
+Symmetric chain decomposition:
+  time: Θ(1 + d) arithmetic work
+  work: Sum the point once and pass the residual rank down the d axes. Unwind with one offset per axis.
+    Decode in linear work using suffix sums of the key. Assume a dense enumeration of the axes.
+  space: Θ(1 + d) words
+  storage: Keep the residual data and one offset per axis. A decoded point also uses a linear vector.
+    Offsets can be stored in an array without copying prefixes.
+  insight: The offsets sum to the chain’s lowest rank. The sum of the original point is needed to recover
+    the point along that chain. Repeated axes contribute only on their first occurrence.
+  pseudocode: |
+    encode(axes,b,x,rank)
+      if axes is empty then return (empty key,0)
+      i,rest ← first axis and remaining axes
+      q ← rank − x[i]
+      key,low ← encode(rest,b and x with axis i zeroed,q)
+      t ← min(q − low,b[i] − x[i])
+      return (prepend t to key,low + t)
+    decode(axes,b,key,z)
+      if axes is empty then return zero vector
+      i,t ← first axis and first offset
+      a ← sum of remaining offsets
+      v ← max(t,z − a − (b[i] − t))
+      x ← decode(rest of axes,b with axis i zeroed,rest of key,a + v)
+      set x[i] ← z − a − v
+      return x
+  aliases: symmetric chains, integer box, rank encoding, Sperner
+
+Box comparison:
+  time: O(1 + V · (1 + d) + w · (1 + (a + b)F + P)) work
+  work: For a d-dimensional box of volume V, filter by middle rank to obtain w chains. Each price costs
+    P to construct and F per vector on profiles of sizes a and b. The optimal number w counts prices
+    separately from their evaluations.
+  space: O(1 + d + S) cells when streamed
+  storage: Generate one middle point, compile its price and release it after both maxima. S bounds its
+    construction and evaluation workspace. The input profiles are given.
+  insight: It is enough to bound the left profile by the box. The compiled marginal prices vanish beyond
+    each coordinate cap, so larger right-side vectors can still be tested. A score of zero distinguishes
+    an empty profile.
+  pseudocode: |
+    for y in the box with coordinate sum ⌊sum(bounds)/2⌋
+      key,low ← encode y on the supplied axes
+      chain ← decode key at ranks low through sum(bounds) − low
+      price ← least diminishing price for chain
+      score(A) ← maximum of 1 + price(x) for x in A, or 0 if empty
+      if score(left) > score(right) then return false
+    return true
+  aliases: joint coverage, price tests, middle layer, antichain width
+
+Least chain price:
+  time: O((1 + t)(1 + d + S)) work for explicit rates
+  work: Let S be the sum of the d coordinate bounds. For each of t targets compute all suffix rewards
+    once, then raise the affected prefixes. The measured event is an entire target update, whose arithmetic
+    cost can depend on S.
+  space: O(1 + S + d) integers
+  storage: Store one marginal per allowed unit and one suffix reward per coordinate. The targets are
+    supplied in chain order. Large prices may require large integers.
+  insight: Missing the last required unit on axis i must cost more than every possible gain on the other
+    axes together. Raising the entire earlier prefix preserves diminishing returns. The resulting normalized
+    price is pointwise least.
+  pseudocode: |
+    set every marginal w[i,j] to zero
+    for x in the chain from largest to smallest
+      tail[i] ← sum of w[i,j] for x[i] ≤ j < bound[i]
+      total ← sum of tail
+      for each axis i
+        need ← total − tail[i] + 1
+        for j from 0 through x[i] − 1
+          w[i,j] ← max(w[i,j],need)
+    return the price summing each axis prefix up to its usage
+  aliases: least tariff, diminishing returns, exposure, marginal prices
+
+Block price compilation:
+  time: Θ(1 + r · (1 + d)) work per build or evaluation
+  work: Given r targets in chain order, compute the total remaining reward once per target and update
+    d coordinate blocks. Evaluation reads those same dr entries once. Generating the schedule is separate.
+  space: O(1 + d + r · (1 + d)) integers
+  storage: Keep block endpoints and rates plus a temporary reward vector per construction. Evaluation
+    needs one accumulator and no expansion into individual units.
+  insight: The consumed portion of a block is clipped at both ends. At usage below the start the contribution
+    is zero. Usage beyond the target never purchases the same increment twice.
+  pseudocode: |
+    targets[0] ← zero vector
+    a ← zero vector
+    for j from r down to 1
+      p,t ← targets[j − 1],targets[j]
+      z ← sum(a)
+      rate[i] ← z − a[i] + 1 for every axis i
+      store block (p,t,rate)
+      a[i] ← a[i] + (t[i] − p[i]) · rate[i] for each i
+    price(x)
+      total ← 0
+      for each block and axis i
+        units ← max(0,min(x[i],t[i]) − p[i])
+        total ← total + units · rate[i]
+      return total
+  aliases: block tariff, marginal price compression, diminishing returns
+
+Affordable chain partition:
+  time: O(V · (d + 1) log(V + 1) + (d + 1)H(k,V) + k) work
+  work: Sort V box points of dimension d by decreasing rank. Each search test updates one row in O(d
+    + 1) work if the first unused row is tracked. H(k,V) is bounded by one plus k times the sum, over
+    prefix sizes below V, of the numbers of set partitions into at most k nonempty parts.
+  space: O((1 + d)(V + k)) words
+  storage: Keep the ordered points, k rows with reward vectors and a depth first stack of at most V
+    edits. Undo the edit to one row at a time. Integer prices may require multiple machine words.
+  insight: Trying all empty rows separately would duplicate work under permutations of row names. Trying
+    only the first empty row preserves feasibility. A full row exceeding the ceiling can never be repaired
+    by inserting smaller points.
+  pseudocode: |
+    points ← box vectors sorted by decreasing coordinate sum
+    search(j,rows)
+      if j = V then return rows
+      x ← points[j]
+      for i from 0 through k − 1
+        skip empty rows except the first empty one
+        if row i is nonempty and x is not below its first point then continue
+        prepend x and update the remaining reward vector for row i
+        if price of row i at the box maximum ≤ ceiling
+          result ← search(j + 1,rows)
+          if successful then return result
+        undo the insertion
+      return none
+    return search(0,k empty rows)
+  aliases: chain cover, backtracking, price ceiling, partition search
+
+Minimum price ceiling:
+  time: O(B + S · (1 + P)) work
+  work: Let S be the sum of the coordinate bounds. After initial work B for the width check, search
+    the integer interval [0,2^S − 1]. Each of at most S calls takes at most P work, including preparing
+    and testing the partition problem.
+  space: O(1 + W) words plus search integers
+  storage: Reuse the partition solver’s workspace W for successive calls. The upper endpoint can require
+    S bits. The search does not enumerate the entire price range.
+  insight: If the number of tests is below the middle-rank size, increasing prices cannot help. Once
+    that width is available a finite upper endpoint is known, even though finding the optimum can require
+    exponential partition searches.
+  pseudocode: |
+    if size(middle rank) > k then return none
+    S ← sum of box bounds
+    lo,hi ← 0,2^S − 1
+    while lo < hi
+      mid ← lo + ⌊(hi − lo − 1)/2⌋
+      if feasible(box,mid,k) then hi ← mid
+      else lo ← mid + 1
+    return lo
+  aliases: minimum affordable price, tariff range, binary search on ceiling
+
+Minimum test count:
+  time: O(B + (1 + P) log(t + 1)) work
+  work: After preparation B, the upper endpoint t is the size of a sufficient set of targets. Each decision
+    uses at most P work for a partition search with fewer than t tests. Increasing the allowed family
+    size preserves success.
+  space: O(1 + W) words
+  storage: Use the peak decision workspace W, plus endpoint counters. Target generation is included
+    in W if the set is stored. It can also be counted by streaming.
+  insight: The sum of the coordinate bounds is a necessary ceiling no matter how many prices are offered.
+    At that ceiling a sufficient family can be formed from all targets with multiple positive coordinates
+    and the full single-axis targets.
+  pseudocode: |
+    if ceiling < sum(bounds) then return none
+    t ← count points with at least two positive coordinates
+    add one for each positive axis bound
+    if every bound is zero then t ← 1
+    lo,hi ← 0,t
+    while lo < hi
+      mid ← lo + ⌊(hi − lo − 1)/2⌋
+      if feasible(box,ceiling,mid) then hi ← mid
+      else lo ← mid + 1
+    return lo
+  aliases: minimum price family, optimal test count
+
+Frontier iteration:
+  time: O(1 + (n + 1)(n + a) + (1 + d)Σ c²) work
+  work: For n states and a arcs, perform n + 1 rounds of row scans. With pairwise pruning, sum c² over
+    every row in every round, where c counts candidate emissions and vectors have d coordinates. Equal
+    rows can be compared within this budget.
+  space: O(1 + n + (1 + d)(F + C)) cells
+  storage: Keep consecutive frontier tables with up to F vectors each and a temporary row of at most
+    C candidates. The graph is supplied. Maximum row width can grow rapidly with dimension.
+  insight: A cycle matters only when a successful execution can traverse it. A positive loop disconnected
+    from all accepting exits leaves its row empty. Stability must hold across the entire state table.
+  pseudocode: |
+    F[s] ← empty set at every state
+    advance(F)
+      for each state s
+        row ← {zero vector} if s is accepting else empty set
+        for (cost,t) in outgoing[s]
+          for x in F[t] add cost + x to row
+        G[s] ← maximal vectors of row
+      return G
+    repeat n times
+      F ← advance(F)
+    if advance(F) = F then return F
+    return unbounded somewhere
+  aliases: Pareto fixed point, bounded executions, multiobjective paths
+
+Per-state classification:
+  time: O(T + (n + 1)(n + a)) work
+  work: Let T cover frontier iteration and comparison through round n + 1. Propagate failing comparisons
+    backward for n − 1 synchronous passes over n states and a arcs. The formal propagation charge counts
+    arc visits only.
+  space: O(W + n + 1) cells
+  storage: Beyond frontier workspace W, keep flags for the current and following passes. The result
+    can reuse the finite rows of the earlier table.
+  insight: A high fixed-cost exit can conceal a growing loop in one starting row. An unchanged row alone
+    is insufficient. Propagating growth from a reachable successor exposes the loop.
+  pseudocode: |
+    F,G ← frontiers after n and n + 1 rounds
+    bad[s] ← (F[s] ≠ G[s])
+    marked ← bad
+    repeat max(0,n − 1) times
+      next[s] ← bad[s] or any marked successor of s
+      marked ← next
+    return unbounded for marked states and F[s] for the others
+  aliases: unbounded costs, state classification, reachability propagation
+
+Per-coordinate peak:
+  time: O(T + (n + 1)(n + a)) work
+  work: Let T include generating the frontier tables and scanning the selected coordinate. Each of at
+    most n − 1 propagation passes visits n states and a outgoing arcs in total. Arithmetic assumes fixed-size
+    counters.
+  space: O(W + n + 1) cells
+  storage: Reuse frontier workspace W and two flag vectors. An output tag distinguishes no successful
+    run, a finite value and unbounded growth.
+  insight: An attainable zero differs from an unreachable exit. Shifting finite scores up by one reserves
+    zero for empty rows. A growing counter need not prevent a different counter from having a finite
+    attained maximum.
+  pseudocode: |
+    F,G ← frontiers after n and n + 1 rounds
+    score(row) ← maximum of 1 + x[i] for x in row, or 0 if empty
+    bad[s] ← score(G[s]) > score(F[s])
+    marked ← propagate bad backward for max(0,n − 1) passes
+    for each state s
+      if marked[s] then output unbounded
+      else if score(F[s]) = 0 then output unreachable
+      else output finite(score(F[s]) − 1)
+  aliases: maximum coordinate, peak resource, unbounded counter

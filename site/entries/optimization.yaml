@@ -1,0 +1,1281 @@
+Counting paths around obstacles:
+  time: Θ(mn) cell updates
+  work: Every open cell inherits the disjoint counts from its two possible next moves. Each cell is
+    examined once, blocked or open. Exact counts may need many bits.
+  space: O(n) counters
+  storage: A right-to-left sweep keeps the value below in the current slot and the new right neighbor
+    in the next. Empty dimensions return immediately.
+  insight: The destination contributes one empty continuation only when open. Equal rewards on two routes
+    never identify their distinct move sequences.
+  pseudocode: |
+    if either dimension is zero then return 0
+    ways ← n + 1 zeros
+    for i from m − 1 down to 0
+      for j from n − 1 down to 0
+        if (i,j) is blocked then ways[j] ← 0
+        else if (i,j) is the destination then ways[j] ← 1
+        else ways[j] ← ways[j] + ways[j + 1]
+    return ways[0]
+  aliases: grid DP, lattice paths, obstacles
+
+Maximum reward grid path:
+  time: Θ(mn) cell updates
+  work: A constant number of neighbor checks suffices per cell. Add the current reward to the better
+    reachable suffix. Reconstructing the path takes O(m + n) steps on a nonempty grid.
+  space: O(mn) records
+  storage: Save one successor and best reward per cell to recover the route. Counts can share the table.
+    A value-only scan needs just one row.
+  insight: Unreachable and zero reward are different. If every continuation loses points, treating an
+    absent neighbor as zero can select a path that walks off the grid.
+  pseudocode: |
+    visit cells in reverse row order from bottom right
+      if blocked then store (0,none)
+      else if destination then store (1,reward here)
+      else
+        gather the reachable neighbors below and to the right
+        ways ← sum of their path counts
+        if no neighbor exists then store (0,none)
+        else save the highest-scoring neighbor and store (ways,reward here + its score)
+    return none if the start is absent or unreachable, else follow successors
+  aliases: maximum path sum, grid DP
+
+Domino tilings by profiles:
+  time: Θ(hw·2ʷ) updates
+  work: For every cell and w-bit mask, skip a reservation or try the two legal domino orientations.
+    Each transition uses a bounded number of mask operations. Count sizes affect bit complexity.
+  space: Θ(2ʷ) counters
+  storage: The suffix recurrence needs only the next and current tables. Each mask fits in a word under
+    the stated operation model.
+  insight: The first uncovered cell fixes which pair to place. This removes any ordering multiplicity
+    among dominoes. Rotating a rectangle to put the smaller side in w can save an exponential factor.
+  pseudocode: |
+    next[m] ← 1 for every mask m at the empty suffix
+    for i from hw − 1 down to 0
+      for mask m from 0 through 2ʷ − 1
+        shifted ← m shifted right once
+        if bit 0 is set then current[m] ← next[shifted]
+        else
+          current[m] ← 0
+          for each free neighbor i + d directly right or below, inside the board
+            current[m] ← current[m] + next[shifted with bit d − 1 set]
+      next ← current
+    return next[0]
+  aliases: broken profile DP, tiling, bitmask, counting tilings
+
+Minimum cost exact fill:
+  time: Θ(1 + n(m + 1))
+  work: Try all m stock entries for each positive amount through n. A valid positive width refers to
+    an already solved smaller target. The maximum width need not be n.
+  space: Θ(n + 1)
+  storage: For each amount store a minimum price and one chosen piece. Recover a plan by subtracting
+    the saved widths.
+  insight: Signed prices are safe when only positive widths participate. A reusable zero-width piece
+    with negative price would destroy the minimum if admitted.
+  pseudocode: |
+    cost[0] ← 0
+    for t from 1 to n
+      cost[t] ← ∞
+      for (width,price) in stock
+        if 0 < width ≤ t and cost[t − width] is finite
+          offer cost[t − width] + price, saving this piece on improvement
+    return none if cost[n] = ∞, else cost[n] and the traced pieces
+  aliases: unbounded knapsack, exact decomposition, minimum cost
+
+Coin change:
+  time: Θ(1 + n(m + 1))
+  work: Inspect all m denominations at every positive amount up to target n. Searching by amount makes
+    the bound pseudopolynomial in a binary encoding of n.
+  space: Θ(n + 1)
+  storage: Minimum counts and a chosen first coin suffice for each amount. The witness has at most n
+    coins.
+  insight: For denominations 1, 3 and 4, choosing the largest affordable coin pays 6 as 4 + 1 + 1. The
+    optimum is 3 + 3.
+  pseudocode: |
+    fewest[0] ← 0
+    for t from 1 to n
+      fewest[t] ← ∞
+      for d in denominations
+        if 0 < d ≤ t and 1 + fewest[t − d] < fewest[t]
+          fewest[t] ← 1 + fewest[t − d]
+          first[t] ← d
+    if fewest[n] = ∞ then return none
+    repeatedly emit first[n] and subtract it from n until n = 0
+  aliases: minimum coins, unbounded change, exact sum
+
+Ordered coin payments:
+  time: Θ(1 + n(m + 1))
+  work: Split the sequences by first coin. Each positive target tries m denominations, including rejected
+    ones. This counts arithmetic operations on exact totals.
+  space: Θ(n + 1) counters
+  storage: Each target keeps one count. Its bit length can grow linearly in n even for a fixed denomination
+    set.
+  insight: Distinct positive denominations distinguish the first move unambiguously. Repeating a denomination
+    in the input counts multiple labeled choices unless it is deduplicated.
+  pseudocode: |
+    ways[0] ← 1
+    for t from 1 to n
+      ways[t] ← 0
+      for d in denominations
+        if 0 < d ≤ t then ways[t] ← ways[t] + ways[t − d]
+    return ways[n]
+  aliases: coin combinations I, ordered change, counting sequences
+
+Coin combinations:
+  time: Θ((n + 1)(m + 1))
+  work: Initialize the amount row and sweep through it once per denomination. Reading smaller targets
+    from the current row allows repetitions while fixing the denomination order.
+  space: Θ(n + 1) counters
+  storage: Update one row from left to right. Exact integer sizes depend on the number of combinations.
+  insight: For coins 2, 3 and 5 and target 9, ignoring order gives 3 payments and retaining order gives
+    8. The sample in CSES Coin Combinations II uses the former convention.
+  pseudocode: |
+    ways ← n + 1 zeros
+    ways[0] ← 1
+    for d in reverse order of the strictly increasing denominations
+      for t from 0 to n
+        if 0 < d ≤ t then ways[t] ← ways[t] + ways[t − d]
+    return ways[n]
+  aliases: coin combinations II, unordered change, counting multisets
+
+Bounded compositions by sliding prefix sums:
+  time: Θ((n + 1)(W + 1)) arithmetic work
+  work: For each bound, W + 1 prefix additions replace a sum over all choices at every cell. Only positions
+    beyond the bound require subtraction.
+  space: Θ(W + 1) counters
+  storage: The preceding row, prefix array and next row are sufficient. Counts may require arbitrary
+    precision.
+  insight: The most restrictive input, all bounds zero, maximizes the charged subtractions. There is
+    only one possible vector and it attains total zero.
+  pseudocode: |
+    A ← counts with 1 at 0 and 0 elsewhere through W
+    for b in bounds
+      P ← exclusive prefixes of A including the final total
+      for k from 0 to W
+        B[k] ← P[k + 1]
+        if k > b then B[k] ← B[k] − P[k − b]
+      A ← B
+    return A[W]
+  aliases: candies, bounded sum, DP prefix optimization
+
+Modular bounded compositions:
+  time: Θ((n + 1)(W + 1)) operations
+  work: Each bound gives one prefix scan, a window difference per eligible target and a reduction pass.
+    The formal arithmetic charge separates additions and subtractions from modular reductions.
+  space: Θ(W + 1) cells
+  storage: Reuse rows and a prefix buffer. Before reduction a prefix can be as large as (W + 1)(M −
+    1) for a row of residues, so choose adequate precision.
+  insight: For positive M, congruence is preserved by these sums and differences. A zero residue can
+    represent many solutions and does not certify infeasibility.
+  pseudocode: |
+    A ← counts with 1 at 0 and 0 elsewhere through W
+    for b in bounds
+      P ← exclusive prefixes of A including the final total
+      for k from 0 to W
+        z ← P[k + 1]
+        if k > b then z ← z − P[k − b]
+        B[k] ← z mod M
+      A ← B
+    return A[W] mod M
+  aliases: candies modulo, modular DP, sliding window
+
+Rod cutting:
+  time: Θ(1 + n(m + 1))
+  work: Try each of m offers for every positive target length through n, including offers longer than
+    the target. A complete price list with m = n gives quadratic work.
+  space: Θ(n + 1)
+  storage: An optimum revenue and choice of first cut per length allow reconstruction without copying
+    complete plans.
+  insight: Exact fill forbids leaving an unsold remainder. Initializing every target to zero silently
+    admits waste when all applicable offers have negative prices.
+  pseudocode: |
+    revenue[0] ← 0
+    for t from 1 to n
+      revenue[t] ← −∞
+      for (length,price) in offers
+        if 0 < length ≤ t and revenue[t − length] is finite
+          offer price + revenue[t − length], saving the better first cut
+    return none if revenue[n] = −∞, else revenue[n] and its cuts
+  aliases: rod cutting, exact revenue, unbounded knapsack
+
+Matrix-chain multiplication order:
+  time: Θ(n³) planning time
+  work: For an interval of length l there are l − 1 last splits and n − l + 1 starting positions. Summing
+    the product gives (n³ − n)/6 candidate trials.
+  space: Θ(n²)
+  storage: Store the best price and last split per interval. Reconstructing the expression uses at most
+    linear stack and output space.
+  insight: The objective counts scalar multiplications for classical matrix products. It need not minimize
+    peak temporary memory. A single matrix costs zero and an empty chain has no plan.
+  pseudocode: |
+    if n = 0 then return none
+    C[i,i] ← 0 for each matrix i of dimensions d[i − 1] by d[i]
+    for length from 2 to n
+      for each interval [i,j] of this length
+        minimize C[i,k] + C[k + 1,j] + d[i − 1]·d[k]·d[j] over i ≤ k < j
+        store the minimum in C[i,j] and a minimizing split
+    return C[1,n] and the tree of saved splits
+  aliases: matrix chain ordering, parenthesization, interval DP
+
+0/1 knapsack:
+  time: Θ((n + 1)(c + 1))
+  work: For n items evaluate skip and, when feasible, take at each capacity through c. Even a zero-weight
+    item moves to the next item row. The numeric capacity can be exponential in its bit length.
+  space: O((n + 1)(c + 1))
+  storage: Save one decision per cell for reconstruction and retain two value rows. A value-only version
+    can sweep capacities downward using one row.
+  insight: Updating a single row from low to high can reuse the current positive-weight item. At capacity
+    4 a lone item of weight 2 and profit 3 would earn 6 instead of 3.
+  pseudocode: |
+    set F[n,j] ← 0 for j from 0 through c
+    for i from n − 1 down to 0
+      for j from 0 through c
+        F[i,j] ← F[i + 1,j]
+        if weight[i] ≤ j
+          offer profit[i] + F[i + 1,j − weight[i]]
+        save the winning decision
+    return F[0,c] and the sublist recovered by following decisions
+  aliases: 0-1 knapsack, binary packing, subset selection
+
+Bounded knapsack by binary grouping:
+  time: O(n + B(C + 1))
+  work: For each limit b emit ⌈log₂(b + 1)⌉ bundles. With B total bundles, process B capacity rows.
+    Group sizes scale both weight and profit.
+  space: O(C + 1) extra when streamed
+  storage: One profit row suffices when processing each bundle immediately. Materializing all bundles
+    adds O(B) storage.
+  insight: The encoding is minimal among independent bundles. With r bundles there are at most 2ʳ selections
+    for b + 1 counts. Different selections may encode the same count, so this encoding can overcount
+    solutions.
+  pseudocode: |
+    best ← C + 1 zeros
+    for (w,v,b) in item types
+      while b > 0
+        a ← b − ⌊b/2⌋
+        for j from C down to a·w
+          best[j] ← max(best[j], a·v + best[j − a·w])
+        b ← ⌊b/2⌋
+    return best[C]
+  aliases: binary splitting, multiple knapsack, binary decomposition
+
+Bounded knapsack by residue classes:
+  time: Θ((n + 1)(C + 1))
+  work: The nonempty residue classes partition all capacities. In each class, every candidate enters
+    the deque once and can leave once. The number of copies b does not multiply the work.
+  space: Θ(C + 1)
+  storage: Store old and new profit rows and reuse a deque across residues. Its length is bounded by
+    the number of capacity positions.
+  insight: Iterate only over residues that occur up to C. Starting w empty deques when w is much larger
+    than C would spoil the row bound. Zero weight needs a separate formula.
+  pseudocode: |
+    P ← C + 1 zeros
+    for (w,v,b) in item types
+      if w = 0 then add b·v to each entry of P and continue
+      for r from 0 through min(w − 1,C)
+        D ← empty deque
+        for i from 0 while r + i·w ≤ C
+          drop indices below i − b from the front
+          z ← i·v − P[r + i·w]
+          pop from the back while the last value is at least z
+          append (i,z) to D
+          Q[r + i·w] ← i·v − front(D).value
+      P ← Q
+    return P[C]
+  aliases: monotone queue optimization, bounded knapsack, sliding minimum
+
+Fractional knapsack in decreasing rate order:
+  time: Θ(n) arithmetic operations
+  work: In decreasing unit-value order the scan spends the remaining capacity greedily. Each of the
+    n offers generates a load entry, including after the capacity is exhausted.
+  space: Θ(n) for the plan
+  storage: Retain a load per item. Remaining capacity and the marginal price require constant workspace
+    with fixed-size arithmetic.
+  insight: The marginal price p certifies optimality. Every feasible value is at most p times capacity
+    plus the sum of weight times max(rate − p,0). The greedy allocation attains that upper bound.
+  pseudocode: |
+    remaining ← capacity
+    price ← unset
+    for (weight,rate) in nonincreasing rate order
+      take ← min(weight,remaining)
+      if price is unset and remaining ≤ weight then price ← rate
+      emit take
+      remaining ← remaining − take
+    return the allocation and price, defaulting to 0 if unset
+  aliases: divisible goods, continuous knapsack, fractional packing
+
+Fractional knapsack with sorting:
+  time: O(n log(n + 1))
+  work: Mergesort orders the n offers by rational rate. Filling the remaining capacity is linear. Exact
+    rational comparison and arithmetic are treated as unit operations.
+  space: Θ(n) records
+  storage: Use a sort buffer and a list of loads associated with the original offers.
+  insight: At capacity 50 the items (weight,profit) = (30,120), (10,60), (20,100) have divisible optimum
+    240 and whole-item optimum 220. Taking only whole items in rate order earns 160.
+  pseudocode: |
+    sort (available weight,unit value) by decreasing unit value using mergesort
+    remaining ← capacity
+    for offer in sorted order
+      load[offer] ← min(remaining,offer.weight)
+      remaining ← remaining − load[offer]
+    return loads and their total value
+  aliases: fractional knapsack, greedy ratio, LP relaxation
+
+Knapsack by value scaling:
+  time: O(N + n(n²d + 1))
+  work: Filter N input items to n feasible ones. Scaling makes every new value at most nd. Running a
+    knapsack row per item up to their sum gives the bound for integer precision parameter d ≥ 1.
+  space: O((n + 1)(n²d + 1))
+  storage: Retain a decision per item and scaled budget to recover the discard set. Current values can
+    use rolling rows. The budget depends on precision and item count.
+  insight: Discard individually infeasible items before choosing maximum profit P. A feasible item attains
+    P, giving P ≤ OPT. This is what turns the total rounding loss P/d into a relative guarantee.
+  pseudocode: |
+    discard items of weight above capacity
+    n ← remaining item count
+    P ← maximum remaining profit, or 0
+    if P = 0 then return the empty selection
+    v[i] ← ⌊n·d·profit[i]/P⌋
+    run binary knapsack using v as weights and original weights as gains
+    find the least budget whose gain covers total weight minus capacity
+    recover the discarded items at that budget
+    return their complement
+  aliases: knapsack FPTAS, approximate knapsack, profit scaling
+
+Two-seat gondola pairing:
+  time: O(n log(n + 1))
+  work: Mergesort dominates the scan. The heavy cursor moves for every boat. The light cursor moves
+    for every shared boat. Together they consume exactly n riders.
+  space: O(n)
+  storage: A mergesort buffer and explicit boat list are linear. Counting on an already sorted array
+    uses constant extra space.
+  insight: If the heaviest cannot share with the lightest, nobody else fits beside that rider. A price
+    certificate giving each feasible boat at most two units rules out using even one fewer boat.
+  pseudocode: |
+    sort weights in nondecreasing order
+    l,r ← 0,n − 1
+    while l ≤ r
+      start a boat with rider r
+      if l < r and weight[l] + weight[r] ≤ capacity
+        add rider l and advance l
+      decrease r by 1
+    return the boats
+  aliases: ferris wheel, boats, two pointers, gondolas
+
+Minimum elevator rides:
+  time: Θ(1 + n·2ⁿ) operations
+  work: Each labeled passenger appears in half of all subsets for n positive. For each such occurrence
+    extend one smaller plan. Subset lookup and removal use word masks here.
+  space: Θ(2ⁿ) records
+  storage: Save the least pair and one predecessor choice per subset. Following predecessor choices
+    recovers an order in O(n) output space.
+  insight: With equal ride counts a lighter open ride dominates. A nonempty set of zero-weight passengers
+    still needs a ride. The empty subset has none.
+  pseudocode: |
+    best[∅] ← (0,0)
+    for nonempty subsets S in increasing size
+      best[S] ← infeasible
+      for i in S with weight[i] ≤ capacity
+        skip if best[S without i] is infeasible
+        b,u ← best[S without i]
+        if b > 0 and u + weight[i] ≤ capacity then offer (b,u + weight[i])
+        else offer (b + 1,weight[i])
+        retain the lexicographically least pair and its choice of i
+    return none on failure, else read the saved order from right to left
+  aliases: elevator rides, bitmask DP, exact bin packing
+
+First-fit decreasing:
+  time: O(n²) worst case
+  work: Sort once, then scan bins in creation order until one fits. Items larger than half the capacity
+    force a scan of every earlier bin. Checking cached loads is constant time.
+  space: Θ(n)
+  storage: Keep each item in one bin and one total per bin. Sorting needs at most another linear buffer.
+  insight: Increasing capacity can increase the returned bin count. The elementary approximation bound
+    concerns each capacity separately. A sharper classical bound is 11·OPT/9 + 6/9.
+  pseudocode: |
+    sort the items by increasing size
+    bins ← empty ordered list
+    for x in reverse sorted order
+      find the first bin with load + x ≤ capacity
+      if no bin fits then append an empty bin and select it
+      insert x there and increase its load by x
+    return bins
+  aliases: FFD, greedy bin packing, nonmonotonicity
+
+Smallest missing subset sum:
+  time: O(n log(n + 1))
+  work: Mergesort the n values. The scan tests each value at most once while maintaining a covered initial
+    interval of sums.
+  space: O(n) extra
+  storage: A mergesort buffer dominates the constant-sized scan state. Sorted input needs only the running
+    endpoint.
+  insight: Nonnegativity lets the first gap end the search. If negative values were allowed, a later
+    large value could combine with a negative one to fill a gap below it.
+  pseudocode: |
+    sort values in nondecreasing order
+    b ← 0
+    for x in values
+      if x > b + 1 then break
+      b ← b + x
+    return b + 1
+  aliases: missing coin sum, subset gap, greedy coverage
+
+Subset sum:
+  time: Θ((n + 1)(c + 1))
+  work: Use each nonnegative occurrence as a binary item with weight and profit equal to its value.
+    The best sum at capacity c reaches c exactly when a solution exists.
+  space: O((n + 1)(c + 1))
+  storage: Save take-or-skip decisions per item and capacity. With only a yes-or-no answer, a descending
+    one-row update reduces storage to O(c + 1).
+  insight: Equal numbers at different positions remain separate choices. A value of zero can occur in
+    a witness, but the empty sublist already certifies target zero.
+  pseudocode: |
+    items ← one (weight = x,profit = x) for each occurrence x
+    value,picked ← binaryKnapsack(items,c)
+    if value ≠ c then return none
+    return the original entries at the picked positions
+  aliases: subset sum, exact sum, 0-1 DP
+
+Equal partition:
+  time: O(n + 1) odd, O((n + 1)(S + 1)) even
+  work: Adding the values and checking parity precedes the table. Only an even total S requires the
+    subset-sum search at S/2.
+  space: O(1) odd, O((n + 1)(S + 1)) even
+  storage: An odd total needs just an accumulator. For even totals keep a witness table and split by
+    position.
+  insight: An odd total has zero charged table cells. Reading the input to discover the total still
+    takes time. For total zero the empty side is allowed.
+  pseudocode: |
+    S ← sum of all nonnegative entries
+    if S is odd then return none
+    A ← subsetSum(entries,S/2)
+    if A is absent then return none
+    return A and the complement of its positions
+  aliases: equal sum partition, partition problem
+
+Two-processor scheduling:
+  time: O((n + 1)(S + 1))
+  work: With total processing time S, maximize one load subject to ⌊S/2⌋. Binary knapsack examines all
+    n jobs at each capacity. Reconstructing the other machine is linear.
+  space: O((n + 1)(S + 1))
+  storage: Keep choices for the half-capacity table and an assignment for each job. Processing times
+    are nonnegative integers.
+  insight: If the smaller load is x, makespan is S − x and imbalance is S − 2x. Maximizing x solves
+    both objectives. This equivalence depends on having two machines.
+  pseudocode: |
+    S ← sum of processing times
+    use each job time as both weight and profit
+    x,A ← binaryKnapsack(jobs,⌊S/2⌋)
+    assign the positions in A to the first machine and all others to the second
+    return the assignment and loads x,S − x
+  aliases: partition, load balancing, two machines, makespan
+
+Meet in the middle subset sum:
+  time: O((b + 1)(2ᵃ + 2ᵇ))
+  work: Generate sums of halves of sizes a and b by repeated doubling. Sorting the second list and doing
+    two binary searches per first-half sum costs O(b) comparisons per sum for b positive.
+  space: O(2ᵃ + 2ᵇ)
+  storage: Store both sum lists including duplicates, plus space for a mergesort of the second. Multiplicity
+    and sum arithmetic can require wide integers.
+  insight: Boolean membership is insufficient. If the right half is b zeros, each matching left sum
+    has 2ᵇ partners, including the empty right subset.
+  pseudocode: |
+    sums(part)
+      S ← [0]
+      for x in part
+        S ← concatenate(S, each s in S shifted by x)
+      return S
+    L,R ← sums(left),sorted(sums(right))
+    total ← 0
+    for s in L
+      total ← total + upper_bound(R,target − s) − lower_bound(R,target − s)
+    return total
+  aliases: meet in the middle, MITM, signed subset count, Horowitz Sahni
+
+Ordered subset sums by translated merging:
+  time: O(2ⁿ) arithmetic work
+  work: After j positions at most 2ʲ distinct sums remain. Translating and merging take linear time
+    in the current list length, giving a geometric sum. Interleaving can force every comparison allowed
+    by the bound.
+  space: O(2ⁿ) records
+  storage: Retain one weight per distinct sum. Current and next lists coexist during a merge. Repeated
+    sums can make the actual support much smaller.
+  insight: A zero input translates the list onto itself and doubles every multiplicity without growing
+    the support. Positive or negative translations both preserve order.
+  pseudocode: |
+    A ← [(0,1)]
+    for x in reverse input order
+      B ← [(s + x,count) for (s,count) in A]
+      merge A and B in increasing key order
+      when keys agree, emit one pair with the sum of the counts
+      A ← merged list
+    return A
+  aliases: ordered subset sums, translated merge, distribution
+
+Meet in the middle by merging half sums:
+  time: O(2ᵃ + 2ᵇ) arithmetic work
+  work: Ordered generation by translation takes a geometric sum of linear merges in each half. The join
+    advances at least one cursor per comparison, eliminating repeated searches.
+  space: O(2ᵃ + 2ᵇ) records
+  storage: Both halves keep sorted sum frequencies. The final join uses two cursors and one total. Exact
+    frequencies and products may need many bits.
+  insight: Weights add when alternative subsets have the same sum within one half. They multiply when
+    left and right choices are paired. With balanced halves there is no extra logarithmic factor for
+    sorting.
+  pseudocode: |
+    L ← sorted weighted sums starting at target, translating by each negated left value
+    R ← sorted weighted sums starting at 0, translating by each right value
+    total ← 0
+    while both lists are nonempty
+      if first keys differ then drop the smaller key
+      else
+        total ← total + first weight of L times first weight of R
+        advance both lists
+    return total
+  aliases: meet in the middle, MITM, counting subsets, merge join
+
+Subset sum by convolution:
+  time: Θ((t + 1)²) per direct product
+  work: For target t compute coefficients 0 through t. Coefficient i inspects i + 1 pairs. The reachability
+    argument works independently of the multiplication method.
+  space: Θ(t + 1) coefficients
+  storage: Store the two inputs and the truncated output. Exact natural coefficients may require many
+    bits. For support alone each output can be reduced to a positivity flag.
+  insight: Truncation works for nonnegative summands. Reducing modulo a small prime can erase a reachable
+    sum. With two items of value 1, the coefficient of degree 1 is 2 and vanishes modulo 2.
+  pseudocode: |
+    given coefficient tables P,Q for two disjoint lists
+    for i from 0 to t
+      R[i] ← 0
+      for j from 0 to i
+        R[i] ← R[i] + P[j]·Q[i − j]
+    return R, with i reachable exactly when R[i] > 0
+  aliases: polynomial product, generating functions, subset sum convolution
+
+Earliest finish first:
+  time: Θ(n) after sorting
+  work: Inspect every job once in nondecreasing finish order. Sorting arbitrary input adds O(n log(n
+    + 1)) time.
+  space: Θ(1) extra plus output
+  storage: The scan retains only the last accepted finish. Store up to n accepted jobs or emit them
+    immediately.
+  insight: With zero durations, choosing the wrong order for equal finishes can lose a job. Positive
+    durations make all feasible schedules strictly increasing in finish time.
+  pseudocode: |
+    free ← 0
+    for job in finish order
+      if start[job] ≥ free
+        emit job
+        free ← finish[job]
+  aliases: interval scheduling, activity selection, movie festival
+
+Weighted interval scheduling:
+  time: O(n log(n + 1))
+  work: Each job makes one binary search for the next compatible start and one comparison against skipping.
+    Repeated copies of a positive-duration job force the full comparison budget.
+  space: Θ(n)
+  storage: Store suffix optima, successor indices and take-or-skip decisions. Following the selected
+    successors reconstructs the schedule.
+  insight: The search must start strictly after i even when a job has zero duration. For arbitrary ties
+    the optimum is over sublists of the supplied order. Breaking equal starts by increasing finish admits
+    the instantaneous jobs first.
+  pseudocode: |
+    given jobs indexed 0 through n − 1 in start order
+    best[n] ← 0
+    for i from n − 1 down to 0
+      j ← first index after i with start[j] ≥ finish[i], or n
+      best[i] ← max(best[i + 1], reward[i] + best[j])
+      save whether to skip to i + 1 or take i and continue at j
+    return best[0] and the schedule traced from 0
+  aliases: weighted activity selection, projects, interval DP
+
+Maximum throughput on identical machines:
+  time: O(n log(n + 1))
+  work: Sort by finish time. Binary search identifies the last compatible release rank, then Fenwick
+    prefix counting and selection find an available machine. Each acceptance changes two frequencies.
+  space: O(n + 1)
+  storage: Store a release slot per finish rank and predecessor links per accepted job. Represent all
+    k unused machines by one initial count and materialize only occupied rows.
+  insight: With two machines and jobs (0,3), (3,4), (1,5) in finish order, using the idle machine for
+    (3,4) loses the last job. Reusing the machine released at 3 accepts all of them.
+  pseudocode: |
+    sort jobs by nondecreasing finish
+    initialize a Fenwick tree with k unused machines at rank 0 and zeros elsewhere
+    for job j in sorted order
+      r ← last processed finish rank compatible with start[j], or 0
+      u ← number of available releases through r
+      if u = 0 then continue
+      s ← select the uth release by prefix count
+      decrement slot s and increment the slot for j
+      record the previous job on this machine, or none for an unused machine
+    return the chains of accepted jobs in chronological order
+  aliases: movie festival II, k machines, interval scheduling, maximum throughput
+
+Interval partitioning:
+  time: O(n²) worst case
+  work: After sorting by start, scan existing rooms in order. The jth request may inspect j − 1 rooms.
+    Identical positive-length intervals make every test fail.
+  space: Θ(n)
+  storage: Keep one release time per used room and store each booking once. Mergesort needs linear temporary
+    storage.
+  insight: A finish at t permits reuse at t. For reservations that occupy the departure day too, convert
+    an inclusive interval [a,b] to [a,b + 1) before scheduling. The room count is optimal even though
+    this scan can be quadratic.
+  pseudocode: |
+    sort bookings by start time
+    rooms ← empty list
+    for booking in sorted order
+      find the first room with last finish ≤ booking.start
+      if none exists then open a room
+      append the booking to that room and update its last finish
+    return rooms
+  aliases: room allocation, interval coloring, minimum rooms
+
+Peak attendance by endpoint sweep:
+  time: O(n log(n + 1))
+  work: Sort arrivals and departures separately. Each sweep comparison consumes one endpoint, so at
+    most 2n − 1 comparisons are needed when n is positive. Consecutive unit intervals attain that limit.
+  space: Θ(n)
+  storage: Store the two sorted streams. The scan itself keeps cursors, a signed balance and its peak.
+  insight: For an empty interval [t,t), processing departures first may temporarily make a forward balance
+    negative. Clamping it to zero at each departure would count a phantom arrival. Keep the balance
+    signed or batch equal times.
+  pseudocode: |
+    A ← sorted starts
+    D ← sorted finishes
+    balance,peak ← 0,0
+    while A has remaining entries
+      if D has a next entry and next(D) ≤ next(A)
+        consume the departure and decrement balance
+      else
+        consume the arrival and increment balance
+        peak ← max(peak,balance)
+    return peak
+  aliases: event sweep, restaurant customers, concurrency, maximum overlap
+
+Earliest due date:
+  time: O(n log(n + 1))
+  work: Mergesort orders jobs by signed due date. A single optional pass computes completion times and
+    the largest lateness.
+  space: Θ(n)
+  storage: The sorted schedule and merge buffer are linear. A running completion time and maximum suffice
+    to evaluate it.
+  insight: Lateness is completion minus due date. A negative optimum means every job can finish early.
+    Release dates, total tardiness and the number of late jobs are different objectives.
+  pseudocode: |
+    schedule ← mergesort all available jobs by nondecreasing due date
+    time ← initial time
+    for job in schedule
+      time ← time + duration[job]
+      record time − due[job] as its lateness
+    return schedule
+  aliases: EDD, Jackson rule, maximum lateness
+
+List scheduling:
+  time: O(p + n log(p + 1))
+  work: Build a min-heap of p machines with zero initial loads. Each of n assignments removes a least-loaded
+    machine, adds the job and restores the heap.
+  space: O(p + n)
+  storage: Maintain a load and identifier per machine plus a machine assignment for each job. Streaming
+    the assignment needs only O(p) working storage.
+  insight: Put p(p − 1) unit jobs before one job of length p. The greedy makespan is 2p − 1. The long
+    job can instead occupy its own machine while the rest finish by p. This attains the approximation
+    ratio.
+  pseudocode: |
+    heap ← (0,machine) for each machine
+    for job in the given order
+      load,j ← extract a minimum from heap
+      assign job to machine j
+      insert (load + duration[job],j) into heap
+    return assignment
+  aliases: Graham list scheduling, parallel machines, makespan
+
+Weighted greedy set cover:
+  time: O((n + 1)(m + L + 1)) for repeated scans
+  work: There are m offers with L memberships over n elements. Each successful round removes at least
+    one uncovered element. Recompute all uncovered counts by scanning the offers using indexed membership
+    flags.
+  space: O(n + 1) extra
+  storage: Store the uncovered flags and at most n accepted offer indices. Supplied incidence lists
+    take O(m + L) space.
+  insight: Give the universal set price 1 and singleton prices 1/d, 1/(d − 1), …, 1. Choosing a singleton
+    on every price-per-new-element tie spends H_d while the universal set costs 1.
+  pseudocode: |
+    U ← all elements
+    while U is nonempty
+      for each offer S count the elements of S still in U
+      if no offer covers a new element then return infeasible
+      choose a positive-count offer minimizing price divided by that count
+      output the offer and remove its elements from U
+    return total price
+  aliases: weighted set cover, greedy approximation, harmonic bound
+
+Farthest-first centers:
+  time: Θ(nk) distance evaluations
+  work: After each of k center choices, sweep n clients to update their nearest distances. An additional
+    linear scan selects the farthest client without recomputing distances.
+  space: O(n + k)
+  storage: Cache one distance per client and retain k center choices. The distance oracle and its own
+    storage are supplied.
+  insight: On a line with points 0, 1 and 2 and only one center, starting at 0 gives radius 2 while
+    the middle gives radius 1. The factor of two already appears without a tie between farthest clients.
+  pseudocode: |
+    choose any initial client a
+    nearest ← n infinite distances
+    repeat k times
+      append a to centers
+      for each client x set nearest[x] ← min(nearest[x],distance(x,a))
+      if more centers are needed then a ← a maximizer of nearest
+    return centers,nearest
+  aliases: Gonzalez, metric k-center, farthest point sampling
+
+SMAWK row minima:
+  time: O(r + c) oracle calls
+  work: Stack comparisons are paid for by pushes and pops. Interpolation windows share endpoints and
+    telescope across the reduced columns. Halving the r rows gives a linear total for c ordered columns.
+  space: O(r + c) extra
+  storage: Use column stacks and cached row answers. After reduction each recursive column list is at
+    most as long as the preceding row list, whose sizes decrease geometrically.
+  insight: Ordered row minima alone do not justify eliminating columns. A later column that beats an
+    earlier column strictly must keep that advantage in later rows. Ties go to the earlier column.
+  pseudocode: |
+    solve(rows,columns)
+      if rows is empty then return
+      S ← empty stack
+      for c in columns from left to right
+        while S is nonempty and c beats its top strictly on row rows[size(S) − 1]
+          pop S
+        if size(S) < size(rows) then push c
+      solve(odd-indexed rows,S in increasing order)
+      for each even-indexed row
+        scan S between its neighboring answers, using the ends when missing
+        save the leftmost minimum
+    return all saved columns
+  aliases: SMAWK, totally monotone, Monge, matrix searching
+
+Divide and conquer for monotone row minima:
+  time: O(n + m log(n + 1)) reads
+  work: Each of n rows pays one initial read. The remaining column widths sum to at most m at each depth,
+    since the two child ranges share the winning endpoint. Columns run from 0 through m.
+  space: O(n + 1)
+  storage: Return a column and value per row. Balanced row recursion adds O(log(n + 1)) frames. The
+    matrix may be implicit.
+  insight: Identical strictly decreasing rows attain the bound. The winning last column sends the full
+    column interval into the upper recursive problem, even though the answer is identical on all rows.
+  pseudocode: |
+    visit(a,b,l,h)
+      if a ≥ b then return
+      i ← ⌊(a + b)/2⌋
+      j ← leftmost minimizing column of row i in [l,h]
+      save j and its value for row i
+      visit(a,i,l,j)
+      visit(i + 1,b,j,h)
+    visit(0,n,0,m)
+    return the saved answers
+  aliases: divide and conquer optimization, monotone minima, D&C DP
+
+Minimum sum of squared block sums:
+  time: O(n + kw log(w + 1))
+  work: Prefix sums give constant-cost candidates. There are w = n − k + 1 useful states per feasible
+    layer. Ordered leftmost cuts allow a divide-and-conquer search for the next layer.
+  space: O(n + w)
+  storage: Retain prefix sums and two layers of w costs. Searching a layer uses a logarithmic recursion
+    stack. Only the optimum value is returned.
+  insight: Nonnegativity matters. For [1,1,2] the best two-block cut is after position 2, with cost
+    8. Append −2 and the optimum moves back to position 1, with cost 2. A monotone search could skip
+    it.
+  pseudocode: |
+    if n = k = 0 then return 0
+    if k < 1 or k > n then return none
+    P ← exclusive prefix sums
+    w ← n − k + 1
+    D[i] ← P[1 + i]² for 0 ≤ i < w
+    for p from 1 to k − 1
+      score(i,j) ← D[j] + (P[p + 1 + i] − P[p + j])² for j ≤ i
+      assign illegal columns a score above the legal column-zero value
+      D ← row minima of score by monotone divide and conquer
+    return D[w − 1]
+  aliases: subarray squares, partition DP, divide and conquer
+
+Knuth optimization on intervals:
+  time: Θ(n²) for n ≥ 1
+  work: Fill intervals on positions 0 through n by increasing span. Candidate ranges telescope along
+    each diagonal, giving quadratic total work with constant-time charge queries.
+  space: Θ((n + 1)²)
+  storage: Retain interval costs and minimizing split positions. Future cells use both shorter costs
+    and neighboring roots.
+  insight: A row of unit piles flanked by heavy endpoints attains the full split budget on every diagonal.
+    A single cell can still need every legal split. Both containment and the quadrangle inequality enter
+    the proof.
+  pseudocode: |
+    C[i,i] ← 0 and R[i,i] ← i for each position
+    for span from 1 through n
+      for i from 0 through n − span
+        j ← i + span
+        lo ← R[i,j − 1]
+        hi ← min(j − 1,R[i + 1,j])
+        r ← first minimizer of C[i,k] + C[k + 1,j] for lo ≤ k ≤ hi
+        R[i,j] ← r
+        C[i,j] ← W(i,j) + C[i,r] + C[r + 1,j]
+    return R[0,n],C[0,n]
+  aliases: Knuth Yao optimization, quadrangle inequality, interval DP
+
+Minimum cost of merging adjacent piles:
+  time: Θ(n²) for n piles
+  work: Prefix differences evaluate a merge charge in constant time. Nonnegative interval sums satisfy
+    containment and the quadrangle inequality. Knuth’s search therefore spends quadratic work across
+    the diagonal table.
+  space: Θ(n²) for n positive
+  storage: Save each interval cost and split along with the linear prefix table. A merge order can be
+    read by traversing the stored splits.
+  insight: For m interior unit piles and endpoints of weight m² + 1 the last interval tests every split.
+    The total trial count is 1 + 3m(m + 1)/2. Positivity alone cannot tighten the worst case.
+  pseudocode: |
+    if fewer than two piles then return 0
+    P ← exclusive prefix sums of pile weights
+    W(i,j) ← P[j + 1] − P[i]
+    set cost[i,i] ← 0 and root[i,i] ← i
+    for increasing interval lengths from 2 through n
+      for each [i,j] of that length
+        scan k from root[i,j − 1] through min(j − 1,root[i + 1,j])
+        keep the first minimum of cost[i,k] + cost[k + 1,j]
+        store its k and its value plus W(i,j)
+    return cost[0,n − 1]
+  aliases: adjacent merging, slimes, optimal alphabetic tree, Knuth
+
+Jumps with a quadratic cost:
+  time: Θ(n + 1) amortized total work
+  work: Expand (x − s)² into x² and a line of slope −2s. Sorted heights give monotone slopes and queries.
+    Each discarded line leaves the deque permanently across n intermediate stones.
+  space: O(n + 1)
+  storage: The deque stores at most one line per processed stone. Only the current cost and height are
+    needed outside it.
+  insight: A negative jump fee can make extra stops attractive. Earlier stones still form an acyclic
+    dependency order. Even equal heights are valid when duplicate slopes retain the lower intercept.
+  pseudocode: |
+    insert line of slope −2·start and intercept start² into a monotone minimum hull
+    for x in intermediate heights in order
+      d ← x² + fee + minimum line value at x
+      insert line of slope −2x and intercept d + x²
+    return finish² + fee + minimum line value at finish
+  aliases: frog 3, convex hull trick, monotone slopes, dynamic programming
+
+Clearing plates by uniform draws:
+  time: Θ((n + 1)³) arithmetic operations
+  work: States count plates with one, two or three remaining pieces. Each transition reads at most three
+    earlier entries. The equation accounts for repeated draws of empty plates without simulating them.
+  space: Θ((n + 1)³) rational cells
+  storage: Save a cell for every nonnegative triple of counts summing to at most n. Exact numerators
+    and denominators have additional bit costs.
+  insight: If the occupied plates each hold one piece, the mean is n times the harmonic sum through
+    the number of occupied plates. With one occupied plate, the last piece alone costs n expected draws.
+  pseudocode: |
+    T[0,0,0] ← 0
+    for triples (a,b,c) with 0 < a + b + c ≤ n in increasing (c,b,a) order
+      z ← n
+      if a > 0 then z ← z + a·T[a − 1,b,c]
+      if b > 0 then z ← z + b·T[a + 1,b − 1,c]
+      if c > 0 then z ← z + c·T[a,b + 1,c − 1]
+      T[a,b,c] ← z/(a + b + c)
+    return T at the initial plate counts
+  aliases: sushi, expected steps, coupon collector, self loop
+
+Randomized incremental linear optimization:
+  time: O(n) expected for fixed dimension
+  work: Among m constraints at most d deletions force a second solve on a lower-dimensional face. This
+    yields n·C(d) expected tests, with C(0) = 1 and C(d) = 1 + d·C(d − 1). Base minimization and sampling
+    are separate.
+  space: O(n + d) beyond the oracle
+  storage: Delete by swapping into a suffix and restore on return. Reuse the active equalities and pass
+    the optimum by reference. A recursion path removes at most n constraints.
+  insight: The domain is compact and the halfspaces are jointly feasible. Lexicographic tie breaking
+    makes the optimum unique. A violated deleted constraint must be tight at the restored optimum.
+  pseudocode: |
+    solve(S,T)
+      if S is empty then return base optimum with equalities T
+      choose a uniform constraint h in S
+      x ← solve(S without h,T)
+      if x satisfies h then return x
+      return solve(S without h,T plus the boundary equality of h)
+    return solve(inequalities,∅) with fresh random choices
+  aliases: Seidel LP, low dimensional linear programming, Helly
+
+Klee–Minty simplex path:
+  time: Θ(d·2ᵈ) for a scanned path
+  work: Dantzig’s rule visits all 2ᵈ bases and uses one fewer pivot. Recursing through the d basis bits
+    to select the improving coefficient takes linear time per step in this representation.
+  space: O(d) streamed
+  storage: Keep a basis bit per row and the recursion stack. Writing out every d-bit basis explicitly
+    takes Θ(d·2ᵈ) bits, apart from numeric dictionary storage.
+  insight: Strict objective improvement prevents cycling but still permits exponentially many pivots.
+    This is a particular pivot rule on a particular family. Rational bit costs are separate.
+  pseudocode: |
+    use xᵢ + sᵢ = 5ⁱ − 4Fᵢ₋₁ and Fᵢ = 2Fᵢ₋₁ + xᵢ, starting at F₀ = 0
+    basis ← all lower bounds
+    repeat
+      emit basis
+      scan the basis for the largest positive reduced coefficient of F at dimension d
+      if none exists then stop
+      flip that row’s active bound, preserving the other basis choices
+  aliases: simplex method, exponential path, Dantzig pivot rule, Klee Minty cube
+
+Primal and dual linear programming certificates:
+  time: Θ(mn + m + n) arithmetic work
+  work: Evaluate both dense matrix-vector products and both objective values. A full pass uses 2mn +
+    m + n multiplications even when a certificate fails.
+  space: O(1) working accumulators
+  storage: Stream one row or column at a time and keep a validity flag and objective totals. Matrix
+    and supplied vectors are input. Scalar sizes depend on the ring.
+  insight: Equality of feasible objectives proves optimality by weak duality. Unequal values only leave
+    a gap. Failure of a proposed pair does not prove the underlying problem infeasible.
+  pseudocode: |
+    valid ← every component of x and y is nonnegative
+    for each row i check dot(A[i,*],x) ≤ b[i] and update valid
+    for each column j check dot(A[*,j],y) ≥ c[j] and update valid
+    primal ← dot(c,x)
+    dual ← dot(b,y)
+    return valid and primal = dual
+  aliases: LP duality, weak duality, certificate verification
+
+Central cut ellipsoids:
+  time: O(1 + n² log(R/r)) oracle calls
+  work: A central cut decreases log volume by at least 1/(2(n + 1)). Compare with the volume of an inner
+    ball of radius r inside the initial radius R. Frame changes and separation time are extra.
+  space: O(n²) real values
+  storage: Keep a center and a dense matrix of axis directions and scales. The oracle may require separate
+    memory to supply the adapted frame.
+  insight: A feasible region contained in a lower-dimensional plane has no positive ambient inradius.
+    This stopping argument needs a promised inner ball and exact-real updates.
+  pseudocode: |
+    E ← initial enclosing ball of radius R
+    repeat
+      query the center of E and return it if feasible
+      take the oracle frame mapping E to the unit ball with retained half x₁ ≥ 0
+      if n = 1 then replace E by the retained half interval
+      else
+        shift the center by 1/(n + 1) along the first unit axis
+        scale that axis by n/(n + 1) and the others by √(1 + 1/(n² − 1))
+        map the resulting ellipsoid back into the original coordinates
+  aliases: ellipsoid method, feasibility, separation oracle
+
+Removal game:
+  time: Θ(n²) for n positive
+  work: Each nonsingleton interval combines the values after removing either endpoint. Both remaining
+    games have known totals and guarantees. There are n(n − 1)/2 such intervals.
+  space: O(n + 1)
+  storage: Keep adjacent diagonals and prefix sums. Reconstructing a full strategy for every state would
+    require quadratic storage.
+  insight: Negative values are compulsory. On a singleton containing −5, the player to move earns −5.
+    Allowing a pass or an empty suffix choice changes the game.
+  pseudocode: |
+    if the list is empty then return 0
+    P ← exclusive prefix sums
+    old ← a copy of the list
+    for length from 2 to n
+      for i from 0 through n − length
+        total ← P[i + length] − P[i]
+        next[i] ← total − min(old[i],old[i + 1])
+      old ← next
+    return old[0]
+  aliases: removal game, minimax, ends DP, optimal play
+
+Minimum excluded value:
+  time: O((d + 1)²) with list scans
+  work: The first absent nonnegative integer is at most the number d of entries. Checking each candidate
+    by a fresh list search takes up to d element comparisons. A marking array gives linear time.
+  space: Θ(1) extra
+  storage: Iterate with a candidate and a list cursor. A linear-time marking version would allocate
+    d + 1 flags.
+  insight: The sharp d + 1 bound counts membership calls. For the list 0,1,…,d − 1 the successful scans
+    alone compare 1 + 2 + … + d entries.
+  pseudocode: |
+    x ← 0
+    while a scan of the list finds x
+      x ← x + 1
+    return x
+  aliases: mex, nimber, Grundy, smallest missing integer
+
+Nim and the Sprague-Grundy sum rule:
+  time: Θ(n) word operations
+  work: Fold the heap sizes with one XOR per heap. The resulting nimber is zero precisely for a losing
+    position under normal play.
+  space: Θ(1) extra
+  storage: A single word holds the running XOR when each heap size fits in a word.
+  insight: Independent games must allow a move in exactly one component and terminate under legal play.
+    Changing the rule so the player taking the last stone loses breaks the zero test on a single one-stone
+    heap.
+  pseudocode: |
+    g ← 0
+    for heap in heaps
+      g ← g XOR heap
+    return g and whether g = 0
+  aliases: Sprague Grundy, nim sum, impartial games
+
+Winning move for Nim:
+  time: Θ(n)
+  work: The first scan computes the nim sum. The second tries one reduction per heap and stops at the
+    first strict decrease. Losing inputs use all 2n XORs in this implementation.
+  space: Θ(1) extra
+  storage: Keep the nim sum, candidate heap size and its index. Return a move without copying the heap
+    list.
+  insight: For total XOR s ≠ 0 some heap contains its highest set bit. XOR with s clears that bit and
+    strictly lowers that heap. The new position has total XOR zero.
+  pseudocode: |
+    s ← XOR of all heap sizes starting from 0
+    for (i,x) in indexed heaps
+      y ← x XOR s
+      if y < x then return the move replacing heap i by y
+    return no winning move
+  aliases: Nim strategy, winning move
+
+Grundy table on an acyclic game graph:
+  time: O(n + M + Σᵥ dᵥ²) with lists
+  work: Compute the mex of each vertex’s dᵥ successor labels. The number of membership calls is at most
+    n + M for M edges. Linear list scans inside those calls can be quadratic in a vertex’s degree.
+  space: O(n + max dᵥ) extra
+  storage: Keep computed labels and the current option list. A reusable marking array can give linear
+    total time in vertices and arcs.
+  insight: On the complete descending DAG the charged membership count is quadratic, yet scanning lists
+    inside the tests takes cubic time. A fresh scan visits each possible hit position in a row once,
+    plus a full scan for the miss.
+  pseudocode: |
+    for vertex v in increasing index order
+      options ← [g[u] for moves v → u with u < v]
+      x ← 0
+      while x occurs in options
+        x ← x + 1
+      g[v] ← x
+    return g
+  aliases: Grundy numbers, DAG game, mex DP, Sprague Grundy
+
+Retrograde analysis with draws:
+  time: Θ(n + m)
+  work: Build an incoming list and outdegree for each vertex, then seed notifications from sinks. Each
+    arc whose destination becomes decided is popped once. Parallel arcs count separately.
+  space: Θ(n + m)
+  storage: The reverse adjacency lists and stack hold O(m) arc records. Labels and remaining outdegrees
+    use O(n) cells.
+  insight: An arc into a draw never fires a notification. After propagation every unresolved vertex
+    can stay within the unresolved region and has no move to a loss. A cycle alone does not imply a
+    draw.
+  pseudocode: |
+    build incoming lists and remaining outdegrees
+    mark every sink lost and every other vertex undecided
+    stack ← all arcs ending at sinks
+    while stack is nonempty
+      pop (u,v)
+      if u is decided then continue
+      if v is lost then mark u won and save v
+      else
+        decrement remaining[u]
+        if remaining[u] = 0 then mark u lost
+      if u became decided then push all incoming arcs of u
+    return labels with undecided vertices marked drawn
+  aliases: retrograde analysis, games on graphs, draws, attractor
+
+Winning and drawing moves:
+  time: Θ(n + m)
+  work: Retrograde propagation determines wins and losses. One more scan of all m arcs supplies a drawing
+    move at each unresolved vertex. Losing vertices need no recommendation.
+  space: Θ(n + m)
+  storage: In addition to reverse lists and notifications, retain one recommendation and decision order
+    per vertex.
+  insight: On a graph with cycles, moving to an arbitrary losing successor at each turn can loop. Recording
+    the loss that first certified a win provides a strictly progressing policy.
+  pseudocode: |
+    run retrograde propagation and keep the witness that first certified each win
+    for (u,v) in arcs
+      if both labels are draw and u has no recommendation
+        recommend v at u
+    leave recommendations empty on losses
+    return labels and recommendations
+  aliases: drawing strategy, cyclic game, policy extraction
+
+Reflected Gray code:
+  time: Θ(2ⁿ) with shared tails
+  work: Each level prefixes every shorter word twice, once in each order. Constant-time prefixing with
+    shared tails and list reversal give a geometric sum. Emitting a word handle costs one event.
+  space: Θ(2ⁿ) linked records
+  storage: Share the tails of the two prefixed lists. Copying each full word to a flat output needs
+    a separate n-bit row per word.
+  insight: At the join between halves, both words use the same suffix. Only the prefixed bit flips.
+    At width zero the list contains one empty word.
+  pseudocode: |
+    G ← [empty word]
+    repeat n times
+      A ← prefix 0 to each word of G in order
+      B ← prefix 1 to each word of G in reverse order
+      G ← concatenate(A,B)
+    return G
+  aliases: binary reflected Gray code, BRGC, hypercube
+
+Materializing Gray words:
+  time: Θ((n + 1)2ⁿ)
+  work: Explicitly writing each field costs n bit writes per word. Emitting the rows also takes time
+    at width zero. One-bit adjacency does not remove the cost of storing the full output.
+  space: n·2ⁿ output bits
+  storage: Besides the bit matrix there is a row cursor and the generator state. A streaming traversal
+    of the reflected order can use O(n + 1) working storage.
+  insight: A change log can describe a transition by one flipped position. A consumer expecting each
+    complete word still needs its other bits. The two output formats have different costs.
+  pseudocode: |
+    for word in reflected Gray order of width n
+      allocate a row of n bits
+      for i from 0 through n − 1
+        row[i] ← word[i]
+      emit row
+  aliases: Gray code, output size, bit complexity
+
+Submask enumeration:
+  time: Θ(2ᵏ) emissions
+  work: Branch on absence or presence of each of k active positions. There is one leaf per submask,
+    including the empty one. Each emission is a handle to the current mask.
+  space: O(k + 1) streamed
+  storage: Keep a stack and the current selection. Explicitly copying each chosen list writes k·2ᵏ⁻¹
+    positions in total for k positive.
+  insight: Distinct active positions give distinct masks. With repeated values the same visible sublist
+    can occur more than once because the decisions are positional.
+  pseudocode: |
+    visit(i)
+      if i = k then emit current selection and return
+      visit(i + 1)
+      append position[i] to the selection
+      visit(i + 1)
+      remove the last position
+    visit(0)
+  aliases: subsets, power set, submask iteration
+
+All mask and submask pairs:
+  time: Θ(3ⁿ) emissions
+  work: For each position choose absent, in the outer mask only, or in both masks. Equivalently, sum
+    2 to the power of the outer mask size over all masks.
+  space: O(n + 1) streamed
+  storage: Nested depth-first enumeration reuses the current masks. Storing every emitted pair instead
+    needs at least one record per pair.
+  insight: Treating every outer mask as having 2ⁿ submasks gives a loose 4ⁿ budget. A bit in the inner
+    mask must also occur in the outer one, which rules out one of the four local patterns.
+  pseudocode: |
+    for A in all submasks of the n positions
+      for B in all submasks of A including empty
+        emit (A,B)
+  aliases: all masks with submasks, subset DP, SOS
+
+Permutation search:
+  time: Θ(n!) worst-case tests
+  work: P(0) = 1 for the final test. With n positive there are n choices, each paying once before P(n
+    − 1) further tests. Rejecting every leaf after accepting all extensions attains the budget.
+  space: O(n + 1) frames
+  storage: Depth-first search needs a current order and reversible choice state. Copying a full remaining
+    list at every level can raise storage to O(n²). Predicate storage is separate.
+  insight: Candidate occurrences are separate even if their values coincide. The factorial bound counts
+    predicate calls. Work within a predicate, list erasure and output copying can add more time.
+  pseudocode: |
+    search(state,remaining)
+      if remaining is empty then return the current order if accepted, else failure
+      for each occurrence x in remaining
+        next ← extend(state,x)
+        if next is rejected then continue
+        append x and search(next,remaining without this occurrence)
+        if successful then return the order
+        undo the choice
+      return failure
+  aliases: backtracking, order search, permutation pruning
+
+Finite domain search:
+  time: O(B(m,n)) tests
+  work: With domain size at most m and n requests, B(m,0) = 1 and B(m,n + 1) = m·(1 + B(m,n)). Only
+    surviving extensions reach the next level. Caller-defined test costs are separate.
+  space: O(n + 1) frames
+  storage: A depth-first path retains one choice and state handle per request. The actual state and
+    supplied domain lists can require additional storage.
+  insight: An empty domain stops the search without an extension test at that level. An empty request
+    list instead runs the terminal test once. Domain order affects early success.
+  pseudocode: |
+    search(i,state)
+      if i = n then return state if finish(state), else failure
+      for x in domain(request[i])
+        next ← extend(request[i],x,state)
+        if next is accepted
+          result ← search(i + 1,next)
+          if successful then return result
+      return failure
+  aliases: backtracking, finite domains, depth first search
+
+Constraint satisfaction:
+  time: O(B(m,n)) checks
+  work: Every extension tests a partial map. Each surviving assignment at depth n pays one final check.
+    The domain bound m gives B(m,0) = 1 and B(m,n + 1) = m·(1 + B(m,n)).
+  space: O(n + 1) extra with rollback
+  storage: A reversible partial map and a recursion stack follow one search path through the covering
+    variable list. Predicate scratch space is extra.
+  insight: A rejection is safe only when no valid completion extends the partial map. Accepting an undecided
+    partial map merely delays checking. The variable list must cover every variable.
+  pseudocode: |
+    search(i,A)
+      if i = n then return A if total and valid, else failure
+      x ← variables[i]
+      for v in domain[x]
+        save A[x] and set A[x] ← v
+        if check(A) then try search(i + 1,A) and return on success
+        restore the saved entry
+      return failure
+    start with an empty assignment
+  aliases: CSP, constraint propagation, safe pruning
+
+Binary constraints:
+  time: O((n² + 1) B(m,n))
+  work: With n variables and m possible values, each full pair scan examines at most n² ordered pairs.
+    The search makes at most B(m,n) checks, including terminal tests. Relation queries are assumed constant-time.
+  space: O(n + 1) extra
+  storage: Retain the assignment and stack. The pair relation is supplied as an oracle or an external
+    table. Scan pairs without building their product.
+  insight: Diagonal pairs encode unary restrictions. Ignoring them accepts values that violate a domain
+    rule. If the relation is asymmetric, both orientations must be checked.
+  pseudocode: |
+    check(A)
+      for each ordered pair (i,j) including i = j
+        if both entries are assigned and R(i,A[i],j,A[j]) is false
+          return false
+      return true
+    run finite-domain backtracking with values 0 through m − 1
+    apply check after each assignment and again at each leaf
+    return the first solution or failure
+  aliases: binary CSP, finite constraints, unary relations
+
+N-queens:
+  time: O(n³·n!) for full pair checks
+  work: Every accepted depth-i prefix uses i distinct columns. There are at most n!/(n − i)! such prefixes
+    and at most n trials per prefix. A full ordered-pair check per trial costs O(n²). This is a worst-case
+    upper bound for n positive.
+  space: O(n + 1) extra
+  storage: Store one column per row and the recursion stack. Check attacks from coordinates without
+    constructing a board.
+  insight: The generic n-ary budget ignores column conflicts. Distinct columns already restrict feasible
+    prefixes to partial permutations, before diagonal pruning and early success help further.
+  pseudocode: |
+    place(row)
+      if row = n then return the valid assignment
+      for c from 0 through n − 1
+        set column[row] ← c
+        if all assigned queens have distinct columns, sums and differences
+          try place(row + 1) and return on success
+        clear column[row]
+      return failure
+    return place(0)
+  aliases: n queens, backtracking, diagonals
+
+Tower of Hanoi:
+  time: Θ(2ⁿ) single-disk moves
+  work: Moving the smaller stack away and back around one largest-disk transfer gives T(n) = 2T(n −
+    1) + 1. A potential can drop by at most one per legal move and starts at 2ⁿ − 1.
+  space: O(n + 1) streamed
+  storage: Recursive calls retain a peg triple and size at each level. Recording the entire move sequence
+    uses exponential space.
+  insight: The potential lower bound applies to arbitrary legal solutions, even those moving the largest
+    disk repeatedly. Optimality is for a full stack on three pegs.
+  pseudocode: |
+    move(n,source,target,spare)
+      if n = 0 then return
+      move(n − 1,source,spare,target)
+      move the top disk from source to target
+      move(n − 1,spare,target,source)
+    move(n,A,C,B)
+  aliases: three peg Hanoi, disk transfer, recurrence

@@ -48,7 +48,7 @@ similarity.
 Keep the $k$ smallest distinct hashes. Truncating before each
 insertion commutes with truncating afterwards, since every discarded
 hash already has $k$ smaller predecessors. Below $k$ distinct
-hashes the stored count is exact. For $N\ge k\ge3$ use $(k-1)/X$,
+hashes the stored count is exact. For $N\ge k\ge2$ use $(k-1)/X$,
 where $X$ is the largest retained value. In the ideal independent
 continuous uniform model, $X\le x$ means that at least $k$ of
 $N$ independent tests with success probability $x$ succeed.
@@ -58,17 +58,26 @@ Differentiating the tail recurrence gives density
 $f_{N,k}(x)=N p_{N-1,k-1}(x)$ for $0<x<1$.
 Marking one success gives $j p_{n,j}=nx p_{n-1,j-1}$.
 It follows that multiplying the density by $(k-1)/x$ gives
-$N f_{N-1,k-1}$. Integrating once gives mean $N$ and applying
-the identity twice gives second moment $N(N-1)(k-1)/(k-2)$.
-The relative variance is therefore
+$N f_{N-1,k-1}$. Integrating once gives mean $N$. For $k\ge3$,
+applying the identity twice gives second moment $N(N-1)(k-1)/(k-2)$.
+The relative variance in this range is
 \[
  \frac{N-k+1}{N(k-2)}\le\frac1{k-2}.
 \]
-The distributional calculation starts with independent threshold
-trials. Collisions of finite hash words would require a separate
-model.
+The restriction on $k$ is sharp. At $N=k=2$ the density is $2x$.
+The mean integrates the constant $2$, but the second moment would
+integrate $2/x$. More generally, marking $k-1$ times expresses the
+density as a positive multiple of $x^{k-1}(1-x)^{N-k}$. A moment of
+integer order $p\ge0$ is finite exactly when $p<k$. Indeed the
+integrand is then a polynomial on the open unit interval. If
+$p\ge k$, multiplication by the bounded factor $x^{p-k}$ leaves
+a positive multiple of $(1-x)^{N-k}/x$. The difference between
+this quotient and $1/x$ is a polynomial, so integrability would
+imply integrability of $1/x$ at zero.
+Collisions of finite hash words require a separate model.
 \src{Bottom.stream, Bottom.threshold, Bottom.derivative,
-Bottom.normal, Bottom.mean, Bottom.second, Bottom.variance}
+Bottom.normal, Bottom.mean, Bottom.second, Bottom.variance,
+Bottom.moment\_iff}
 
 \subsection{One sample, many histories}
 \begin{prop}

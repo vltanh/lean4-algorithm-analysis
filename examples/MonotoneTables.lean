@@ -40,4 +40,9 @@ unit weights the middle of three keys gives total cost 5. -/
 #guard (AdjacentMerge.solve [8]).value == 0
 #guard (AdjacentMerge.solve []).cost == 0
 
+/- Each proper prefix and suffix isolates the heavy endpoint. The
+whole interval has to test all six splits. -/
+#guard AdjacentMerge.heavyEnds 5 == [26,1,1,1,1,1,26]
+#guard (AdjacentMerge.solve (AdjacentMerge.heavyEnds 5)).cost == 46
+
 end MonotoneTables

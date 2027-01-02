@@ -1,0 +1,1084 @@
+Recursive Fibonacci:
+  time: Θ(φⁿ) calls
+  work: With one call at either base case, T(n) = T(n − 1) + T(n − 2) + 1 gives 2F(n + 1) − 1 calls.
+    Here φ is the golden ratio. Large integer addition is separate.
+  space: O(n + 1) frames
+  storage: The longest active path decreases the index by one. Pending sums may hold many bits, even
+    though the recursion stack has linear depth.
+  insight: The recursion tree is exponential, but its distinct subproblem indices form a linear set.
+    Caching by index or evaluating in order removes the duplicated work.
+  pseudocode: |
+    fib(n)
+      if n < 2 then return n
+      return fib(n − 1) + fib(n − 2)
+  aliases: naive Fibonacci, exponential recursion
+
+Iterative Fibonacci:
+  time: Θ(n + 1) arithmetic work
+  work: After initializing F(0) and F(1), each new index needs one addition. With ordinary bitwise addition,
+    linear growth of operand length makes the total bit work quadratic.
+  space: Θ(1) integers
+  storage: Only two consecutive values and an index survive. The value F(n) itself requires Θ(n) bits
+    for large n.
+  insight: Constant storage here means a constant number of integer variables. A fixed-width machine
+    word eventually overflows on exact Fibonacci values.
+  pseudocode: |
+    if n = 0 then return 0
+    a,b ← 0,1
+    for i from 2 through n
+      a,b ← b,a + b
+    return b
+  aliases: Fibonacci DP, rolling array
+
+Fibonacci by fast doubling:
+  time: Θ(1 + log(n + 1)) arithmetic work
+  work: Each halving above index one needs one mixed product and two squares. The exact product count
+    is 3⌊log₂ n⌋ for n positive. Products grow to Θ(n) bits.
+  space: O(1 + log(n + 1)) frames
+  storage: Return one consecutive pair per level. Large integer values grow geometrically toward the
+    top. Multiplication workspace depends on the arithmetic backend.
+  insight: A logarithmic product count cannot imply logarithmic time to print F(n). The exact answer
+    alone has linear bit length in the index.
+  pseudocode: |
+    pair(n)
+      if n = 0 then return (0,1)
+      if n = 1 then return (1,1)
+      a,b ← pair(⌊n/2⌋)
+      c ← a·(b + b − a)
+      d ← a² + b²
+      if n is even then return (c,d)
+      return (d,c + d)
+    return first component of pair(n)
+  aliases: fast doubling Fibonacci, binary Fibonacci
+
+Euclidean algorithm:
+  time: O(1 + log(b + 1)) remainders
+  work: For b positive, every two remainder steps reduce the smaller active argument by at least half.
+    A sharper threshold comes from consecutive Fibonacci inputs. Division time depends on operand length.
+  space: Θ(1) integers
+  storage: Keep the current argument pair and one remainder. No list of quotients is needed.
+  insight: With second argument at most B, at least k + 1 divisions are possible exactly when F(k +
+    2) ≤ B. Counting the final zero remainder fixes the index shift.
+  pseudocode: |
+    while b ≠ 0
+      a,b ← b,a mod b
+    return a
+  aliases: Euclid, GCD, greatest common divisor, Lamé
+
+Extended Euclidean algorithm:
+  time: O(1 + log(b + 1)) division stages
+  work: Follow the same quotient sequence as Euclid. Unwinding performs one coefficient update per nonterminal
+    call. Products and signed differences have their own bit cost.
+  space: O(1 + log(b + 1)) frames
+  storage: Save one quotient per recursive stage and return a gcd and two coefficients. A running coefficient
+    matrix can replace the stack.
+  insight: The base case b = 0 returns coefficients (1,0) even at (0,0). Multiplying by the inputs still
+    gives their gcd, defined here as zero.
+  pseudocode: |
+    extended(a,b)
+      if b = 0 then return (a,1,0)
+      q,r ← quotient and remainder of a by b
+      g,x,y ← extended(b,r)
+      return (g,y,x − q·y)
+  aliases: extended gcd, Bézout coefficients, xgcd
+
+Linear Diophantine equations:
+  time: O(1 + log(b + 1)) division stages
+  work: One extended gcd of a and b suffices. Testing divisibility of signed c and scaling the coefficients
+    add a constant number of arithmetic operations beyond those stages.
+  space: O(1 + log(b + 1)) frames
+  storage: Reuse the recursive gcd stack. The scaled solution may be much larger than the original coefficients.
+  insight: If both coefficients vanish, only c = 0 is feasible and any integer pair works. Handling
+    this case explicitly avoids dividing by a zero gcd.
+  pseudocode: |
+    solve(a,b,c)
+      g,u,v ← extended(a,b)
+      if g = 0 then return (0,0) if c = 0, else none
+      if g does not divide c then return none
+      return (u·(c/g),v·(c/g))
+  aliases: Bézout, integer equation, linear equation
+
+Linear congruences:
+  time: O(1 + log(m + 1)) division stages
+  work: Solve a·x + m·y = c with extended Euclid. A final reduction selects a representative when the
+    modulus is positive.
+  space: O(1 + log(m + 1)) frames
+  storage: Reuse the coefficient solver. Only a witness and the modulus are needed for normalization.
+  insight: With a shared divisor there may be multiple solutions modulo m. For 6x ≡ 4 modulo 8, both
+    2 and 6 work. Returning one witness does not enumerate the whole class.
+  pseudocode: |
+    result ← solve(a,m,c)
+    if no solution then return none
+    x,y ← result
+    if m = 0 then return x
+    return x mod m
+  aliases: linear congruence, modular equation
+
+Modular inverse:
+  time: O(1 + log(m + 1)) division stages
+  work: Solve a·x + m·y = 1 and reduce x. Existence is equivalent to gcd(a,m) = 1. Final normalization
+    is outside the division-stage charge.
+  space: O(1 + log(m + 1)) frames
+  storage: Use the recursive extended gcd and a constant number of final integer values.
+  insight: A composite modulus works when the input is coprime to it. For instance 3 is its own inverse
+    modulo 8. Modulus zero represents exact equality here.
+  pseudocode: |
+    g,x,y ← extended(a,m)
+    if g ≠ 1 then return none
+    if m = 0 then return x
+    return x mod m
+  aliases: modular multiplicative inverse, extended gcd
+
+Generalized Chinese remainder merge:
+  time: O(1 + log(b + 1)) division stages
+  work: A single equation a·u + b·v = s − r tests compatibility and gives a witness. Combining the witness
+    takes constant additional arithmetic operations on potentially large integers.
+  space: O(1 + log(b + 1)) frames
+  storage: The extended gcd stack dominates. Keep the two signed residues and one pair of coefficients.
+  insight: Moduli 6 and 8 admit a common solution to residues 1 and 3, for example 19. Replacing the
+    second residue by 2 makes the difference odd, so their gcd 2 rules out a solution.
+  pseudocode: |
+    merge(a,b,r,s)
+      result ← solve(a,b,s − r)
+      if no solution then return none
+      u,v ← result
+      return r + a·u
+  aliases: CRT, generalized Chinese remainder theorem, noncoprime moduli
+
+Canonical Chinese remainder class:
+  time: O(1 + log(b + 1)) division stages
+  work: Run the generalized merge and reduce the answer modulo the supplied least common multiple. Computing
+    that reusable period separately is outside the charge.
+  space: O(1 + log(b + 1)) frames
+  storage: The merge uses the extended gcd stack. The period and normalized representative are single
+    integers of input-dependent bit length.
+  insight: A zero modulus fixes the exact integer. If either modulus is zero, the lcm period vanishes
+    and a compatible pair has just one solution. Positive shared factors make the lcm smaller than the
+    product.
+  pseudocode: |
+    p ← supplied lcm(a,b)
+    x ← merge(a,b,r,s)
+    if x is absent then return none
+    if p = 0 then return x
+    return x mod p
+  aliases: canonical CRT, congruence class, least common multiple
+
+Signed affine floor sum:
+  time: O(1 + log m) rounds
+  work: Normalize the slope and intercept, then exchange the row and column roles. The next modulus
+    is the reduced slope u. The sequence follows Euclidean remainders until the row count vanishes.
+  space: Θ(1) integers
+  storage: Carry the length, modulus, coefficients and accumulated sum. Products may exceed the input
+    word size, and signed division must round down.
+  insight: Put g = gcd(m,u) for u = a mod m positive. Exactly min(m,ng) starting residues yield the
+    maximum number of rounds at length n. Every intercept does so by length m/g.
+  pseudocode: |
+    n,b ← max(0,r − l),a·l + b
+    total ← 0
+    loop
+      total ← total + ⌊a/m⌋·n·(n − 1)/2 + n·⌊b/m⌋
+      u,v ← a mod m,b mod m using nonnegative residues
+      q,t ← quotient and remainder of u·n + v by m
+      if q = 0 then return total
+      n,m,a,b ← q,u,m,t
+  aliases: floor_sum, lattice points, affine sums, AtCoder
+
+Repeated multiplication:
+  time: Θ(1 + n) work
+  work: For a positive exponent the first factor can be assigned directly. Each remaining factor contributes
+    one monoid product. At zero return the identity.
+  space: Θ(1) elements
+  storage: A loop keeps the base, the accumulating product and a counter. The storage per element depends
+    on the monoid.
+  insight: Both exponents 0 and 1 require zero products. The distinction is whether the returned value
+    is the identity or the base.
+  pseudocode: |
+    if n = 0 then return identity
+    y ← x
+    repeat n − 1 times
+      y ← y · x
+    return y
+  aliases: power, linear exponentiation
+
+Exponentiation by squaring:
+  time: Θ(1 + log(n + 1)) work
+  work: After the leading one, every exponent bit causes a square. Each later one also requires multiplication
+    by x. This assumes unit cost per monoid product and direct access to the exponent bits.
+  space: Θ(1) elements
+  storage: Read the exponent from most to least significant bit. Keep just the base, the current power
+    and a bit index.
+  insight: Increasing the exponent can save products. Exponent 15 has bits 1111 and takes six products.
+    Exponent 16 has bits 10000 and takes four. No commutativity assumption is needed.
+  pseudocode: |
+    if n = 0 then return identity
+    y ← x
+    for bit in the binary digits of n after the leading one
+      y ← y · y
+      if bit = 1 then y ← y · x
+    return y
+  aliases: binary exponentiation, fast power, square and multiply, binpow
+
+Integer kth root:
+  time: O(1 + log(a + 1) · (1 + log k)) work
+  work: Binary search takes at most ⌈log₂(a + 1)⌉ probes. Every probe performs the same number of multiplications,
+    determined by k. Comparisons and arithmetic use unit prices here.
+  space: O(1) integers
+  storage: Iterative powering needs a fixed set of registers. Without early termination a probe can
+    form an integer with Θ(k log a) bits for large a.
+  insight: At k = 1 the product count is zero even though the search still probes candidates. The strict
+    inequality in the test makes a perfect power return its exact root.
+  pseudocode: |
+    lo,hi ← 0,a
+    while lo < hi
+      i ← ⌊(lo + hi)/2⌋
+      if binaryPower(i + 1,k) > a then hi ← i
+      else lo ← i + 1
+    return lo
+  aliases: isqrt, integer square root, nth root, floor root
+
+Pascal row prefix:
+  time: Θ(1 + nw) work
+  work: For 0 ≤ k ≤ n put w = min(k,n − k). After the boundary cases, fill w columns in each of n rows.
+    Every update is an addition including those with a zero operand.
+  space: Θ(1 + w) coefficients
+  storage: One prefix of a row suffices. Sweeping right to left preserves the two inputs to each update.
+    Coefficient bit lengths grow with the row number.
+  insight: A left to right sweep would read an updated left neighbor and compute a different recurrence.
+    With the full fixed prefix, cells above the diagonal cost additions too.
+  pseudocode: |
+    if k > n then return 0
+    w ← min(k,n − k)
+    if w = 0 then return 1
+    a ← [1] followed by w zeros
+    for i from 1 through n
+      for j from w down to 1
+        a[j] ← a[j] + a[j − 1]
+    return a[w]
+  aliases: Pascal triangle, n choose k, nCr, binomial coefficient
+
+Pascal dependency rectangle:
+  time: Θ(1 + k(n − k)) work
+  work: For 0 ≤ k ≤ n the coefficient at lattice point (k,n − k) depends only on a rectangle. Its axes
+    contain ones. Every interior point needs one addition.
+  space: Θ(1 + min(k,n − k)) coefficients
+  storage: Keep the shorter dimension as the row width and overwrite from left to right. The top input
+    is old and the left input is fresh.
+  insight: For the central coefficient in row 2m, the prefix method uses 2m² additions and the rectangle
+    uses m². The saving comes from the shape of the dependency set.
+  pseudocode: |
+    if k > n then return 0
+    w ← min(k,n − k)
+    if w = 0 then return 1
+    a[0…w] ← all ones
+    repeat n − w times
+      for j from 1 through w
+        a[j] ← a[j] + a[j − 1]
+    return a[w]
+  aliases: binomial coefficient, n choose k, nCr, lattice paths
+
+Factorial and inverse factorial tables:
+  time: Θ(1 + N) field operations
+  work: A forward product scan and a backward scan each use N multiplications. Inverting the final factorial
+    once supplies the initial value for the backward scan.
+  space: Θ(1 + N) field elements
+  storage: Store both tables including their index zero. Only a loop index is needed besides the tables.
+  insight: In a field of characteristic p the last factorial must have N < p. At N = p it vanishes and
+    a backward scan starting from its inverse is impossible.
+  pseudocode: |
+    F[0] ← 1
+    for i from 1 through N
+      F[i] ← i · F[i − 1]
+    G[N] ← inverse(F[N])
+    for i from N down to 1
+      G[i − 1] ← i · G[i]
+    return F,G
+  aliases: inverse factorial, batch inversion, modular binomial
+
+Binomial queries from factorial tables:
+  time: Θ(1) per query
+  work: When k ≤ n, combine three precomputed entries with two field products. The branch k > n returns
+    zero without a product. Building the tables is separate.
+  space: Θ(1) per query
+  storage: Lookups access the given tables in place. Keep a single intermediate field product.
+  insight: The test k > n must come before reading G[n − k]. The table limit n ≤ N and nonzero N! still
+    apply to every valid query.
+  pseudocode: |
+    if k > n then return 0
+    v ← F[n] · G[n − k]
+    return v · G[k]
+  aliases: nCr, nCk, combination, modular choose
+
+Multinomial queries from factorial tables:
+  time: Θ(1 + d) per query
+  work: Sum the d multiplicities to get the total n. One multiplication by an inverse factorial per
+    position then suffices, including for zero entries.
+  space: Θ(1) per query
+  storage: Reuse the given arrays and keep the running total and the current field element. The input
+    multiplicities are available for both passes.
+  insight: The sum of the multiplicities must fit, even if every individual entry fits. A letter of
+    multiplicity zero still costs a multiplication by one.
+  pseudocode: |
+    n ← sum of multiplicities
+    v ← F[n]
+    for m in multiplicities
+      v ← v · G[m]
+    return v
+  aliases: multiset permutations, anagrams, distinct arrangements
+
+Karatsuba multiplication:
+  time: Θ(b^log₂3) bit work
+  work: Split a b = 2^k bit word in half. Each level makes three products at half the width and spends
+    linear work on the differences and reconstruction. The recursion has 3^k one-bit products.
+  space: O(b) bits
+  storage: Evaluate children serially and reuse scratch space. The widths along one active path decrease
+    geometrically, including the partial products waiting at each split.
+  insight: A sum of two halves can need an extra bit. Their absolute difference always fits the half
+    width, so the full recursion has exactly the same shape on every input of a given width.
+  pseudocode: |
+    multiply(x,y,b)
+      if b = 1 then return x · y
+      w ← b/2
+      B ← 2^w
+      x₁,x₀ ← quotient and remainder of x by B
+      y₁,y₀ ← quotient and remainder of y by B
+      L ← multiply(x₀,y₀,w)
+      H ← multiply(x₁,y₁,w)
+      D ← multiply(abs(x₁ − x₀),abs(y₁ − y₀),w)
+      if (x₁ < x₀) differs from (y₁ < y₀) then D ← −D
+      return L + B·(L + H − D) + B²·H
+  aliases: divide and conquer multiplication, big integers
+
+Karatsuba bit cells:
+  time: Θ(b^log₂3) cell evaluations
+  work: At width b = 2w, forming each absolute difference takes two w-bit subtractions and a w-bit selection.
+    Recombination takes 4w ripple cells and one sign cell, besides the three recursive products.
+  space: O(b) working bits
+  storage: A serial evaluator can reuse the child storage. A fully expanded circuit instead has Θ(b^log₂3)
+    cells. Its size and its propagation delay measure different things.
+  insight: The signed ripple needs just the carries −1 through 4. Five input bits with one optional
+    subtraction and the old carry yield a number from −2 to 9. Floor division by two preserves the range.
+  pseudocode: |
+    product(x,y,b)
+      if b = 1 then return x AND y
+      w ← b/2
+      B ← 2^w
+      split each word into high and low halves
+      dx,sx ← subtract both ways on x and select the magnitude and sign
+      dy,sy ← do the same on y
+      L,H,D ← recursive products of low halves, high halves and dx,dy
+      sign ← +1 if sx differs from sy, else −1
+      carry ← 0
+      for i from 0 through 4w − 1
+        z ← carry + bit i of each of L, BL, BH and B²H summed together
+        z ← z + sign · bit i of BD
+        output[i],carry ← z mod 2,⌊z/2⌋
+      return output
+  aliases: Karatsuba circuit, ripple carry, bit complexity
+
+Miller–Rabin:
+  time: O(r log n) modular products
+  work: Write n − 1 = d·2^s with d odd. Compute a power by squaring and check at most s successive residues
+    in a round. Independence is needed for the repeated error estimate. Base generation is separate.
+  space: O(log n) bits of residues
+  storage: Stream one base at a time and overwrite the current residue after each square. The round
+    counter and the arithmetic implementation require their own storage.
+  insight: For n = 9 only 1 and 8 pass. Their fraction is 2/8 among nonzero residues, but 2/6 among
+    invertible residues. The sampling population matters.
+  pseudocode: |
+    write n − 1 as d · 2^s with d odd
+    for each independent uniform base a in 1…n − 1
+      y ← binaryPower(a,d) modulo n
+      passed ← (y = 1 or y = n − 1)
+      repeat s − 1 times
+        y ← y² mod n
+        passed ← passed or (y = n − 1)
+      if not passed then return composite
+    return probable prime
+  aliases: strong probable prime, primality testing
+
+Sieve of Eratosthenes with least factors:
+  time: O(1 + N log log(N + 3)) work
+  work: For each prime p through √N, visit multiples from p² through N. The sum of reciprocal primes
+    grows at most as the iterated logarithm. Zeroing the array and classifying candidates fit the same
+    bound.
+  space: Θ(1 + N) words
+  storage: Keep one least factor cell per integer. A zero cell reads as the queried integer itself for
+    x ≥ 2.
+  insight: For 12 both 2 and 3 visit the cell. Keeping the minimum is necessary if a later visit writes
+    again. A marking is charged even when the stored factor stays the same.
+  pseudocode: |
+    a[0…N] ← zeros
+    for p from 2 through ⌊√N⌋
+      if a[p] = 0
+        for x from p² through N in steps of p
+          a[x] ← min(p, a[x] if positive else x)
+    return a
+  aliases: prime table, smallest prime factor, SPF
+
+Segmented prime sieve:
+  time: O(1 + k + B log log(k + 3)) work
+  work: Let B be the length of [L,H]. Each exposed prime visits at most B/p + 1 cells. Scanning through
+    k + 1 also costs k lookups in the supplied prime table.
+  space: Θ(1 + B) words
+  storage: Only cells of the current interval are allocated. The prime predicate through k + 1 is supplied
+    separately.
+  insight: Starting at the first multiple alone can mark a prime as its own composite witness. Starting
+    at the larger of that multiple and p² avoids this issue, including when p belongs to the block.
+  pseudocode: |
+    a ← zero array of length max(0,H + 1 − L)
+    for p from 2 through k + 1
+      if prime[p]
+        start ← p · max(p,⌈L/p⌉)
+        for x from start through H in steps of p
+          j ← x − L
+          a[j] ← min(p, a[j] if positive else x)
+    return a
+  aliases: block sieve, segmented Eratosthenes, least prime factor
+
+Eratosthenes including initialization:
+  time: O(1 + n log log(n + 3)) work
+  work: Allocate n + 1 cells and test candidates up to the square root. To bound all visits, group primes
+    by powers of two and use the central binomial coefficient to bound each group.
+  space: Θ(1 + n) words
+  storage: One array retains the smallest factor at each composite index. It doubles as the test for
+    prime candidates.
+  insight: Starting at p² can give zero markings on a short prefix. Even the input n = 3 still pays
+    for the entire initialized table.
+  pseudocode: |
+    for x from 0 through n
+      a[x] ← 0
+    for p from 2 through ⌊√n⌋
+      if a[p] ≠ 0 then continue
+      x ← p²
+      while x ≤ n
+        a[x] ← min(p, a[x] if positive else x)
+        x ← x + p
+    return a
+  aliases: Eratosthenes complexity, prime sieve
+
+Segmented sieve including initialization:
+  time: O(1 + k + B log log(k + 3)) work
+  work: For B = max(0,H + 1 − a) cells, pay for B initializations, k candidate tests and at most B/p
+    + 1 visits per prime. The additional k term can dominate on a short interval.
+  space: Θ(1 + B) words
+  storage: Allocate one compact block. The precomputed primality lookup is an input, and its construction
+    would need a separate budget.
+  insight: A block containing just a large prime has no markings. It still pays every candidate test,
+    so the cost cannot be bounded by a function of block length alone.
+  pseudocode: |
+    B ← max(0,H + 1 − a)
+    for j from 0 through B − 1
+      f[j] ← 0
+    for p from 2 through k + 1
+      if not prime[p] then continue
+      x ← max(p², p · ⌈a/p⌉)
+      while x ≤ H
+        f[x − a] ← min(p, f[x − a] if positive else x)
+        x ← x + p
+    return f
+  aliases: segmented sieve complexity, prime block
+
+Euler linear sieve:
+  time: Θ(1 + n) work
+  work: Each composite y is produced exactly at i = y divided by its least prime factor. Every outer
+    iteration pays one classification and one last inner test besides successful writes.
+  space: Θ(1 + n) words
+  storage: Store the least factor array and the increasing list of primes. An unmarked cell at i ≥ 2
+    represents i itself.
+  insight: Equality is essential in p ≤ leastFactor(i). Without it the iteration i = 3 misses 9. Allowing
+    larger primes would give some composites multiple parents.
+  pseudocode: |
+    f[0…n] ← zeros
+    primes ← empty list
+    for i from 2 through n
+      if f[i] = 0 then append i to primes
+      limit ← f[i] if positive else i
+      for p in primes in increasing order
+        if p > limit or i·p > n then break
+        f[i·p] ← p
+    return f,primes
+  aliases: Euler sieve, linear prime sieve, SPF
+
+Totient, Möbius and divisor tables:
+  time: Θ(1 + n) work
+  work: Build the least factors by the linear sieve. Each row uses a constant number of earlier table
+    reads and arithmetic operations, even when its least prime occurs repeatedly.
+  space: Θ(1 + n) words
+  storage: Keep the factor array and rows containing the totient, Möbius function and divisor count.
+    The repeated-prime branch reads a second earlier row.
+  insight: The divisor count on consecutive powers of a fixed prime times a coprime part grows by a
+    constant increment. This permits extrapolation from two rows without explicitly storing an exponent.
+  pseudocode: |
+    f ← least factors from the linear sieve
+    if n ≥ 1 then row[1] ← (1,1,1)
+    for i from 2 through n
+      p ← f[i] if positive else i
+      m ← i/p
+      φ,μ,τ ← row[m]
+      if p divides m
+        row[i] ← (p·φ,0,2·τ − divisorCount(row[m/p]))
+      else
+        row[i] ← ((p − 1)·φ,−μ,2·τ)
+    return row
+  aliases: Euler phi, μ, tau, divisor function, multiplicative sieve
+
+Coprime pairs by Möbius inversion:
+  time: Θ(1 + s + n log(n + 1)) work
+  work: Build a frequency array for the s inputs and a linear divisor table. Scanning the multiples
+    of each d makes ⌊n/d⌋ lookups, whose sum is harmonic.
+  space: Θ(1 + n) words
+  storage: Keep the frequencies and divisor tables. A signed accumulator holds the weighted pair total.
+    Its width must suffice for intermediate sums.
+  insight: Equal values in different positions can form a pair. In [1,1,2] all three position pairs
+    are coprime. Deduplicating the list changes the question.
+  pseudocode: |
+    μ ← Möbius values through n
+    freq[0…n] ← zeros
+    for x in inputs
+      freq[x] ← freq[x] + 1
+    answer ← 0
+    for d from 1 through n
+      t ← sum of freq[x] for x = d,2d,… up to n
+      answer ← answer + μ[d] · t · (t − 1)/2
+    return answer
+  aliases: coprimality, gcd one, Möbius transform, counting coprime pairs
+
+Multiples by inclusion and exclusion:
+  time: Θ(2^k) arithmetic stages
+  work: Each of k listed positions branches into inclusion and exclusion. Every internal node forms
+    a least common multiple and takes one quotient. The bit work of those operations depends on the
+    inputs.
+  space: O(1 + k) integers
+  storage: Depth first evaluation keeps a divisor and a partial count per level. The lcm can grow far
+    beyond any individual input.
+  insight: For divisors 4 and 6 the overlap consists of multiples of 12. Using the product 24 would
+    miss some overlaps. A zero divisor covers no positive integer and contributes zero.
+  pseudocode: |
+    sweep(i,d)
+      if i = k then return 0
+      m ← lcm(d,divisor[i])
+      covered ← 0 if m = 0 else ⌊n/m⌋
+      skip ← sweep(i + 1,d)
+      both ← sweep(i + 1,m)
+      return covered + skip − both
+    return sweep(0,1)
+  aliases: inclusion exclusion, union of multiples
+
+Burnside orbit counting:
+  time: Θ(g · (1 + x)) work
+  work: For a group of order g and a set of x objects, apply every group element to every object. Each
+    action and equality test has unit cost here. Finish with one exact quotient.
+  space: Θ(1) counters
+  storage: Stream both enumerations, accumulating the number of fixed pairs. Memory for representing
+    the sets and applying the action depends on the input.
+  insight: Dividing the object count by the group order only works for a free action. Under reversal
+    the words 00 and 11 each stand alone while 01 and 10 share an orbit. The average (4 + 2)/2 gives
+    three.
+  pseudocode: |
+    total ← 0
+    for g in group
+      for x in objects
+        if act(g,x) = x then total ← total + 1
+    return total / size(group)
+  aliases: Burnside lemma, Cauchy Frobenius, orbit stabilizer, group action
+
+Necklaces up to rotation:
+  time: O(n · (1 + log n)) arithmetic work
+  work: For each shift compute a gcd by Euclid and a power by repeated squaring. Both take logarithmically
+    many stages. Adding the results and dividing once completes the average.
+  space: Θ(1) integers
+  storage: Stream the shifts and use iterative arithmetic. The identity contribution alone is q^n, so
+    for q ≥ 2 it requires Θ(n log q) bits.
+  insight: The zero shift contributes q^n. A shift sharing a factor with n fixes nonconstant words as
+    well. Allowing reflections would give bracelets and would require additional group elements.
+  pseudocode: |
+    total ← 0
+    for i from 0 through n − 1
+      cycles ← gcd(i,n)
+      total ← total + binaryPower(q,cycles)
+    return total / n
+  aliases: Burnside, cyclic words, rotation classes
+
+Population counts by halving:
+  time: Θ(1 + log(n + 1)) work
+  work: Halve n until zero. The pair 2i and 2i + 1 contributes twice the bit count of i plus one. The
+    unpaired final value at an odd bound contributes the weight of ⌊n/2⌋.
+  space: Θ(1 + log(n + 1)) frames
+  storage: Keep one half and a low bit per active level. Each result consists of two integer counts.
+  insight: For n = 5 the returned pair is (2,5). The first component counts bits of 5 itself and the
+    second covers 0 through 4 only.
+  pseudocode: |
+    counts(n)
+      if n = 0 then return (0,0)
+      q,b ← quotient and remainder of n by 2
+      p,s ← counts(q)
+      return (p + b,2s + q + b·p)
+  aliases: popcount, Hamming weight, counting set bits, digit sum
+
+Counting bits in a range:
+  time: Θ(1 + log(r + 1)) work
+  work: For 0 ≤ l ≤ r, subtract two prefix sums. Each prefix evaluation removes one binary digit per
+    step, so the exact number of halvings is the sum of the endpoint bit lengths.
+  space: Θ(1 + log(r + 1)) frames
+  storage: Compute the two prefixes in succession, holding the first result during the second call.
+    The stacks never coexist.
+  insight: The upper bound r is excluded. To include r, evaluate the prefix at r + 1 and allow room
+    for this increment at the maximum machine word.
+  pseudocode: |
+    _,right ← counts(r)
+    _,left ← counts(l)
+    return right − left
+  aliases: popcount interval, range bit sum
+
+Subset and superset zeta transforms:
+  time: Θ((1 + n) · 2^n) work
+  work: For each of n bits, group the masks into 2^n/2 pairs differing only at that bit. Update one
+    member of each pair. Initial copying accounts for the table itself.
+  space: Θ(2^n) entries
+  storage: Copy the input once for an independent output. The butterfly stages then operate in place
+    with constant extra registers.
+  insight: Subset sums flow from the bit-clear mask to the bit-set mask. Superset sums flow the other
+    way. Undoing either operation needs subtraction and works without division.
+  pseudocode: |
+    a ← copy of input
+    for bit in the n bit positions
+      for each mask i with this bit clear
+        j ← i with this bit set
+        if mode = subset
+          a[j] ← a[j] − a[i] if inverse else a[j] + a[i]
+        else
+          a[i] ← a[i] − a[j] if inverse else a[i] + a[j]
+    return a
+  aliases: SOS DP, sum over subsets, FZT, Möbius inversion, fast zeta transform
+
+Walsh Hadamard transform:
+  time: Θ((1 + n) · 2^n) work
+  work: Each bit stage pairs all masks once. A butterfly computes both a sum and a difference, so it
+    counts as one event with two group operations.
+  space: Θ(2^n) entries
+  storage: A single working table can become the output. Read both old values before writing either
+    new one.
+  insight: Applying the transform twice multiplies by the table length. Over integers this is injective,
+    yet some tables have no integer preimage. In characteristic two the transform loses every distinction
+    beyond the total sum.
+  pseudocode: |
+    a ← copy of input
+    for bit in the n bit positions
+      for each mask i with this bit clear
+        j ← i with this bit set
+        x,y ← a[i],a[j]
+        a[i],a[j] ← x + y,x − y
+    return a
+  aliases: FWT, FWHT, fast Walsh Hadamard, XOR transform
+
+Bitwise OR and AND convolution:
+  time: Θ((1 + n) · 2^n) work
+  work: Use two forward transforms and one inverse. Each takes n·2^n/2 butterflies. Multiply transformed
+    coefficients at equal masks once per entry.
+  space: Θ(2^n) entries
+  storage: Keep two transformed tables. Overwrite one with their pointwise product and invert it in
+    place.
+  insight: The correct direction follows from the truth table. An OR is contained in a mask when both
+    operands are contained in it. An AND contains a mask when both operands contain it.
+  pseudocode: |
+    mode ← subset for OR, superset for AND
+    a ← zeta(x,mode)
+    b ← zeta(y,mode)
+    for each mask i
+      a[i] ← a[i] · b[i]
+    return inverseZeta(a,mode)
+  aliases: OR convolution, AND convolution, fast subset transform
+
+Bitwise XOR convolution:
+  time: Θ((1 + n) · 2^n) arithmetic work
+  work: Each of the three Walsh passes uses n·2^n/2 butterflies. Include a product and an exact integer
+    division per mask. Intermediate signed operands can grow during the passes.
+  space: Θ(2^n) integers
+  storage: Reuse the transformed arrays for the product and output. Choose a bit width large enough
+    for intermediate values before dividing.
+  insight: Products of transformed integer tables always give an exact multiple of 2^n at each coordinate
+    after the final pass. This permits negative coefficients and avoids the need for an inverse element
+    in the integers.
+  pseudocode: |
+    a,b ← walsh(x),walsh(y)
+    for each mask i
+      a[i] ← a[i] · b[i]
+    c ← walsh(a)
+    for each mask i
+      c[i] ← exactQuotient(c[i],2^n)
+    return c
+  aliases: FWHT, integer XOR convolution
+
+Scaled XOR convolution:
+  time: Θ((1 + n) · 2^n) ring work
+  work: Run the Walsh butterfly network on each input and once on the products. Include one multiplication
+    by the supplied inverse at every output position.
+  space: Θ(2^n) ring elements
+  storage: A constant number of full tables suffices. The same normalization factor is reused everywhere.
+  insight: The condition is that 2^n is a unit. An odd composite modulus such as 9 works. Over a field
+    of characteristic two no such scaling exists at positive depth.
+  pseudocode: |
+    require u · 2^n = 1
+    a,b ← walsh(x),walsh(y)
+    for each mask i
+      a[i] ← a[i] · b[i]
+    c ← walsh(a)
+    for each mask i
+      c[i] ← u · c[i]
+    return c
+  aliases: modular XOR convolution, FWHT
+
+Strassen multiplication:
+  time: Θ(n^log₂7) ring operations
+  work: For side length n = 2^k, each step uses seven products at half the side length, plus quadratic
+    work in block additions and subtractions. There are exactly 7^k scalar products.
+  space: Θ(n²) elements
+  storage: Recurse on one product at a time and release child scratch after each result. The live areas
+    decrease geometrically below the top matrix.
+  insight: The block formulas preserve left and right factor order. They work even over a noncommutative
+    ring. Subtraction is essential, so a general semiring does not suffice.
+  pseudocode: |
+    multiply(A,B)
+      if side = 1 then return scalar product
+      split A into [[a,b],[c,d]] and B into [[e,f],[g,h]]
+      p ← multiply(a + d,e + h)
+      q ← multiply(c + d,e)
+      r ← multiply(a,f − h)
+      s ← multiply(d,g − e)
+      t ← multiply(a + b,h)
+      u ← multiply(c − a,e + f)
+      v ← multiply(b − d,g + h)
+      return [[p + s − t + v,r + t],[q + s,p − q + r + u]]
+  aliases: fast matrix multiplication, seven products
+
+Freivalds matrix verification:
+  time: Θ(1 + r · (1 + n²)) work
+  work: Each of r trials uses three dense matrix-vector products of order n. Keeping the intermediate
+    vector avoids building AB. Drawing bits and comparing the results add linear work per trial.
+  space: Θ(1 + n) elements
+  storage: Store the current random vector and a constant number of result vectors. Stream trials with
+    a single verdict flag.
+  insight: Even a ring with zero divisors works. Flipping one bit in a column where AB and C differ
+    changes the discrepancy by a nonzero column or its negative. At most one vector in each pair can
+    pass.
+  pseudocode: |
+    ok ← true
+    repeat r times
+      x ← vector of n independent uniform bits
+      u ← B · x
+      v ← A · u
+      w ← C · x
+      ok ← ok and (v = w)
+    return ok
+  aliases: Freivalds algorithm, randomized matrix product check
+
+Semiring matrix powering and weighted walks:
+  time: O(1 + n² + n³ log(k + 1)) work
+  work: Build a dense matrix of order n at each product. A square costs n³ scalar products, as does
+    multiplying by the base after a set bit. A zero exponent returns an identity matrix.
+  space: Θ(1 + n²) entries
+  storage: The iterative method needs the base, a current matrix and a destination for the next product.
+    Release earlier powers after use.
+  insight: The power fixes the length at exactly k edges. Walks can revisit vertices. In a noncommutative
+    semiring a path contributes the edge weights in traversal order.
+  pseudocode: |
+    if k = 0 then return identity matrix
+    P ← copy of A
+    for bit in binary k after the leading one
+      P ← denseProduct(P,P)
+      if bit = 1 then P ← denseProduct(P,A)
+    return P
+  aliases: matrix exponentiation, count walks, adjacency power, semiring
+
+Bird determinant:
+  time: Θ(1 + n⁴) ring work
+  work: Each step forms all n² entries from a strict triangular contraction and a diagonal correction.
+    This costs cubic work per step, repeated n − 1 times for n positive.
+  space: Θ(1 + n²) entries
+  storage: Use separate current and next matrices. The diagonal suffix sums fit in a linear array. Reuse
+    both matrices between steps.
+  insight: The construction works over a commutative ring without division. The sign depends on the
+    dimension, so the last matrix entry alone would give the wrong sign in even dimensions.
+  pseudocode: |
+    if n = 0 then return 1
+    F ← A
+    repeat n − 1 times
+      s[i] ← sum of F[k,k] for k > i using suffix sums
+      for each pair i,j
+        G[i,j] ← −s[i]·A[i,j] + sum of F[i,k]·A[k,j] for k > i
+      F ← finished G, with a fresh buffer for the next step
+    return (−1)^(n − 1) · F[0,0]
+  aliases: Bird algorithm, division free determinant
+
+Gaussian elimination:
+  time: Θ(1 + m + n + mn²) work
+  work: At each column choose one pivot if available. Shorten all m augmented rows of the remaining
+    system, including zero rows. The exact writes sum to mn(n + 1)/2. Searches and final tests add O(mn
+    + m + n).
+  space: O(1 + mn + m + n) cells
+  storage: Discard the previous system after shortening. Save at most min(m,n) pivot rows and a descriptor
+    for every column. No full history of intermediate matrices is needed.
+  insight: The pivot row remains in the next system as a zero row. It is saved separately for reconstruction.
+    Keeping all rows makes the write count independent of the rank.
+  pseudocode: |
+    for column i from 0 through n − 1
+      p ← copy of first remaining row with nonzero leading entry, if any
+      family[i] ← p or free
+      for each row r
+        if p exists then r ← r − (r[0]/p[0]) · p
+        drop the first entry of r
+    if any residual right side is nonzero then return inconsistent
+    return family
+  aliases: row echelon form, linear equations, free variables, linear systems
+
+Parametrized back substitution:
+  time: Θ(1 + n + Σᵢ∈P (n − 1 − i)) work
+  work: Visit the columns from right to left. A pivot at i needs the dot product against all n − 1 −
+    i later values and one division. A free column takes one assignment.
+  space: Θ(1 + n) field elements
+  storage: The output vector is also the workspace. The pivot descriptions and prescribed free coordinates
+    are inputs.
+  insight: Every choice of the free coordinates gives exactly one solution of the consistent system.
+    Values supplied at pivot coordinates are ignored.
+  pseudocode: |
+    for i from n − 1 down to 0
+      if family[i] is free
+        x[i] ← parameter[i]
+      else
+        a,b ← saved coefficients and right side at pivot i
+        s ← sum of a[j] · x[j] over j > i
+        x[i] ← (b − s)/a[i]
+    return x
+  aliases: backsolve, parametric solution, free variables
+
+Recurrence term by companion matrix:
+  time: O(d² + d³ log(k + 1)) work
+  work: Build an order d companion matrix and power it by squaring for index k. The final answer uses
+    one row times the initial vector, costing d products.
+  space: Θ(d²) entries
+  storage: Keep the initial terms and the current matrix power. Serial dense products need only a constant
+    number of matrices.
+  insight: The window runs from earliest to latest. With coefficients written in that order, the matrix
+    shifts entries upward and fills its last row. Index zero uses the first row of the identity.
+  pseudocode: |
+    C ← d by d zero matrix
+    for i from 0 through d − 2
+      C[i,i + 1] ← 1
+    C[d − 1,*] ← chronological coefficients
+    P ← matrixPower(C,k)
+    return sum of P[0,j] · initial[j] for j from 0 through d − 1
+  aliases: linear recurrence, matrix exponentiation, Fibonacci matrix
+
+Berlekamp–Massey recurrence discovery:
+  time: Θ(1 + n²) field work
+  work: The discrepancy at position t uses t + 1 products, even for known zero coefficients. A correction
+    writes at most t + 2 coefficients. Summing over n samples gives a quadratic bound.
+  space: Θ(1 + n) elements in the worst case
+  storage: Keep the current and saved rules, an update buffer and the location and value of the saved
+    failure. Read samples by index.
+  insight: The prefix [0,0,0,0,1] forces order five. The starting window of a recurrence has no equations
+    to satisfy. A shortest finite fit therefore needs a separate justification before use for prediction.
+  pseudocode: |
+    C,L,saved ← polynomial 1,0,none
+    for t from 0 through n − 1
+      e ← sum of C[i]·a[t − i] for i = 0…t, using zero outside C
+      if e = 0 then continue
+      R ← max(L,t + 1 − L)
+      previous ← C
+      if saved exists
+        B,j,f ← saved
+        C ← C − (e/f) · X^(t − j) · B
+      if R > L then saved ← (previous,t,e)
+      L ← R
+    return L and [−C[L],…,−C[1]] in chronological order
+  aliases: BM, shortest linear recurrence, linear complexity
+
+Predicting from an order bound:
+  time: O(1 + n² + L³ log(k + 1)) work
+  work: Learn the shortest order L from n terms. For L positive, build its companion matrix, raise it
+    to k and take the first row against the initial terms. The matrix setup fits in the discovery bound
+    since L ≤ n.
+  space: O(1 + n + L²) entries
+  storage: Discovery uses linear coefficient buffers. Matrix evaluation uses a constant number of square
+    arrays of side L. Release the discovery scratch before powering.
+  insight: For an order cap d, n ≥ d + L guarantees the full continuation. With fewer terms even the
+    next value is arbitrary. A short fit alone cannot certify an extrapolation.
+  pseudocode: |
+    L,c ← shortestRecurrence(samples)
+    if L = 0 then return 0
+    C ← companion matrix with chronological last row c
+    P ← matrixPower(C,k)
+    return dot(first row of P,first L samples)
+  aliases: predict sequence, recurrence extrapolation, Berlekamp Massey
+
+Radix-2 FFT:
+  time: Θ(N · (1 + log N)) ring work
+  work: For N = 2^k coefficients, each level makes N/2 butterflies in total. The opposite points share
+    both recursive values and the product by the grid point.
+  space: Θ(N) ring elements
+  storage: Pass strided coefficient views and release child arrays when their parent is ready. Live
+    lengths along a recursion path form a geometric sum.
+  insight: The square and opposite identities suffice for evaluation. Even a grid of all zeros satisfies
+    them, yet it cannot recover a polynomial from its values when N > 1. Inversion needs stronger hypotheses.
+  pseudocode: |
+    fft(c,k)
+      if k = 0 then return [c[0]]
+      E ← fft(even-indexed c,k − 1)
+      O ← fft(odd-indexed c,k − 1)
+      h ← 2^(k − 1)
+      for i from 0 through h − 1
+        t ← grid[k,i] · O[i]
+        y[i],y[i + h] ← E[i] + t,E[i] − t
+      return y
+  aliases: fast Fourier transform, Cooley Tukey, polynomial evaluation
+
+Number theoretic transform:
+  time: Θ(N · (1 + log N)) field work
+  work: Tabulate the powers of a primitive Nth root in N − 1 products. With N = 2^k, each butterfly
+    uses one product and there are kN/2 butterflies. The inverse scales N outputs.
+  space: Θ(N) field elements
+  storage: Keep a power table and linear transform buffers. Doubling the stride at a descent reuses
+    powers even as the root is squared.
+  insight: For N a power of two greater than one, ω^N = 1 and ω^(N/2) ≠ 1 suffice to prove that the
+    root has order N. The first equality alone would admit ω = 1.
+  pseudocode: |
+    P[0] ← 1
+    for i from 1 through N − 1
+      P[i] ← P[i − 1] · ω
+    transform(c,s)
+      if length(c) = 1 then return c
+      E ← transform(even-indexed c,2s)
+      O ← transform(odd-indexed c,2s)
+      h ← length(c)/2
+      for i from 0 through h − 1
+        t ← P[s·i] · O[i]
+        y[i],y[i + h] ← E[i] + t,E[i] − t
+      return y
+    return transform(input,1)
+  aliases: NTT, modular FFT, primitive roots of unity
+
+Cyclic convolution by number theoretic transforms:
+  time: Θ(N · (1 + log N)) field work
+  work: Share one power table across the forward transforms. Build a second for the reciprocal root.
+    Include all three transforms, N pointwise products and N final scaling products.
+  space: Θ(N) field elements
+  storage: Keep the transformed tables and a linear workspace. The product can overwrite an input transform,
+    and only one power table is needed at a time.
+  insight: An exponent reaching N wraps to zero. For length four, multiplying X³ by X² produces X in
+    the cyclic product. Ordinary multiplication would retain X⁵.
+  pseudocode: |
+    P ← powers of ω through exponent N − 1
+    x,y ← transform(a,P),transform(b,P)
+    for i from 0 through N − 1
+      x[i] ← x[i] · y[i]
+    Q ← powers of inverse(ω) through exponent N − 1
+    z ← transform(x,Q)
+    return each entry of z scaled by inverse(N)
+  aliases: cyclic convolution, wraparound, modular polynomial product
+
+Polynomial product with automatic padding:
+  time: O(k + N · (1 + log N)) work
+  work: Let s = max(0,m + n − 1) and N be the least positive power of two at least s. Reduce the supplied
+    root order by k − log₂ N squarings. The remaining work is a cyclic convolution of length N.
+  space: Θ(N) field elements
+  storage: Pad the inputs to the selected length and reuse the transform buffers. The output contains
+    precisely s coefficients, including any trailing zeros.
+  insight: Choosing a larger transform than needed is safe when its root is available. Using only max(m,n)
+    slots can fold high coefficients into low ones and change the answer.
+  pseudocode: |
+    s ← max(0,m + n − 1)
+    d ← smallest nonnegative integer with 2^d ≥ s
+    repeat k − d times
+      ω ← ω²
+    pad both inputs with zeros to length 2^d
+    z ← cyclicConvolution(a,b,ω)
+    return first s entries of z
+  aliases: linear convolution, NTT multiplication, zero padding
+
+Polynomial identity testing:
+  time: O(1 + r · (1 + n + E)) work
+  work: Sample n independent coordinates and evaluate both polynomials at each of r trials. E bounds
+    their joint evaluation work per point. The probability formula concerns an unequal pair and depends
+    on the total degree of the difference.
+  space: O(1 + n + W) cells
+  storage: Stream trials, retaining one point and the evaluation workspace W. The distribution on all
+    transcripts need never be materialized.
+  insight: Distinct polynomials can agree everywhere on the sample set. Over a field with q elements,
+    X^q and X agree at every field element. The degree bound then gives only the trivial probability
+    one.
+  pseudocode: |
+    repeat r times
+      x ← n independent uniform draws from the nonempty set S
+      if evaluate(f,x) ≠ evaluate(g,x) then return different
+    return all trials agree
+  aliases: Schwartz Zippel, polynomial equality, PIT
+
+XOR basis construction:
+  time: O(1 + w + n · (1 + w)) word work
+  work: Initialize w pivot positions. Inserting each of n words inspects at most w levels and uses at
+    most one XOR per level. Word operations have unit cost for the chosen width.
+  space: Θ(1 + w) words
+  storage: Keep one optional pivot per leading bit and a working copy of the inserted word. At full
+    rank the pivot values can occupy Θ(w²) bits.
+  insight: All-zero input attains the full nw level count in this loop. A dependent word can consume
+    every level, whereas an independent word can stop as soon as it finds an empty pivot.
+  pseudocode: |
+    pivot ← w empty slots
+    for x in words from last to first
+      for i from w − 1 down to 0
+        if bit i of x is clear then continue
+        if pivot[i] is empty
+          pivot[i] ← x
+          break
+        x ← x XOR pivot[i]
+    return pivot
+  aliases: linear XOR basis, Gaussian elimination over GF(2), binary basis
+
+XOR membership by reduction:
+  time: Θ(1 + w) word work
+  work: Scan from high bits to low bits through every pivot position. Each occupied position can eliminate
+    one bit. A lower pivot cannot change an earlier decision.
+  space: Θ(1) words
+  storage: Overwrite a copy of the query and read the supplied basis. No representation of the chosen
+    subset is required.
+  insight: Membership tests the span of all subsets. With words 3 and 5, the query 6 succeeds even though
+    neither input is 6. The empty subset always witnesses zero.
+  pseudocode: |
+    for i from w − 1 down to 0
+      if pivot[i] exists and bit i of x is set
+        x ← x XOR pivot[i]
+    return x = 0
+  aliases: XOR representability, span membership, binary basis
+
+Distinct subset XORs:
+  time: O(1 + w + n · (1 + w)) word work
+  work: Build the basis and count its r occupied positions. Every pivot subset gives a different XOR,
+    and every original subset XOR lies in their span. The count is obtained by a shift.
+  space: Θ(1 + w) words
+  storage: The pivot vector dominates. The answer 2^r needs r + 1 bits, so a w-bit output alone can
+    overflow at full rank.
+  insight: A basis of rank r gives 2^r distinct values, even if there are many more subsets. Two copies
+    of 7 give only 0 and 7. The empty subset is included.
+  pseudocode: |
+    pivot ← buildBasis(words,w)
+    r ← number of occupied slots in pivot
+    return 1 shifted left by r bits
+  aliases: rank, number of distinct XOR values, subset count
+
+Maximum subset XOR:
+  time: O(1 + w + n · (1 + w)) word work
+  work: After inserting n words, scan w positions. A present pivot can set its leading bit without disturbing
+    any more significant bit. A query after construction needs only this final scan.
+  space: Θ(1 + w) words
+  storage: Keep the basis and one current maximum. With a supplied basis the query alone takes constant
+    extra words.
+  insight: Maximization over subsets differs from choosing just one word. For [1,2,4] the maximum subset
+    XOR is 7. No single input or pair of inputs reaches it.
+  pseudocode: |
+    pivot ← buildBasis(words,w)
+    x ← 0
+    for i from w − 1 down to 0
+      if pivot[i] exists and bit i of x is clear
+        x ← x XOR pivot[i]
+    return x
+  aliases: maximum XOR subset, greedy binary basis, max xor

@@ -95,11 +95,33 @@ possible distance has been achieved. Every splitting plane is strictly
 closer than one. Thus both children are searched, giving
 $C(0)=0$ and $C(h+1)=1+2C(h)$.
 \end{proof}
-The construction concerns split planes. A search that also consults
-subtree bounding boxes has a different pruning predicate.
 \src{\code{KDTree.distinct}, \code{KDTree.balanced},
 \code{KDTree.visit} and \code{KDTree.worst} in
 \code{AlgorithmAnalysis.Advanced.KDTree}.}
+
+\paragraph{Distinct distances and tight boxes.}
+Write $p(t)=(x_t,y_t)$. Raise each point vertically by
+$r_t=(1-x_t)/4$, obtaining $q(t)=(x_t,y_t+r_t)$.
+The coordinate orders persist, and the largest second coordinate
+is $9/10$. The squared distances
+\[
+                  \|q(t)\|^2=1+r_t(2y_t+r_t)
+\]
+decrease strictly and exceed one. Thus the nearest site is unique,
+yet every split plane is closer than every site. The query still
+visits $2^h-1$ sites.
+
+For $t\ge2$ the inequality $y_{t+1}+r_{t+1}<y_t$ follows by
+substituting the fractions and clearing denominators. For any
+$s>t$, the box containing $q(t)$ and $q(s)$ therefore contains
+the corner $(x_t,y_s+r_s)$ strictly inside the unit circle.
+Even the tight bounding box of a subtree with more than one site
+cannot be discarded by its distance to the origin. A search that
+tests the median whenever the box survives must test at least the
+$2^{h-1}-1$ internal sites for positive $h$, regardless of the order
+of the children. This holds even with the optimal initial bound.
+\src{\code{KDTree.strict\_distance}, \code{KDTree.unique\_worst},
+\code{KDTree.box\_corner} and \code{KDTree.box\_lower}.}
 
 \subsection{Paying for both recursive calls in selection}
 \label{sec:five-selection}

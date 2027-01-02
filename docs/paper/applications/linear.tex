@@ -127,3 +127,39 @@ most $d^3C(k)+d$ scalar multiplications. An order zero fit predicts
 the zero sequence directly under the same sample hypothesis.
 \src{RecurrenceDiscovery.obstruction, repair, learn\_spec, learn\_cost,
 SequencePrediction.determines, identifies, evaluate\_spec, predict\_spec}
+
+\subsection{How many future terms can be chosen freely?}
+Suppose the shortest fit to a given prefix of length $n$ has
+order $L\le d$. Consider all infinite continuations admitting a
+rule of order at most $d$.
+\begin{prop}
+For $r>0$, every block of $r$ field elements occurs immediately
+after the prefix in some such continuation if and only if
+$n+r\le d+L$. At $n\ge d+L$ the entire continuation is unique.
+\end{prop}
+\begin{proof}
+At length $t\ge n$ the shortest order $s$ cannot fall below $L$,
+since a fit to more terms still fits the prefix. Appending an
+arbitrary term increases the order to at most $\max(s,t+1-s)$.
+As long as $t+1\le d+L$ this preserves the bound $s\le d$.
+The final fit extends to an infinite sequence by applying its
+rule from the first window onward.
+
+Conversely, extend the original prefix using its shortest rule.
+A continuation of order at most $d$ agreeing up to but excluding
+position $t\ge d+L$ must agree at $t$ as well. Indeed a failure
+there would imply $t+1\le d+L$ by the discrepancy bound. If
+$n+r>d+L$, copy the shortest continuation until position
+$\max(n,d+L)$ and add one to that term. No allowed rule can
+produce this block. The same argument at every $t\ge n$ proves
+uniqueness when $n\ge d+L$.
+\end{proof}
+
+For example, the prefix $1,0,1,0,1,0$ has shortest order two.
+With $d=5$, its next term can be any $y$, as witnessed by
+$a_{t+5}=a_t+y a_{t+1}-a_{t+2}$. If that term is one,
+the shortest order stays two and the entire alternating sequence
+is forced. In the unique case, evaluating term $k$ after discovery
+uses $L^3 C(k)+L$ scalar multiplications.
+\src{SequencePrediction.continuation\_matches, block\_iff,
+identifies\_at, predict\_at}

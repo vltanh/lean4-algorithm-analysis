@@ -40,6 +40,7 @@ public import AlgorithmAnalysis.Advanced.DeBruijnGraph
 public import AlgorithmAnalysis.Advanced.DeferredAcceptance
 public import AlgorithmAnalysis.Advanced.Delaunay
 public import AlgorithmAnalysis.Advanced.Determinization
+public import AlgorithmAnalysis.Advanced.Diamonds
 public import AlgorithmAnalysis.Advanced.Difference
 public import AlgorithmAnalysis.Advanced.Discharge
 public import AlgorithmAnalysis.Advanced.Disk

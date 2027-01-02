@@ -305,6 +305,20 @@ and then combining their results. Thus the recurrence minimizes
 total cost over all legal move sequences.
 \src{AdjacentMerge.plan\_iff, regular, attain, Plan.lower, solve\_spec}
 
+The trial bound is sharp for every $n\ge1$, even with positive pile
+weights. Put $m=n-1$ unit piles between endpoints of weight $m^2+1$.
+Any block of unit piles can be merged at cost at most $m^2$, since
+each merge costs at most $m$. In any proper prefix of length at
+least two, the last merge must isolate the left endpoint in an
+optimal plan. Otherwise that endpoint costs at least $m^2+1$
+before the common final charge. The same argument isolates the
+right endpoint of each proper suffix. Consequently the first and
+last splits in the telescoping identity are $0$ and $n-1$ for
+every diagonal where the identity applies. The total is exactly
+$(3n^2-3n+2)/2$, and the final cell tries all $n$ splits.
+\src{KnuthTable.extremes, AdjacentMerge.first\_split, last\_split,
+full\_window, sharp}
+
 \subsection{Using a table of earlier answers}\label{ss:history}
 Several optimizations can use any strictly smaller subproblem.
 At index $k$, a step receives the vector $(x_0,\ldots,x_{k-1})$

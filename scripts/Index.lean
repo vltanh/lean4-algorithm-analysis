@@ -43,6 +43,7 @@ import all AlgorithmAnalysis.Advanced.DeBruijnGraph
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Delaunay
 import all AlgorithmAnalysis.Advanced.Determinization
+import all AlgorithmAnalysis.Advanced.Diamonds
 import all AlgorithmAnalysis.Advanced.Difference
 import all AlgorithmAnalysis.Advanced.Discharge
 import all AlgorithmAnalysis.Advanced.Disk

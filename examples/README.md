@@ -18,6 +18,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 
 | Question | Example | What to change |
 | --- | --- | --- |
+| Which assumption changes the answer? | [Catalogue counterexamples](Catalogue.lean) | Follow a queue insertion, delete a tied tree edge or correlate the random choices in a sampler. |
 | Can I use a verified operation in another proof? | [Insertion sort](Start.lean) | Replace the input lists. Try ties or an empty list. |
 | What does early return save? | [Linear search](EarlyExit.lean) | Move the key or remove it. The theorem expresses the exact cost using its first position. |
 | How sensitive is my algorithm to the price of copying? | [Filtering](TwoCosts.lean) | Change the predicate or the price of a retained item. |
@@ -42,6 +43,7 @@ Each file stands on its own. `#eval` prints a concrete result. `#guard` makes an
 | Which prerequisites force a task? | [Forward chaining](Prerequisites.lean) | Supply a draft to start a cycle, then forbid the resulting report. |
 | Can a longest path avoid the root? | [Tree paths](TreePaths.lean) | Move a branch or extend a chain. Compare the node visits with and without repeated height scans. |
 | Which requests use a particular vertex? | [Preorder, subtrees and path counts](TreeQueries.lean) | Ask for a path from a vertex to itself. Compare its subtree and path contributions. |
+| How often can the same color move? | [Overlapping color sets](ColorTransfers.lean) | Set the minimum gap in set sizes to zero to allow ties, or to one to require a strictly larger destination. |
 | Where should a tree query split? | [Heavy chains, centroids and merge times](TreeHierarchy.lean) | Change the endpoint, the requested distance or the order of road arrivals. |
 
 ### Ordering and intervals

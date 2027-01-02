@@ -109,6 +109,43 @@ The bit cost of signed products and divisions is separate.
 \end{proof}
 \src{FloorSum.reciprocity, peel, interval\_spec, sharp, threshold, consecutive}
 
+\subsubsection*{Which intercepts attain the maximum?}
+Write $u=a\bmod m$ and $v=b\bmod m$ after translating the interval.
+If $u=0$ every input takes one round. For $u>0$ the stopping rule
+has an exact description even on a short interval.
+
+\begin{prop}
+Let $g=\gcd(m,u)$ and $0<u<m$. The computation takes $1+E(m,u)$
+rounds precisely when
+\[
+             (ui+v)\bmod m\ \ge m-g \qquad\text{for some }0\le i<n.
+\]
+Exactly $\min(m,ng)$ intercepts modulo $m$ have this property.
+The least length that works for every intercept is $m/g$.
+\end{prop}
+\begin{proof}
+Write $un+v=mq+t$ as above. The residue condition says that
+$ui+v<mj\le ui+v+g$ for some integer $j$. Since $g\le u$, this
+forces $1\le j\le q$. Substitute $i'=q-j$ and $j'=n-i$ to get
+\[
+              mi'+t<uj'\le mi'+t+g,\qquad 0\le i'<q .
+\]
+Conversely these inequalities force $1\le j'\le n$, since
+$mi'+t+g\le un+v-m+g<u(n+1)$. Thus the reflection works both
+ways. The gcd stays the same in the recursive call. At $q=0$
+there is no hit and the call stops early. At a zero reduced slope
+with positive length the final block fills the entire residue
+range and the call takes its last round. Induction on the modulus
+proves the criterion.
+
+Each position accounts for $g$ intercepts by translation modulo
+$m$. For a fixed intercept all residues agree modulo $g$, so two
+in the final block must be equal. Their positions then agree
+modulo $m/g$. The first $m/g$ positions therefore account for
+disjoint sets of intercepts and exhaust all $m$ of them.
+\end{proof}
+\src{FloorSum.longest\_iff, longest\_count, every\_iff}
+
 \subsection{Powering in a monoid}
 For $n>0$ a product of $n$ copies of $x$ uses $n-1$ multiplications.
 Both algorithms return the identity at zero. In the binary algorithm

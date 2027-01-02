@@ -207,6 +207,11 @@ theorem telescope (ok : Regular w) (d t : ℕ) :
 
 def trials (w : Weight α) (n : ℕ) := n + ∑ d ∈ range (n-1), band w d (n-1-d)
 
+private theorem twice_sum (t : ℕ) : 2*(∑ i ∈ range t, i) + t = t*t := by
+  induction t with
+  | zero => simp
+  | succ t ih => rw [sum_range_succ]; nlinarith
+
 theorem quadratic (ok : Regular w) (n : ℕ) : 2*trials w n + 3*n ≤ 3*n*n + 2 := by
   let m := n-1
   have h (d : ℕ) (hd : d ∈ range m) : band w d (m-d) + d ≤ 2*m := by
@@ -217,16 +222,30 @@ theorem quadratic (ok : Regular w) (n : ℕ) : 2*trials w n + 3*n ≤ 3*n*n + 2 
     omega
   have sum := sum_le_sum h
   rw [sum_add_distrib,sum_const,card_range,smul_eq_mul] at sum
-  have idsum (t : ℕ) : 2*(∑ i ∈ range t, i) + t = t*t := by
-    induction t with
-    | zero => simp
-    | succ t ih => rw [sum_range_succ]; nlinarith
-  have id := idsum m
+  have id := twice_sum m
   change 2*(n + ∑ d ∈ range m, band w d (m-d)) + 3*n ≤ _
   by_cases e : n = 0
   · subst n; simp [m]
   · have rel : n = m+1 := by omega
     nlinarith
+
+/-- If the extreme intervals on each proper diagonal split off the
+outermost singleton, the diagonal sum takes its largest possible value. -/
+theorem extremes (ok : Regular w) (m : ℕ)
+    (front : ∀ j, 0 < j → j ≤ m → root w 0 j = 0)
+    (back : ∀ i, 0 < i → i ≤ m → root w i (m+1) = m) :
+    2 * trials w (m+1) = 3*m*(m+1) + 2 := by
+  have eq (d : ℕ) (hd : d ∈ range m) : band w d (m-d) + d = 2*m := by
+    have t := telescope ok d (m-d)
+    have lt := mem_range.mp hd
+    unfold lo at t
+    rw [Nat.sub_add_cancel (by omega : d ≤ m), Nat.zero_add, front _ (by omega) (by omega),
+      back _ (by omega) (by omega)] at t
+    omega
+  have s := sum_congr rfl eq
+  rw [sum_add_distrib, sum_const, card_range, smul_eq_mul] at s
+  rw [trials,Nat.add_sub_cancel]
+  nlinarith [twice_sum m]
 
 end
 

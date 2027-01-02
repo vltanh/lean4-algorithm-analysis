@@ -75,6 +75,15 @@ forces the full Euclidean trace for every intercept. -/
 #guard (FloorSum.compute 13 13 8 1000).cost == 6
 #guard (FloorSum.compute 1 13 8 0).cost == 1
 
+/- The final gcd-sized block of residues is [8,12). With slope 8
+modulo 12, each extra position accounts for four more intercepts. -/
+#guard (List.range 5).map (fun n => (FloorSum.longest n 12 8).card) == [0,4,8,12,12]
+#guard (FloorSum.longest 1 8 5) == {7}
+#guard (FloorSum.longest 2 8 5) == {2,7}
+
+example (b : ℤ) : (FloorSum.compute 3 12 8 b).cost = FloorSum.limit 12 8 :=
+  (FloorSum.every_iff 3 (by decide) (by decide)).mpr (by decide) b
+
 theorem same_rounds (n m : ℕ) (a b c : ℤ) (hm : 0 < m) (hn : m ≤ n) :
     (FloorSum.compute n m a b).cost = (FloorSum.compute n m a c).cost :=
   ((FloorSum.sharp m a b hm).2.1 n hn).trans ((FloorSum.sharp m a c hm).2.1 n hn).symm

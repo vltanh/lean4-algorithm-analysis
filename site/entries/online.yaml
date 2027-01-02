@@ -1,0 +1,183 @@
+MinHash:
+  time: Θ(size(A) + size(B)) per permutation
+  work: Scan both nonempty sets under the same ordering, with unit-time access to ranks in a supplied
+    uniform permutation. Its construction is separate.
+  space: Θ(1) keys
+  storage: Track a winning element and rank for each set. An explicit shared permutation also requires
+    storage proportional to its universe.
+  insight: With identical two-element sets and independent permutations the winning elements match only
+    half the time. Reusing one permutation makes them agree with probability one, as required by Jaccard
+    similarity.
+  pseudocode: |
+    a ← element of A with least rank under π
+    b ← element of B with least rank under π
+    return a = b
+  aliases: Jaccard similarity, minwise hashing, locality sensitive hashing
+
+Bottom-k distinct counting:
+  time: O(1 + n log(k + 1)) work
+  work: For n arrivals use a balanced ordered set of at most k hashes. Each insertion, duplicate test
+    and deletion of the largest element takes logarithmic time. Hashing is priced as a unit operation.
+  space: Θ(1 + min(k,N)) hash values
+  storage: Keep distinct hashes only. N is the number of distinct hashes seen. The estimate needs just
+    the size and the maximum of the retained set.
+  insight: The exact-count branch stops strictly below k. With exactly k distinct items, the same stored
+    values could have come from a larger stream. The estimator is then random even with no hash collisions.
+  pseudocode: |
+    require k ≥ 2 and hashes in (0, 1)
+    S ← empty ordered set
+    for x in stream
+      insert hash(x) into S if absent
+      if size(S) > k then delete the maximum of S
+    if size(S) < k then return size(S)
+    return (k − 1)/maximum(S)
+  aliases: KMV, k minimum values, count distinct, order statistics
+
+Count-Min sketch:
+  time: Θ(r) per update or query
+  work: Address one bucket per row using independent choices from a universal hash family at unit cost.
+    An update increments each selected counter and a query takes the minimum. Allocate and zero the
+    r by w array once in Θ(rw) work.
+  space: Θ(rw) counters
+  storage: Keep separate rows and their hash descriptions. Each counter must hold the total incoming
+    mass in the worst case.
+  insight: Nonnegative mass makes every collision an overestimate. Subtracting an unrelated key into
+    a shared bucket can violate that guarantee if negative frequencies are allowed. The failure estimate
+    concerns one fixed key.
+  pseudocode: |
+    C ← r by w table of zero counters
+    update(x,weight)
+      for i in rows
+        C[i,hᵢ(x)] ← C[i,hᵢ(x)] + weight
+    estimate(x)
+      return minimum of C[i,hᵢ(x)] over rows
+  aliases: count min, CMS, frequency sketch
+
+Boyer–Moore majority vote:
+  time: Θ(1 + n) work
+  work: Cancel unlike pairs while scanning. If a candidate remains, count its occurrences in a second
+    pass. Unanimity uses n − 1 candidate comparisons and n verification comparisons for n positive.
+  space: Θ(1) words
+  storage: One candidate and a balance are sufficient for cancellation. Exact verification requires
+    replaying the input or otherwise obtaining the candidate’s true frequency.
+  insight: The streams [a,b,c] and [a,c,c] end with the same candidate c and balance one. Only the latter
+    has a majority. A surviving candidate therefore needs verification unless a majority is promised.
+  pseudocode: |
+    balance ← 0
+    for x in input
+      if balance = 0
+        candidate,balance ← x,1
+      else if x = candidate then balance ← balance + 1
+      else balance ← balance − 1
+    if balance = 0 then return none
+    if 2 · count(input,candidate) > n then return candidate
+    return none
+  aliases: majority element, Boyer Moore voting, vote cancellation
+
+Misra–Gries frequent items:
+  time: O(1 + n) expected work with hashing
+  work: Use expected constant time map updates. A full cancellation scans k − 1 live entries but removes
+    k votes including the incoming one. At most ⌊n/k⌋ such cancellations occur.
+  space: O(1 + min(n,k − 1)) entries
+  storage: Only positive counters need to be stored. Iterate over live keys for a cancellation and remove
+    any that fall to zero.
+  insight: A key appearing exactly n/k times may disappear. A surviving key may be below the threshold.
+    Verify surviving frequencies separately if exact reporting is required.
+  pseudocode: |
+    C ← empty map
+    for x in scan order
+      if x is present then increment C[x]
+      else if size(C) < k − 1 then C[x] ← 1
+      else
+        decrement every counter in C
+        delete all zero counters
+    return C
+  aliases: heavy hitters, frequent elements, generalized majority
+
+Reservoir sampling:
+  time: O(n) expected work
+  work: Initialize the first k indices. At arrival i draw one uniform integer and replace a stored index
+    if the draw names it. A hash set gives expected constant time membership and replacement. Drawing
+    a uniform integer is treated as a primitive.
+  space: Θ(1 + k) words
+  storage: Keep the k selected indices, a stream counter and the current draw. Records can be retained
+    alongside the selected indices when the stream cannot be replayed.
+  insight: Uniformity concerns the selected subset. For k = 2, the event that the initial pair survives
+    leaves its original slot order untouched. Shuffle the returned records separately for a uniform
+    ordering.
+  pseudocode: |
+    S ← indices 0 through k − 1
+    for each later index i
+      j ← uniform integer from 0 through i
+      if j belongs to S
+        remove j from S
+        insert i into S
+    return S
+  aliases: uniform sample without replacement, reservoir, Algorithm R
+
+Alias sampling:
+  time: Θ(n) setup, Θ(1) per draw
+  work: For n entries pair underfull and full columns, retiring one per step. Sampling uses one table
+    lookup and one comparison after the random integers are available. The bound excludes random bit
+    generation.
+  space: Θ(n) entries
+  storage: Store two stacks during construction and a final column array. Each column contains two labels
+    and an integer threshold at most the total weight B.
+  insight: The column and threshold must be independent. Correct marginal distributions alone do not
+    suffice. Repeated labels combine their masses, and an item with zero weight need never be drawn.
+  pseudocode: |
+    B ← sum of weights
+    partition (label,n·weight) by whether mass is below B
+    while light and heavy stacks are nonempty
+      x,a ← pop light
+      y,b ← pop heavy
+      emit column (x,y,a)
+      place (y,b + a − B) in its appropriate stack
+    emit (x,x,B) for each remaining label x
+    draw()
+      x,y,t ← uniform random column
+      u ← independent uniform integer from 0 through B − 1
+      return x if u < t else y
+  aliases: Walker Vose alias method, weighted random sample, discrete distribution
+
+Exponential weights:
+  time: Θ(N · (1 + T)) work
+  work: Initialize N experts. Each full-information round normalizes their weights, computes the weighted
+    loss and updates all weights. This assumes constant-time exponential and real arithmetic.
+  space: Θ(N) weights
+  storage: Keep the current weights and the running loss. Process one vector of losses at a time. The
+    proof’s cumulative second moment need not be stored.
+  insight: Regret measures loss against the best fixed expert in hindsight. It allows the chosen expert
+    distribution to change. A benchmark free to switch experts at every round would be stronger.
+  pseudocode: |
+    w[i] ← 1 for each expert
+    total ← 0
+    for each round
+      p ← w divided by its sum
+      use distribution p and observe the full loss vector ℓ
+      total ← total + dot(p,ℓ)
+      for each expert i
+        w[i] ← w[i] · exp(−η · ℓ[i])
+    return total
+  aliases: Hedge, multiplicative weights, expert advice, online learning
+
+LRU and optimal paging:
+  time: O(1 + T) expected work from an empty cache
+  work: Represent recency by a doubly linked list and a hash index. A hit moves a node and a miss can
+    evict the tail, each in expected constant time. The competitive bound counts faults over T requests.
+  space: O(1 + k) records
+  storage: Store a list node and lookup entry per resident page. Initializing from a supplied cache
+    additionally requires reading its recency order.
+  insight: Shared pages help through their position in recency order. An older common page may be evicted
+    on the very next miss. Only a shared most-recent prefix earns the stated initial credit.
+  pseudocode: |
+    misses ← 0
+    for page in requests
+      if page is resident then unlink it
+      else
+        misses ← misses + 1
+        if capacity = 0 then continue
+        if full then evict the least recent page
+      move page to the front and update its lookup entry
+    return misses
+  aliases: least recently used, caching, competitive ratio, optimal offline paging

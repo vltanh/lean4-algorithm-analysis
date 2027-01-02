@@ -1,0 +1,1498 @@
+Two-pointer pair sum:
+  time: O(n)
+  work: Compare the extreme active sum with the target. Every miss rules out an entire endpoint, so
+    at most n − 1 pair tests are needed on nonempty input.
+  space: Θ(1) on an array
+  storage: Two indices and the target suffice. A linked list can instead use a reversed copy in O(n)
+    space.
+  insight: The values may be equal. The endpoints must be different positions. A single 5 cannot supply
+    a sum of 10, while two 5s can.
+  pseudocode: |
+    l, r ← 0, n − 1
+    while l < r
+      compare A[l] + A[r] with target
+      if equal then return A[l], A[r]
+      if below then increment l else decrement r
+    return no pair
+  aliases: two sum, pair sum, sorted two pointers
+
+3SUM by fixing the first key:
+  time: O(n²)
+  work: Fix a first index, then use at most the suffix length minus one pair tests. The resulting triangular
+    bound is attained when every eligible suffix is exhausted.
+  space: Θ(1) on a sorted array
+  storage: The fixed position and the two active endpoints require constant space. Sorting unsorted
+    input would add its own costs.
+  insight: Restricting the pair search to the suffix enforces three different positions without a distinct-value
+    test. The sorted order makes each endpoint elimination sound.
+  pseudocode: |
+    for i from 0 to n − 3
+      l, r ← i + 1, n − 1
+      while l < r
+        compare A[i] + A[l] + A[r] with target
+        if equal then return the three values
+        if below then increment l else decrement r
+    return no triple
+  aliases: three sum, 3 sum
+
+Four-sum by disjoint pair tables:
+  time: O(n²) expected
+  work: An unsuccessful search does n(n − 1) dictionary operations in total. The time estimate assumes
+    expected constant-time lookups and amortized expected constant-time insertions.
+  space: O(n²)
+  storage: The dictionary stores one earlier pair for each distinct pair sum. In the worst case all
+    these sums differ.
+  insight: Overwriting a pair at a repeated sum is safe. Every stored pair ends before the current third
+    index. Inserting first would allow the same array position to play two roles.
+  pseudocode: |
+    earlier ← empty map
+    for k from 0 to n − 1
+      for l from k + 1 to n − 1
+        s ← target − A[k] − A[l]
+        if s is present in earlier then return earlier[s] followed by k, l
+      for i from 0 to k − 1
+        earlier[A[i] + A[k]] ← (i,k)
+    return no quadruple
+  aliases: 4sum, four sum, four values
+
+Subarray sums by prefix frequencies:
+  time: Θ(n) dictionary calls
+  work: After inserting the last prefix, make one lookup and one increment for every start. A balanced
+    map gives O(n log(n + 1)) time and constant-time operations would give linear time.
+  space: O(n)
+  storage: Keep the prefix vector and up to n + 1 distinct counts. A reverse scan can recover prefixes
+    from the total without retaining the vector.
+  insight: Insert the current prefix after querying. With target zero, inserting first would add one
+    empty interval for every start.
+  pseudocode: |
+    P ← prefix sums including P[0] = 0
+    freq ← empty frequency map, total ← 0
+    increment freq[P[n]]
+    for i from n − 1 down to 0
+      total ← total + freq.get(P[i] + target, 0)
+      increment freq[P[i]]
+    return total
+  aliases: signed subarray sum, prefix map
+
+Subarray sums with a hash table:
+  time: Θ(n) expected
+  work: Use one initial insertion and n lookup and increment pairs. Expected constant-time hashing and
+    amortized resizing give the time bound. The number of calls alone does not control collisions.
+  space: O(n)
+  storage: Store at most n + 1 frequencies, a running prefix and the result. The answer may reach n(n
+    + 1)/2.
+  insight: When prefixes repeat, a Boolean membership set loses valid intervals. The array [0, 0] has
+    three nonempty zero-sum intervals.
+  pseudocode: |
+    p ← sum of A
+    H ← empty hash table, answer ← 0
+    increment H[p]
+    for x in reverse array order
+      p ← p − x
+      answer ← answer + H.get(p + target, 0)
+      increment H[p]
+    return answer
+  aliases: hashmap, signed subarray sums, prefix counts
+
+Positive subarray sums by two pointers:
+  time: Θ(n) for a positive target
+  work: Both prefix streams are strictly increasing. Each comparison advances at least one stream, giving
+    at most 2n − 1 comparisons on nonempty input. A nonpositive target can return immediately.
+  space: O(n) with explicit prefixes
+  storage: An array stores the n + 1 prefix sums. Two running sums and cursors give a constant-workspace
+    alternative.
+  insight: Zeros break the one-to-one join. For [0, 1] and target 1 the same ending prefix matches two
+    starts. Advancing both cursors after equality finds only one.
+  pseudocode: |
+    if target ≤ 0 then return 0
+    P ← prefix sums including the leading zero
+    i, j, count ← 0, 1, 0
+    while i < n and j ≤ n
+      compare P[i] + target with P[j]
+      if equal then increment count, i and j
+      else advance the cursor of the smaller value
+    return count
+  aliases: positive subarray sum, sliding sum
+
+Nearest smaller on the left:
+  time: Θ(n)
+  work: A successful pop removes a position forever. Each insertion also has at most one stopping comparison.
+    The sharp count for n ≥ 2 is 2n − 3.
+  space: O(n)
+  storage: Indices on the increasing stack and one optional predecessor per input position take linear
+    space.
+  insight: A low key followed by a higher constant plateau attains the bound. Each repeated high pops
+    its predecessor and then compares against the low key again.
+  pseudocode: |
+    S ← empty stack
+    for i from 0 to n − 1
+      while S is nonempty and A[top(S)] ≥ A[i] do pop S
+      emit none if S is empty, otherwise (top(S), A[top(S)])
+      push i onto S
+  aliases: nearest smaller values, previous less element, monotonic stack
+
+Stock spans:
+  time: Θ(n)
+  work: Each past price can be popped only once. At most one comparison per day stops on an older, larger
+    price. The maximum is 2n − 3 comparisons for n ≥ 2.
+  space: O(n)
+  storage: The decreasing stack can hold every index. The output stores one span per day.
+  insight: Equal prices are part of the span. Keeping a previous equal price as a barrier would stop
+    too early on a plateau.
+  pseudocode: |
+    S ← empty stack
+    for day i in increasing order
+      while S is nonempty and price[top(S)] ≤ price[i] do pop S
+      j ← top(S) if present, otherwise −1
+      emit i − j
+      push i onto S
+  aliases: stock span problem, previous greater
+
+Largest histogram rectangle:
+  time: Θ(n)
+  work: Every bar creates one group and every group is popped once, including the final drain. Widths
+    aggregate many consecutive intervals in a single stack entry.
+  space: O(n)
+  storage: A strictly monotone histogram can keep a linear number of height and width pairs live. The
+    answer needs one area counter.
+  insight: A stored width counts the consecutive prefix lengths with the same minimum. Multiply a popped
+    height by the cumulative width through that group to score its widest interval.
+  pseudocode: |
+    S ← empty stack, best ← 0
+    for height x from right to left
+      w ← 0
+      while S is nonempty and top height ≥ x
+        h, d ← pop S
+        w ← w + d
+        best ← max(best, h · w)
+      push (x, w + 1)
+    w ← 0
+    while S is nonempty
+      h, d ← pop S
+      w ← w + d
+      best ← max(best, h · w)
+    return best
+  aliases: largest rectangle in histogram, monotone stack
+
+Sliding window aggregation:
+  time: O(n) combines
+  work: Every element enters a back stack and transfers forward at most once. Each full window combines
+    two cached results. Time is linear for constant-time associative operations.
+  space: O(min(n,w)) plus output
+  storage: Each live item and its cached aggregate occupy constant space if aggregates are fixed-size.
+    Saving one result per full window can add O(n).
+  insight: Commutativity is unnecessary. For string concatenation, the front stack must prepend during
+    a transfer and the back stack must append during insertion. Materializing strings also changes the
+    cost per combine.
+  pseudocode: |
+    for each x with positive window width w
+      push x on back, caching backAggregate ⊗ x
+      if queue size = w
+        emit frontAggregate ⊗ backAggregate, omitting empty operands
+        if front is empty
+          while back is nonempty
+            y ← pop back
+            push y on front, caching y ⊗ frontAggregate
+        pop front
+  aliases: SWAG, two stack queue, associative fold
+
+Sliding window minimum:
+  time: O(n)
+  work: Cache minima on a pair of stacks. Each item moves between stacks at most once, and each full
+    window needs one aggregate query.
+  space: O(min(n,w)) plus output
+  storage: Keep at most w live items and their running minima. The result list has one value per complete
+    window.
+  insight: This method retains every live item. A single transfer can cost Θ(w) even though the total
+    work is linear. Width zero produces no results.
+  pseudocode: |
+    if w = 0 then return an empty list
+    for x in input order
+      push x onto back with its running minimum
+      if combined size = w
+        emit the smaller of the available stack minima
+        if front is empty then move back to front, rebuilding minima
+        pop front
+  aliases: sliding minimum, two stack queue
+
+Sliding window maximum:
+  time: O(n)
+  work: Every enqueue, transfer and query contributes at most one lifted maximum per item or full window.
+    The resulting linear bound is amortized over the sequence.
+  space: O(min(n,w)) plus output
+  storage: The two stacks share a single window’s worth of keys and maxima. Append results or emit them
+    online.
+  insight: The maximum of an empty stack is absent. Treating it as zero would give the wrong answer
+    for windows of negative keys.
+  pseudocode: |
+    if w = 0 then return an empty list
+    for x in input order
+      push x onto back with its running maximum
+      if combined size = w
+        emit the larger of the available stack maxima
+        if front is empty then transfer back to front, rebuilding maxima
+        pop front
+  aliases: sliding maximum, max queue
+
+Sliding minimum with a monotone deque:
+  time: Θ(n) for positive width
+  work: Each index is inserted and removed at most once. For w > 1 the sharp comparison count is 2d
+    − ceil(d/(w − 1)) with d = max(0,n − 1). Compaction copies are separate.
+  space: O(min(n,w)) plus output
+  storage: The deque holds only live candidate indices and their keys. A circular buffer can reuse all
+    expired slots.
+  insight: Binary data attain the maximum at every width. Put a low key at indices divisible by w −
+    1 and a high key elsewhere. Discarding older equal keys makes this pattern expensive.
+  pseudocode: |
+    if w = 0 then return an empty list
+    Q ← empty deque
+    for i from 0 to n − 1
+      while Q is nonempty and A[back(Q)] ≥ A[i] do remove the back
+      append i to Q
+      if i + 1 ≥ w
+        emit A[front(Q)]
+        if front(Q) = i + 1 − w then remove the front
+  aliases: monotonic queue, sliding window minimum
+
+Sliding maximum with a monotone deque:
+  time: Θ(n) for positive width
+  work: Reverse the order in the minimum deque. Each index leaves only once. For w > 1 the worst case
+    uses 2d − ceil(d/(w − 1)) key comparisons with d = max(0,n − 1).
+  space: O(min(n,w)) plus output
+  storage: Store a decreasing deque of live candidates. Full windows contribute one result each.
+  insight: The newer of two equal values wins because it survives longer. With width one every index
+    expires immediately after reporting, so no key comparison is needed.
+  pseudocode: |
+    if w = 0 then return an empty list
+    Q ← empty deque
+    for i from 0 to n − 1
+      while Q is nonempty and A[back(Q)] ≤ A[i] do remove the back
+      append i to Q
+      if i + 1 ≥ w
+        emit A[front(Q)]
+        if front(Q) = i + 1 − w then remove the front
+  aliases: max deque, sliding window maximum
+
+Trailing minima with short initial windows:
+  time: Θ(n)
+  work: Report one answer per insertion. Reading the front needs no comparisons. With k positive and
+    d = max(0,n − 1), the sharp comparison count is 2d − ceil(d/k).
+  space: O(min(n,k + 1)) plus output
+  storage: Keep live candidates from the last k + 1 positions. The complete output contains one key
+    per position.
+  insight: Here k is the maximum lag. At k = 0 the answer is the input itself. At a lag at least the
+    input length the answers are successive prefix minima.
+  pseudocode: |
+    Q ← empty deque
+    for i from 0 to n − 1
+      remove rear indices while their keys are at least A[i]
+      append i
+      emit A[front(Q)]
+      if i ≥ k and front(Q) = i − k then remove the front
+  aliases: rolling minimum, partial windows
+
+Longest distinct interval:
+  time: Θ(n) expected
+  work: Read from right to left. One lookup finds the next duplicate and one insertion changes the earliest
+    known index. The time estimate assumes expected constant-time table operations.
+  space: O(d + 1)
+  storage: Keep one entry per distinct key d, a current width and a best interval. The returned interval
+    is a pair of indices.
+  insight: Scanning backward reverses the usual tie rule. Replacing the answer on equality ensures the
+    earliest start, because the new candidate is always further left.
+  pseudocode: |
+    next ← empty map, width ← 0, best ← [0,0)
+    for i from n − 1 down to 0
+      j ← next.get(A[i], n)
+      width ← min(width + 1, j − i)
+      if width ≥ length(best) then best ← [i, i + width)
+      next[A[i]] ← i
+    return best
+  aliases: playlist, longest substring without repeating characters, unique window
+
+Sliding median and minimum absolute deviation:
+  time: O(U + n log(U + 1))
+  work: Build zero Fenwick trees over keys in [0,U). Update counts and weighted sums for each entering
+    and leaving key. A rank descent and a weighted prefix sum answer each full window.
+  space: O(U) plus output
+  storage: The two indexed trees use O(U) cells. A stream also needs a ring buffer of width w to identify
+    departing keys.
+  insight: For even width any point between the central keys minimizes total absolute distance. This
+    query returns the least such point and the sum of distances. Median absolute deviation is a different
+    statistic.
+  pseudocode: |
+    load the first w keys into count and sum trees, tracking total S
+    for each full window of positive width w
+      t, b ← key of rank floor((w − 1)/2) and number of keys strictly below it
+      s ← sum of keys strictly below t
+      emit t and S − w·t + 2(t·b − s)
+      if another window follows then remove the outgoing key and add the incoming key to both trees and S
+  aliases: sliding cost, lower median, Fenwick selection, absolute loss
+
+Kadane with an empty segment:
+  time: Θ(n)
+  work: Update the best prefix of the current suffix and the global best with two comparisons per key.
+  space: Θ(1)
+  storage: Keep two running sums and an input cursor.
+  insight: Every all-negative input returns zero under this convention. The empty segment is a legal
+    witness even when the input is nonempty.
+  pseudocode: |
+    prefix, best ← 0, 0
+    for x in reverse input order
+      prefix ← max(0, x + prefix)
+      best ← max(best, prefix)
+    return best
+  aliases: Kadane algorithm, maximum subarray sum
+
+Kadane with a required entry:
+  time: Θ(n)
+  work: Seed both values with the last key. Each remaining key uses two comparisons to choose between
+    starting fresh and extending, then to update the best.
+  space: Θ(1)
+  storage: The best prefix and best overall segment sums are the entire running state.
+  insight: Initializing a global maximum to zero admits an empty segment by accident. For [−5, −2, −4]
+    the required answer is −2.
+  pseudocode: |
+    if input is empty then return no answer
+    prefix, best ← last key, last key
+    for x in reverse order before the last key
+      prefix ← max(x, x + prefix)
+      best ← max(best, prefix)
+    return best
+  aliases: nonempty Kadane, maximum subarray sum
+
+Dynamic maximum subarray:
+  time: O(n) build, O(log(n + 1)) per operation
+  work: Store a constant-size summary at each segment-tree node. A point change rebuilds one path. A
+    query combines the covered blocks in array order.
+  space: O(n)
+  storage: Each cell of the linear-size tree holds a total, prefix, suffix and best score. Padding uses
+    the zero identity and recursion needs logarithmic depth.
+  insight: Joining summaries is associative, but order matters. The cross-boundary candidate uses the
+    left suffix and the right prefix. All three maxima allow an empty segment.
+  pseudocode: |
+    leaf(x) ← (x, max(0,x), max(0,x), max(0,x))
+    join(L,R)
+      total ← L.total + R.total
+      prefix ← max(L.prefix, L.total + R.prefix)
+      suffix ← max(R.suffix, L.suffix + R.total)
+      best ← max(L.best, R.best, L.suffix + R.prefix)
+      return (total, prefix, suffix, best)
+    build a segment tree with join and rebuild ancestors after each change
+    return the best field of the ordered join for each requested range
+  aliases: segment tree maximum subarray queries, range Kadane
+
+Maximum XOR subarray:
+  time: Θ(w + n(1 + w))
+  work: A suffix XOR costs one word operation for fixed-width inputs. Querying and inserting each suffix
+    both visit w bit levels, after a w-level initialization.
+  space: O(1 + (n + 1)w)
+  storage: Each inserted word creates at most w new trie nodes and shares its common prefix with existing
+    words.
+  insight: Pair the current suffix only with shorter suffixes. Inserting it first could admit a zero-length
+    interval as a witness, especially when every word is zero.
+  pseudocode: |
+    T ← w-bit binary trie containing zero
+    suffix, best ← 0, 0
+    for x in reverse order
+      suffix ← suffix XOR x
+      y ← descend T preferring the opposite bit from most to least significant
+      best ← max(best, suffix XOR y)
+      insert suffix into T
+    return best
+  aliases: max xor subarray, binary trie
+
+Length-bounded maximum subarray:
+  time: Θ(n)
+  work: Build prefix sums and maintain a monotone deque of admissible starts. Every entering index is
+    removed at most once. Each eligible end supplies a single candidate for the maximum.
+  space: O(n)
+  storage: The prefix vector uses n + 1 cells and the deque needs at most H − L + 1 live indices. Streaming
+    can use a bounded history instead.
+  insight: The eligible start interval grows before it reaches full width. Omitting these early minima
+    can miss a best segment that starts at position zero. Equal length bounds need no deque comparisons.
+  pseudocode: |
+    P ← prefix sums with P[0] = 0
+    best ← absent, Q ← empty deque
+    for j from L to n
+      expire front indices below j − H
+      remove rear indices with prefix value at least P[j − L]
+      append j − L
+      update best with P[j] − P[front(Q)]
+    return best
+  aliases: maximum subarray sum II, bounded length, prefix minima
+
+Longest increasing subsequence length:
+  time: O(n log(k + 1))
+  work: For optimum length k the sorted tail array never exceeds k entries. Each key performs one lower-bound
+    search and at most one overwrite or append.
+  space: O(k)
+  storage: Store one least attainable tail for each positive length. No input history is required for
+    the length alone.
+  insight: Even at fixed input length n and optimum k the probe count varies. Repeating the first key
+    before a strictly increasing run keeps replacements cheap. Repeating the last key afterward can
+    force the maximum.
+  pseudocode: |
+    tails ← empty vector
+    for x in input order
+      j ← lowerBound(tails, x)
+      if j = size(tails) then append x
+      else tails[j] ← x
+    return size(tails)
+  aliases: LIS, patience sorting, longest strictly increasing subsequence
+
+Longest increasing subsequence reconstruction:
+  time: O(n log(k + 1))
+  work: Perform the same boundary searches as the length-only algorithm. Recording a predecessor adds
+    constant time per item, and following the winning chain takes O(k).
+  space: O(n)
+  storage: Store a predecessor for every position and k current tail indices. The result list has length
+    k.
+  insight: On [3, 4, 5, 1, 1] the final minimal tails are [1, 4, 5], which never occur in that order.
+    The predecessor chain still spells [3, 4, 5].
+  pseudocode: |
+    tails ← empty vector of indices
+    for i in order
+      j ← first tail position with A[tails[j]] ≥ A[i], or size(tails)
+      prev[i] ← tails[j − 1] if j > 0, otherwise none
+      replace tails[j] by i, appending if necessary
+    follow prev from the last tail if present
+    return the visited keys in reverse traversal order
+  aliases: LIS reconstruction, predecessor chain
+
+Longest common subsequence (LCS):
+  time: O(mn + m + n)
+  work: Fill a score and a choice for each suffix pair of lengths up to m and n. Traceback consumes
+    at least one input symbol per step. This time assumes constant-size scores and choices.
+  space: O((m + 1)(n + 1))
+  storage: The full grid supports reconstruction. Caching lengths or parent choices avoids repeatedly
+    measuring or copying whole witness lists.
+  insight: Against a reversed string, the optimum length agrees with the longest palindromic subsequence
+    length. An arbitrary optimal common subsequence may still fail to be a palindrome.
+  pseudocode: |
+    initialize the last row and column to zero
+    for i and j in descending suffix order
+      if X[i] = Y[j] then D[i,j] ← 1 + D[i+1,j+1]
+      else D[i,j] ← max(D[i+1,j], D[i,j+1])
+    start at (0,0)
+    on equality emit the symbol and advance both indices
+    otherwise advance the index preserving the larger score, preferring X on ties
+    continue until either input ends
+  aliases: LCS, longest common subsequence, sequence alignment
+
+Longest common substring:
+  time: O(mn + m + n)
+  work: At each suffix pair extend the diagonal common prefix on equality and reset it on a mismatch.
+    Compare the length with the best so far in constant time.
+  space: O(min(m,n) + 1) plus result
+  storage: Two rolling rows along the shorter input and one best interval suffice. Copying the winning
+    block adds its length.
+  insight: A mismatch resets the current common prefix to zero. Carrying forward a side neighbor here
+    would allow gaps and solve a subsequence problem.
+  pseudocode: |
+    best ← empty interval
+    initialize the next score row to zero
+    for i from length(X) − 1 down to 0
+      row[length(Y)] ← 0
+      for j from length(Y) − 1 down to 0
+        row[j] ← 1 + next[j+1] if X[i] = Y[j] else 0
+        retain X[i : i + row[j]] by its endpoints if it improves best
+      swap the row buffers
+    return the best block
+  aliases: longest common factor, contiguous match
+
+Shortest common supersequence (SCS):
+  time: O(mn + m + n)
+  work: Solve one constant-size recurrence per suffix pair using cached lengths. A traceback writes
+    at most m + n symbols.
+  space: O((m + 1)(n + 1))
+  storage: Store scores and parent choices throughout the grid. Expanding a single final witness takes
+    O(m + n) space.
+  insight: Every position shared by both input embeddings saves one output symbol. The optimum length
+    is m + n minus the LCS length, including repeated keys.
+  pseudocode: |
+    D[i,n] ← m − i, D[m,j] ← n − j
+    for i and j in descending suffix order
+      if X[i] = Y[j] then D[i,j] ← 1 + D[i+1,j+1]
+      else D[i,j] ← 1 + min(D[i+1,j], D[i,j+1])
+    trace from (0,0), emitting a shared head once when equal
+    on a mismatch emit and advance the head with the shorter continuation
+    append the remaining suffix
+  aliases: shortest common supersequence, SCS
+
+Levenshtein edit distance:
+  time: O(mn + m + n)
+  work: Each interior cell takes the minimum of an insertion, a deletion and a diagonal step. Boundary
+    cells account for converting to or from the empty sequence.
+  space: O(min(m,n) + 1)
+  storage: For the distance alone use two rows across the shorter sequence. Reconstructing the edits
+    by ordinary traceback requires saved choices.
+  insight: Unit substitutions cost less than a deletion followed by an insertion. For distinct single
+    letters the distance is one, although the insertion-and-deletion distance derived from LCS is two.
+  pseudocode: |
+    put the shorter string in Y
+    prev ← [0, 1, …, length(Y)]
+    for i from 1 to length(X)
+      row[0] ← i
+      for j from 1 to length(Y)
+        mismatch ← 1 if X[i−1] ≠ Y[j−1] else 0
+        row[j] ← min(prev[j] + 1, row[j−1] + 1, prev[j−1] + mismatch)
+      swap prev and row
+    return the last entry of prev
+  aliases: edit distance, Wagner Fischer
+
+Hirschberg LCS reconstruction:
+  time: O(mn) for nonempty inputs
+  work: Split the m-symbol string in half. Forward and reverse sweeps score all splits of the n-symbol
+    string. The child grids divide the second dimension and use about half the first.
+  space: O(n + log(m + 1))
+  storage: Reuse three score rows and release them before sequential recursion on indexed subranges.
+    Retain logarithmic call frames and at most n output symbols.
+  insight: Reversing or slicing a whole input at each level can change the storage bound. The row estimate
+    assumes indexed subranges and a reusable output buffer.
+  pseudocode: |
+    emitLCS(X,Y)
+      if X or Y is empty then return
+      if length(X) = 1 then emit X’s symbol if present in Y and return
+      L, R ← split X at floor(length(X)/2)
+      F[j] ← LCS lengths of L with every prefix Y[0:j] using rolling rows
+      G[j] ← LCS lengths of R with every suffix Y[j:] by a reverse sweep
+      j ← first index maximizing F[j] + G[j]
+      release the score rows
+      emitLCS(L, Y[0:j])
+      emitLCS(R, Y[j:])
+  aliases: linear space LCS, divide and conquer alignment
+
+Four Russians for LCS:
+  time: O(n² / log n) packed operations
+  work: For fixed alphabet size σ and lengths at most n, set t = floor(log base (2σ + 1) of n) − 1 when
+    positive. Each lookup advances a strip of up to t cells. Table construction fits the same bound.
+  space: O(n) words
+  storage: A packed strip and incoming pair address one table slot. The chosen t limits the shared table
+    to n slots. The horizontal boundary is linear.
+  insight: Adjacent LCS scores differ by zero or one. Encoding these differences makes the state small
+    enough for a single indexed lookup. The estimate relies on packed words, a fixed alphabet and precomputed
+    transitions.
+  pseudocode: |
+    if t ≤ 0 then return the ordinary LCS length
+    tabulate the LCS recurrence on every packed vertical strip and incoming horizontal pair
+    attach a zero difference bit to every symbol of Y
+    for each consecutive block of X of length at most t
+      state ← packed block with zero difference bits
+      for each horizontal pair in order
+        state, replacement pair ← table[state, pair]
+        overwrite the horizontal pair
+    return the sum of horizontal difference bits
+  aliases: four russians method, packed LCS, strip DP
+
+Patience sorting and a minimum chain cover:
+  time: O(n log(k + 1))
+  work: Binary-search k or fewer pile tops on every arrival. Each stored item and predecessor link takes
+    constant work beyond the search. Listing the partition and the certificate is linear.
+  space: O(n)
+  storage: Keep all pile entries with their original indices, their predecessors and a searchable top
+    vector.
+  insight: Equal keys cannot share a strictly decreasing pile. Upper bound places them on different
+    piles. The longest nondecreasing witness uses one item from each pile, proving minimality.
+  pseudocode: |
+    tops ← empty vector
+    for i in input order
+      p ← first pile with top key strictly greater than A[i], opening one if needed
+      link i to the current top index of pile p − 1 if p > 0
+      place i on pile p and update tops[p]
+    follow links from the last pile’s top and reverse that chain
+    return the piles and the chain
+  aliases: patience sorting, decreasing subsequences, longest nondecreasing subsequence, towers
+
+Manacher longest palindrome:
+  time: Θ(n)
+  work: Mirror already known radii within the farthest-reaching palindrome. Successful explicit extensions
+    advance its reach. The worst total across both parities is 4n − 10 symbol tests for n ≥ 4.
+  space: O(n)
+  storage: Save one radius per center per parity for mirror access. The winning substring can be returned
+    as a pair of endpoints.
+  insight: Distinct end symbols around a constant interior force the comparison maximum in both scans
+    at once. When a mirrored radius fits strictly inside the known window, even the next mismatch can
+    be copied.
+  pseudocode: |
+    for parity p in {0,1}
+      c, R ← 0, 0
+      for center i from 0 to n − 1
+        gap ← R − i − p
+        r ← min(radius[2c − i], gap) if gap > 0 else 0
+        unless gap > 0 and r < gap
+          while both positions exist and X[i − r − 1] = X[i + p + r] do increment r
+        radius[i] ← r
+        if i + p + r > R then c, R ← i, i + p + r
+        consider [i − r, i + p + r) for the longest interval, preferring the leftmost
+    return the winning interval, or the empty interval for empty input
+  aliases: Manacher, palindrome radii, longest palindromic substring
+
+Palindromic tree:
+  time: O(n log(σ + 1)) with ordered transitions
+  work: At most 6n preceding-symbol probes suffice for the suffix walks. Tree maps for an alphabet of
+    size σ add logarithmic transition work per symbol. Fixed-size alphabets allow linear time.
+  space: O(n) with sparse transitions
+  storage: Store text, suffix links, lengths, first end indices and a transition per new node. Copying
+    each full palindrome spelling can instead use quadratic space.
+  insight: A single letter can close many palindromes but introduces at most one new distinct palindrome.
+    Any shorter palindromic suffix is already a prefix of the longest one and occurred earlier.
+  pseudocode: |
+    begin with the empty root as active suffix
+    for each new symbol c
+      follow links from active until a suffix u can be wrapped by c on both sides
+      p ← transition (u,c) or the singleton c if even the empty root fails
+      if p is new
+        store its length and first exclusive end
+        link a singleton to the empty root and a double letter to its singleton
+        for longer p find its proper suffix by the same search from link[u]
+      active ← p
+    return the nodes and links
+  aliases: eertree, palindromic tree, suffix links
+
+Longest palindrome ending at each position:
+  time: O(n) for a fixed alphabet
+  work: Extend a palindromic tree once per letter and read its active length in constant time. With
+    sparse ordered maps over σ symbols the bound is O(n log(σ + 1)).
+  space: O(n)
+  storage: Retain the input prefix for lookback, links and transitions, plus one reported length per
+    prefix.
+  insight: For ababa the suffix lengths are 1, 1, 3, 3, 5. A node can become active again without changing
+    its first occurrence. Reporting these lengths does not require enumerating all palindromes.
+  pseudocode: |
+    initialize the empty palindromic tree
+    for symbol c in order
+      extend the active suffix via links until wrapping c succeeds, or use singleton c
+      reuse or create the resulting palindrome node and its proper suffix link
+      set that node active
+      emit its length
+  aliases: longest palindromic suffix, eertree
+
+Palindrome queries under replacements:
+  time: O(n) build, O(log(n + 1)) products per operation
+  work: An ordered segment tree combines exact positional codes. A query joins covered blocks and an
+    edit rebuilds ancestors. Product cost depends on the growing bit lengths of the operands.
+  space: O(n) summaries
+  storage: Each level stores O(n log b) bits of codes for base b ≥ 2, apart from metadata. Across the
+    tree that can take O(n log b log(n + 1)) bits.
+  insight: Reducing both encodings modulo a small integer can create false positives. In base 2 the
+    word 001 and its reversal have codes 1 and 4, equal modulo 3. Exact codes agree only for a palindrome.
+  pseudocode: |
+    encode digit x as (b, x, x), empty block as (1, 0, 0)
+    join((p,F,R),(q,G,S)) ← (p·q, F·q + G, S·p + R)
+    build a segment tree using join in text order
+    on a valid replacement change one leaf and rebuild ancestors
+    for a clipped half-open query
+      p, forward, reverse ← ordered range product
+      return forward = reverse
+  aliases: dynamic palindromes, segment tree, exact string codes
+
+Longest palindromic subsequence:
+  time: Θ(n²) for nonempty input
+  work: Fill one state for each interval of length at least two. Extending a witness takes constant
+    time with shared nested pairs. Expand only the selected answer.
+  space: O(n²)
+  storage: Keep interval edit counts and parent choices or shared witness nodes. Materializing the answer
+    uses at most n symbols.
+  insight: A longest common subsequence of a word and its reversal can fail to be palindromic. Matching
+    the endpoints in an interval program constructs a palindrome by design.
+  pseudocode: |
+    initialize empty intervals and singletons with zero deletions
+    for intervals [i,j] of increasing length starting at two
+      if X[i] = X[j] then wrap the inner witness with X[i] on both ends
+      else choose the cheaper of removing j and removing i, adding one deletion
+      save the choice and its count
+    expand the chosen nested pairs for the entire word
+  aliases: LPS, minimum deletions to palindrome
+
+Shortest palindromic supersequence:
+  time: Θ(n²) for nonempty input
+  work: The same interval recurrence minimizes insertion count. Store one constant-size decision per
+    interval and expand the winning witness in linear time.
+  space: O(n²)
+  storage: Edit scores and shared parent links dominate. Every insertion mirrors a retained endpoint,
+    so the expanded output is linear in n.
+  insight: The minimum insertion count equals the minimum deletion count. If the longest palindromic
+    subsequence has length k, the shortest palindromic supersequence has length 2n − k.
+  pseudocode: |
+    use the input itself for intervals of length at most one
+    for each longer interval in increasing length order
+      if its ends match then wrap the inner result in those ends
+      else try wrapping the left-trimmed result in the left symbol
+        and wrapping the right-trimmed result in the right symbol
+        save the shorter result by a parent link
+    return the expanded palindrome for the entire word
+  aliases: minimum insertions to palindrome, palindromic supersequence
+
+Naive substring search:
+  time: O(1 + m max(0,n + 1 − m))
+  work: For pattern length m and text length n, each viable start can inspect the full pattern. An empty
+    pattern matches immediately.
+  space: Θ(1)
+  storage: Maintain an alignment and a symbol index into the supplied strings.
+  insight: A repeated text and a pattern that differs only at its last symbol make each start expensive
+    for left-to-right checking. The search stops at its first complete match.
+  pseudocode: |
+    for start from 0 to n − m
+      j ← 0
+      while j < m and P[j] = T[start + j] do increment j
+      if j = m then return start
+    return no match
+  aliases: naive search, brute force pattern matching
+
+Bad-character table:
+  time: Θ(r + m)
+  work: Zero an array for an alphabet of size r and overwrite one slot for each of m pattern symbols.
+  space: Θ(r)
+  storage: One integer per alphabet symbol stores the last occurrence plus one.
+  insight: One-based last positions leave zero available as the absent marker. Repeated pattern symbols
+    overwrite their earlier positions.
+  pseudocode: |
+    last ← r zeros
+    for j from 0 to m − 1
+      last[P[j]] ← j + 1
+    return last
+  aliases: last occurrence table, Boyer Moore preprocessing
+
+Boyer–Moore with bad-character shifts:
+  time: O(r + m + m max(0,n + 1 − m))
+  work: Construct the last-position table for alphabet size r. A bad-character shift can be as small
+    as one after inspecting m symbols. Other inputs skip whole pattern lengths.
+  space: O(r)
+  storage: The shift table dominates. The scan needs one alignment and a right-to-left index.
+  insight: On disjoint alphabets and m > 0, each attempted alignment fails on the last character, then
+    skips m positions. This costs exactly floor(n/m) character comparisons. The same rule can still
+    be quadratic on other inputs.
+  pseudocode: |
+    if P is empty then return 0
+    last ← badCharacterTable(P), i ← 0
+    while i + m ≤ n
+      j ← m − 1
+      while j ≥ 0 and P[j] = T[i + j] do decrement j
+      if j < 0 then return i
+      i ← i + max(1, j + 1 − last[T[i + j]])
+    return no match
+  aliases: Boyer Moore, bad character heuristic
+
+Failure table construction:
+  time: Θ(m)
+  work: Each successful extension grows the current border by one. Each fallback shortens it. At most
+    max(0,2m − 3) symbol comparisons suffice to build the table.
+  space: O(m)
+  storage: Store one longest proper border length per nonempty pattern prefix. Construction uses one
+    live border cursor.
+  insight: A run of a single symbol followed by a different symbol attains the bound. The last character
+    can force a long chain of comparisons even though the whole procedure is linear.
+  pseudocode: |
+    if m = 0 then return []
+    failure[0], q ← 0, 0
+    for i from 1 to m − 1
+      repeat
+        if P[q] = P[i] then increment q and break
+        if q = 0 then break
+        q ← failure[q − 1]
+      failure[i] ← q
+    return failure
+  aliases: prefix function, pi array, KMP preprocessing
+
+Knuth–Morris–Pratt (KMP):
+  time: Θ(m + n)
+  work: Compute failure links, then scan the text without backing up its cursor. Every mismatch above
+    zero consumes matched prefix length. A full hit reuses its longest proper border.
+  space: O(m) plus output
+  storage: Retain the pattern failure array and current match length. Streaming avoids storing the occurrence
+    list.
+  insight: An empty pattern occurs at every boundary. For a nonempty pattern the reported positions
+    are exclusive ends. Resetting the match length to zero after a hit would miss overlaps such as aa
+    in aaa.
+  pseudocode: |
+    if m = 0 then emit boundaries 0 through n and return
+    failure ← buildFailure(P), q ← 0
+    for i from 0 to n − 1
+      repeat
+        if P[q] = T[i] then increment q and break
+        if q = 0 then break
+        q ← failure[q − 1]
+      if q = m then emit i + 1 and set q ← failure[m − 1]
+  aliases: Knuth Morris Pratt, KMP, prefix function
+
+Z-algorithm:
+  time: Θ(n)
+  work: A comparison extending the match advances the farthest right endpoint. A fresh mismatch costs
+    at most one test per position. The sharp budget is max(0,2n − 3).
+  space: O(n)
+  storage: Keep all prefix-match lengths and the endpoints of the farthest match.
+  insight: When a copied match ends strictly inside the current window, its next mismatch is already
+    known. Comparing that pair again would change the sharp constant. This convention sets Z[0] to zero.
+  pseudocode: |
+    Z ← n zeros, l ← 0, r ← min(1,n)
+    for i from 1 to n − 1
+      k ← min(Z[i − l], r − i) if i < r else 0
+      if i + k ≥ r
+        while i + k < n and X[k] = X[i + k] do increment k
+      Z[i] ← k
+      if i + k > r then l, r ← i, i + k
+    return Z
+  aliases: Z function, prefix matches, Z array
+
+Z pattern search:
+  time: Θ(m + n)
+  work: Build the Z array on m + n symbols and inspect entries belonging to text positions. A successful
+    prefix may continue beyond the end of the pattern.
+  space: O(m + n)
+  storage: Keep the concatenation, match-length vector and at most n + 1 reported starts.
+  insight: The pattern aa in the text aaa gives a Z value of three at the first text position in aaaaa.
+    Testing equality to the pattern length would miss that occurrence. A threshold test works without
+    a separator.
+  pseudocode: |
+    if m = 0 then return every boundary 0 through n
+    Z ← zArray(P concatenated with T)
+    for i from 0 to n − m
+      if Z[m + i] ≥ m then emit i
+  aliases: Z search, pattern matching without separator
+
+String periods:
+  time: Θ(n)
+  work: A linear Z scan computes all overlaps. One threshold test per candidate shift decides the period
+    condition.
+  space: O(n)
+  storage: Keep one match length per offset and at most n periods.
+  insight: The word ababa has period 2 even though its length is 5. A period permits a final partial
+    copy. To test exact repetition impose divisibility separately.
+  pseudocode: |
+    Z ← zArray(X) with missing entries treated as zero
+    for d from 1 through n
+      if Z[d] ≥ n − d then emit d
+  aliases: periodicity, borders
+
+Rabin–Karp with verification:
+  time: O(n + m + hm) for h hits
+  work: Roll the code with a cached leading power in constant arithmetic work per step. Each equal code
+    triggers up to m direct character tests. This assumes fixed-cost code operations.
+  space: O(1) words plus output
+  storage: Keep the two codes and leading weight with indexed input. A stream needs the last m symbols.
+    Unbounded exact powers require larger integers.
+  insight: Even a collision-free code can lead to quadratic verification work when reporting all matches.
+    Every length-m window of an all-a text really matches the all-a pattern.
+  pseudocode: |
+    if m = 0 then emit all boundaries and return
+    if m > n then return
+    weight ← base to power m − 1
+    target, code ← polynomial codes of P and the first window
+    for start from 0 to n − m
+      if code = target and the m symbols agree then emit start
+      if another window follows
+        code ← base · (code − T[start] · weight) + T[start + m]
+  aliases: Rabin Karp, rolling hash verification
+
+Aho–Corasick multiple pattern search:
+  time: O(p + σ(L + 1) + n + z)
+  work: Insert p pattern records of total length L. Build dense transitions for alphabet size σ by depth.
+    The sparse failure scan uses at most 2n child probes plus boundary visits and z reports.
+  space: O(σ(L + 1) + L + 1) plus output
+  storage: Use a trie, failure links, transition rows and shared output tails. Store pattern IDs once
+    per distinct word and emit matches online.
+  insight: Failure links can share output lists. Copying every suffix match into each state can waste
+    space. Duplicate patterns here have a single identity, and an empty pattern matches at boundary
+    zero too.
+  pseudocode: |
+    insert distinct patterns in a trie
+    build failure links in breadth-first order to the longest proper suffix in the trie
+    share the failure target’s output list behind each terminal output
+    state ← root, report its outputs at boundary 0
+    for each text symbol c
+      follow failures while state is nonroot and has no child c
+      move to child c if present, otherwise root
+      report the state’s output list at this new boundary
+  aliases: Aho Corasick, multi pattern search, trie
+
+Wildcard correlations:
+  time: O(m max(0,n − m + 1)) direct arithmetic
+  work: Each valid offset uses three length-m dot products. Faster convolution can evaluate the same
+    correlations in batches. Use exact arithmetic for the zero test.
+  space: O(1) beyond reports
+  storage: A direct scan needs a fixed set of sums and indices. Storing all offset scores would require
+    O(n) more cells.
+  insight: Encode a wildcard as zero on either side and ordinary symbols by positive integers. Each
+    pair contributes x·y·(x − y)², nonnegative and zero exactly for a match or a wildcard.
+  pseudocode: |
+    for offset h from 0 through n − m
+      a ← sum over i of P[i]³ · T[h+i]
+      b ← sum over i of P[i]² · T[h+i]²
+      c ← sum over i of P[i] · T[h+i]³
+      if a − 2b + c = 0 then emit h
+  aliases: wildcard matching, cross correlation
+
+Batched wildcard FFT:
+  time: O(n(1 + log m)) field operations
+  work: For 1 ≤ m ≤ n, process m offsets per block using a transform size between 2m and 4m. A constant
+    number of transforms and linear passes per block yields the bound.
+  space: O(m) field elements plus output
+  storage: Reuse padded vectors, roots and transform scratch between blocks. The bound is in field elements
+    and excludes their bit lengths.
+  insight: Exact zero tests and coherent roots of unity are hypotheses. Floating-point rounding can
+    turn a true zero into noise. The common transform scale cancels when testing for zero.
+  pseudocode: |
+    N ← twice the next power of two at least m
+    pad the positive-length pattern with zeros to N
+    for each block start s = 0, m, 2m, … with s + m ≤ n
+      Y ← N text symbols from s, padding outside the text
+      for (a,b) in {(3,1),(2,2),(1,3)}
+        C[a,b] ← FFT(FFT(Pᵃ) · reverseRootFFT(Yᵇ)) using pointwise powers and products
+      for h < m with s + h + m ≤ n
+        if C[3,1][h] − 2C[2,2][h] + C[1,3][h] = 0 then emit s + h
+  aliases: fast wildcard matching, FFT convolution
+
+Compact suffix tree:
+  time: O(n²) by direct insertion
+  work: Walk every suffix from the root, splitting compressed edges at mismatches. With constant-time
+    child lookup, each walk reads at most its suffix length plus constant overhead. The formal result
+    bounds storage.
+  space: O(n)
+  storage: Use intervals in the original text as edge labels. With a unique terminator, n suffix leaves
+    and branching internal nodes need at most 2n − 1 nodes in the compact representation.
+  insight: The suffixes spell n(n + 1)/2 symbols altogether. Shared paths and interval labels avoid
+    storing these symbols individually. The node bound alone gives no construction-time bound.
+  pseudocode: |
+    use a text ending in a symbol absent from the preceding text
+    for each nonempty suffix
+      start at the root and follow matching edge intervals
+      if the next mismatch is inside an edge then split at the mismatch
+      attach the unmatched suffix as an interval leading to its own leaf
+    store any initial common path as an incoming root interval
+    return the compressed trie
+  aliases: compressed suffix trie, suffix tree
+
+DC3 suffix array:
+  time: O(n + B)
+  work: For positive integer keys below B, radix passes are linear in the text and bucket range. The
+    recursive text has length 2(floor(n/3) + 2), at most 5n/6 above the cutoff, with a linear new alphabet.
+  space: O(n + B)
+  storage: Reuse counting buckets and arrays of ranks. Geometrically decreasing recursive buffers sum
+    to O(n).
+  insight: Zero is reserved for padding. Each sampled track ends with a zero triple. The linear budget
+    assumes indexed ranks and linear-time naming of equal triples after stable radix passes.
+  pseudocode: |
+    if n ≤ 24 then return the suffix starts sorted by direct comparison
+    collect triples at offsets 1 and 2 modulo 3 on separate padded tracks
+    radix-sort triples and assign equal triples the same positive name
+    recursively sort suffixes of the concatenated name tracks
+    invert that order to rank sampled suffixes and discard padding starts
+    sort offsets 0 modulo 3 by first key and the following sampled rank
+    merge the orders using one or two keys followed by a sampled rank
+    return the suffix array
+  aliases: difference cover mod 3, skew suffix array, DC3
+
+Kasai longest common prefixes:
+  time: Θ(n)
+  work: Visit suffixes in text order. After shifting one position, reuse the preceding common-prefix
+    length minus one. Successful extensions and final mismatches total at most 2n symbol tests.
+  space: O(n)
+  storage: The rank inverse and adjacent LCP array take linear space. One running offset is enough for
+    extension.
+  insight: For a constant word, the sum of adjacent prefix lengths is n(n − 1)/2. Reusing the previous
+    match keeps the work linear even on that input.
+  pseudocode: |
+    include the empty suffix as predecessor of the first nonempty suffix
+    rank ← inverse suffix order, k ← 0
+    for i from 0 to n − 1
+      j ← start of the suffix immediately before i in sorted order
+      while both indices exist and X[i + k] = X[j + k] do increment k
+      lcp[rank[i] − 1] ← k
+      k ← max(0, k − 1)
+    return lcp
+  aliases: Kasai algorithm, suffix array, longest common prefix
+
+LCP by rank interval minimum:
+  time: Θ(1) per query
+  work: For ranks i < j take two power-of-two blocks covering the adjacent gaps from i through j − 1.
+    A minimum combines their answers. Building the sparse table takes O(n log(n + 1)) work for n gaps.
+  space: Θ(1) per query
+  storage: The prebuilt sparse table occupies O(n log(n + 1)) cells. A query uses only a level and two
+    entries.
+  insight: This identity applies to any sorted word list. Every word between the two endpoints shares
+    their common prefix, and some adjacent pair must stop matching at precisely its end.
+  pseudocode: |
+    require i < j
+    h ← floor(log₂(j − i))
+    width ← 2ʰ
+    return min(table[h,i], table[h,j − width])
+  aliases: LCP range minimum, RMQ
+
+Substring comparison by suffix ranks:
+  time: Θ(1) per query
+  work: Known ranks and lengths sometimes decide the non-strict comparison immediately. The remaining
+    cases require one adjacent-LCP range minimum and no symbol accesses.
+  space: Θ(1) per query
+  storage: Ranks, lengths and one LCP value are local. The suffix and sparse-table indexes are supplied.
+  insight: The order of full suffixes can reverse when truncated. For example, ab precedes ac, but ab
+    follows the prefix a of ac. Check for the shorter prefix ending before the first mismatch.
+  pseudocode: |
+    compare whether a length-m prefix at rank i is ≤ a length-n prefix at rank j
+    if i = j then return m ≤ n
+    if i < j
+      if m ≤ n then return true
+      return LCP(i,j) < n
+    if m > n then return false
+    return LCP(j,i) ≥ m
+  aliases: substring lexicographic order, LCP, RMQ
+
+Substring comparison from text:
+  time: O(n² log(n + 1)) build, Θ(1) query
+  work: The direct mergesort compares whole suffixes O(n log(n + 1)) times. Each can read O(n) symbols.
+    Kasai and the sparse minimum table add O(n log(n + 1)) work.
+  space: O(n log(n + 1))
+  storage: Represent suffixes by offsets. The sparse table dominates inverse ranks and adjacent LCP
+    lengths. Queries need constant extra space.
+  insight: Constant-time comparison depends on a built index. Sorting with a direct comparator on suffixes
+    can involve long repeated scans. The bound in suffix comparisons hides their individual lengths.
+  pseudocode: |
+    sort suffix offsets including the empty suffix and invert the ranks
+    build adjacent LCP lengths by Kasai’s scan
+    precompute sparse range minima over those lengths
+    for each requested pair of slices
+      clip both starts and lengths to the text
+      compare their prefixes via rank order, lengths and at most one LCP query
+  aliases: suffix rank index, substring comparison preprocessing
+
+Suffix automaton construction and distinct substrings:
+  time: O(b(n + 1)²) with explicit sets
+  work: Expand O(n + 1) live states on b letters. Represent a continuation by a suffix offset. Scanning
+    and interning a set by its incidence bits can take O(n + 1) per expansion.
+  space: O((n + 1)(n + b + 1))
+  storage: The live continuation sets and their binary trie of keys can use quadratic space. The compiled
+    transition table needs only O((n + 1)b) cells plus linear state metadata.
+  insight: Counting state-letter expansions leaves out computing the continuation sets and recognizing
+    repeats. Compact final storage need not imply a linear compiler for this representation.
+  pseudocode: |
+    make the empty continuation set a sink of count 0
+    compile(Q)
+      reuse its ID if Q has already been compiled
+      for each letter c
+        child[c] ← compile({v such that cv belongs to Q})
+      count ← 1 + sum of child counts over letters
+      store the row, count and whether Q contains the empty word
+      return the new ID
+    root ← compile(all suffixes of the text, including the empty suffix)
+    return the automaton and count[root] − 1
+  aliases: suffix automaton, distinct substrings, DAWG
+
+Suffix and substring recognition:
+  time: Θ(m + 1) per query
+  work: For a word of length m, make exactly m indexed transitions, even after reaching the sink. The
+    two final flags decide recognition.
+  space: Θ(1) per query
+  storage: Keep the current state ID. The automaton’s dense transition and acceptance tables have already
+    been compiled.
+  insight: Every live state accepts the query as a substring. Only a state whose continuations include
+    the empty word accepts it as a suffix. The empty query satisfies both.
+  pseudocode: |
+    state ← root
+    for c in query
+      state ← transition[state,c], using the sink on missing symbols
+    isSuffix ← state contains the empty continuation
+    isSubstring ← state ≠ sink
+    return isSuffix, isSubstring
+  aliases: substring membership, suffix recognition
+
+Duval factorization:
+  time: Θ(n)
+  work: Scan a tentative Lyndon base and its partial repetition. Emitting full copies together leaves
+    at most one partial copy to reconsider. At most 2n − 2 three-way symbol tests suffice on nonempty
+    words.
+  space: Θ(1) plus output
+  storage: Three indices and a factor length suffice for a streamed scan. Retaining all factor intervals
+    uses O(n).
+  insight: The factor list is nonincreasing, so equal adjacent factors are legal. A power of one Lyndon
+    word emits repeated copies of that word.
+  pseudocode: |
+    i ← 0
+    while i < n
+      j, k ← i + 1, i
+      while j < n
+        compare X[k] to X[j] once
+        if greater then break
+        if smaller then k ← i else increment k
+        increment j
+      d ← j − k
+      while i ≤ k do emit [i, i + d) and advance i by d
+  aliases: Duval algorithm, Lyndon factorization, Chen Fox Lyndon
+
+Least cyclic rotation:
+  time: Θ(n)
+  work: Apply Duval’s linear scan to two copies, keep the last eligible factor boundary and read one
+    rotation. For positive n the doubled scan uses at most 4n − 2 comparisons.
+  space: O(n) including output
+  storage: The doubled text may be virtual using modular indexing. Keeping just the best start during
+    factorization takes constant working storage.
+  insight: Periodic words may have multiple minimizing positions. Choosing the last factor start before
+    the midpoint determines a least rotation without requiring a unique index.
+  pseudocode: |
+    if X is empty then return the empty word
+    Y ← X concatenated with X
+    for each factor [i,j) in Duval factorization of Y
+      if i < length(X) then start ← i
+    return length(X) symbols of Y beginning at start
+  aliases: minimum rotation, lexicographically minimal rotation
+
+Inverse Burrows–Wheeler transform:
+  time: O(n log(n + 1))
+  work: Sort the n pairs of last-column symbols and original row numbers by mergesort. Reconstruction
+    then follows exactly n pointers.
+  space: O(n)
+  storage: The sorted pairs encode the first column and the row permutation together. Keep them alongside
+    the reconstructed word.
+  insight: Equal rotations can make the row permutation split into several cycles. Following exactly
+    n pointers from the primary row still spells the right word. Stopping at the first return can truncate
+    a periodic word.
+  pseudocode: |
+    pairs ← [(last[i], i) for every row i]
+    sort pairs by symbol, breaking ties by row index
+    j ← primary row
+    repeat n times
+      symbol, next ← pairs[j]
+      emit symbol
+      j ← next
+  aliases: BWT, inverse transform, LF mapping
+
+Run-length encoding:
+  time: Θ(n)
+  work: Compare every symbol after the first with its immediate predecessor. Every maximal equal run
+    emits one record.
+  space: O(r) for r runs
+  storage: The current symbol and length suffice for streaming. Saving the encoding needs one pair for
+    each run.
+  insight: A run must be positive and consecutive runs must have different symbols for uniqueness. Alternating
+    input can make the pair representation larger than the original.
+  pseudocode: |
+    if input is empty then return []
+    symbol, length ← first key, 1
+    for x in the remaining keys
+      if x = symbol then increment length
+      else emit (symbol, length) and reset to (x, 1)
+    emit (symbol, length)
+  aliases: RLE, run length compression
+
+Run-length decoding:
+  time: Θ(r + N)
+  work: Read r runs and emit N symbols, where N is the sum of their lengths. Positive runs imply r ≤
+    N.
+  space: O(N) including output
+  storage: Only a current record and repeat counter are needed if the decoded stream is consumed immediately.
+  insight: The natural size for decoding is the expanded output. A count written in a few digits can
+    ask for many more emissions than the length of its representation.
+  pseudocode: |
+    for (symbol, length) in runs
+      repeat length times
+        emit symbol
+  aliases: RLE decoding, decompression
+
+Huffman by linear selection:
+  time: Θ(n²)
+  work: At forest size s, two linear minimum extractions need s − 1 and s − 2 comparisons. Their sum
+    over s = n down to 2 is (n − 1)² for positive n.
+  space: O(n)
+  storage: Retain a forest of tree pointers and the final tree with one leaf per symbol. Explicitly
+    listing all root-to-leaf codewords costs their total length.
+  insight: The quadratic cost comes from the minimum-selection procedure. Optimal weighted length does
+    not require a specific choice among equally light trees.
+  pseudocode: |
+    make a weighted leaf for each symbol
+    while at least two trees remain
+      A ← remove a minimum-weight tree by a scan
+      B ← remove a minimum-weight remaining tree by a scan
+      insert a new parent of A and B with their combined weight
+    return the remaining tree if present
+  aliases: Huffman coding, optimal prefix codes
+
+Huffman with two queues:
+  time: Θ(n) for sorted weights
+  work: The original and merged queues both remain sorted. Each merge needs two withdrawals, with no
+    comparison when one queue is empty. At most max(0,2n − 5) front comparisons are needed.
+  space: O(n)
+  storage: Use cursors into the sorted leaves and an append-only queue of internal tree nodes. Store
+    weights with their nodes.
+  insight: The weights 1, 1, 2, 4, 8 and successive doublings attain the maximum under the leaf-first
+    tie rule. The first merge requires no comparisons between queues.
+  pseudocode: |
+    A ← queue of leaves in nondecreasing weight order, B ← empty queue
+    take()
+      if a queue is empty then pop the other
+      else pop the lighter head, taking A on a tie
+    while more than one tree remains
+      x, y ← take(), take()
+      append the parent of x and y with their weight sum to B
+    return the remaining tree if present
+  aliases: two queue Huffman, van Leeuwen
+
+Huffman with presorting:
+  time: O(n log(n + 1))
+  work: Sort labeled leaves by mergesort, then run the linear two-queue merge. Computing a tree’s mass
+    when creating its root makes each later comparison constant-time.
+  space: O(n)
+  storage: The sorted buffer, queue positions and output tree require linear space. Expanding every
+    codeword is separate.
+  insight: Presorting gives the same optimal weighted path length as repeated minimum selection. Ties
+    may give different trees and bit assignments.
+  pseudocode: |
+    sort leaves by (weight, label)
+    initialize an empty queue of internal nodes
+    while at least two trees remain
+      twice remove the smaller queue head, favoring leaves on equality
+      append their parent with the sum of their weights to the internal queue
+    return the final tree if present
+  aliases: sorted Huffman coding
+
+Prefix code decoding:
+  time: O(1 + b)
+  work: Consume at most b branch bits. A valid codeword uses them all. Reject on an early leaf or a
+    final internal node.
+  space: Θ(1)
+  storage: A cursor into the supplied tree and a bit offset suffice for one codeword.
+  insight: A one-leaf tree assigns its symbol the empty codeword. This decoder accepts exactly one complete
+    codeword. A stream of empty codewords needs a separate length convention.
+  pseudocode: |
+    node ← root
+    for bit in input
+      if node is a leaf then return failure
+      node ← left child for 0, right child for 1
+    if node is a leaf then return its symbol
+    return failure
+  aliases: Huffman decoder, prefix-free codes
+
+Word segmentation:
+  time: Θ(n²) dictionary calls
+  work: Try each nonempty interval once. If the dictionary must copy or rescan the whole interval per
+    lookup, the aggregate symbol work can grow to O(n³).
+  space: O(n)
+  storage: One optimum count and predecessor per prefix allow reconstruction. The dictionary and text
+    are supplied.
+  insight: Giving every allowed interval price one returns a segmentation with the fewest dictionary
+    words. A longest-prefix greedy choice can fail on abc with dictionary {ab, a, bc}.
+  pseudocode: |
+    best[0] ← 0
+    for j from 1 to n
+      best[j] ← ∞
+      for i from 0 to j − 1
+        if X[i:j] is a dictionary word and best[i] + 1 < best[j]
+          best[j], prev[j] ← best[i] + 1, i
+    if best[n] = ∞ then return failure
+    follow predecessors from n and reverse the resulting intervals
+  aliases: word break, minimum word segmentation
+
+Line breaking:
+  time: Θ(n²) interval trials
+  work: Each end tests every earlier prefix as its preceding break. Constant-time line pricing gives
+    quadratic time. Recomputing line lengths by scans would add work.
+  space: O(n)
+  storage: Store a score and preceding break for each prefix. Prefix widths can support constant-time
+    interval prices.
+  insight: Negative line costs are safe because edges go only to later positions. Infeasible lines must
+    be excluded from the minimum, even if other penalties are negative.
+  pseudocode: |
+    best[0] ← 0
+    for j from 1 to n
+      best[j] ← unreachable
+      for i from 0 to j − 1
+        if best[i] exists and price(i,j) is allowed
+          retain the least best[i] + price(i,j) and its index i
+    return the breaks by traceback from n, or failure if unreachable
+  aliases: word wrap, text justification
+
+Balanced delimiters:
+  time: O(n)
+  work: Read tokens in order, performing one stack operation per successful token. A mismatched closer
+    can fail immediately.
+  space: O(n)
+  storage: At most the current nesting depth of open labels is stored. An all-opening input uses linear
+    space.
+  insight: A count of unmatched openers cannot distinguish ([)] from ([]). A closer must match the most
+    recently unmatched label.
+  pseudocode: |
+    S ← empty stack
+    for token in input
+      if it opens a pair then push its label
+      else if S is empty or its top label differs then return false
+      else pop S
+    return whether S is empty
+  aliases: balanced parentheses, bracket matching
+
+Postfix evaluation:
+  time: O(n) plus operator costs
+  work: Each token pushes an operand or replaces two values by one. Each operator is evaluated once.
+    The cost of evaluating it depends on the value domain.
+  space: O(n) values
+  storage: The pending operands and subexpression results occupy a stack. A run of literals can build
+    a stack of linear size.
+  insight: The right operand is popped first. Ending with multiple values represents several complete
+    expressions, which fails the single-expression check.
+  pseudocode: |
+    S ← empty stack
+    for token in input
+      if token is a literal then push its value
+      else
+        if fewer than two values remain then return failure
+        right, left ← pop S, pop S
+        push apply(token, left, right)
+    return the sole stack value if there is exactly one, otherwise failure
+  aliases: reverse Polish notation, RPN
+
+NFA determinization for a suffix language:
+  time: Θ(n + k) for a register scan
+  work: Initialize k zeros and maintain the last k bits in a circular buffer while reading n symbols.
+    Listing the equivalent binary DFA explicitly instead requires Θ(2ᵏ) states and transitions.
+  space: Θ(k) bits of history
+  storage: A register describes one current state. A full transition table needs Θ(2ᵏ) entries even
+    though an NFA needs only k + 1 states.
+  insight: All length-k histories are distinguishable. Append enough symbols to put a differing bit
+    exactly k positions from the right. Thus exponential state count coexists with only k bits of working
+    memory.
+  pseudocode: |
+    require k ≥ 1
+    register ← k zero bits
+    for bit in input
+      discard the oldest bit and append bit
+    return whether the oldest remaining bit is 1
+  aliases: subset construction, powerset automaton, NFA to DFA
+
+DFA equivalence:
+  time: O((1 + b)pq)
+  work: Breadth-first search visits at most pq state pairs and tries b letters per pair. Stop at the
+    first acceptance disagreement or exhaust the reachable pairs.
+  space: O(pq)
+  storage: Store a queue and seen flags. A predecessor and letter per reached pair also allow reconstruction
+    of a shortest distinguishing word.
+  insight: The product search gives a witness shorter than pq. Partition refinement on the disjoint
+    union yields a stronger length bound of p + q − 2 for complete deterministic machines. Search size
+    and witness length can differ substantially.
+  pseudocode: |
+    enqueue the start-state pair and mark it seen
+    while the queue is nonempty
+      x, y ← remove the next pair
+      if acceptance differs then return inequivalent
+      for letter a
+        z ← (transition₁(x,a), transition₂(y,a))
+        if z is unseen then mark it and enqueue it
+    return equivalent
+  aliases: automaton equivalence, distinguishing word, product automaton
+
+Regular expression simulation:
+  time: O((r + 1)(n + 1))
+  work: Compile an expression of size r to a continuation automaton with O(r) arcs. Mark each state
+    and text offset when expanded. Repeated worklist entries cost only a test.
+  space: O((r + 1)(n + 1))
+  storage: The visited table and traversal frontier cover state and offset pairs. The compiled control
+    graph occupies O(r) cells.
+  insight: A nullable starred expression can return to the same state without consuming input. Marking
+    the state together with its offset prevents an infinite loop while preserving later visits at other
+    positions.
+  pseudocode: |
+    compile symbols to consuming arcs, choices to branches and stars to exit and repeat arcs
+    push (entry, 0)
+    while the worklist is nonempty
+      q, i ← pop
+      if (q,i) was marked then continue
+      mark (q,i)
+      if q is final and i = n then return true
+      push (r,i) along each empty transition
+      if i < n then push (r,i + 1) along every arc matching text[i]
+    return false
+  aliases: regular expression matching, Thompson NFA, epsilon closure
+
+Digit DP with a finite automaton:
+  time: Θ(q + dqb) arithmetic operations
+  work: Process d bound digits backward. Each of q states shares the same b transitions between its
+    bounded and unrestricted sums. Very large counts require multiword arithmetic.
+  space: O(q) counters
+  storage: Keep adjacent layers of the two counts per state. Values can require O(1 + d log b) bits
+    each.
+  insight: Leading zeros are regular input letters at fixed width. Counting integers with canonical
+    representations requires an extra state that suppresses padding.
+  pseudocode: |
+    free[s], tight[s] ← acceptance indicator of s for every state
+    for bound digit x from right to left
+      for state s
+        F[s], T[s] ← 0, 0
+        for digit a from 0 to b − 1
+          t ← transition(s,a)
+          add free[t] to F[s]
+          if a < x then add free[t] to T[s]
+          if a = x then add tight[t] to T[s]
+      free, tight ← F, T
+    return tight[start]
+  aliases: digit dynamic programming, bounded strings, DFA counting
+
+Digit DP over integer intervals:
+  time: O((q + 1)(1 + Db)) arithmetic operations
+  work: Run bounded digit counting at the upper endpoint and, if needed, the predecessor of the lower
+    endpoint. D is the combined digit length. The padding state adds one to q.
+  space: O(q + D) cells
+  storage: Use rolling count rows for q + 1 states and store the cutoff digits. Counts are arbitrary-precision
+    integers.
+  insight: An all-zero padded word represents the integer zero once. Its acceptance must be tested on
+    a single zero digit, even if the original machine treats an empty word differently.
+  pseudocode: |
+    if upper < lower then return 0
+    add a waiting start state that loops on padding zeros
+    on the first nonzero digit move as the original start would
+    mark the waiting state accepting exactly when the original machine accepts the word 0
+    total ← digitCount(digits(upper), augmented machine)
+    if lower > 0 then subtract digitCount(digits(lower − 1), augmented machine)
+    return total
+  aliases: digit DP, inclusive ranges, leading zeros
+
+Words containing a required pattern:
+  time: O(m + (d + 1)(m + 1)b)
+  work: Build a failure table for the length-m pattern and compile b transitions per matched length.
+    Use d layers of word counts over the resulting states.
+  space: O((m + 1)b) cells
+  storage: Store a transition table plus adjacent counting layers. Counts can require O(1 + d log b)
+    bits.
+  insight: Make a full match absorbing so that overlap does not count a word twice. The empty pattern
+    starts there and accepts all bᵈ words.
+  pseudocode: |
+    build failure links for pattern P
+    for prefix state q from 0 to m − 1 and symbol c
+      if P[q] = c then next[q,c] ← q + 1
+      else next[q,c] ← 0 if q = 0, otherwise next[failure[q−1],c]
+    make state m absorbing and the only accepting state
+    start with one way in state 0
+    repeat d times distribute each state’s count over its b transitions into a fresh layer
+    return the final count in state m
+  aliases: required substring, KMP automaton, counting strings
+
+CYK parsing:
+  time: O((v + ng₂)n²)
+  work: For v nonterminals initialize a rectangular Boolean chart. At every start and span length ℓ,
+    each of g₂ binary rules tries ℓ − 1 splits. Terminal membership is supplied.
+  space: Θ(vn²)
+  storage: Store one Boolean cell per nonterminal, start and positive length including padded positions.
+  insight: The rectangular layout tests splits even at starts where the span runs off the text. A triangular
+    implementation has a smaller exact split count although both are cubic for a fixed grammar.
+  pseudocode: |
+    initialize all chart cells false and load length-one terminal matches
+    for length from 2 to n
+      for every start position i and rule A → B C
+        for k from 1 to length − 1
+          if chart[B,i,k] and chart[C,i+k,length−k] then set chart[A,i,length] true
+          treat out-of-range cells as false
+    return the chart for nonempty spans
+  aliases: Cocke Younger Kasami, CYK, CKY, CNF
+
+Single-tape simulation:
+  time: Θ(t + 1) with constant-time steps
+  work: Each of t transitions reads a symbol, writes a symbol and moves by at most one cell. Assume
+    indexed transition lookup and constant-time access at the head.
+  space: O(t + 1) visited cells
+  storage: All visited addresses lie in the interval between the extreme head positions. The original
+    tape can be supplied separately.
+  insight: The space measure counts distinct visited positions including the initial head. Moving right
+    every step reaches t + 1. Rewriting the same cell repeatedly keeps the visited space constant.
+  pseudocode: |
+    position ← initial head location
+    repeat t times
+      state, symbol, direction ← transition(state, tape[position])
+      tape[position] ← symbol
+      move position by −1, 0 or 1 according to direction
+    return state, position and tape
+  aliases: Turing machine tape, visited space

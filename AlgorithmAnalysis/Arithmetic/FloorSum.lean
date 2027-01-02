@@ -4,6 +4,7 @@ public import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Ring.Int.Defs
 import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.Ring
 
 /-! Affine floor sums by Euclidean reduction. Inputs a,b are signed.
@@ -199,5 +200,227 @@ theorem interval_spec (l r : ℤ) (m : ℕ) (a b : ℤ) (hm : 0 < m) :
   intro i _
   congr 1
   ring
+
+variable {n m u v d : ℕ}
+
+/-- One of the n residues lies in the last d slots modulo m. -/
+def Hit (n m u v d : ℕ) : Prop := ∃ i < n, m ≤ (u*i+v)%m + d
+
+private theorem next_multiple {x : ℕ} (hm : 0 < m) :
+    m ≤ x%m + d ↔ ∃ j, x < m*j ∧ m*j ≤ x+d := by
+  have eq := Nat.div_add_mod x m
+  constructor
+  · intro h
+    exact ⟨x/m+1, Nat.lt_mul_div_succ _ hm, by rw [Nat.mul_succ]; omega⟩
+  · rintro ⟨j,hj,le⟩
+    have lt := (Nat.div_lt_iff_lt_mul hm).mpr (show x < j*m by rwa [Nat.mul_comm])
+    have bound := Nat.mul_le_mul_left m lt
+    rw [Nat.mul_succ] at bound
+    omega
+
+/-- A term within d steps below a multiple of m maps to a term at the
+same distance below a multiple of u in the reflected rectangle. -/
+private theorem hit_step (hm : 0 < m) (hu : 0 < u) (hv : v < m) (hd : d ≤ u) :
+    Hit n m u v d ↔ Hit ((u*n+v)/m) u m ((u*n+v)%m) d := by
+  let q := (u*n+v)/m
+  let t := (u*n+v)%m
+  have eq : m*q+t = u*n+v := Nat.div_add_mod _ _
+  change Hit n m u v d ↔ Hit q u m t d
+  constructor
+  · rintro ⟨i,hi,h⟩
+    obtain ⟨j,lo,up⟩ := (next_multiple hm).mp h
+    have step := Nat.mul_le_mul_left u hi
+    rw [Nat.mul_succ] at step
+    have jq : j ≤ q := (Nat.le_div_iff_mul_le hm).mpr (by rw [Nat.mul_comm]; omega)
+    have pos : 0 < j := by
+      by_contra! bad
+      simp [show j = 0 by omega] at lo
+    refine ⟨q-j, by omega, (next_multiple hu).mpr ⟨n-i, ?_⟩⟩
+    rw [Nat.mul_sub, Nat.mul_sub]
+    have := Nat.mul_le_mul_left m jq
+    omega
+  · rintro ⟨i,hi,h⟩
+    obtain ⟨j,lo,up⟩ := (next_multiple hu).mp h
+    have step := Nat.mul_le_mul_left m hi
+    rw [Nat.mul_succ] at step
+    have jn : j ≤ n := by
+      by_contra! bad
+      have tmp := Nat.mul_le_mul_left u bad
+      rw [Nat.mul_succ] at tmp
+      omega
+    have pos : 0 < j := by
+      by_contra! bad
+      simp [show j = 0 by omega] at lo
+    refine ⟨n-j, by omega, (next_multiple hm).mpr ⟨q-i, ?_⟩⟩
+    rw [Nat.mul_sub, Nat.mul_sub]
+    have := Nat.mul_le_mul_left u jn
+    omega
+
+private theorem hit_normalize (n m u v d : ℕ) :
+    Hit n m (u%m) (v%m) d ↔ Hit n m u v d := by
+  unfold Hit
+  simp only [Nat.add_mod_mod]
+  apply exists_congr
+  intro i
+  rw [Nat.add_mod, Nat.mod_mul_mod, ← Nat.add_mod]
+
+private theorem full_iff_hit (n m : ℕ) (a b : ℤ) (hm : 0 < m) (hn : 0 < n) :
+    (compute n m a b).cost = limit m a ↔
+      Hit n m (residue m a) (residue m b) (m.gcd (residue m a)) := by
+  let u := residue m a
+  let v := residue m b
+  let y := u*n+v
+  have hv : v < m := residue_lt hm b
+  rw [compute,dite_eq_left hm]
+  change (if y/m = 0 then tick Event (whole n m a b) else
+    (⟨whole n m a b + (compute (y/m) u m (y%m : ℕ)).value,
+      1 + (compute (y/m) u m (y%m : ℕ)).cost⟩ : Measured Event ℤ)).cost =
+      1 + (Euclid.compute m u).cost ↔ Hit n m u v (m.gcd u)
+  by_cases z : u = 0
+  · have done : y/m = 0 := Nat.div_eq_of_lt (by simpa [y,z] using hv)
+    rw [ite_eq_left done, z, Nat.gcd_zero_right]
+    rw [Euclid.stop]
+    exact iff_of_true rfl ⟨0,hn,by omega⟩
+  have hu := Nat.pos_of_ne_zero z
+  have hd := Nat.le_of_dvd hu (Nat.gcd_dvd_right m u)
+  rw [hit_step hm hu hv hd, Euclid.step hu]
+  split
+  next stop =>
+    change 1 = 1+(1+_) ↔ Hit (y/m) u m (y%m) _
+    rw [stop]
+    simp [Hit]
+  next go =>
+    have ih := full_iff_hit (y/m) u m (y%m : ℕ) hu (Nat.pos_of_ne_zero go)
+    have gcd : u.gcd (m%u) = m.gcd u := by
+      rw [Nat.gcd_comm, ← Nat.gcd_rec, Nat.gcd_comm]
+    rw [limit,residue_nat,residue_nat,gcd,hit_normalize] at ih
+    exact (Nat.add_left_cancel_iff (n:=1)).trans ih
+termination_by m
+decreasing_by exact residue_lt hm _
+
+/-- A nonzero reduced slope follows every Euclidean step precisely when
+one term falls in the final block of residues of width gcd(m,u). -/
+theorem longest_iff (n m : ℕ) (a b : ℤ) (hm : 0 < m) (hu : residue m a ≠ 0) :
+    (compute n m a b).cost = limit m a ↔
+      Hit n m (residue m a) (residue m b) (m.gcd (residue m a)) := by
+  by_cases z : n = 0
+  · have hv := Nat.div_eq_of_lt (residue_lt hm b)
+    simp [z,compute,hm,limit,Euclid.step (Nat.pos_of_ne_zero hu),hv,tick,Hit]
+  exact full_iff_hit _ _ _ _ hm (Nat.pos_of_ne_zero z)
+
+/-- Translating the intercept permutes the residues. -/
+private theorem hits_at (x : ℕ) (hm : 0 < m) (le : d ≤ m) :
+    (∑ b ∈ range m, if m ≤ (x+b)%m+d then 1 else 0) = d := by
+  have hi := Nat.mod_lt x hm
+  have h : #{b ∈ range m | m ≤ (x+b)%m+d} = #(Ico (m-d) m) := by
+    apply card_bij (fun b _ => (x+b)%m)
+    · intro b hb
+      have := (mem_filter.mp hb).2
+      exact mem_Ico.mpr ⟨by omega,Nat.mod_lt _ hm⟩
+    · intro b hb c hc eq
+      exact (Nat.ModEq.add_left_cancel' x eq).eq_of_lt_of_lt
+        (mem_range.mp (mem_filter.mp hb).1) (mem_range.mp (mem_filter.mp hc).1)
+    · intro i mem
+      obtain ⟨l,r⟩ := mem_Ico.mp mem
+      have eq : (x + (i + m - x%m)%m)%m = i := by
+        rw [Nat.add_mod_mod, ← Nat.mod_add_mod x m, Nat.add_sub_of_le (by omega),
+          Nat.add_mod_right, Nat.mod_eq_of_lt r]
+      exact ⟨_,mem_filter.mpr ⟨mem_range.mpr (Nat.mod_lt _ hm),by rw [eq]; omega⟩,eq⟩
+  rw [sum_boole, h, Nat.card_Ico, Nat.cast_id]
+  omega
+
+/-- Within one period the qualifying residue occurs at most once.
+All residues for a fixed intercept are equal modulo the gcd. -/
+private theorem hit_unique {i j : ℕ} (hm : 0 < m)
+    (hi : i < m / m.gcd u) (hj : j < m / m.gcd u)
+    (a : m ≤ (u*i+v)%m + m.gcd u) (b : m ≤ (u*j+v)%m + m.gcd u) : i = j := by
+  have rem (k : ℕ) : (u*k+v)%m ≡ v [MOD m.gcd u] := by
+    have z : u*k ≡ 0 [MOD m.gcd u] := Nat.modEq_zero_iff_dvd.mpr
+      ((Nat.gcd_dvd_right _ _).trans (Nat.dvd_mul_right _ _))
+    simpa using ((Nat.mod_modEq (u*k+v) m).of_dvd (Nat.gcd_dvd_left m u)).trans (z.add_right v)
+  have e : (u*i+v)%m = (u*j+v)%m := by
+    apply ((rem i).trans (rem j).symm).eq_of_abs_lt
+    have := Nat.mod_lt (u*i+v) hm
+    have := Nat.mod_lt (u*j+v) hm
+    rw [abs_lt]
+    omega
+  exact ((Nat.ModEq.add_right_cancel' v e).cancel_left_div_gcd hm).eq_of_lt_of_lt hi hj
+
+variable {a : ℤ}
+
+/-- Intercepts modulo m for which every possible round is executed. -/
+def longest (n m : ℕ) (a : ℤ) :=
+  (range m).filter fun (b : ℕ) => (compute n m a b).cost = limit m a
+
+private theorem short_count (hm : 0 < m) (hu : residue m a ≠ 0)
+    (hn : n ≤ m / m.gcd (residue m a)) :
+    #(longest n m a) = n * m.gcd (residue m a) := by
+  let u := residue m a
+  let g := m.gcd u
+  have eq (b : ℕ) (hb : b ∈ range m) :
+      (if (compute n m a b).cost = limit m a then 1 else 0) =
+        ∑ i ∈ range n, if m ≤ (u*i+b)%m+g then 1 else 0 := by
+    have e : (compute n m a b).cost = limit m a ↔ Hit n m u b g := by
+      rw [longest_iff n m _ _ hm hu,residue_nat,Nat.mod_eq_of_lt (mem_range.mp hb)]
+    by_cases h : (compute n m a b).cost = limit m a
+    · obtain ⟨i,lt,hit⟩ := e.mp h
+      rw [ite_eq_left h, sum_eq_single_of_mem i (mem_range.mpr lt), ite_eq_left hit]
+      intro j mem ne
+      exact ite_eq_right (fun x => ne (hit_unique hm ((mem_range.mp mem).trans_le hn)
+        (lt.trans_le hn) x hit))
+    · rw [ite_eq_right h]
+      exact (sum_eq_zero (fun i hi =>
+        ite_eq_right fun x => h (e.mpr ⟨i,mem_range.mp hi,x⟩))).symm
+  have s := sum_congr rfl eq
+  rw [sum_boole,Nat.cast_id,sum_comm] at s
+  have le : g ≤ m := Nat.le_of_dvd hm (Nat.gcd_dvd_left _ _)
+  exact s.trans (by simp only [hits_at _ hm le,sum_const,card_range,smul_eq_mul,g,u])
+
+/-- Count the intercepts in one residue period that exhaust the Euclidean trace. -/
+theorem longest_count (n : ℕ) (hm : 0 < m) (hu : residue m a ≠ 0) :
+    #(longest n m a) = min m (n * m.gcd (residue m a)) := by
+  let g := m.gcd (residue m a)
+  have hg : g ∣ m := Nat.gcd_dvd_left _ _
+  by_cases hn : n ≤ m / g
+  · exact (short_count hm hu hn).trans
+      (min_eq_right (Nat.mul_le_of_le_div _ _ _ hn)).symm
+  have eq := short_count hm hu (le_refl (m/g))
+  rw [Nat.div_mul_cancel hg] at eq
+  have sub : longest (m/g) m a ⊆ longest n m a := by
+    intro b hb
+    obtain ⟨lt, hit⟩ := mem_filter.mp hb
+    obtain ⟨i,hi,ok⟩ := (longest_iff _ _ _ _ hm hu).mp hit
+    exact mem_filter.mpr ⟨lt,(longest_iff _ _ _ _ hm hu).mpr ⟨i,by omega,ok⟩⟩
+  have upper := card_le_card (show longest n m a ⊆ range m from filter_subset _ _)
+  have lower := card_le_card sub
+  have big := Nat.mul_le_mul_right g (show m/g ≤ n by omega)
+  rw [Nat.div_mul_cancel hg] at big
+  rw [card_range] at upper
+  rw [min_eq_left big]
+  omega
+/-- The least length forcing the longest run for every signed intercept. -/
+theorem every_iff (n : ℕ) (hm : 0 < m) (hu : residue m a ≠ 0) :
+    (∀ b, (compute n m a b).cost = limit m a) ↔ m / m.gcd (residue m a) ≤ n := by
+  have p := Nat.gcd_pos_of_pos_left (residue m a) hm
+  have eq := Nat.div_mul_cancel (Nat.gcd_dvd_left m (residue m a))
+  constructor
+  · intro all
+    have h := longest_count n hm hu
+    simp [longest,all] at h
+    apply Nat.le_of_mul_le_mul_right _ p
+    omega
+  · intro hn b
+    have big := Nat.mul_le_mul_right (m.gcd (residue m a)) hn
+    rw [eq] at big
+    have h := longest_count n hm hu
+    rw [min_eq_left big] at h
+    have same : longest n m a = range m :=
+      eq_of_subset_of_card_le (filter_subset _ _) (by rw [h,card_range])
+    have mem : residue m b ∈ longest n m a := by
+      rw [same]
+      exact mem_range.mpr (residue_lt hm b)
+    have ok := (longest_iff _ _ _ _ hm hu).mp (mem_filter.mp mem).2
+    rw [residue_nat, Nat.mod_eq_of_lt (residue_lt hm b)] at ok
+    exact (longest_iff _ _ _ _ hm hu).mpr ok
 
 end AlgorithmAnalysis.FloorSum

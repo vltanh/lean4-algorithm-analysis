@@ -605,11 +605,22 @@ Graph algorithms:
       - Reopening.exponential
       - Reopening.inconsistent
       - Reopening.scale
-      scope: Positive arc weights on a DAG with 2n+2 vertices and 3n+1 arcs. For every positive rational tolerance, common scaling puts the admissible heuristic within tolerance at every vertex. Strict priority wins and strict improvements force reopening.
+      - Reopening.Diamond.size
+      - Reopening.Diamond.down
+      - Reopening.Diamond.optimal
+      - Reopening.Diamond.normalize
+      - Reopening.Diamond.earlier
+      - Reopening.Diamond.improves
+      - Reopening.Diamond.cost
+      - Reopening.Diamond.start_zero
+      - Reopening.Diamond.inconsistent
+      - Reopening.Diamond.exact_run
+      - Reopening.Diamond.near_unit
+      scope: An admissible but inconsistent heuristic forces exponential reopening on a positive DAG. In a chain of n diamonds, the arc costs can be arbitrarily close to one and the heuristic arbitrarily accurate in both absolute and relative terms.
       cost:
         kind: exact
-        bound: 3\cdot2^n-2
-        unit: Non-goal expansions before the goal is selected with its optimal label.
+        bound: 3\cdot2^n-2,\quad 4\cdot2^n-3
+        unit: Non-goal expansions under strict priority wins on the direct-arc family with 2n+2 vertices and on the diamond family with 3n+2 vertices, respectively.
         proof: *id093
       related:
       - Reopening.initial
@@ -617,6 +628,10 @@ Graph algorithms:
       - Reopening.h
       - Reopening.delay
       - Reopening.work
+      - Reopening.Diamond.arcs
+      - Reopening.Diamond.price
+      - Reopening.Diamond.heuristic
+      - Reopening.Diamond.Step
       target: 84
     Bellman–Ford:
       related: [Bounds.signed, Closure.signedRow, Total.bellmanFord]
@@ -5837,7 +5852,7 @@ Optimization and constraint solving:
       - FirstFit.crowded
       - FirstFit.dense
       - FirstFit.approximation
-      scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
+      scope: Supply positive integral sizes in nondecreasing order, each at most the common capacity. Processing from the right packs every item in a valid bin and uses at most the ceiling of three halves the bin count of any feasible packing.
       cost:
         kind: quality
         bound: \lceil 3\mathrm{OPT}/2\rceil
@@ -6112,10 +6127,10 @@ Optimization and constraint solving:
       scope: On $[i,j]$ split at $i\le k<j$ into $[i,k]$ and $[k+1,j]$. Use a linearly ordered cancellative additive commutative monoid. Singletons cost zero. If interval charges are nondecreasing under containment and satisfy the quadrangle inequality, neighboring roots bracket the leftmost optimum. The diagonal table returns that split and its cost.
       example: MonotoneTables
       cost:
-        kind: upper
-        bound: '(3n^2-3n+2)/2'
-        unit: Split trials in the table on positions $0$ through $n$. Adjacent spans share a search endpoint. The widths telescope along each diagonal.
-        proof: [KnuthTable.telescope, KnuthTable.quadratic, KnuthTable.fill_spec, KnuthTable.solve_spec]
+        kind: sharp
+        bound: '(3n^2-3n+2)/2\quad(n\ge 1)'
+        unit: Split trials on positions $0$ through $n$. A singleton needs no trial. Heavy endpoints attain the telescoping bound on every diagonal.
+        proof: [KnuthTable.telescope, KnuthTable.quadratic, KnuthTable.extremes, KnuthTable.fill_spec, KnuthTable.solve_spec, AdjacentMerge.sharp]
     Minimum cost of merging adjacent piles:
       code: AdjacentMerge.solve
       related: [AdjacentMerge.weight, KnuthTable.solve]
@@ -6123,10 +6138,10 @@ Optimization and constraint solving:
       scope: Each move replaces a neighboring pair of nonnegative integer weights by their sum and costs that sum. Minimize the total over legal sequences ending in one pile. An empty input returns zero.
       example: MonotoneTables
       cost:
-        kind: upper
-        bound: '(3d^2-3d+2)/2'
-        unit: Candidate splits for $d+1$ piles. Excludes forming prefix sums.
-        proof: AdjacentMerge.solve_spec
+        kind: sharp
+        bound: '(3d^2-3d+2)/2\quad(d\ge 1)'
+        unit: Candidate splits for $d+1$ piles. Empty and singleton inputs use zero trials. Strictly positive weights attain the bound. Excludes forming prefix sums.
+        proof: [AdjacentMerge.solve_spec, AdjacentMerge.full_window, AdjacentMerge.sharp]
     Jumps with a quadratic cost:
       code: SquaredJumps.solve
       related: [SquaredJumps.energy, SquaredJumps.line, SquaredJumps.run, MonotoneHull.advance]
@@ -6600,7 +6615,7 @@ Arithmetic and transforms:
       - FloorSum.peel
       - FloorSum.compute_spec
       - FloorSum.interval_spec
-      scope: Sum the floors of $(ax+b)/m$ for $l\le x<r$ with signed endpoints and coefficients and positive modulus m. Intervals of length at least m always reach the maximum for fixed m and a, regardless of b.
+      scope: Sum the floors of $(ax+b)/m$ for $l\le x<r$ with signed endpoints and coefficients and positive modulus $m$. For $u=a\bmod m>0$ put $g=\gcd(m,u)$. At length $n$, exactly $\min(m,ng)$ intercepts modulo $m$ attain the maximum. All do so precisely when $n\ge m/g$. Slope residue zero always takes one round.
       related:
       - FloorSum.compute
       example: Arithmetic
@@ -6613,6 +6628,9 @@ Arithmetic and transforms:
         - FloorSum.sharp
         - FloorSum.threshold
         - FloorSum.consecutive
+        - FloorSum.longest_iff
+        - FloorSum.longest_count
+        - FloorSum.every_iff
         highlight: Signed affine floor sum
         order: 1+\log m
   Exponentiation:
@@ -7103,14 +7121,14 @@ Arithmetic and transforms:
         order: 'n^2'
     Predicting from an order bound:
       code: SequencePrediction.predict
-      proof: [SequencePrediction.determines, SequencePrediction.identifies, SequencePrediction.evaluate_spec, SequencePrediction.predict_spec]
-      scope: Suppose the entire sequence obeys a recurrence of order $d$ and $n\ge 2d$ samples are given. Learn a shortest fit and return term $k$ by powering its companion matrix. The zero sequence needs no matrix.
+      proof: [SequencePrediction.determines, SequencePrediction.block_iff, SequencePrediction.identifies_at, SequencePrediction.identifies, SequencePrediction.evaluate_spec, SequencePrediction.predict_at, SequencePrediction.predict_spec]
+      scope: Suppose the full sequence has order at most $d$ over a field. Learn a shortest fit of order $L$ from $n$ samples. At $n\ge d+L$ the companion matrix predicts every term. For $n<d+L$ every block of $d+L-n$ further values is possible. Taking $2d$ samples always suffices.
       example: Recurrences
       cost:
         kind: upper
-        bound: 'n(n+2)+d^3(\ell(k)+\operatorname{popcount}(k)-1)_+ + d'
-        unit: Discrepancy products and coefficient writes during discovery, followed by scalar multiplications in evaluation.
-        proof: SequencePrediction.predict_spec
+        bound: 'n(n+2)+L^3(\ell(k)+\operatorname{popcount}(k)-1)_+ + L'
+        unit: Discrepancy products and coefficient writes during discovery, followed by scalar multiplications in evaluation of term $k$. Order zero needs no matrix.
+        proof: SequencePrediction.predict_at
   Polynomials and transforms:
     Radix-2 FFT:
       code: RadixTwo.fft
@@ -7269,14 +7287,20 @@ Geometry and spatial search:
       - KDTree.balanced
       - KDTree.visit
       - KDTree.worst
-      scope: At the origin every median split is too close to prune. The points have distinct coordinates and lie on the rational unit circle. This concerns split-plane pruning.
+      - KDTree.strict_distance
+      - KDTree.unique_worst
+      - KDTree.box_corner
+      - KDTree.box_lower
+      scope: A perfect tree of rational planar sites with distinct distances to the origin visits every node under split-plane pruning. Even tight axis-aligned boxes leave every internal node for a search that tests the median of each surviving box.
       cost:
         kind: exact
         bound: 2^h-1
-        unit: Point distances for a perfect tree of height h.
+        unit: Point distances with split planes at height $h$. With box pruning the same family forces at least $2^{h-1}-1$ tests at positive height.
         proof: *id105
       related:
       - KDTree.build
+      - KDTree.tilted
+      - KDTree.boxVisits
       target: 95
     Discrete Fréchet distance:
       code: Frechet.solve
@@ -7588,17 +7612,21 @@ Geometry and spatial search:
       proof: &id116
       - Shifts.apart
       - Shifts.small
+      - Shifts.survivor_capacity
+      - Shifts.full_cell
+      - Shifts.search_size
       - Shifts.once
       - Shifts.average
       - Shifts.candidates
       - Shifts.local_best
       - Shifts.fixed
       - Shifts.approximation
-      scope: Try k diagonal grid shifts for axis-parallel unit squares with disjoint interiors. A single output retains at least (k−2)/k of any packing. Each cell needs only subsets of size at most k squared.
+      - Shifts.tight
+      scope: Try k diagonal grid shifts for axis-parallel unit squares with disjoint interiors. For k ≥ 2 the best shift retains at least (k−2)/k of any packing. A staircase attains equality for every shift. A surviving cell holds at most $(k-1)^2$ packed squares, attained by a grid.
       cost:
-        kind: upper
-        bound: (k^2+1)(m+1)^{k^2}
-        unit: Candidate subsets per occupied cell containing m points for each shift.
+        kind: exact
+        bound: \sum_{j=0}^{(k-1)^2}\binom{m}{j}
+        unit: Subsets enumerated in a cell with m surviving corners for one shift, including the empty candidate.
         proof: *id116
       related:
       - Shifts.choices
@@ -7656,7 +7684,8 @@ Streaming and online algorithms:
       - Bottom.mean
       - Bottom.second
       - Bottom.variance
-      scope: The scan retains the k least distinct hashes. Below k it reports the exact count. For N ≥ k ≥ 3 distinct inputs under independent continuous uniform hashing, the estimator is unbiased with relative variance (N−k+1) divided by N(k−2). The density proof starts from independent threshold trials.
+      - Bottom.moment_iff
+      scope: The scan retains the k least distinct hashes. Below k it reports the exact count. For N ≥ k ≥ 2 distinct inputs under independent continuous uniform hashing, the estimator is unbiased. Its moment of integer order p ≥ 0 is finite exactly when p < k. For k ≥ 3 the relative variance is (N−k+1) divided by N(k−2).
       cost:
         kind: exact
         bound: \min(k,N)

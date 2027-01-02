@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://vltanh.me/algorithm-analysis/">
+  <meta name="description" content="Search algorithms by problem. Read pseudocode, runtime and space analyses, examples, and the corresponding Lean definitions and proofs.">
+  <title>Algorithm catalogue · Algorithm Analysis</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 25L15 6L27 24L5 25' stroke='%23006a68' fill='none' stroke-width='3'/%3E%3Cg fill='%23006a68'%3E%3Ccircle cx='5' cy='25' r='5'/%3E%3Ccircle cx='27' cy='24' r='5'/%3E%3C/g%3E%3Ccircle cx='15' cy='6' r='5' fill='%23b64724'/%3E%3C/svg%3E">
+  <style><!-- STYLE --></style>
+</head>
+<body>
+<a href="#content" id="skip">Skip to content</a>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M20 12H4m7 7-7-7 7-7"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 21V3m-7 7 7-7 7 7"/></symbol>
+  <symbol id="i-index" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12.5" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5 5q0-2 2-2h10q2 0 2 2v16l-7-5-7 5z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1zm0 0v14"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 6-6 6 6 6m10 0 6-6-6-6M14 3l-4 18"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-case" viewBox="0 0 24 24"><path d="M3 19 10 7l6 10 5-9"/><circle cx="10" cy="6" r="2.6" fill="var(--paper)"/><circle cx="16" cy="18" r="2.6" fill="var(--paper)"/></symbol>
+  <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="9" cy="19" r="3"/><path d="m9 6.5 6 1.7M7 9l1.5 7M11 17l5-6"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 24 24"><path d="M3 5h8M3 11h11M3 17h13m3-14v17m-3-3 3 3 3-3"/></symbol>
+  <symbol id="i-sequence" viewBox="0 0 24 24"><path d="M6 3H3v18h3m12 0h3V3h-3M8 9h8m-8 6h5"/></symbol>
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-opt" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-math" viewBox="0 0 24 24"><path d="M3 7h7M6.5 3.5v7M14 7h7M4 15l5 5m0-5-5 5m10-4h7m-7 4h7"/></symbol>
+  <symbol id="i-geometry" viewBox="0 0 24 24"><path d="M3 20 10 3l11 17zm0 0 12-9"/><circle cx="10" cy="4" r="2" fill="var(--paper)"/></symbol>
+  <symbol id="i-stream" viewBox="0 0 24 24"><path d="M2 6h13m-3-3 3 3-3 3M8 12h14m-3-3 3 3-3 3M2 18h13m-3-3 3 3-3 3"/></symbol>
+  <symbol id="i-reuse" viewBox="0 0 24 24"><path d="M3 10V8q0-3 3-3h14l-3.5-3.5M20 5l-3.5 3.5M21 14v2q0 3-3 3H4l3.5-3.5M4 19l3.5 3.5"/></symbol>
+</svg>
+<header>
+  <div class="bar">
+    <a class="brand" href="#all" aria-label="Algorithm Analysis home">
+      <svg width="38" height="39" viewBox="0 0 40 40" aria-hidden="true">
+        <g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round">
+          <path d="M5 31 19 6l15 25H5l21-13M12 18l8 13"/>
+        </g>
+        <g fill="var(--accent)" stroke="var(--paper)" stroke-width="1.3">
+          <circle cx="19" cy="6" r="5" fill="var(--brick)"/><circle cx="5" cy="31" r="4.6"/>
+          <circle cx="34" cy="31" r="4.6"/><circle cx="12" cy="18" r="3.4"/>
+          <circle cx="26" cy="18" r="3.4"/><circle cx="20" cy="31" r="3.4"/>
+        </g>
+      </svg>
+      Algorithm Analysis
+    </a>
+    <form role="search" id="search">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" id="query" autocomplete="off" spellcheck="false" aria-label="Search the catalogue" placeholder="Search algorithms, problems or Lean names">
+      <kbd>/</kbd>
+      <button type="button" id="clear" aria-label="Clear search" hidden><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </form>
+    <nav aria-label="Resources">
+      <a href="#guide" id="guide"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Guide</a>
+      <a class="repo" href="https://github.com/vltanh/lean4-algorithm-analysis">GitHub<svg class="icon" aria-hidden="true"><use href="#i-out"/></svg></a>
+      <button id="theme" type="button" aria-label="Switch color theme"><svg class="icon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </nav>
+  </div>
+</header>
+<div class="layout">
+  <aside>
+    <button type="button" id="browse" aria-expanded="false" aria-controls="topics">Browse topics</button>
+    <nav aria-label="Browse by subject" id="topics"></nav>
+  </aside>
+  <main id="content" tabindex="-1">
+    <noscript>Search needs JavaScript. Browse the <a href="https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/algorithms.md">text catalogue</a> or the <a href="https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/complexity.md">cost tables</a>.</noscript>
+  </main>
+</div>
+<div id="notice" role="status" aria-live="polite" class="visually-hidden"></div>
+<template id="manual">
+  <article class="guide">
+    <h1>Reading the catalogue</h1>
+    <p>Search by algorithm, problem, abbreviation or Lean declaration. Choose a subject to narrow the results or use the topic index to compare procedures for a specific problem. A bookmark saves an entry in this browser when local storage is available.</p>
+    <p>Press <kbd>/</kbd> to focus search. Use the arrow keys to move through results, <kbd>Enter</kbd> to open a result and <kbd>Esc</kbd> to clear the query.</p>
+    <p>Look up a bound as written, such as <a href="#all?q=O(1)">O(1)</a>. Restrict it to <a href="#all?q=time%3A%20O(n)">time: O(n)</a> or <a href="#all?q=space%3A%20O(1)">space: O(1)</a>. The search compares the printed formulas. It does not simplify expressions or infer weaker bounds.</p>
+    <h2>Time and space</h2>
+    <p>The estimates describe the pseudocode. They assume constant-time indexing, comparisons and arithmetic on one word unless the entry specifies a different model. The default is a worst-case upper bound. An expected bound depends on the stated sampling model. An amortized bound applies over a sequence of operations.</p>
+    <p>Space counts peak live storage including materialized results, excluding the supplied input. A query reuses its index. The estimate explains which buffers it needs and when output size matters. Large integers, symbolic values and persistent versions can change the memory cost.</p>
+    <h2>What the proof measures</h2>
+    <p>Each Lean result specifies the operation or quantity it bounds. Counting comparisons can leave out allocation, arithmetic, sorting or building an index. A theorem about quality, an error probability or a limiting value measures a different property from runtime.</p>
+    <p>An exact charge applies on the specified inputs. A sharp maximum includes an attaining example. A checked candidate is paired with a verification procedure that can reject a proposal or invoke a fallback. The definition and proof links open the corresponding source lines.</p>
+    <h2>Notation</h2>
+    <dl>
+      <dt>n, m</dt><dd>Input lengths, or vertices and edges of a graph. Parallel edges count separately.</dd>
+      <dt>M, M<sub>R</sub>, D</dt><dd>Stored arcs, stored arcs leaving reached vertices, and distinct directed arcs.</dd>
+      <dt>s, q</dt><dd>Starting entries, including repetitions, and queries, unless defined locally.</dd>
+      <dt>L(n), ℓ(n)</dt><dd>Ceiling and floor of log₂ n, with value zero at zero. Logarithmic bounds allow a constant for small inputs.</dd>
+      <dt>T(n)</dt><dd>The mergesort comparison budget nL(n) + 1 − 2<sup>L(n)</sup>.</dd>
+      <dt>bits(n)</dt><dd>The length of the binary expansion, zero at zero. A population count gives the number of set bits.</dd>
+    </dl>
+    <p>See the <a href="https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/complexity.md#notation">full notation</a> for specialized budgets. Natural subtraction stops at zero.</p>
+    <h2>Further reading</h2>
+    <p><a href="https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/roadmap.md">Chapters and exercises</a> · <a href="https://github.com/vltanh/lean4-algorithm-analysis/blob/main/docs/paper/supporting_results.pdf">Applications paper</a> · <a href="https://github.com/vltanh/lean4-algorithm-analysis">Source repository</a></p>
+    <details><summary>Font licenses</summary><pre><!-- LICENSES --></pre></details>
+  </article>
+</template>
+<script id="records" type="application/json"><!-- DATA --></script>
+<script><!-- SCRIPT --></script>
+</body>
+</html>

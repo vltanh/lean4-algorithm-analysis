@@ -84,6 +84,50 @@ $\varepsilon$ at every vertex. All strict comparisons persist.
 \src{Reopening.optimal, Reopening.normalize, Reopening.expand,
 Reopening.exponential, Reopening.inconsistent, Reopening.scale}
 
+\paragraph{Nearly unit costs.}
+A small additive error obtained by scaling could hide a large
+relative error, or rely on a very large ratio of edge weights.
+Both effects can be excluded. Replace the direct arc from $v_{i+1}$
+by a path through $w_i$. Give every edge cost one, except
+$v_{i+1}\to w_i$ of cost $1+a2^i$, where
+\[
+ a=\frac{\min(1,\varepsilon)}{2T+1}.
+\]
+The level $L$ is $2i+1$ at $v_i$, $2i+2$ at $u_i,w_i$ and zero at
+the goal. Every arc descends one level. The route using only unit
+edges attains the lower bound $L$ on distance to the goal.
+
+Set $h(x)=L(x)+a(C(x)-T)$, where
+\[
+ C(v_i)=0,\quad C(u_i)=D_{i+1},\quad
+ C(w_i)=-2^i,\quad C(\text{goal})=T .
+\]
+All credits lie between $-T$ and $T$. Thus $h$ is nonnegative and
+admissible, with absolute error below $\min(1,\varepsilon)$.
+Away from the goal the relative error is below $\varepsilon$ as
+well. All arc costs lie in $[1,1+\varepsilon)$.
+
+A tentative distance $2n+1-L(x)+ab$ gives priority
+$2n+1-aT+a(b+C(x))$. At $w_i$ the credit cancels the surcharge.
+Consequently $w_i$ takes the priority of the vertex that inserted it.
+It wins strictly against every waiting key and against $u_i$. Its
+only successor is $v_i$, which receives the same excess as on the
+direct arc. At the end of this pair of expansions the excess at
+$w_i$ equals that at $u_i$ plus $2^i$. A strict improvement at
+$u_i$ therefore forces one at $w_i$ on the next visit.
+
+To count the extra visits give each queued main vertex potential one
+and each queued gate potential two. In the direct-arc trace a fork
+raises the potential by two. Expanding a gate or $v_0$ lowers it by
+one. Each step with potential change $q$ gives $(4+q)/3$ expansions
+on the diamond chain. The potential drops from one to zero over the
+whole trace, so the chain takes $4\cdot2^n-3$ non-goal expansions on
+$3n+2$ vertices and $4n+1$ arcs. The distance from the start is $2n+1$.
+The precision required to distinguish path costs grows with $n$.
+\src{Reopening.Diamond.size, Reopening.Diamond.optimal,
+Reopening.Diamond.normalize, Reopening.Diamond.exact\_run,
+Reopening.Diamond.near\_unit}
+
 \subsection{Johnson's algorithm}
 Use the all-zero initial vector and $(n-1)_+$ relaxation passes of
 Section~\ref{sec:passes} to compute $p$. The feasibility scan visits

@@ -43,6 +43,7 @@ import all AlgorithmAnalysis.Advanced.DeBruijnGraph
 import all AlgorithmAnalysis.Advanced.DeferredAcceptance
 import all AlgorithmAnalysis.Advanced.Delaunay
 import all AlgorithmAnalysis.Advanced.Determinization
+import all AlgorithmAnalysis.Advanced.Diamonds
 import all AlgorithmAnalysis.Advanced.Difference
 import all AlgorithmAnalysis.Advanced.Discharge
 import all AlgorithmAnalysis.Advanced.Disk
@@ -828,6 +829,8 @@ run_cmd do
 #print axioms AlgorithmAnalysis.KnuthTable.solve_spec
 #print axioms AlgorithmAnalysis.Knuth.solve_spec
 #print axioms AlgorithmAnalysis.AdjacentMerge.solve_spec
+#print axioms AlgorithmAnalysis.AdjacentMerge.full_window
+#print axioms AlgorithmAnalysis.AdjacentMerge.sharp
 #print axioms AlgorithmAnalysis.MonotoneRows.sharp
 #print axioms AlgorithmAnalysis.SquarePartition.solve_spec
 #print axioms AlgorithmAnalysis.MonotoneHull.solve_spec
@@ -962,6 +965,9 @@ run_cmd do
 #print axioms AlgorithmAnalysis.Euclid.threshold
 #print axioms AlgorithmAnalysis.Euclid.consecutive
 #print axioms AlgorithmAnalysis.Euclid.worst_case
+#print axioms AlgorithmAnalysis.FloorSum.longest_iff
+#print axioms AlgorithmAnalysis.FloorSum.longest_count
+#print axioms AlgorithmAnalysis.FloorSum.every_iff
 #print axioms AlgorithmAnalysis.Fibonacci.pair_spec
 #print axioms AlgorithmAnalysis.Fibonacci.fast_spec
 #print axioms AlgorithmAnalysis.Power.linear_spec
@@ -1057,13 +1063,32 @@ run_cmd do
 #print axioms AlgorithmAnalysis.MonotoneWindow.max_sharp
 #print axioms AlgorithmAnalysis.Sieve.full_spec
 #print axioms AlgorithmAnalysis.Gaussian.eliminate_spec
+#print axioms AlgorithmAnalysis.SequencePrediction.block_iff
+#print axioms AlgorithmAnalysis.SequencePrediction.predict_at
 #print axioms AlgorithmAnalysis.SequencePrediction.predict_spec
 #print axioms AlgorithmAnalysis.XorBasis.maximum_spec
 #print axioms AlgorithmAnalysis.NumberTransform.polynomial_spec
+#print axioms AlgorithmAnalysis.KDTree.strict_distance
+#print axioms AlgorithmAnalysis.KDTree.unique_worst
+#print axioms AlgorithmAnalysis.KDTree.box_lower
+#print axioms AlgorithmAnalysis.Shifts.survivor_capacity
+#print axioms AlgorithmAnalysis.Shifts.full_cell
+#print axioms AlgorithmAnalysis.Shifts.search_size
+#print axioms AlgorithmAnalysis.Shifts.approximation
+#print axioms AlgorithmAnalysis.Shifts.tight
 #print axioms AlgorithmAnalysis.Lattice.pick_abs
 #print axioms AlgorithmAnalysis.PointLocation.locate_spec
 #print axioms AlgorithmAnalysis.ConvexChains.farthest_spec
 #print axioms AlgorithmAnalysis.RectangleUnion.area_volume
+#print axioms AlgorithmAnalysis.Reopening.Diamond.optimal
+#print axioms AlgorithmAnalysis.Reopening.Diamond.earlier
+#print axioms AlgorithmAnalysis.Reopening.Diamond.improves
+#print axioms AlgorithmAnalysis.Reopening.Diamond.cost
+#print axioms AlgorithmAnalysis.Reopening.Diamond.inconsistent
+#print axioms AlgorithmAnalysis.Reopening.Diamond.near_unit
+#print axioms AlgorithmAnalysis.Bottom.mean
+#print axioms AlgorithmAnalysis.Bottom.moment_iff
+#print axioms AlgorithmAnalysis.Bottom.variance
 
 namespace Manuscript
 open AlgorithmAnalysis.Profile

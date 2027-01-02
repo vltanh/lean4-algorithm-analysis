@@ -1,0 +1,2477 @@
+List concatenation:
+  time: Θ(n + 1) for left length n
+  work: Visit and rebuild the left spine. The right list is attached by one reference without traversing
+    it.
+  space: Θ(n + 1) new space
+  storage: There are n new cons cells and a linear recursion stack. The existing right suffix is shared.
+  insight: The operand order matters for cost. Appending a long list to a singleton constructs one cons
+    cell. Appending a singleton to that long list copies its entire spine.
+  pseudocode: |
+    append(left,right)
+      if left is empty then return right
+      return cons(head(left), append(tail(left),right))
+  aliases: immutable linked list append, concatenate, cons
+
+Reversal by appending:
+  time: Θ(n²)
+  work: At size k the append copies k − 1 reversed cells and constructs one singleton. Summing gives
+    n(n + 1)/2 cons constructions.
+  space: O(n) live, Θ(n²) allocated
+  storage: With prompt reclamation the call stack, input and intermediate results at any instant have
+    linear size. Total allocation is quadratic.
+  insight: The allocation count includes cells later reclaimed. Peak live storage and cumulative memory
+    traffic answer different questions.
+  pseudocode: |
+    reverse(xs)
+      if xs is empty then return []
+      rest ← reverse(tail(xs))
+      return append(rest, [head(xs)])
+  aliases: naive list reversal, recursive reverse
+
+Accumulator reversal:
+  time: Θ(n)
+  work: Visit each input cell once and prepend its key in constant time. This constructs n cells for
+    a list of length n.
+  space: Θ(n) output, Θ(1) working
+  storage: The iterative accumulator is the result itself. No input cells need to be modified.
+  insight: Each new head is in its final relationship to the accumulated tail. This saves n(n − 1)/2
+    cons constructions compared with repeated appends.
+  pseudocode: |
+    out ← []
+    while xs is nonempty
+      out ← cons(head(xs), out)
+      xs ← tail(xs)
+    return out
+  aliases: reverse linked list, tail recursive reverse
+
+Middle of a linked list:
+  time: Θ(n)
+  work: Each full iteration advances the fast cursor twice and the slow cursor once. There are floor(n/2)
+    such iterations.
+  space: Θ(1)
+  storage: Only two pointers into the list are live.
+  insight: For even length the result is the right middle. On [a, b, c, d] the cursors stop with the
+    slow one at c. Empty input gives no value.
+  pseudocode: |
+    slow, fast ← head, head
+    while fast and fast.next both exist
+      fast ← fast.next.next
+      slow ← slow.next
+    return the value at slow if present
+  aliases: tortoise and hare, fast slow pointers
+
+Selection from the end:
+  time: Θ(n)
+  work: Advance a leading cursor by at most k + 1 positions. When the gap fits, move both until the
+    leader exits. The leader advances n times and the follower at most n − k − 1 times.
+  space: Θ(1)
+  storage: The offset counter and two cursors suffice, with no preliminary length scan.
+  insight: Offsets are zero-based from the tail. A gap of k would put the follower past the final entry
+    for k = 0. The required gap is k + 1.
+  pseudocode: |
+    front, back ← head, head
+    repeat k + 1 times
+      if front is absent then return none
+      front ← front.next
+    while front exists
+      front, back ← front.next, back.next
+    return back.value
+  aliases: kth from last, nth from end, two pointers
+
+FIFO queue from two stacks:
+  time: Θ(1) amortized per request
+  work: Enqueues push once. An item can move from back to front only once. Starting empty, n requests
+    incur at most max(0,2n − 1) requests and transfers together.
+  space: O(q + 1)
+  storage: The two stacks contain a total of q queued entries. Moving entries in place needs only constant
+    transfer workspace.
+  insight: A single dequeue can take linear time. Enqueue n − 1 items and then request one removal.
+    It triggers the entire transfer and attains the aggregate bound.
+  pseudocode: |
+    enqueue(x) pushes x on back
+    dequeue()
+      if front is empty
+        while back is nonempty do push pop(back) onto front
+      return pop(front) if available, otherwise none
+  aliases: two stack queue, FIFO
+
+Array deque with insertion at the back:
+  time: O(1) amortized per request
+  work: Each copied live entry can be charged to a discarded prefix slot since the previous compaction.
+    With constant amortized back operations, total work is linear in requests.
+  space: O(q + 1) logical slots
+  storage: For q live items at most 2q logical entries remain after a request. Allocator capacity and
+    automatic resizing are separate.
+  insight: A removal at the back can trigger a copy even though only front removals create unused prefix
+    slots. Credit from earlier front removals pays for the copy.
+  pseudocode: |
+    store live elements in A[first : length(A)]
+    on append add to the back of A
+    on a nonempty removal
+      if removing at front then increment first else shorten A by one
+      if first > length(A) − first
+        A ← copy of its live suffix
+        first ← 0
+  aliases: compact deque, array queue
+
+Binary counter:
+  time: Θ(1) amortized per increment
+  work: Over n increments from zero there are exactly 2n − popcount(n) flips. Each new one bit pays
+    for its eventual reset by a carry.
+  space: O(log(n + 1)) bits
+  storage: Store the digits of the current count and a carry cursor. Extending by a digit only at overflow
+    keeps the active length logarithmic.
+  insight: Incrementing a string of ones flips every bit and creates a new leading one. The expensive
+    carry into a power of two makes the cumulative flip count reach 2n − 1.
+  pseudocode: |
+    start with all bits zero
+    increment()
+      i ← 0
+      while bit[i] = 1
+        bit[i] ← 0
+        increment i
+      bit[i] ← 1
+  aliases: binary increment, amortized analysis
+
+Dynamic array doubling:
+  time: Θ(1) amortized per append
+  work: Starting at capacity one, the copied lengths form a geometric series summing to final capacity
+    minus one. Each append also writes its new entry once.
+  space: O(n + 1)
+  storage: Capacity stays below twice the positive length. A growth operation may temporarily keep both
+    buffers live.
+  insight: Immediately after an append to a full power-of-two buffer the cumulative copy count is 2n
+    − 3. That particular append copies n − 1 entries despite the constant amortized bound.
+  pseudocode: |
+    length, capacity ← 0, 1
+    append(x)
+      if length = capacity
+        allocate a buffer of twice the capacity
+        copy the occupied entries and switch buffers
+        double capacity
+      store x at index length and increment length
+  aliases: vector growth, resize, dynamic array
+
+Trie lookup:
+  time: O(m + 1)
+  work: Starting at the root, follow at most m indexed child pointers. A missing branch stops the search.
+    A successful lookup visits exactly m + 1 positions.
+  space: Θ(1) per query
+  storage: An iterative cursor and key offset suffice. The indexed trie itself is supplied.
+  insight: A node can exist without a binding. The path for car in a trie storing carpet does not imply
+    a value for car. The root can store the empty key.
+  pseudocode: |
+    node ← root
+    for symbol c in key
+      if node is empty then return none
+      node ← node.children[c]
+    return node’s optional binding, or none at an empty node
+  aliases: prefix tree lookup, string dictionary
+
+Trie insertion:
+  time: O((m + 1)(r + 1)) with copied rows
+  work: Visit m + 1 path positions. For an alphabet of size r, allocating or copying a child array can
+    take O(r) at each visited node. Fixed r gives linear time in key length.
+  space: O((m + 1)(r + 1)) new space
+  storage: A persistent update copies the path and its changed child arrays, sharing off-path subtrees.
+    The call stack has depth m + 1.
+  insight: An insertion at an existing prefix replaces its value while preserving longer keys below
+    it. Shorter bindings on the path must survive as well.
+  pseudocode: |
+    put(node, key, value)
+      use an unbound node with empty children if node is empty
+      if key is empty then return a node with this value and the same children
+      c ← first symbol
+      updated ← put(node.children[c], rest of key, value)
+      return copyWithChild(node, c, updated)
+  aliases: persistent trie insert, prefix tree
+
+Trie erasure:
+  time: O((m + 1)(r + 1)) with copied rows
+  work: Clearing a key uses the same path-writing routine as insertion, including absent keys. It visits
+    m + 1 positions and can allocate or copy r child slots per position.
+  space: O((m + 1)(r + 1)) new space
+  storage: The persistent operation rebuilds the path and shares other branches. It retains unbound
+    nodes and can allocate a missing path.
+  insight: On an empty trie the first lookup fails at the root. Erasing a missing key of length m creates
+    an unbound path. Looking up the same key afterward still fails, but costs exactly m + 1 visits.
+  pseudocode: |
+    clear(node, key)
+      use an unbound node with empty children if node is empty
+      if key is empty then return a node with no binding and the same children
+      c ← first symbol
+      updated ← clear(node.children[c], rest of key)
+      return copyWithChild(node, c, updated)
+  aliases: delete key, prefix tree deletion, persistent trie
+
+Longest stored prefix:
+  time: O(m + 1)
+  work: Walk the m-symbol query path once. Remember the deepest binding, including a possible root value.
+    Stop at an empty node or the end of the word.
+  space: Θ(1) plus result
+  storage: Store the last matching length and value. Returning a copied prefix of length j costs O(j)
+    additional space.
+  insight: The deepest visited node need not carry a value. A shorter stored prefix remains eligible
+    when a deeper path stops at an unbound node.
+  pseudocode: |
+    node, best, i ← root, none, 0
+    while node exists
+      if node has a binding then best ← (i, node.value)
+      if i = length(key) then break
+      node ← node.children[key[i]]
+      increment i
+    return the prefix and value recorded by best, if present
+  aliases: longest prefix match, routing trie
+
+Preorder traversal:
+  time: Θ(n + 1)
+  work: Visit each occupied node once and emit a key before recursing. An output buffer or streaming
+    visitor avoids repeatedly copying subtree lists.
+  space: O(h) stack plus output
+  storage: At most h occupied levels are active. Retaining the preorder uses n entries.
+  insight: The order encodes when a node is first seen. For an arbitrary binary tree the keys alone
+    need not determine the shape. Empty-child markers can disambiguate it.
+  pseudocode: |
+    preorder(v)
+      if v is empty then return
+      emit v.key
+      preorder(v.left)
+      preorder(v.right)
+  aliases: binary tree traversal, root left right, DFS
+
+Inorder traversal:
+  time: Θ(n + 1)
+  work: A streaming traversal emits each occupied node once between its subtrees. It performs no comparisons
+    of the keys.
+  space: O(h) stack plus output
+  storage: Recursion depth is the tree height h. Saving the traversal adds n keys.
+  insight: The inorder sequence is sorted under the binary search tree invariant. A generic binary tree
+    supplies only the left-root-right order.
+  pseudocode: |
+    inorder(v)
+      if v is empty then return
+      inorder(v.left)
+      emit v.key
+      inorder(v.right)
+  aliases: binary tree traversal, left root right, DFS
+
+Postorder traversal:
+  time: Θ(n + 1)
+  work: Visit each node after completing both children. With direct emission the processing per node
+    is constant.
+  space: O(h) stack plus output
+  storage: The traversal holds one frame per level along the active branch. A saved result has n entries.
+  insight: Both child results are available at the time of the parent visit. This order supports computing
+    heights, balance and diameter in a shared pass.
+  pseudocode: |
+    postorder(v)
+      if v is empty then return
+      postorder(v.left)
+      postorder(v.right)
+      emit v.key
+  aliases: binary tree traversal, left right root, DFS
+
+Level-order traversal:
+  time: Θ(n + 1)
+  work: Each occupied node enters a level list once. Append its nonempty children to the next list in
+    left-to-right order.
+  space: O(w) working, O(n) output
+  storage: For maximum level width w the current and next frontiers hold at most 2w entries. Grouped
+    output contains every key once.
+  insight: An empty child has no place in the output. The level lists preserve keys and their multiplicities
+    but omit holes in the tree.
+  pseudocode: |
+    current ← the root if present, otherwise an empty list
+    while current is nonempty
+      emit the keys of current as one level
+      next ← empty list
+      for v in current append its nonempty left and right children to next, in order
+      current ← next
+  aliases: breadth first tree traversal, BFS levels
+
+Binary tree height:
+  time: Θ(n + 1)
+  work: Return the larger of the two child heights plus one at every occupied node. Height counts occupied
+    positions along a path.
+  space: O(h + 1)
+  storage: Postorder needs one partial height per live call. A chain gives the largest stack, even if
+    every label is equal.
+  insight: Under the node-count convention a leaf has height one. A path between two vertices is often
+    measured in edges, which makes a singleton’s diameter zero.
+  pseudocode: |
+    height(v)
+      if v is empty then return 0
+      return 1 + max(height(v.left), height(v.right))
+  aliases: binary tree depth
+
+Tree diameter by repeated heights:
+  time: Θ(n²) worst case
+  work: Each node triggers a scan of its descendants to obtain both child heights. A chain charges subtree
+    sizes n through 1, totaling n(n + 1)/2 node visits.
+  space: O(h + 1)
+  storage: The height calls complete before recursion moves to the next subtree. The deepest active
+    call path is bounded by the height.
+  insight: Every ancestor and descendant pair accounts for one repeated visit. On balanced shapes this
+    yields O(n log(n + 1)) work. The chain makes every pair comparable by ancestry.
+  pseudocode: |
+    diameter(v)
+      if v is empty then return 0
+      through ← height(v.left) + height(v.right)
+      return max(through, diameter(v.left), diameter(v.right))
+  aliases: naive binary tree diameter, repeated scans
+
+Tree diameter by postorder:
+  time: Θ(n + 1)
+  work: Return the height with the best diameter at each subtree. Combining these summaries takes constant
+    work per occupied node.
+  space: O(h + 1)
+  storage: One saved child summary and a return position per active level suffice. The final answer
+    is a scalar.
+  insight: The path through the root has as many edges as the sum of its child heights in nodes. A strictly
+    longer path may lie entirely inside a child.
+  pseudocode: |
+    measure(v)
+      if v is empty then return (0,0)
+      hl, dl ← measure(v.left)
+      hr, dr ← measure(v.right)
+      return 1 + max(hl,hr), max(dl,dr,hl + hr)
+    return the second field of measure(root)
+  aliases: tree DP diameter, binary tree longest path
+
+Height balance by postorder:
+  time: Θ(n + 1)
+  work: The postorder computes both heights and child balance flags once per node. No separate height
+    passes are necessary.
+  space: O(h + 1)
+  storage: Store a height and Boolean flag per active level. A skewed tree can require a linear stack.
+  insight: Equal heights at the root cannot certify balance. Two equally long one-sided chains can hang
+    below it, with both chains violating the local condition.
+  pseudocode: |
+    inspect(v)
+      if v is empty then return (0,true)
+      l, a ← inspect(v.left)
+      r, b ← inspect(v.right)
+      return (1 + max(l,r), a and b and abs(l − r) ≤ 1)
+    return the flag from inspect(root)
+  aliases: balanced binary tree, AVL height condition
+
+Lookup:
+  time: O(h + 1)
+  work: On a valid search tree, one comparison selects a single child or finds equality. A deepest stored
+    key needs exactly h occupied visits.
+  space: Θ(1)
+  storage: The iterative query uses only a node pointer and the key. The tree is the search index.
+  insight: The height bound can be linear in the number of keys. Strictly increasing inorder keys ensure
+    correct routing but do not impose balance.
+  pseudocode: |
+    v ← root
+    while v exists
+      if key = v.key then return true
+      if key < v.key then v ← v.left else v ← v.right
+    return false
+  aliases: BST search, binary search tree lookup
+
+Insertion:
+  time: O(h + 1)
+  work: Follow one search path. A missing key creates one leaf and raises the height by at most one.
+    An equal key stops immediately.
+  space: O(h + 1) with path copying
+  storage: A persistent insertion rebuilds only ancestors on the path and shares untouched branches.
+    A mutable loop can use constant extra space.
+  insight: This tree represents a set. Inserting a duplicate preserves the tree, including its shape.
+    Distinct sorted insertions can still produce a chain.
+  pseudocode: |
+    put(v,x)
+      if v is empty then return leaf(x)
+      if x = v.key then return v
+      if x < v.key then return v with left child put(v.left,x)
+      return v with right child put(v.right,x)
+  aliases: BST insert, binary search tree insertion
+
+Deletion:
+  time: O(h + 1)
+  work: The search and the descent to the successor form one downward path. Extracting the minimum of
+    a right subtree fits within the original height budget.
+  space: O(h + 1) with path copying
+  storage: Keep the ancestors to rebuild the changed path. Unaffected subtrees can be shared.
+  insight: A successor can have a right child. Splice it in when extracting the minimum. Deletion never
+    increases the search tree’s height in this scheme.
+  pseudocode: |
+    erase(v,x)
+      if v is empty then return empty
+      if x < v.key then return v with left child erase(v.left,x)
+      if x > v.key then return v with right child erase(v.right,x)
+      if v.right is empty then return v.left
+      y, rest ← extract the minimum from v.right, promoting its right child
+      return node(y, v.left, rest)
+  aliases: BST delete, binary search tree successor
+
+Median rebuilding:
+  time: Θ(n + 1) with indexed segments
+  work: Write the inorder keys to an array, then choose one midpoint per segment without copying subranges.
+    Each key becomes one new node.
+  space: O(n + 1)
+  storage: Store the inorder array and rebuilt tree. Traversing the original tree may take linear stack
+    space. Rebuilding balanced segments takes logarithmic depth.
+  insight: The minimum height is ceil(log₂(n + 1)). The linear construction estimate assumes indexed
+    segments or a consuming cursor. Repeatedly splitting linked lists at their middle adds traversal
+    work.
+  pseudocode: |
+    A ← inorder keys of the input search tree
+    build(l,r)
+      if l = r then return empty
+      i ← floor((l + r)/2)
+      return node(A[i], build(l,i), build(i + 1,r))
+    return build(0, length(A))
+  aliases: balanced BST from sorted array, minimum height
+
+Optimal binary search tree:
+  time: Θ(n²) arithmetic operations
+  work: Prefix weights make each interval price constant-time. Monotone minimizing roots restrict each
+    scan to neighboring optima. The scan lengths telescope along each diagonal.
+  space: Θ(n²)
+  storage: Store a score and chosen root per interval, plus linear prefix weights. The root table supports
+    reconstruction.
+  insight: The weights are nonnegative, and ties consistently favor the leftmost minimizing root. Selecting
+    arbitrary representatives of ties can break the monotone search window.
+  pseudocode: |
+    use prefix sums for weights in sorted key order
+    cost[i,i] ← 0
+    for increasing interval lengths starting at one
+      for each [i,j) of that length
+        scan r from root[i,j−1] to root[i+1,j], using just i for a singleton
+        choose the first r minimizing cost[i,r] + cost[r+1,j]
+        root[i,j] ← r
+        cost[i,j] ← that minimum + weight of [i,j)
+    return cost[0,n] and reconstruct the tree from root
+  aliases: Knuth optimization, optimal BST
+
+AVL rotations under mixed edits:
+  time: O(log(n + 1)) per edit
+  work: On an AVL tree, a rank descent and upward repairs follow one path when sizes and heights are
+    cached. Each repair performs at most a double rotation.
+  space: O(log(n + 1))
+  storage: An ancestor stack identifies the path to repair. Height and size metadata occupy constant
+    storage per node.
+  insight: Deleting an entire tree takes at most 3n − 2h rotations. That amortization does not extend
+    to arbitrary mixtures. Restoring a deleted rank can set up another expensive deletion without any
+    insertion rotations.
+  pseudocode: |
+    descend by inorder rank to the designated edit
+    insert a leaf at the gap or splice out the node, using its successor if needed
+    for each ancestor in reverse path order
+      refresh size and height
+      if the child heights differ by two
+        rotate the heavy child first when its inner subtree is taller
+        rotate the heavy child up and refresh the affected summaries
+    return the repaired tree
+  aliases: AVL deletion, amortized rotations
+
+Red–black tree updates:
+  time: O(log(n + 1)) per edit
+  work: Descent and recoloring follow at most a constant number of passes along a logarithmic path.
+    Single rotations cost constant time. Insertion needs at most two and deletion at most three.
+  space: O(log(n + 1))
+  storage: Store the path in a stack or use parent links. Color and cached rank information take constant
+    space per node.
+  insight: Constant rotation bounds do not imply constant update time. A color change can propagate
+    to the root. The charged rotations and recolorings capture different work.
+  pseudocode: |
+    for insertion, attach a red leaf at the requested gap
+      while its parent is red
+        if its uncle is red then recolor and continue from the grandparent
+        else straighten the inner case, rotate and recolor to finish
+    for deletion, splice the selected node or its inorder successor
+      while a black-height deficit remains below the root
+        rotate past a red sibling if necessary
+        if the sibling has only black children then recolor and settle or propagate
+        else turn a near red child outward if needed, rotate and recolor to settle
+    color the root black
+  aliases: red black tree, RB tree insertion, deletion
+
+B-tree lookup:
+  time: O(1 + log_B n) block reads
+  work: Read one block at each level. All leaves have the same depth and each nonroot branch has at
+    least B children. Linear separator and leaf scans can add O(B) local work per block.
+  space: O(B) words
+  storage: One block buffer is enough when following a single path. The tree is supplied on external
+    storage.
+  insight: The root may have fewer than B children and the final leaf still needs a read. Counting block
+    transfers alone says nothing about the CPU cost of finding a separator.
+  pseudocode: |
+    block ← root address
+    repeat
+      node ← read block
+      if node is a leaf then return whether key occurs among its records
+      i ← route key by the separators
+      block ← address of child i
+  aliases: B tree search, external memory, page reads
+
+Treap insertion:
+  time: O(log(n + 1)) expected
+  work: For L smaller and R larger keys a uniform priority permutation gives mean search length H(L)
+    + H(R). The expected number of rotations is strictly below two.
+  space: O(log(n + 1)) expected path
+  storage: Ancestor storage grows with the search depth. A fixed bad priority order can require Θ(n)
+    depth. The inserted node has constant size.
+  insight: Moving up only a constant number of levels on average is compatible with a logarithmic search.
+    Rotations measure the difference between the gap search depth and final inserted depth.
+  pseudocode: |
+    assign the new key a priority in a uniform random priority order
+    follow the search-tree comparisons to its insertion gap
+    insert it as a leaf
+    while it has a parent with a larger priority number
+      rotate the new node above that parent
+    return the new root
+  aliases: randomized binary search tree, Cartesian tree
+
+Sequential access in a splay tree:
+  time: Θ(n) over the scan
+  work: A search path is paid for by its splay rotations and one access. Visiting every key in increasing
+    order takes at most floor(11n/2) − 1 single rotations on a nonempty input.
+  space: O(h) per access without parents
+  storage: The path stack uses the height h at that access, which may be linear. With parent links the
+    rotations need only constant local workspace.
+  insight: A left chain needs n − 1 rotations for the very first access. The full in-order scan remains
+    linear from every initial shape, even without any balance invariant.
+  pseudocode: |
+    for keys in increasing order
+      find the minimum on the first access, then the leftmost key in the root’s right subtree
+      while the selected node has a grandparent
+        if both edges point the same way then rotate parent up, then node up
+        else rotate node up twice
+      if the node has a parent then rotate it to the root
+      emit the root key
+  aliases: splay tree sequential access theorem, zig zig
+
+Eager scapegoat rebuilding:
+  time: O(log(n + 1)) amortized
+  work: An edit descends a logarithmic path. Stored imbalance credit pays for inorder scans and median
+    reconstruction when a child grows past two thirds of its subtree. A single update can rebuild a
+    linear-size subtree.
+  space: O(n) peak rebuild space
+  storage: The tree caches subtree sizes. A large rebuild needs a sorted buffer and a replacement tree,
+    while a search uses logarithmic stack space.
+  insight: This eager variant checks the size condition at every ancestor on the return path. The bound
+    uses cached sizes and indexed rebuilding. Repeated list splitting would require additional accounting.
+  pseudocode: |
+    insert or delete by ordinary search-tree descent
+    on the way back, including successor extraction
+      update the subtree size
+      if 3 · max(left size, right size) > 2 · subtree size
+        write this subtree to an inorder array
+        replace it by recursive median splits of that array
+    return the rebuilt root
+  aliases: weight balanced trees, scapegoat tree
+
+Capped skip lists:
+  time: O(1 + log n) expected search
+  work: With k fair promotion rounds and i predecessors, the mean number of moves is at most 2k + i/2ᵏ.
+    Set k = ceil(log₂ n) for n positive. Failed promotions can leave a linear scan.
+  space: O(n) expected index
+  storage: The expected number of forward slots is (2 − 2⁻ᵏ)n + k + 1, including sentinels. The search
+    uses a constant number of cursors.
+  insight: The cap alone cannot guarantee a logarithmic search. When all coin flips fail, a query crossing
+    i base predecessors takes i horizontal steps and k descents.
+  pseudocode: |
+    create a sorted base list and one sentinel per level through k
+    promote each present key independently with probability 1/2 to the next level
+    start the search at the highest sentinel
+    for levels k down to 0
+      follow forward pointers while the next key precedes the target
+      descend one level if possible
+    return the base predecessor and its successor
+  aliases: skip list, randomized search
+
+Implicit treap construction:
+  time: Θ(n²) worst case
+  work: Join each singleton to the already built suffix. The join can examine every earlier node of
+    that suffix. Increasing priorities force n(n − 1)/2 comparisons.
+  space: O(n) live
+  storage: Retain one tree with cached sizes and sums. The longest join path may contain all nodes.
+    A persistent implementation can allocate quadratically many cells in total.
+  insight: Priorities are supplied and can tie. The familiar expected logarithmic height needs randomness.
+    With increasing priorities the rightmost item repeatedly wins and each join follows a growing chain.
+  pseudocode: |
+    T ← empty
+    for (priority, value) in reverse sequence order
+      x ← a singleton with size 1, sum value and no pending reversal
+      T ← join(x,T)
+    return T
+  aliases: implicit treap build, sequence tree
+
+Implicit treap split:
+  time: O(h + 1)
+  work: A split by prefix length follows one path in a tree of height h. Cached sizes identify the branch.
+    Pushing a pending reversal requires only local changes.
+  space: O(h + 1)
+  storage: Store the descent path and rebuild its nodes, sharing untouched subtrees. A mutable implementation
+    can relink them in place.
+  insight: The cached size remains valid through reversal, but it belongs to a logical child. Read child
+    order after applying the pending flag. Neither resulting height exceeds the starting height.
+  pseudocode: |
+    split(T,k)
+      if T is empty then return (empty, empty)
+      push T’s reversal flag and expose L, R
+      if k ≤ size(L)
+        A, B ← split(L,k)
+        return A, repack(T,B,R)
+      A, B ← split(R,k − size(L) − 1)
+      return repack(T,L,A), B
+  aliases: implicit treap split by rank
+
+Implicit treap concatenation:
+  time: O(1 + h₁ + h₂)
+  work: Compare priorities of nonempty roots. Each step descends one inner child and decreases the sum
+    of remaining heights. Repack using cached child summaries.
+  space: O(1 + h₁ + h₂)
+  storage: One path of frames and rebuilt nodes suffices for the persistent join. Other branches are
+    shared.
+  insight: Sequence order comes from concatenation. Priority chooses the parent, with the left root
+    winning ties. Values in the left sequence need not be smaller.
+  pseudocode: |
+    join(A,B)
+      if either tree is empty then return the other
+      push pending reversals at both roots
+      if priority(A) ≥ priority(B)
+        return repack(A, A.left, join(A.right,B))
+      return repack(B, join(A,B.left), B.right)
+  aliases: implicit treap merge, concatenate
+
+Implicit treap reversal:
+  time: O(h + 1)
+  work: Two splits isolate the interval. Toggle its reversal bit and rejoin twice. Using the height
+    bounds of the pieces gives at most 7h visits and priority comparisons for starting height h.
+  space: O(h + 1)
+  storage: Path copying and recursion use a constant number of paths. No element-by-element copy of
+    the reversed segment is required.
+  insight: Reversing a subtree preserves its size and sum. Future descents must both exchange its child
+    order and reverse each child when pushing a pending flag.
+  pseudocode: |
+    A, rest ← split(T,l)
+    M, B ← split(rest,r − l)
+    toggle the pending reversal on M if it is nonempty
+    return join(join(A,M),B)
+  aliases: lazy interval reverse, implicit treap
+
+Implicit treap range sum:
+  time: O(h + 1)
+  work: Two prefix splits each visit at most h nodes in the original height bound. Read the isolated
+    subtree sum in constant time.
+  space: O(h + 1)
+  storage: A persistent split uses copied path nodes while retaining the original tree. No merge is
+    needed for a read-only query.
+  insight: A length-zero range has sum zero. Splitting respects pending reversals while the cached sum
+    of an entire reversed fragment remains unchanged.
+  pseudocode: |
+    prefix, rest ← split(T,l)
+    middle, suffix ← split(rest,max(0,r − l))
+    return cached sum of middle, using zero for an empty tree
+  aliases: range sum on implicit treap, lazy reversal
+
+Prefix sums:
+  time: Θ(n)
+  work: Start with zero and extend the total once per element. Construction uses exactly n additions,
+    including additions of negative or zero entries.
+  space: Θ(n + 1)
+  storage: Keep n + 1 totals, including the empty prefix. Only a running sum is needed to emit them
+    in order.
+  insight: P[k] is the sum of the first k entries. Including P[0] removes special handling for ranges
+    that start at the first key.
+  pseudocode: |
+    P[0] ← 0
+    for i from 0 to n − 1
+      P[i + 1] ← P[i] + A[i]
+    return P
+  aliases: cumulative sum, scan
+
+Static range sum:
+  time: Θ(1) per query
+  work: Subtract two prefix entries for a valid half-open interval. Building the table first takes linear
+    time.
+  space: Θ(1) per query
+  storage: The query needs two indexed values in addition to the stored prefix table of length n + 1.
+  insight: Negative entries need no special treatment. The duplicate prefix to the left of the interval
+    cancels algebraically, without a monotonicity assumption.
+  pseudocode: |
+    require 0 ≤ l ≤ r ≤ n
+    right ← P[r]
+    left ← P[l]
+    return right − left
+  aliases: range sum queries, prefix difference
+
+Difference array range addition:
+  time: Θ(1) per interval
+  work: Change the two endpoint differences. Each operation needs two indexed read-modify-writes regardless
+    of the length of the interval.
+  space: Θ(1) per update
+  storage: Use a difference array of n + 1 cells, with a sentinel at n. Updates reuse the same storage.
+  insight: When l = r, both changes address the same cell and cancel. The second change must read the
+    result of the first.
+  pseudocode: |
+    require 0 ≤ l ≤ r ≤ n
+    D[l] ← D[l] + delta
+    D[r] ← D[r] − delta
+  aliases: Imos, range add, difference array
+
+Difference array recovery:
+  time: Θ(n)
+  work: A prefix pass converts n active differences to point values. The final sentinel cancels ranges
+    ending at n and is outside the requested output.
+  space: Θ(n) output
+  storage: Store one value per position. Streaming or overwriting the input differences needs only a
+    running accumulator.
+  insight: Position i uses the prefix including D[i], which is entry i + 1 in a table indexed by prefix
+    length. Reading entry i would shift every update one position right.
+  pseudocode: |
+    running ← 0
+    for i from 0 to n − 1
+      running ← running + D[i]
+      emit running
+  aliases: Imos, prefix recovery
+
+Prefix XOR table:
+  time: Θ(n) word operations
+  work: Extend the XOR of the preceding prefix with one word per step. The cost assumes the operand
+    width fits the machine model.
+  space: Θ(n + 1) words
+  storage: Store the zero identity followed by the n cumulative XOR values.
+  insight: Two copies of the same word cancel under XOR. Repeated prefix values therefore mark a nonempty
+    zero-XOR interval when their indices differ.
+  pseudocode: |
+    P[0] ← 0
+    for i from 0 to n − 1
+      P[i + 1] ← P[i] XOR A[i]
+    return P
+  aliases: bitwise prefix, exclusive or
+
+Range XOR query:
+  time: Θ(1) word operations
+  work: Read the two prefix codes and XOR them once. Every word preceding l occurs twice in that expression
+    and disappears.
+  space: Θ(1) per query
+  storage: One result word suffices in addition to the prebuilt prefix codes.
+  insight: An empty interval has equal endpoints, so the query returns zero. No special case is needed
+    for a range starting at zero either.
+  pseudocode: |
+    require 0 ≤ l ≤ r ≤ n
+    return P[r] XOR P[l]
+  aliases: range xor queries
+
+Fenwick tree construction:
+  time: Θ(n)
+  work: Store even-indexed entries and recursively combine full adjacent pairs. The level sizes decrease
+    geometrically and the exact number of additions is n − popcount(n).
+  space: Θ(n) cells
+  storage: The stored singleton levels together use n cells. Temporary pairing arrays can be released
+    once the next level is ready.
+  insight: Inserting each item into an empty tree separately can take Θ(n log n) work. Pairing the completed
+    blocks directly builds the same prefix structure with fewer than n additions for n positive.
+  pseudocode: |
+    build(A)
+      if A is empty then return empty
+      singles ← A[0], A[2], A[4], …
+      pairs ← A[2i] + A[2i + 1] for all complete pairs
+      return (singles, build(pairs))
+  aliases: binary indexed tree build, BIT, linear Fenwick
+
+Fenwick range sum:
+  time: O(log(n + 1))
+  work: Two prefix traversals read one stored sum per set bit. The precise read count is popcount(l)
+    + popcount(r). Traversing an empty bit level still incurs indexing work in the recursive layout.
+  space: Θ(1) per query
+  storage: Iterate over the stored levels with an index and an accumulator. The prebuilt tree holds
+    n sums.
+  insight: A prefix of length 1024 needs one stored sum. A prefix of length 1023 needs ten. A shorter
+    interval need not be cheaper to query.
+  pseudocode: |
+    prefix(tree,k)
+      total ← 0
+      while k > 0
+        if k is odd then add tree.singles[floor(k/2)] to total
+        tree, k ← tree.pairs, floor(k/2)
+      return total
+    return prefix(tree,r) − prefix(tree,l)
+  aliases: Fenwick query, binary indexed tree, BIT
+
+Fenwick point addition:
+  time: O(log(n + 1))
+  work: Propagate the delta through levels of complete pairs. At most one stored singleton changes per
+    nonempty level. Index zero incurs the full binary length of n in writes.
+  space: Θ(1) for a mutable update
+  storage: Use a cursor and index into the existing level arrays. Copying persistent arrays would add
+    its own storage.
+  insight: An odd index changes no singleton at the current level but still affects its pair at the
+    next level. An unpaired final item has no parent pair.
+  pseudocode: |
+    while i is within the current level
+      if i is even then add delta to singles[i/2]
+      if i belongs to an incomplete final pair then break
+      i ← floor(i/2)
+      move to the pair-sums level
+  aliases: Fenwick update, binary indexed tree, BIT
+
+Fenwick range addition:
+  time: O(log(n + 2)) per interval
+  work: Each of the two difference changes updates at most one stored cell per level of a Fenwick tree
+    of length n + 1.
+  space: Θ(1) per mutable update
+  storage: Retain a tree of n + 1 cells for the differences. The right endpoint sentinel is a valid
+    update position.
+  insight: The second endpoint is excluded from the interval. Subtracting at r stops the change exactly
+    there and leaves a point query at r unaffected.
+  pseudocode: |
+    addDifference(l, delta) by Fenwick point addition
+    addDifference(r, −delta) by Fenwick point addition
+  aliases: BIT range update point query
+
+Fenwick point query:
+  time: O(log(n + 2))
+  work: Read the difference-tree prefix of length k + 1. The stored sums needed are exactly the set
+    bits of that length.
+  space: Θ(1) per query
+  storage: Iterate through a prebuilt difference tree with a running sum. Initial point values, when
+    separate, can be added at the end.
+  insight: A prefix over differences answers a point query. A prefix over original values would answer
+    a range sum. The contents of the tree determine the interpretation.
+  pseudocode: |
+    require 0 ≤ k < n
+    return prefix(differenceTree, k + 1)
+  aliases: BIT point query, range addition
+
+Two Fenwick trees for range additions:
+  time: O(log(n + 2))
+  work: Each range update changes two difference positions in both trees, using at most four times the
+    binary length of n + 1 in cell writes.
+  space: Θ(n + 1) index
+  storage: Store ordinary and index-weighted differences, each including the sentinel. An iterative
+    change uses constant additional workspace.
+  insight: The first moment records j times the difference at j. It corrects the overcount when the
+    prefix length is multiplied by the ordinary difference sum.
+  pseudocode: |
+    for (j,d) in [(l,delta), (r,−delta)]
+      FenwickAdd(D,j,d)
+      FenwickAdd(M,j,j · d)
+  aliases: dual BIT update, range add range sum
+
+Range sums after range additions:
+  time: O(log(n + 2)) per range
+  work: Reconstruct two prefix totals. Both trees are read at each endpoint, giving exactly 2(popcount(l)
+    + popcount(r)) stored sums in this implementation.
+  space: Θ(1) per query
+  storage: Only the running prefix values are needed in addition to the two difference indexes.
+  insight: A difference d at position j contributes to precisely r − j entries of a prefix of length
+    r when j < r. This explains both the multiplier r and the subtraction of the weighted sum.
+  pseudocode: |
+    total(r)
+      return r · prefix(D,r) − prefix(M,r)
+    return total(r) − total(l)
+  aliases: dual Fenwick tree, range add range sum
+
+Block sums:
+  time: Θ(1 + B floor(n/B))
+  work: Only complete width-B blocks are scanned. The cache leaves the final fragment in the original
+    array and makes no input reads when B > n.
+  space: Θ(1 + floor(n/B))
+  storage: Store one aggregate per complete block. Construction needs one running sum plus block and
+    element indices.
+  insight: The cached array need not cover every index. A partial block stays accessible through its
+    original cells, which the query must read directly.
+  pseudocode: |
+    require B > 0
+    for j from 0 to floor(n/B) − 1
+      cache[j] ← sum of A[jB : (j+1)B]
+    return cache
+  aliases: square root decomposition build, sqrt blocks
+
+Point addition with block sums:
+  time: Θ(1)
+  work: Update the underlying cell and, if its block is complete, one cached sum. A trailing partial
+    block needs only the first write.
+  space: Θ(1) per update
+  storage: The block index and delta are local. The array and cache already exist.
+  insight: With n = 10 and B = 4, index 8 belongs to the uncached tail. Updating a nonexistent third
+    aggregate would go out of bounds.
+  pseudocode: |
+    A[i] ← A[i] + delta
+    j ← floor(i/B)
+    if j < size(cache) then cache[j] ← cache[j] + delta
+  aliases: sqrt decomposition update
+
+Square root decomposition:
+  time: O(B + n/B), O(√n) at the stated width
+  work: Read fewer than B individual entries per fringe and at most floor(n/B) cached sums. For a =
+    floor(√n) and B = a + 1 the sharp bound at fixed a is max(0,3a − 1) reads.
+  space: Θ(1) per query
+  storage: The precomputed cache uses floor(n/B) sums. Accumulate the range in order with one cursor.
+  insight: Let n = (a + 1)² − 1 and query [1,n). The fringes have a entries each and the middle contains
+    a − 1 cached blocks. The largest read count occurs just below a square.
+  pseudocode: |
+    s ← 0, i ← l
+    while i < r and i is not block-aligned do add A[i] and increment i
+    while i + B ≤ r
+      s ← s + cache[i/B]
+      i ← i + B
+    while i < r do add A[i] and increment i
+    return s
+  aliases: sqrt decomposition, block range sum
+
+Two dimensional prefix sums:
+  time: Θ(hw) for a nonempty grid
+  work: Form running row prefixes then accumulate those totals down each column. Each of h·w entries
+    participates in one addition per pass.
+  space: O((h + 1)(w + 1))
+  storage: Store a grid of corner totals. Leading zero boundaries can be implicit and an extra working
+    row is unnecessary.
+  insight: The two one-dimensional scans give exactly two additions per input cell. A direct inclusion-exclusion
+    recurrence per cell counts different arithmetic.
+  pseudocode: |
+    use zero along the top and left boundaries of P
+    for i from 1 to h
+      for j from 1 to w do P[i,j] ← P[i,j−1] + A[i−1,j−1]
+    for j from 1 to w
+      for i from 1 to h do P[i,j] ← P[i,j] + P[i−1,j]
+    return P
+  aliases: 2D prefix sum, summed area table, integral image
+
+Rectangle sum query:
+  time: Θ(1) per rectangle
+  work: Read four corners of the precomputed two-dimensional prefix table and combine them by inclusion
+    and exclusion.
+  space: Θ(1) per query
+  storage: Only the four corner values and the result are needed beyond the index.
+  insight: Subtracting the upper and left regions removes their common corner twice. Adding it back
+    gives zero automatically on empty rectangles.
+  pseudocode: |
+    require rows [a,b) and columns [l,r) within the grid
+    return P[b,r] − P[a,r] − P[b,l] + P[a,l]
+  aliases: 2D range sum, inclusion exclusion
+
+Two dimensional difference updates:
+  time: Θ(1) logical writes
+  work: Apply four signed corner changes. With a mutable indexed grid this is constant time. Recovering
+    all cell values by two prefix passes later costs O(hw) on a nonempty grid.
+  space: O((h + 1)(w + 1)) index
+  storage: The difference grid includes endpoint sentinels. An update needs constant local workspace.
+    A chain of functional updates can have different access costs.
+  insight: Coincident corners cancel when either side is empty. These are additive changes, so a later
+    change to the same corner must preserve the earlier one.
+  pseudocode: |
+    add delta to D[a,l] and D[b,r]
+    subtract delta from D[a,r] and D[b,l]
+    when values are requested, prefix-scan both axes and omit the sentinels
+  aliases: 2D Imos, rectangle add, difference grid
+
+Two dimensional Fenwick update:
+  time: O(log(h + 1) log(w + 1))
+  work: Each affected row level triggers one column update. The origin participates at every level on
+    both axes. This assumes constant-time mutable cell access.
+  space: O(hw) index
+  storage: Use a dense array of Fenwick aggregates. Nested update loops have constant local storage,
+    excluding any array copying.
+  insight: A zero-based point at the origin gives the most writes. Convert each coordinate to one-based
+    indexing before taking its lowest set bit so the cursor always advances.
+  pseudocode: |
+    i ← row + 1
+    while i ≤ h
+      j ← column + 1
+      while j ≤ w
+        F[i,j] ← F[i,j] + delta
+        j ← j + lowbit(j)
+      i ← i + lowbit(i)
+  aliases: 2D binary indexed tree, BIT point add
+
+Two dimensional Fenwick rectangle query:
+  time: O(log(h + 1) log(w + 1))
+  work: Each corner query visits the Cartesian product of its two sets of active bits. Four such queries
+    give the product of the endpoint popcount sums.
+  space: Θ(1) per query
+  storage: A pair of indices and an accumulator suffice against an existing two-dimensional index.
+  insight: The number of cell reads depends on the binary digits of the four boundaries. The area of
+    the rectangle plays no role in that count.
+  pseudocode: |
+    prefix(u,v)
+      s ← 0
+      for i ← u down to positive indices by subtracting lowbit(i)
+        for j ← v down to positive indices by subtracting lowbit(j)
+          s ← s + F[i,j]
+      return s
+    return prefix(b,r) − prefix(a,r) − prefix(b,l) + prefix(a,l)
+  aliases: 2D Fenwick sum, BIT rectangle query
+
+Fenwick order statistics:
+  time: O(log(n + 1))
+  work: Descend once through powers of two. At most one stored sum is needed per binary digit of n.
+    The first position supplying k makes every read necessary.
+  space: Θ(1) per selection
+  storage: Keep the current prefix length, preceding mass and a trial step. The frequency index is supplied.
+  insight: The target unit k is one-based while the returned index is zero-based. Zero frequencies are
+    allowed. Negative frequencies would break the monotonicity needed by the descent.
+  pseudocode: |
+    i, mass ← 0, 0
+    for step in powers of two at most n, in descending order
+      j ← i + step
+      if j ≤ n
+        candidate ← mass + F[j]
+        if candidate < k then i, mass ← j, candidate
+    return i and mass, with i = n denoting insufficient frequency
+  aliases: Fenwick kth, select, prefix lower bound, binary lifting
+
+Predecessor with deletion:
+  time: O(log(n + 1)) per bid
+  work: Read a prefix of the n-price frequency table, select its last unit and remove one copy. Each
+    initial ticket can be inserted by one logarithmic point update.
+  space: Θ(n) index
+  storage: A frequency cell represents all copies of a price. Only a prefix mass and index are local
+    to the bid.
+  insight: Using the mass through the bid as the selection rank finds the largest affordable price,
+    including exact matches. Only one copy is removed at a tied price.
+  pseudocode: |
+    k ← prefix(frequencies, min(n,bid + 1))
+    if k = 0 then return none
+    price ← position of unit k by Fenwick selection
+    FenwickAdd(price, −1)
+    return price
+  aliases: concert tickets, predecessor search, Fenwick multiset
+
+List removals by rank:
+  time: O(n + q log(n + 1))
+  work: Build unit frequencies in linear time. For each of q requests select a live position and, on
+    success, decrement one frequency. No remaining entries shift physically.
+  space: O(n + q)
+  storage: Keep the original records and a frequency tree of length n. Storing all q answers adds one
+    optional result per request.
+  insight: Rank counts only surviving positions. A failed request leaves the inventory unchanged. To
+    translate a zero-based rank i into a unit number use i + 1.
+  pseudocode: |
+    F ← Fenwick tree with unit mass at every original position
+    for requested rank i
+      j ← position of unit i + 1 in F
+      if j = n then emit none
+      else emit A[j] and decrement F at j
+  aliases: list removals, order statistic deletion, Fenwick
+
+Josephus elimination order:
+  time: O(n log(n + 1))
+  work: Initialize unit frequencies, then perform n rank selections and point deletions. Modular arithmetic
+    updates the next survivor rank without scanning each skipped position.
+  space: O(n)
+  storage: The frequency tree and the permutation output are linear. The current rank and remaining
+    count are scalars.
+  insight: The parameter counts people skipped before removal. To eliminate every kth person, set skip
+    to k − 1. After a deletion its successor occupies the same rank modulo the remaining size.
+  pseudocode: |
+    F ← Fenwick tree of n ones, cursor ← 0
+    for m from n down to 1
+      cursor ← (cursor + skip) mod m
+      j ← position of unit cursor + 1 in F
+      emit j
+      decrement F at j
+  aliases: Josephus problem II, elimination order
+
+Sparse table construction:
+  time: Θ(n log(n + 1))
+  work: Every level stores all complete blocks of its length. Each block above the base layer combines
+    two already stored halves. This takes logarithmically many linear-size passes.
+  space: Θ(n log(n + 1))
+  storage: Retain one aggregate per valid start at every power-of-two length. Fixed-size aggregates
+    are assumed.
+  insight: Associativity suffices to build the table. Answering by two overlapping blocks needs idempotence
+    as well, since the overlap contributes twice.
+  pseudocode: |
+    table[0] ← copy of A
+    for d from 1 while 2ᵈ ≤ n
+      w ← 2ᵈ / 2
+      for i from 0 through n − 2w
+        table[d,i] ← table[d−1,i] ⊗ table[d−1,i + w]
+    return table
+  aliases: sparse table build, static RMQ
+
+Sparse table range minimum and maximum:
+  time: Θ(1) per query
+  work: Choose the largest power of two fitting the clipped range. Two anchored blocks cover it and
+    need a single combination, assuming a constant-time floor logarithm.
+  space: Θ(1) per query
+  storage: Reuse the prebuilt sparse table and, if needed, a cached floor-log table. No additional array
+    is allocated.
+  insight: For [1, 2, 3] the two length-two blocks sum to 3 and 5. Adding them gives 8 instead of 6
+    because 2 appears twice. Minimum, maximum and other associative idempotent operations tolerate that
+    overlap.
+  pseudocode: |
+    clip [l,r) to the input
+    if l ≥ r then return none
+    d ← floor(log₂(r − l))
+    return table[d,l] ⊗ table[d,r − 2ᵈ]
+  aliases: range minimum query, RMQ, idempotent sparse table
+
+Static range minima and Euler tour LCA:
+  time: O(n) build, Θ(1) query
+  work: With block width floor(log₂ n) + 1, the per-prefix stack masks and shared lowest-bit table are
+    linear. A sparse table over block minima is linear too. Combine at most two fringes and a middle
+    answer.
+  space: O(n) words
+  storage: Keep one machine-word mask per prefix within its block, a shared bit lookup, logarithms and
+    block summaries. An Euler tour and occurrence indices also use linear space.
+  insight: Each mask encodes candidates for suffix minima of a block prefix. Constant-time shifts and
+    masks and indexed cached tables are part of the model. A supplied DFS Euler tour converts LCA to
+    a minimum-depth position.
+  pseudocode: |
+    partition a nonempty array into blocks of binary length of n
+    within each block maintain a monotone index stack, popping larger keys
+    save the stack bit mask after every insertion
+    build the low-bit lookup and a sparse table of complete block minima
+    for each query fragment inside one block
+      take the mask ending at its right boundary and clear bits before its left boundary
+      return the key at the lowest remaining bit
+    combine fringe minima with any complete middle blocks by sparse lookup
+    for LCA use the minimum-depth vertex between the two tour occurrences
+  aliases: constant time RMQ, Euler tour lowest common ancestor, bit masks
+
+Wavelet tree construction:
+  time: O(1 + nh)
+  work: Stable partitioning routes each of n keys once at every level of a height-h universe. Every
+    nonempty partition builds its prefix ranks in the same pass.
+  space: O(1 + nh) words
+  storage: Store cumulative counts at each occupied internal node. Stable partition buffers can be reused.
+    The bound counts integer slots, separate from succinct bit encodings.
+  insight: Stability ensures the image of a query interval is still a contiguous interval in each child.
+    Counting the total numbers sent left and right without prefix ranks cannot locate those images.
+  pseudocode: |
+    build(A,h)
+      if A is empty or h = 0 then return a terminal
+      mid ← 2 to the power h − 1
+      q[0] ← 0
+      for each A[i] in input order
+        append A[i] to L if below mid, otherwise append A[i] − mid to R
+        q[i+1] ← size(L)
+      return (q, build(L,h−1), build(R,h−1))
+  aliases: wavelet tree build, range kth
+
+Wavelet tree range selection:
+  time: Θ(h + 1)
+  work: At each of h levels read both prefix ranks and select one child. Multiplicities are included
+    in the lower count, so the same descent handles equal keys.
+  space: Θ(1) per query
+  storage: The active interval, rank and answer prefix are scalars. The wavelet tree is prebuilt.
+  insight: The upper interval endpoints are the original endpoints minus their lower ranks. Subtract
+    the lower count from k only when entering the upper child.
+  pseudocode: |
+    answer ← 0
+    for each level from highest bit to lowest
+      a, b ← q[l], q[r] in the current node
+      if k < b − a then l, r ← a, b and descend left
+      else
+        k ← k − (b − a)
+        l, r ← l − a, r − b
+        set the current answer bit and descend right
+    return answer
+  aliases: wavelet tree kth smallest, range quantile
+
+Persistent frequency tree construction:
+  time: Θ(1 + n(h + 1))
+  work: Inserting a key copies the root, the path of h binary decisions and its leaf, for h + 1 nodes
+    total. Save the resulting root for each prefix.
+  space: Θ(1 + n(h + 1))
+  storage: All versions share off-path children. The array of n + 1 root handles is additional to the
+    copied nodes.
+  insight: An empty child represents zero mass throughout its domain. This allows a large universe without
+    materializing all 2ʰ leaves. Repeated keys still require a new version path.
+  pseudocode: |
+    root[0] ← empty frequency tree of height h
+    for i from 0 to n − 1
+      copy the path for A[i] in root[i], allocating missing nodes
+      increment every copied count and retain all off-path children
+      root[i+1] ← the copied root
+    return root
+  aliases: persistent segment tree, range kth, chairman tree
+
+Range selection by frequency differences:
+  time: Θ(h + 1)
+  work: Compare the mass in the left children of two prefix versions at each of h levels. A subtraction
+    gives the mass in the requested interval with no tree reconstruction.
+  space: Θ(1) per query
+  storage: Maintain two root pointers, the adjusted rank and the answer bits. Versions remain unchanged.
+  insight: Subtract the earlier prefix from the later one. The inclusion of their underlying multisets
+    ensures nonnegative differences in every subtree, even when the key occurs many times.
+  pseudocode: |
+    A, B ← roots at prefix lengths l, r
+    for each bit from high to low
+      d ← count(B.left) − count(A.left)
+      if k < d then emit bit 0 and descend both pointers left
+      else emit bit 1, subtract d from k and descend both pointers right
+    return the integer represented by the emitted bits
+  aliases: persistent segment tree range kth, frequency difference
+
+Latest occurrence Fenwick sweep:
+  time: O(n + m log(n + 1)) logical work
+  work: Initialize capacity n and make 2m − D marker changes for m keys with D distinct values. This
+    assumes indexed last positions and counts logical Fenwick operations. Saving physical versions can
+    cost more.
+  space: O(n + m) plus version storage
+  storage: Keep m + 1 root handles and totals. Full array snapshots can use O(n(m + 1)) cells. Structural
+    sharing depends on the underlying arrays.
+  insight: Only the last occurrence of each key is marked. A version needs its own immutable snapshot.
+    Saving repeated references to one mutable array would make all historical queries read the last
+    version.
+  pseudocode: |
+    F ← zero Fenwick tree of capacity n, total ← 0
+    save version 0 as (F, total)
+    for position i with key x
+      if x has a previous position then decrement its marker in a fresh version of F
+      else increment total
+      set F to the version with a new marker at i
+      last[x] ← i
+      save version i + 1 as (F, total)
+  aliases: persistent distinct counts, last occurrence
+
+Persistent distinct value queries:
+  time: O(log(n + 1)) logical work
+  work: Fetch the version for r and subtract the prefix before l from its cached total. Only popcount(l)
+    Fenwick sum reads are required with indexed cells.
+  space: Θ(1) per query
+  storage: Use a root pointer and accumulators. The version history and cached totals are already available.
+  insight: Choosing version r makes the right boundary free of Fenwick reads. At l = 0 the stored total
+    itself answers the query without reading any Fenwick sums.
+  pseudocode: |
+    F, total ← saved version at r
+    before ← prefix(F,l)
+    return total − before
+  aliases: range distinct query, persistent Fenwick
+
+Offline distinct counts by right endpoint:
+  time: O(n + q + (n + q) log(n + 1))
+  work: Bucket q requests by right endpoint. During one traversal change at most two markers per key
+    and answer each request by a single Fenwick prefix. Assume constant-time last-position lookup.
+  space: O(n + q) for compressed keys
+  storage: Retain one tree, last positions, request buckets and answers. No earlier versions are needed.
+  insight: Include a bucket for r = 0. Answer bucket r after exactly r input items have been processed.
+    Repeated requests remain separate even if both endpoints coincide.
+  pseudocode: |
+    bucket every query [l,r) under r
+    F ← zero frequency tree, total ← 0
+    for r from 0 through n
+      if r > 0
+        x ← A[r − 1]
+        remove the previous marker of x if present, otherwise increment total
+        put a marker at r − 1 and record this position for x
+      for each request [l,r) in its bucket emit total − prefix(F,l)
+  aliases: offline DQUERY, distinct values queries
+
+Mo block ordering:
+  time: O(q log(q + 1) + n + n²/B + qB)
+  work: Sort q intervals by left block, right endpoint and left endpoint. Each block permits a rightward
+    sweep and each within-block step can move left by less than B. The estimate counts unit moves.
+  space: O(q + 1) plus window state
+  storage: Store the sorted requests with their original identifiers and mergesort buffers. The maintained
+    statistic determines the remaining space.
+  insight: A block of B possible left positions need not contain O(B) queries. Even with B = √n a single
+    block can require Θ(n√n) left moves. Charge the actual number of queries in each block.
+  pseudocode: |
+    require block width B > 0
+    sort queries by (floor(l/B), r, l)
+    current ← [0,0)
+    for [l,r) in sorted order
+      expand current to include the requested interval
+      shrink its two sides until the endpoints equal l and r
+      record the maintained answer under the original query ID
+  aliases: Mo algorithm, Mo's algorithm, square root queries
+
+Optimal zigzag order on a query grid:
+  time: Θ(k³) moves for k ≥ 1
+  work: Visiting k² intervals in this grid from (0,0) costs at least k² to start and k for every additional
+    distinct pair. Alternating the traversal direction attains that bound.
+  space: Θ(1) schedule workspace
+  storage: Generate endpoints from the row and column counters. Saving all windows uses Θ(k²) pairs.
+    The answer-maintenance structure is separate.
+  insight: Even arbitrary reorderings and extra visits cannot improve the zigzag schedule on this family.
+    Its movement is Θ(n√n) for n = 2k² positions. Other data structures can avoid the single-window
+    model.
+  pseudocode: |
+    start at the empty window [0,0)
+    for i from 0 to k − 1
+      visit j from 0 to k − 1 when i is even, in reverse order otherwise
+        move to [k·i, k² + k·j) one endpoint step at a time
+        answer this interval
+  aliases: Mo zigzag order, snake order, query movement lower bound
+
+Mo distinct value queries:
+  time: O(U + q log(q + 1) + n + n²/B + qB)
+  work: Initialize U frequencies, sort q requests and perform constant work per unit endpoint move.
+    On a block width B, the movement budget separates right sweeps from within-block left changes.
+  space: O(U + q + 1)
+  storage: Use one frequency per indexed key and store sorted queries and answers. Compressing the key
+    universe first has its own cost.
+  insight: Expand before shrinking. For disjoint intervals, shrinking first might remove values that
+    are not in the maintained multiset. An empty request requires a genuine zero count.
+  pseudocode: |
+    sort requests by (floor(l/B), r, l)
+    L, R, distinct ← 0, 0, 0
+    on adding a key increment its frequency and increment distinct if it was zero
+    on removing a key decrement its frequency and decrement distinct if it becomes zero
+    for each [l,r)
+      while L > l decrement L and add A[L]
+      while R < r add A[R] and increment R
+      while L < l remove A[L] and increment L
+      while R > r decrement R and remove A[R]
+      emit the request and distinct
+  aliases: Mo distinct count, offline range distinct
+
+Segment tree construction:
+  time: Θ(n)
+  work: A perfect tree on n = 2ʰ leaves has n − 1 internal nodes. Each performs one monoid join. This
+    assumes constant-size products and constant-time joins.
+  space: Θ(n)
+  storage: The tree contains one value per leaf and one cached product per internal node. A recursive
+    build uses h + 1 active levels.
+  insight: Associativity allows grouping, but the order of children must be respected. Concatenating
+    strings makes an accidental reversal visible. Copying full strings would also change the storage
+    bound.
+  pseudocode: |
+    build(l,r)
+      if r − l = 1 then return leaf(A[l])
+      m ← floor((l + r)/2)
+      L, R ← build(l,m), build(m,r)
+      return node(L.product ⊗ R.product, L, R)
+    return build(0,n)
+  aliases: segment tree build, monoid products
+
+Point update:
+  time: Θ(h + 1) in range
+  work: Replace the selected leaf and recompute one cached product on each of h ancestors. An index
+    outside the represented interval requires no join.
+  space: O(h + 1)
+  storage: A recursive update holds the search path. Rebuilding a persistent path needs the same order
+    of additional nodes.
+  insight: An unchanged sibling already has its product. Even if the replacement equals the current
+    value, this path-based operation still performs h ancestor joins.
+  pseudocode: |
+    if i lies outside the represented range then return the original tree
+    descend to the leaf for i and replace its value
+    for each ancestor in reverse path order
+      product ← left.product ⊗ right.product
+    return the updated root
+  aliases: segment tree point replacement
+
+Persistent range products:
+  time: Θ(h + 1) per version update
+  work: Copy the selected leaf and each node on its root path. Every copied internal node combines one
+    changed child with its unchanged sibling.
+  space: Θ(h + 1) fresh nodes
+  storage: Keeping q updated versions of an n-leaf tree uses O(n + q(h + 1)) nodes by sharing siblings.
+    Root handles permit queries on any version.
+  insight: A range query on two versions can read the same shared subtree through either root. Mutating
+    a shared sibling would silently change earlier answers.
+  pseudocode: |
+    replace(node,i,x)
+      if i is outside node then return node
+      if node is a leaf then return a fresh leaf containing x
+      copy the parent and replace only its affected child recursively
+      join the new and shared child products in left-to-right order
+      return the copied parent
+  aliases: persistent segment tree, path copying
+
+Range query:
+  time: O(h + 1) per query
+  work: Only partially covered internal nodes need a join. After the first split there can be at most
+    one partial node per boundary per level, for at most max(0,2h − 1) joins.
+  space: O(h + 1)
+  storage: The recursive traversal saves at most one partial product per level. Stored products are
+    assumed to occupy one cell each.
+  insight: Excluding just the first and last leaves attains the maximum at height at least two. An entire-range
+    query instead reads the root and performs zero joins.
+  pseudocode: |
+    query(node,l,r)
+      if the intersection is empty then return identity
+      if [l,r) covers node then return node.product
+      a ← query(node.left,l,r)
+      b ← query(node.right,l,r)
+      return a ⊗ b
+  aliases: segment tree range product, range fold
+
+Range products on a list:
+  time: O(n + 1) build, O(1 + log(n + 1)) per operation
+  work: Pad to the least power of two accommodating n keys, using one leaf for an empty list. Only the
+    boundary paths are visited during a query or update.
+  space: O(n + 1)
+  storage: There are fewer than twice as many leaves as real entries for nonempty input. The tree and
+    original length determine the index.
+  insight: Padding consists of identities. An update past the logical length must still be ignored,
+    even when it addresses a physical padding leaf.
+  pseudocode: |
+    N ← smallest power of two at least max(1,n)
+    build on the list followed by N − n identities
+    for query [l,r) fold the intersection with [0,n) in order
+    for update (i,x) replace the leaf only if 0 ≤ i < n
+  aliases: padded segment tree, arbitrary length
+
+Segment tree boundary descent:
+  time: Θ(h + 1)
+  work: Test the accumulated left product at every internal level and once at the leaf. Both failure
+    and success take h + 1 aggregate tests.
+  space: Θ(1) iteratively
+  storage: Keep the node, preceding product and skipped length. Products and the predicate’s working
+    space are assumed constant-size.
+  insight: Once the predicate becomes true it must stay true under right extension. A threshold on arbitrary
+    signed prefix sums can turn false again and invalidate this descent.
+  pseudocode: |
+    require P(acc) = false
+    skipped ← 0
+    while node is internal
+      candidate ← acc ⊗ node.left.product
+      if P(candidate) then descend left
+      else
+        acc ← candidate
+        add node.left.length to skipped and descend right
+    return skipped if P(acc ⊗ leaf.value), otherwise skipped + 1
+  aliases: segment tree search, kth, max right
+
+Lazy affine segment tree:
+  time: O(h + 1) per operation
+  work: A covered block takes a constant-time sum and tag update. A partial block splits, propagates
+    and recombines. The two interval boundaries force at most max(0,2h − 1) splits.
+  space: O(h + 1) per operation
+  storage: The traversal keeps a root path. A persistent operation rebuilds O(h + 1) nodes. A fully
+    materialized base tree uses O(2ʰ) nodes.
+  insight: Compose an incoming map f after the pending map g. Assigning 3 then adding 2 produces 5.
+    Reversing the composition would discard the addition and produce 3.
+  pseudocode: |
+    edit(node, range, f(x) = a·x + b)
+      if disjoint then return (0, node)
+      if covered
+        previous ← node.sum
+        node.sum ← a · previous + b · node.length
+        node.tag ← f composed after node.tag
+        return previous and the changed node
+      push the tag to both children and clear it on the parent
+      edit both children recursively and rebuild the parent sum
+      return the sum of both previous answers and the rebuilt node
+  aliases: lazy propagation, range assign add sum, affine tags
+
+Sparse segment tree with lazy updates:
+  time: O(1 + q(h + 1))
+  work: Represent a uniform interval of length 2ʰ by a single node. Each of q edits traverses only fully
+    covered nodes and boundary paths, allocating children as needed.
+  space: O(1 + qh) reachable nodes
+  storage: Every split can introduce at most two new reachable children. Retaining older roots or a
+    history of all allocations requires separate accounting.
+  insight: A full-domain assignment can leave the tree at one node if it was uniform. The growth bound
+    concerns the nodes reachable from the final root, independent of how many previous roots are retained.
+  pseudocode: |
+    root ← uniform node for the whole domain
+    for each affine range update
+      stop immediately at disjoint blocks
+      on full coverage update the cached sum and pending map
+      on partial coverage
+        split a uniform node into two uniform children if necessary
+        propagate any pending map and continue on both halves
+        rebuild the aggregate and retain the resulting root
+  aliases: implicit segment tree, sparse range updates
+
+Segment tree beats construction:
+  time: Θ(n)
+  work: Build one summary per leaf and merge pairs bottom-up. For n = 2ʰ nonnegative keys there are
+    exactly n − 1 summary combinations.
+  space: Θ(n)
+  storage: Keep a maximum, its multiplicity, a threshold and a sum per node. The threshold represents
+    the second distinct maximum when one exists.
+  insight: The threshold for a nonconstant segment is one above its second distinct maximum. This integer
+    convention allows a cap at the threshold without merging the two largest classes.
+  pseudocode: |
+    at a leaf x store (peak x, count 1, threshold 0, sum x)
+    for each parent after its children
+      peak ← larger child peak
+      count ← sum of peak counts over children attaining peak
+      threshold ← largest candidate from both children
+        use a child’s threshold when it attains peak, otherwise its peak + 1
+      sum ← left.sum + right.sum
+    return the root
+  aliases: segment tree beats build, range chmin
+
+Segment tree beats range cap:
+  time: Θ(n) worst case for one cap
+  work: A full cover is cheap only when the cap is at least the stored threshold. Otherwise both children
+    can require recursion all the way to the leaves. There can be n − 1 splits.
+  space: O(h + 1) mutable stack
+  storage: A depth-first in-place edit of n = 2ʰ leaves retains only the active path. Rebuilding persistent
+    nodes can allocate O(n) in the worst case.
+  insight: Alternating zeros and ones give every internal node a second distinct maximum of zero. A
+    cap at zero on the whole array merges the two values and forces every internal split.
+  pseudocode: |
+    cap(node, range, c)
+      if disjoint then return 0
+      if fully covered and c ≥ node.threshold
+        previous ← node.sum
+        subtract node.count · max(0, node.peak − c) from node.sum
+        node.peak ← min(node.peak, c)
+        return previous
+      propagate the parent peak as a cap on both children
+      a, b ← recursive caps on left and right
+      rebuild node from its children and return a + b
+  aliases: segment tree beats chmin, range cap
+
+Segment tree beats batch:
+  time: O((n + q)(h + 1)) for a batch
+  work: With n = 2ʰ leaves, sum the number of distinct values across internal nodes. Fully covered splits
+    spend this potential, and boundary splits can replenish it by at most one per node. Include building
+    and reading out the final array.
+  space: O(n + q)
+  storage: Maintain one mutable summary tree and the returned previous sums. A traversal uses O(h +
+    1) stack cells. Storing every intermediate root is unnecessary.
+  insight: The initial distinct counts can finance a linear first update. A bound over the full sequence
+    cannot be read as a worst-case logarithmic bound on each individual cap.
+  pseudocode: |
+    tree ← build peak, count, threshold and sum summaries
+    for each (l,r,c) in request order
+      previous ← cap(tree,[l,r),c)
+      emit previous
+    push deferred caps down to the leaves
+    return the final leaf values in order
+  aliases: segment tree beats amortized analysis
+
+Segment tree beats range sum:
+  time: O(h + 1) per query
+  work: Use the root maximum as a harmless cap. Every fully covered node accepts it, so the query splits
+    only partial nodes. The worst count is max(0,2h − 1).
+  space: O(h + 1)
+  storage: A path stack suffices when deferred caps are pushed directly. No copy of the queried interval
+    is required.
+  insight: An ordinary sum query avoids the value-merging work of a cap update. Its split bound holds
+    for each individual interval, even after a long history of caps.
+  pseudocode: |
+    c ← root.peak
+    previous ← cap(root, [l,r), c)
+    return previous
+  aliases: segment tree beats sum, range sum
+
+Li Chao tree construction:
+  time: O(n min(n,h + 1))
+  work: On a domain of 2ʰ integer coordinates, insertion visits one path and creates at most one node.
+    Insertion i visits at most min(i,h + 1) nodes including an empty slot.
+  space: O(n + h + 1)
+  storage: At most n nodes are occupied. Recursion follows one path and can be replaced by iteration.
+  insight: Repeating one line can attain the entire visit budget. With this tie rule the rejected duplicate
+    always descends left until it encounters a free slot or a leaf.
+  pseudocode: |
+    insert(line,node)
+      if node is empty then store line and return
+      keep the line lower at the midpoint in node, calling the other v
+      if node is a leaf then return
+      if slope(v) ≥ slope(node.line) then insert(v,left child)
+      else insert(v,right child)
+    start empty and insert each input line
+  aliases: Li Chao segment tree, lower envelope
+
+Li Chao minimum query:
+  time: O(1 + min(n,h + 1))
+  work: Follow one root-to-coordinate path. A line at every occupied node contributes a candidate. Both
+    insertion count n and the domain height limit the visited nodes.
+  space: Θ(1) per query
+  storage: Maintain the current node, domain bounds and running minimum. The existing line tree is supplied.
+  insight: The ceiling participates in the minimum. An empty tree returns the ceiling. If it is lower
+    than the true line envelope, the query is clipped to it.
+  pseudocode: |
+    best ← supplied ceiling
+    while current node exists
+      best ← min(best, current line evaluated at x)
+      if at a leaf then break
+      move to the child whose coordinate interval contains x
+    return best
+  aliases: Li Chao query, minimum line value
+
+Monotone convex hull trick:
+  time: O(1) amortized per operation
+  work: Each nonterminal iteration removes a line permanently. Across i insertions and q queries there
+    are at most 2i + q loop inspections including stopping tests. Arithmetic must preserve cross products
+    exactly.
+  space: O(i + 1)
+  storage: The deque holds at most one entry per inserted line. Back removal and front expiration share
+    the same storage.
+  insight: Slopes must arrive in nonincreasing order and query positions in nondecreasing order. A line
+    discarded at the front may become useful again if a later query moves backward.
+  pseudocode: |
+    insert(c)
+      if the last slope equals c’s slope
+        if the last intercept is at most c’s then return
+        remove the last line
+      while last lines a,b exist and intersection(a,b) ≥ intersection(b,c)
+        remove b, comparing intersections by cross multiplication
+      append c
+    query(x)
+      while two leading lines exist and second(x) ≤ first(x) remove the first
+      return the front line if present, otherwise none
+  aliases: convex hull trick, CHT, monotone slopes, DP optimization
+
+Floyd heap construction in an array:
+  time: Θ(n)
+  work: In a one-based heap at most ⌊n/2ᵈ⌋ starting positions can descend d levels. Summing these counts
+    gives n − popcount(n). Each internal position also needs an initial test.
+  space: Θ(1) extra
+  storage: Iterative sifts exchange entries in the supplied array. Only the current and child indices
+    need to survive.
+  insight: Each set bit in position j contributes 2ʲ − 1 possible exchanges. A heap of length 13 therefore
+    allows at most 10 downward exchanges, even when many keys move.
+  pseudocode: |
+    for i from ⌊n/2⌋ down to 1
+      p ← i
+      while 2p ≤ n
+        c ← index of the smaller existing child of p
+        if A[p] ≤ A[c] then break
+        swap A[p], A[c]
+        p ← c
+    return A
+  aliases: heapify, build heap, binary min heap
+
+Binary heap insertion:
+  time: O(log(n + 2))
+  work: With room to append, the new key rises at most the depth of position n + 1. A new strict minimum
+    traverses the whole path.
+  space: Θ(1) extra
+  storage: Store one additional heap entry and a cursor. A backing array resize can separately require
+    linear space.
+  insight: The exchange bound excludes array growth. An insertion that first copies a full backing array
+    can take linear time.
+  pseudocode: |
+    append x at position i ← n + 1
+    while i > 1 and A[i] < A[⌊i/2⌋]
+      swap A[i], A[⌊i/2⌋]
+      i ← ⌊i/2⌋
+    return A
+  aliases: sift up, push, priority queue
+
+Binary heap extract-min:
+  time: O(log(n + 1)) for n > 0
+  work: Exchange the root with the last entry, then descend at most one path through the remaining n
+    − 1 entries. Empty input takes constant time.
+  space: Θ(1) extra
+  storage: Save the minimum and maintain a cursor and child index while sifting in place.
+  insight: For a singleton, the swap is with itself. It counts once here. Empty input performs no exchanges.
+  pseudocode: |
+    if the heap is empty then return none
+    swap A[1], A[n]
+    minimum ← remove last entry
+    if entries remain then sift A[1] down through smaller children
+    return minimum, A
+  aliases: delete min, sift down, pop
+
+Bottom-up heap construction:
+  time: Θ(n) bottom up
+  work: Paths of length at least d start at no more than ⌊n/2ᵈ⌋ positions. Repeatedly inserting decreasing
+    keys takes Θ(n log n) because every new minimum rises to the root.
+  space: Θ(1) extra
+  storage: Both procedures can rearrange a preallocated array in place with iterative sifts.
+  insight: The same heap invariant permits different construction costs. For n = 8 bottom-up construction
+    uses at most 7 swaps. Descending insertions use 13.
+  pseudocode: |
+    bottomUp(A)
+      for i from ⌊n/2⌋ down to 1
+        sift the key at i down in A[1..n]
+      return A
+    byInsertion(n)
+      H ← empty min-heap
+      for key from n down to 1
+        append key to H and sift it up
+      return H
+  aliases: build heap, Floyd, top down, descending input
+
+Binomial heap insertion:
+  time: Θ(1) amortized
+  work: A rank link leaves one fewer tree. In n insertions from empty there are n − popcount(n) links.
+    Stopping at the first empty rank adds one test per insertion.
+  space: O(log(n + 2)) rank slots
+  storage: The occupancy table has one slot per bit. Keeping the actual keys and links takes Θ(n) nodes.
+  insight: At size 2ᵏ − 1 the next insertion links k times. All k low bits carry, even though the average
+    number of links from empty is below one.
+  pseudocode: |
+    carry ← singleton(x)
+    r ← 0
+    while slot[r] is occupied
+      carry ← link smaller root over larger root of carry and slot[r]
+      clear slot[r]
+      r ← r + 1
+    slot[r] ← carry
+  aliases: binomial queue, binary carries, linking
+
+Fibonacci heap delete-min:
+  time: O(log(n + 1)) amortized
+  work: A degree d requires at least F(d + 2) descendants including the root. Linking equal degrees
+    releases root credit, leaving logarithmically many occupied slots. One deletion can still cost Θ(n).
+  space: O(log(n + 1)) extra
+  storage: Splice the existing root and child lists using handles. Reuse a degree table and a constant
+    number of pointers.
+  insight: The subtree argument uses the rule that a nonroot is cut after its second child loss. Leaving
+    stripped nodes attached can invalidate the degree bound.
+  pseudocode: |
+    z ← minimum root
+    remove z and promote its children to unmarked roots
+    initialize empty degree slots
+    for each root x waiting for consolidation
+      while a root y occupies slot[degree(x)]
+        clear that slot
+        x ← link x and y, making the larger key an unmarked child
+      slot[degree(x)] ← x
+    collect surviving roots and find the new minimum, if any
+    return z
+  aliases: Fibonacci heap, consolidation, cascading cuts
+
+Two-pass pairing heap:
+  time: O(log(n + 1)) amortized per deletion
+  work: With d children, pairing and assembly use exactly max(0,d − 1) links. Twice the sum of binary
+    subtree log ranks pays for that work across operations. A known nonroot decrease uses one immediate
+    link.
+  space: O(1) extra with splices
+  storage: Reverse the list of pair winners into the existing sibling pointers. A separate list of winners
+    would occupy O(d) slots.
+  insight: A decrease can transfer work to a later deletion. Xu and Tarjan’s preprint version 1 separates
+    its announced log-log upper bound from the weaker bound in Theorem 5.16.
+  pseudocode: |
+    remove the minimum root and detach its children
+    winners ← empty list
+    while children remain
+      x ← remove leftmost child
+      if another remains then x ← link(x, remove leftmost child)
+      push x onto the front of winners
+    H ← empty heap
+    for w in winners
+      H ← meld(w,H)
+    return H
+  aliases: delete min, decrease key, Xu Tarjan, pairing heap
+
+Leftist heap meld:
+  time: O(r + s + 1)
+  work: Comparing roots descends one right edge and lowers the remaining rank sum by one. After one
+    heap empties the other is attached intact.
+  space: O(r + s + 1)
+  storage: Recursive calls hold the chosen roots for child swaps and rank updates. For n total nodes
+    this is O(log(n + 2)).
+  insight: Equal ranks can attain 2r − 1 comparisons for r > 0. Put alternating even and odd depth keys
+    on the two right spines so the winners keep switching.
+  pseudocode: |
+    meld(A,B)
+      if either heap is empty then return the other
+      if B.key < A.key then swap A,B
+      A.right ← meld(A.right,B)
+      if rank(A.left) < rank(A.right) then swap A.left,A.right
+      A.rank ← 1 + rank(A.right)
+      return A
+  aliases: leftist tree, merge, null path length
+
+Leftist heap insertion:
+  time: O(log(n + 2))
+  work: Melding with a rank-one singleton costs at most the old right rank in comparisons. A rank r
+    heap contains at least 2ʳ − 1 nodes.
+  space: O(log(n + 2)) extra
+  storage: Allocate a singleton and a recursive stack along the right spine. Untouched subtrees are
+    shared.
+  insight: A new smallest key wins at the first root. Its empty right child terminates the recursive
+    meld immediately.
+  pseudocode: |
+    x ← node(key, empty, empty, rank = 1)
+    return meld(H,x)
+  aliases: leftist tree, push
+
+Leftist heap extract-min:
+  time: O(log(n + 1)) for n > 0
+  work: Each child has logarithmic right rank by the subtree size bound. The meld descends their right
+    spines. Empty input takes constant time.
+  space: O(log(n + 2)) extra
+  storage: Retain the removed key and the meld stack. The two child heaps supply the remaining nodes.
+  insight: The left spine can have linear length. The rank rule bounds only the right spine, which is
+    where meld recurses.
+  pseudocode: |
+    if H is empty then return none
+    x ← H.key
+    H ← meld(H.left,H.right)
+    return x,H
+  aliases: leftist tree, delete min
+
+Hollow heap insertion:
+  time: Θ(1)
+  work: Allocate one rank-zero node and splice it into the root list. A free slot and direct access
+    to the item table are assumed.
+  space: Θ(1) per insert
+  storage: Consume one node in a preallocated pool of capacity b. Keep a pointer to it in the item table.
+  insight: A client covers both the instruction count and the credits stored for a future deletion.
+    The two budgets play different roles.
+  pseudocode: |
+    assert item is absent and a node is available
+    x ← new full node(item,key,rank = 0)
+    prepend x to the roots
+    position[item] ← x
+  aliases: multi-root hollow heap, max heap
+
+Hollow heap increase-key:
+  time: Θ(1)
+  work: The former node keeps at most its two largest-rank children. Splitting after those pointers
+    transfers the entire remaining list in constant time.
+  space: Θ(1) per increase
+  storage: Each increase consumes a fresh node, even though the live item count stays the same.
+  insight: Repeatedly raising the same key can use many allocation slots while there is only one live
+    item. The logarithm in the deletion bound uses the allocation budget.
+  pseudocode: |
+    x ← position[item]
+    assert newKey ≥ x.key and a node is available
+    y ← new full node(item,newKey,rank = max(0,x.rank − 2))
+    move all but the first two children of x to y
+    mark x hollow
+    prepend y to the roots
+    position[item] ← y
+  aliases: hollow heap, change priority, handle
+
+Hollow heap delete-max:
+  time: O(log(b + 1)) amortized
+  work: With budget b, the number of nodes at rank r dominates the sum at ranks r + 1 and r + 2. This
+    bounds the largest rank logarithmically. Potential stored on hollow nodes and roots pays for promotion
+    and linking.
+  space: O(log(b + 1)) rank slots
+  storage: The heap occupies a pool of O(b) nodes. Root processing splices lists and reuses a degree
+    table.
+  insight: A full maximum root becomes hollow on extraction. Clearing its descendants can wait until
+    a later deletion, which may incur linear actual work.
+  pseudocode: |
+    clear the rank slots
+    while a root x remains to process
+      if x is hollow
+        promote its children and discard x
+        continue
+      while slot[x.rank] contains y
+        clear that slot
+        x ← link the larger-key root over the other, increasing its rank
+      slot[x.rank] ← x
+    collect the occupied slots as roots and find a maximum z
+    remove the item from z, leaving z hollow
+    return the removed item
+  aliases: hollow heap, extract max, rank consolidation
+
+Quick-find connectivity:
+  time: Θ(1)
+  work: Read the stored label at each endpoint and compare the labels. Merges pay for keeping the table
+    current.
+  space: Θ(1) per query
+  storage: Only two labels are needed beyond the supplied Θ(n) table.
+  insight: The labels identify connected components even if their names differ from the roots of a weighted
+    forest. Only equality matters.
+  pseudocode: |
+    a ← label[x]
+    b ← label[y]
+    return a = b
+  aliases: quick find, component query, DSU
+
+Quick-find unions:
+  time: Θ(n + m + n(n − c))
+  work: Initialization touches n entries. Every request reads two labels and each successful union scans
+    the whole array. Exactly n − c requests reduce the component count to c.
+  space: Θ(n)
+  storage: Store a current component label per vertex. A scan can replace labels in place after saving
+    both endpoint labels.
+  insight: Once the final number of components is fixed, reordering requests leaves this label-read
+    total unchanged. Parallel requests still incur two reads each.
+  pseudocode: |
+    initialize label[v] ← v for every vertex
+    for (x,y) in requests
+      a,b ← label[x],label[y]
+      if a ≠ b
+        for v in vertices
+          if label[v] = a then label[v] ← b
+    return label
+  aliases: quick find, disjoint set union
+
+Find:
+  time: O(1 + log c)
+  work: Each parent step at least doubles the stored size, bounded above by component size c. One final
+    read tests the root.
+  space: Θ(1) per query
+  storage: Iterate with the current vertex and its parent. The forest is supplied.
+  insight: Without size balancing a valid forest can be a chain. Following parent pointers on that chain
+    takes linear time.
+  pseudocode: |
+    loop
+      p ← parent[x]
+      if p = x then return x
+      x ← p
+  aliases: DSU, union find, representative
+
+Union by size:
+  time: O(1 + log n)
+  work: Two representative searches dominate the link. The smaller tree at least doubles its component
+    size whenever its root acquires a parent.
+  space: Θ(1) per union
+  storage: Reuse the parent and size tables. Only root identifiers and their sizes are live during the
+    link.
+  insight: Size is authoritative at roots. A stale size at an absorbed root is harmless because both
+    endpoints are resolved before the comparison.
+  pseudocode: |
+    a,b ← find(x),find(y)
+    if a = b then return false
+    if size[a] > size[b] then swap a,b
+    parent[a] ← b
+    size[b] ← size[b] + size[a]
+    return true
+  aliases: weighted quick union, DSU
+
+Path compression:
+  time: O(1 + log n)
+  work: Visit one path of a size-balanced forest. Rewriting the nonroot pointers during return adds
+    at most one write per downward call.
+  space: O(1 + log n) extra
+  storage: The recursive version keeps the path on the call stack. A second iterative traversal from
+    the start can avoid that stack.
+  insight: The next lookup on any vertex of this path takes at most two parent reads if the root stays
+    in place. Applying that observation to a later sequence of unions requires a separate analysis.
+  pseudocode: |
+    compress(x)
+      p ← parent[x]
+      if p = x then return x
+      root ← compress(p)
+      parent[x] ← root
+      return root
+  aliases: DSU, full compression, flatten
+
+Incremental connectivity:
+  time: O(n + m log(n + 1))
+  work: Initialize n singletons and perform m size-weighted unions. Each endpoint search follows a path
+    of logarithmic depth.
+  space: Θ(n)
+  storage: Parent and size arrays suffice. Consume the edge stream without storing adjacency lists.
+  insight: An edge that closes a cycle changes no representative. A later deletion may make that edge
+    essential, so this table alone cannot undo arbitrary deletions.
+  pseudocode: |
+    for v in vertices
+      parent[v] ← v
+      size[v] ← 1
+    for (x,y) in edges
+      uniteBySize(x,y)
+    return the forest
+  aliases: online connectivity, union find, DSU
+
+Union by size with full path compression:
+  time: O((n + m) α(n))
+  work: Over m operations the credit for a parent change depends on the old and new ranks and an Ackermann
+    hierarchy. Initial credit is O(n α(n)), and each operation adds O(α(n)) amortized touches.
+  space: Θ(n)
+  storage: Parent and component-size tables are linear. A recursive compression path adds at most logarithmic
+    stack depth.
+  insight: Carry forward the compressed table even when a union is redundant. Repeatedly searching a
+    saved copy of an uncompressed balanced tree can cost logarithmic time on every call.
+  pseudocode: |
+    start with n singleton trees
+    for command in commands
+      a ← compress(command.x)
+      if command is a lookup
+        emit a
+        continue
+      b ← compress(command.y)
+      if a ≠ b then attach the smaller root to the larger and add sizes
+    return the forest
+  aliases: union find, DSU, inverse Ackermann, Tarjan
+
+Union-find with integer potentials:
+  time: O(n + m log(n + 1))
+  work: Each equation requires two size-balanced parent walks and at most one link. A difference query
+    needs two more walks. These times assume constant-cost integer operations.
+  space: Θ(n) words
+  storage: Keep parent, size and the signed difference to the parent at each variable. Large offsets
+    may require multiple machine words.
+  insight: Within a component the difference is forced. For distinct components, shifting every potential
+    in one component preserves all equations, so every integer difference is possible.
+  pseudocode: |
+    initialize singleton roots with zero offsets
+    for equation p[y] − p[x] = d
+      (a,u) ← root of x and sum of offsets from x to it
+      (b,v) ← root of y and sum of offsets from y to it
+      z ← v − u − d
+      if a = b
+        if z ≠ 0 then return inconsistent
+      else if size[a] ≤ size[b] then link a below b with offset z
+      else link b below a with offset −z
+      update the receiving size on a link
+    return the forest
+  aliases: weighted DSU, difference constraints, relative potentials
+
+Subtree preorder intervals:
+  time: Θ(N)
+  work: A postorder traversal sizes each child branch. A preorder pass allocates a consecutive block
+    of exactly that size and advances to the next sibling.
+  space: Θ(N)
+  storage: Retain subtree sizes and the interval of each nonroot. The traversal stack follows at most
+    one root-to-leaf path.
+  insight: This numbering omits the distinguished root. Passing to a layout that includes it shifts
+    the positions. A sibling changes the address at the same depth.
+  pseudocode: |
+    compute size[v] ← 1 + sum of child sizes in postorder
+    emitChildren(v,i)
+      for u in children[v] in order
+        interval[u] ← [i,i + size[u])
+        emitChildren(u,i + 1)
+        i ← i + size[u]
+    emitChildren(root,0)
+  aliases: Euler tour, tin tout, DFS intervals, flatten
+
+Fenwick subtree sums:
+  time: O(1 + log n) per query
+  work: Each Fenwick prefix removes one set bit per read. Subtract the prefix ending at entry l from
+    the prefix ending at exit r. A point change visits at most one cell per bit position.
+  space: Θ(1) per query
+  storage: The endpoint table and indexed sums occupy Θ(n) space. Each prefix uses an index and an accumulator.
+  insight: The layout includes the vertex itself. Distinct labels let each vertex address a unique preorder
+    position for both updates and queries.
+  pseudocode: |
+    prefix(i)
+      total ← 0
+      while i > 0
+        total ← total + bit[i]
+        i ← i − lowbit(i)
+      return total
+    l,r ← entry[v],exit[v]
+    return prefix(r) − prefix(l)
+  aliases: Euler tour, BIT, Fenwick tree, subtree query
+
+Distinct subtree colors by small-to-large merging:
+  time: O(n log(n + 1)) expected
+  work: For disjoint vertex groups of sizes a,b there are at most min(a,b) insertions. Charge those
+    attempts to the smaller group of vertices. Its mass at least doubles. Hashing and enumeration must
+    have expected constant cost per key.
+  space: O(n)
+  storage: Consume each smaller set after merging. The active sets represent disjoint vertex groups,
+    and the traversal stack and output have at most one slot per vertex.
+  insight: Overlap invalidates a doubling argument for an individual surviving color. One color can
+    move Θ(√n) times, although the aggregate bound counts even unsuccessful attempts.
+  pseudocode: |
+    collect(forest)
+      if forest is empty then return ∅
+      v,rest ← first tree root and remaining trees
+      A ← collect(children[v])
+      insert color[v] into A
+      answer[v] ← size(A)
+      B ← collect(rest)
+      if size(A) > size(B) then swap A,B
+      for c in A insert c into B
+      return B
+    collect(forest)
+    return answers in preorder
+  aliases: DSU on tree, sack, smaller to larger, color frequencies
+
+Rerooting with ordered products:
+  time: Θ(n) operations
+  work: Build suffix products once. A running prefix then gives the product excluding each neighbor
+    in constant monoid work. Time is linear when products, message maps and output calls take constant
+    time.
+  space: O(n) values
+  storage: Cache one upward message and suffix product per edge, plus answers and traversal state. Variable-length
+    messages can take more space.
+  insight: Order matters even when excluding only one neighbor. With incoming labels a,b,c and parent
+    p, the message to b uses cpa. Concatenating prefix and suffix in their original order gives acp
+    instead.
+  pseudocode: |
+    in postorder compute each message to the parent from the ordered child product
+    cache suffix products of child messages at every vertex
+    visit(v,U)
+      answer[v] ← evaluate(v, product of children’s messages · U)
+      A ← identity
+      for child u in order
+        B ← suffix strictly after u
+        visit(u,send(v,u,B · U · A))
+        A ← A · message[u → v]
+    visit(root,identity)
+    return answers
+  aliases: rerooting DP, noncommutative monoid, prefix suffix
+
+Rerooting for all distance sums:
+  time: Θ(N)
+  work: Aggregate sizes and distance totals on the upward pass. Crossing into a child of size k changes
+    k distances by −1 and the other N − k by +1. Each child needs one update.
+  space: Θ(N)
+  storage: Keep a size and sum per vertex. The traversal stack is bounded by the height of the tree.
+  insight: Adjacent vertices tie in total distance exactly when their edge divides the tree into equally
+    sized parts. Moving into a strict majority strictly reduces the sum.
+  pseudocode: |
+    for v in postorder
+      size[v] ← 1 + sum of size[u] over children u
+      down[v] ← sum of down[u] + size[u] over children u
+    total[root] ← down[root]
+    for v in preorder
+      for child u of v
+        total[u] ← total[v] + N − 2·size[u]
+    return total in preorder
+  aliases: tree distances II, reroot DP, sum of distances
+
+Two-sweep diameter on ordered trees:
+  time: Θ(n)
+  work: Each traversal visits every edge once. A maximum-depth vertex is an endpoint of a diameter,
+    so the second farthest search gives its length.
+  space: O(h + 1) extra
+  storage: Depth-first scans can pass distance along the stack of an already linked tree. Here h is
+    the maximum path length. Constructing adjacency from scratch takes O(n) space.
+  insight: All farthest choices are safe on a tree with unit edges. On a general graph, a farthest search
+    from a farthest vertex can underestimate the diameter.
+  pseudocode: |
+    farthest(s)
+      traverse from s, passing distance 0 at s and adding 1 across each edge
+      return any vertex of greatest distance and that distance
+    p,_ ← farthest(root)
+    q,d ← farthest(p)
+    return p,q,d
+  aliases: diameter, double sweep, farthest point
+
+Path frequencies by tree differences:
+  time: O((n + q) log(n + 1))
+  work: Build the ancestor table and find one lowest common ancestor per path. A constant number of
+    difference writes per request and one scan give constant-time vertex lookups.
+  space: O(n log(n + 1))
+  storage: Binary lifting dominates the preorder endpoints, one extra sentinel and the prefix counts.
+    The q paths can be streamed.
+  insight: Marking the ancestor twice with −1 counts edges instead of vertices. A path from v to itself
+    must leave one unit at v. Separating the ancestor mark from its parent achieves that.
+  pseudocode: |
+    build binary lifting from the parent table
+    D ← zero array indexed by entry time, plus a sentinel beyond the tree
+    for (u,v) in requests
+      a ← LCA(u,v)
+      add 1 at entry[u] and 1 at entry[v]
+      subtract 1 at entry[a] and 1 at entry[parent[a]] or the sentinel
+    P ← exclusive prefix sums of D
+    return v ↦ P[exit[v]] − P[entry[v]]
+  aliases: counting paths, path addition, LCA, tree imos
+
+Heavy-light preprocessing from child lists:
+  time: Θ(n)
+  work: Measure subtree sizes in one traversal. Selecting a largest child costs at most degree minus
+    one comparisons in each nonempty row. Renumbering and propagating chain heads take linear time.
+  space: Θ(n)
+  storage: Store sizes, intervals and chain heads. Reorder the supplied child lists in place. A later
+    path index is separate.
+  insight: A heavy child need only be a largest child. It can contain much less than half the subtree.
+    Every other child still has size at most half the parent’s size.
+  pseudocode: |
+    compute size[v] in postorder
+    for each nonempty list of children
+      move a child of largest size to the front
+    number vertices in preorder and record subtree endpoints
+    head[root] ← root
+    for v in preorder
+      for child u in order
+        head[u] ← head[v] if u is first, otherwise u
+    return endpoints,head
+  aliases: HLD, heavy first traversal, tree flattening
+
+Heavy-light decomposition:
+  time: O((h + 1) log(n + 1))
+  work: A jump past a chain head at least doubles subtree size. Each chain contributes a query of height
+    h and one ordered join. A balanced segment tree gives O(log² n) query time for constant-cost products.
+  space: O(h + 1) per query
+  storage: Fold pieces into an accumulator while climbing. A recursive segment query uses a height-sized
+    stack. The supplied index occupies linear space for a balanced layout.
+  insight: Both returned products begin at the common ancestor. A single directed path product must
+    reverse one side and include that ancestor only once. A noncommutative product may require a reverse
+    index.
+  pseudocode: |
+    side(a,v)
+      P ← identity
+      while head[v] ≠ head[a]
+        P ← segment(entry[head[v]],entry[v] + 1) · P
+        v ← parent[head[v]]
+      return segment(entry[a],entry[v] + 1) · P
+    a ← supplied lowest common ancestor of u and v
+    return side(a,u),side(a,v)
+  aliases: HLD, path products, heavy light query
+
+Virtual tree on marked vertices:
+  time: O(q log(q + 1) + k log(n + 1))
+  work: Sort q requests, then make k − 1 lifting queries for k positive distinct marks. The augmented
+    sort has fewer than 2k keys. A stack entry is pushed once and popped at most once.
+  space: O(q + 1) extra
+  storage: The mark lists, sort buffer, ancestor stack and compressed tree are linear in the requests.
+    Preorder and ancestor tables are supplied.
+  insight: For three marks in preorder, the LCA of the outer pair equals one of the adjacent LCAs. Repeating
+    this observation includes every required branching point without enumerating pairs.
+  pseudocode: |
+    A ← sort by entry time and deduplicate the marks
+    B ← A plus LCA(x,y) for every consecutive pair in A
+    stack ← empty
+    for v in sorted distinct B by entry time
+      while stack is nonempty and its top is not an ancestor of v
+        pop stack
+      attach v below the top if present, otherwise make it a root
+      push v
+    return the resulting tree, possibly empty
+  aliases: auxiliary tree, compressed tree, LCA closure
+
+Centroid decomposition and fixed-distance pairs:
+  time: O(n log(n + 1)) expected
+  work: Halving the largest remaining branch gives logarithmic decomposition depth. Finding centers,
+    listing depths and scanning histograms are linear per level with expected constant-time hashing.
+  space: O(n log(n + 1)) for a stored plan
+  storage: Caching shapes or depth lists for reuse can store a vertex at every decomposition level.
+    A single distance can use O(n) workspace by processing and releasing each histogram before recursion.
+  insight: Inserting an entire branch before probing would count pairs from inside it as if their path
+    passed through the center. Query first, then insert. At distance zero, no distinct pair is counted.
+  pseudocode: |
+    count(T,k)
+      c ← a centroid found using subtree sizes
+      H ← histogram with one entry at depth 0 for c
+      total ← 0
+      for branch B after removing c
+        D ← list of distances from c to vertices of B
+        for d in D add H[k − d] to total, using 0 for missing keys
+        for d in D increment H[d]
+      return total + sum of count(B,k) over the branches
+    return count(tree,k)
+  aliases: centroid decomposition, fixed length paths, distance k
+
+Link–cut trees:
+  time: O(log(n + 1)) amortized
+  work: Splaying and replacing preferred suffixes changes weighted rank potential. Across one expose
+    the rank differences telescope, so a constant number of exposes and local edits pays logarithmic
+    amortized work.
+  space: Θ(n) for the forest
+  storage: A node stores auxiliary children, parent or path parent, weight, reversal flag and both product
+    directions. Handles and constant-size products are assumed.
+  insight: A single expose can pass through many preferred paths. Summing a worst-case charge per splay
+    misses the transfer of potential between consecutive splices.
+  pseudocode: |
+    expose(x)
+      B ← empty path
+      for v from x upward by path-parent links
+        splay v within its path, propagating reversals
+        replace v’s preferred suffix by B
+        make the displaced suffix virtual and adjust v’s weight and products
+        B ← path containing v
+      splay x
+    makeRoot(x)
+      expose(x)
+      reverse its path lazily, swapping forward and backward products
+    path(u,v)
+      makeRoot(u)
+      expose(v)
+      return the forward product at v
+  aliases: link cut tree, LCT, dynamic path query, expose
+
+Dynamic Euler tour trees:
+  time: O(log(N + 1)) per operation
+  work: At known leaves, splits traverse ancestor levels and joins pay for height differences. These
+    differences telescope on both sides. Each tour edit makes a bounded number of splits and joins.
+  space: Θ(N) for the forest
+  storage: The sequences use one loop marker per vertex and two directed leaves per tree edge. Balanced
+    2–3 trees and handles occupy linear storage.
+  insight: Removing an undirected edge requires both directed occurrences. A single vertex marker identifies
+    the component without choosing among the other visits of that vertex.
+  pseudocode: |
+    link(u,v)
+      X,Y ← disjoint tours rotated to start at the markers of u and v
+      return concatenate((u,v),Y,(v,u),X)
+    cut(u,v)
+      rotate the tour to (u,v) and split at both directed edge handles
+      discard those edge leaves and return the two remaining walks
+    connected(u,v)
+      return sequenceRoot(marker[u]) = sequenceRoot(marker[v])
+  aliases: ETT, dynamic connectivity, Euler tour tree, link cut
+
+van Emde Boas predecessor:
+  time: Θ(1 + log log U)
+  work: Each static index record reduces the universe to its square root. Exactly one child or summary
+    is visited per level, down to universe size two.
+  space: Θ(U) words
+  storage: Full cluster arrays and summaries are sized by the universe. The recursive query stack adds
+    O(1 + log log U) frames.
+  insight: This search asks for a key strictly below x. With a key at x and no smaller one in its cluster,
+    it goes to the summary. The fully materialized index can dwarf a sparse key set.
+  pseudocode: |
+    pred(T,x)
+      if universe(T) = 2 then return 0 if x = 1 and 0 is present, else none
+      u ← square root of universe(T)
+      i,j ← quotient and remainder of x by u
+      if cluster i has a minimum below j
+        return i·u + pred(cluster[i],j)
+      a ← pred(summary,i)
+      if a is absent then return none
+      return a·u + maximum[a]
+  aliases: vEB tree, strict predecessor, integer search
+
+X-fast and sampled Y-fast tries:
+  time: O(1 + log w) expected
+  work: Binary search on prefix length uses logarithmically many dictionary probes. A second binary
+    search covers at most 2w sorted keys. Only the dictionary access assumption needs an expectation.
+  space: Θ(n) records
+  storage: At most ⌊n/w⌋ representatives each generate w + 1 prefixes. Store these group records and
+    the sorted input keys.
+  insight: Every choice of one representative per complete rank block works. No random sample spacing
+    argument is needed in this static layout. Updates are a separate problem.
+  pseudocode: |
+    sample one index per complete block of w sorted keys
+    index sample prefixes with the last sampled rank before and through each group
+    query(q)
+      binary search the longest occupied prefix of q
+      use the next bit to find the last sampled key ≤ q, including exact matches
+      l ← one past its array index, or 0 if absent
+      return upper_bound(q) within [l,min(n,l + 2w)) as an array position
+  aliases: X-fast trie, Y-fast trie, predecessor, longest prefix
+
+Fusion nodes:
+  time: O(1 + log n / log w) per query
+  work: Choose fanout 2^⌊(log₂ w)/4⌋. With cached masks and separators, packed comparisons choose a
+    child in constant word operations per level. Construction is separate.
+  space: O(n) words
+  storage: Store the sorted keys, separators and constant-sized packed sketches per populated node.
+    An iterative traversal holds a single interval and level.
+  insight: Parallel bit extraction, multiplication, bit scans and field indexing are unit operations
+    here. Scanning separators individually changes the time per node.
+  pseudocode: |
+    start at the root with rank base 0
+    while the current interval needs splitting
+      extract the query bits at branching positions and broadcast them
+      test masked agreement in parallel and select a matching separator y
+      d ← bit length of (q XOR y)
+      find the first and last rows agreeing with y above the low d bits
+      choose the boundary after the last row if y ≤ q, else before the first
+      descend to that child and add the number of skipped keys to the base
+    return the insertion rank after ties
+  aliases: fusion tree, word RAM, integer predecessor, broadword
+
+Succinct rank and select:
+  time: Θ(1) per query
+  work: Read the large and small directories. A stored answer or a shared short-slice lookup finishes
+    the query. Packed addresses and bit extraction take constant time.
+  space: n + o(n) bits
+  storage: Besides the bitvector, directories, explicit answers for long spans and shared tables use
+    at most 600n/t bits under the stated tuning. The parameter t grows with n.
+  insight: Sampling select by the number of ones can leave an unusually long interval of zeros. Storing
+    explicit answers for those sparse spans stays affordable because their lengths add up to at most
+    n at each scale.
+  pseudocode: |
+    rank(i)
+      a,b ← starts of the enclosing t⁸-bit and t⁴-bit blocks
+      return prefix[a] + relative[b] + shortRank(slice at b,i − b)
+    select(i)
+      if i exceeds the last zero-based one index then return n
+      a,b ← starts of the enclosing groups of t⁸ and t² ones
+      if the large span is at least t¹⁶ then return absolute[i]
+      if the small span is at least t⁴ then return position[a] + offset[i]
+      return position[b] + shortSelect(slice at position[b],i − b)
+  aliases: succinct bitvector, rank select, popcount, Jacobson
+
+Binary trie for maximum XOR:
+  time: Θ((n + q)(w + 1))
+  work: Each insertion and query follows exactly w bits. A terminal action per word remains even at
+    width zero. Bit access and XOR are word operations.
+  space: O(1 + nw + q)
+  storage: There is at most one new node per inserted bit. Shared prefixes reduce this. Store q answers
+    or emit them as they arrive.
+  insight: A high differing bit outweighs all lower bits combined. The greedy choice remains on a path
+    to a stored key, so the result is attainable. Query bits above w are unchanged.
+  pseudocode: |
+    insert every stored word into a trie from bit w − 1 down to 0
+    for x in queries
+      v ← root
+      y ← 0
+      for i from w − 1 down to 0
+        b ← opposite of bit i of x if that branch exists, else bit i of x
+        set bit i of y to b
+        v ← child b of v
+      emit x XOR y
+  aliases: maximum xor, bitwise trie, binary prefix tree
+
+Bloom filter lookup:
+  time: O(k) worst case
+  work: Stop on the first clear bit. At occupied fraction p, reaching probe j + 1 requires j previous
+    hits, with conditional probability pʲ for independent uniform hashes of an absent key.
+  space: m bits plus hash seeds
+  storage: Keep the bitmap and hash parameters. Generate and test addresses one at a time in constant
+    workspace.
+  insight: The exact false-positive probability is E[pᵏ]. Replacing p by its average before taking the
+    power can underestimate it in a finite random table.
+  pseudocode: |
+    for j from 1 to k
+      i ← hash[j](query) mod m
+      if bit[i] = 0 then return definitely absent
+    return possibly present
+  aliases: Bloom filter, false positive, probabilistic membership
+
+Separate chaining:
+  time: O(1 + n/m) expected
+  work: For a fixed absent key, sum the collision indicators over the n stored keys. Universality bounds
+    each probability by 1/m. Constant-time hashing and equality are assumed.
+  space: Θ(n + m)
+  storage: Store m bucket heads and one entry per key. A lookup traverses one chain with a cursor.
+  insight: Pairwise collision bounds suffice for the expectation. The worst bucket can still be long,
+    and a query chosen after seeing the hash function need not follow the fixed-query estimate.
+  pseudocode: |
+    bucket ← table[h(query)]
+    for entry in bucket
+      if entry.key = query then return entry.value
+    return absent
+  aliases: hash table, chaining, universal hashing
+
+Two-level perfect hashing:
+  time: O(n) expected build, O(1) lookup
+  work: Bound the sum of squared bucket sizes at the first level. Each local collision-free trial succeeds
+    with probability at least one half. Expected retries cost a constant multiple of one trial.
+  space: O(n) records
+  storage: For n headers the accepted bucket sizes have squared sum at most 3n. Doubling that sum for
+    local slots gives at most 7n records altogether. Retry storage can be reused.
+  insight: A collision-free layout for stored keys still needs an equality test. A missing key can land
+    in an occupied slot. A lookup makes at most two reads regardless of retries during construction.
+  pseudocode: |
+    if n = 0 then return an empty dictionary
+    repeat partition the keys with a fresh hash into n buckets
+    until the sum of squared bucket sizes is at most 3n
+    for each nonempty bucket of size s
+      repeat hash its keys into 2s² cleared slots with a fresh seed
+      until no two keys collide
+      store the seed and slots in the bucket header
+    lookup(q)
+      read the bucket header and return absent if empty
+      read its hashed slot and return the entry only if its key equals q
+  aliases: FKS, static perfect hashing, Las Vegas
+
+Cuckoo lookup:
+  time: Θ(1) per lookup
+  work: Test the first candidate and, only on a miss, the second. With constant-cost hashing the entire
+    search is bounded by two probes.
+  space: Θ(1) per query
+  storage: Use a single temporary slot beyond the two supplied arrays and their hash functions.
+  insight: Three distinct keys with the same pair of candidate slots cannot coexist. An eviction strategy
+    alone cannot cure that obstruction. An unsuccessful lookup always pays both probes.
+  pseudocode: |
+    if left[f(q)] contains q then return true
+    return right[g(q)] contains q
+  aliases: cuckoo hashing, two tables
+
+Linear probing and graveyard hashing:
+  time: Θ(x²) ordinary, O(x) with markers
+  work: At load 1 − 1/x the stationary unit-service model gives (1 + x²)/2 expected probes. The ordered
+    block model bounds the mean scan by 12x − 1/2 units. A linear rebuild after n/(4x) operations costs
+    O(x) amortized per operation.
+  space: Θ(n) slots
+  storage: Markers occupy existing slots in a table of capacity n. A rebuild can use a second linear
+    buffer.
+  insight: Deliberate tombstones can reduce clustering at high load. The scan bound requires the stated
+    arrival and ordering assumptions. An arbitrary deletion marker policy need not have the same effect.
+  pseudocode: |
+    ordinaryInsert(key)
+      scan cyclically from its hash to the first free slot and place key
+    rebuild()
+      rehash live keys in hash order, discarding spent markers
+      interleave fresh markers with hash values spaced 2x apart
+    orderedInsert(key)
+      find its position in hash order from its home slot
+      shift records until a usable marker or free slot absorbs the insertion
+      rebuild at the end of the n/(4x) operation window
+  aliases: linear probing, tombstones, primary clustering, graveyard hashing
+
+One choice versus two choices:
+  time: Θ(cn)
+  work: Place n balls, reading c candidate loads and incrementing one each time. For fixed c equal to
+    one or two, the work is linear.
+  space: Θ(n)
+  storage: Keep one load per bin. Track the best draw as choices arrive. The full sequence of draws
+    need not be stored.
+  insight: Both policies end at mean load one. With high probability the maximum grows like log n /
+    log log n for one independent choice and like log log n for two. An extra read changes the tail
+    drastically.
+  pseudocode: |
+    load ← n zeros
+    repeat n times
+      draw c uniform bin indices independently with replacement
+      j ← one of the drawn bins of minimum load
+      load[j] ← load[j] + 1
+    return load, maximum(load)
+  aliases: power of two choices, balls into bins, load balancing

@@ -23,6 +23,20 @@ jobs:
         run: |
           lake env lake comparator --config=Palomar/comparator.json
           lake env lake comparator --config=Palomar/Applications/comparator.json
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the offline catalogue
+        run: |
+          python3 -m pip install -r site/test-requirements.txt
+          python3 site/build.py
+      - name: Test search, articles and navigation in Chromium
+        run: |
+          python3 -m playwright install --with-deps --only-shell chromium
+          python3 site/test.py
   paper:
     runs-on: ubuntu-latest
     steps:
