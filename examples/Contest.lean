@@ -1,4 +1,5 @@
-import Mathlib.Algebra.Field.Rat
+import AlgorithmAnalysis.Advanced.GameTable
+import AlgorithmAnalysis.Advanced.PrefixOrder
 import AlgorithmAnalysis.Advanced.Taxicab
 import AlgorithmAnalysis.Arithmetic.Bezout
 import AlgorithmAnalysis.Arithmetic.BitCounts
@@ -16,8 +17,12 @@ import AlgorithmAnalysis.DataStructures.Reroot
 import AlgorithmAnalysis.DataStructures.SegmentBoundary
 import AlgorithmAnalysis.DataStructures.Subtree
 import AlgorithmAnalysis.DataStructures.TreeMatching
+import AlgorithmAnalysis.DynamicProgramming.Bounded
+import AlgorithmAnalysis.DynamicProgramming.Candies
 import AlgorithmAnalysis.DynamicProgramming.Digits
 import AlgorithmAnalysis.DynamicProgramming.Grundy
+import AlgorithmAnalysis.Graphs.Paths.Discount
+import AlgorithmAnalysis.Graphs.Traversal.Flood
 import AlgorithmAnalysis.Sequences.Capacity
 import AlgorithmAnalysis.Sequences.Coordinates
 import AlgorithmAnalysis.Sequences.Enumeration
@@ -25,6 +30,7 @@ import AlgorithmAnalysis.Sequences.Mo
 import AlgorithmAnalysis.Sequences.MoGrid
 import AlgorithmAnalysis.Sequences.Prefixes
 import AlgorithmAnalysis.Sequences.SubsetSum
+import Mathlib.Algebra.Field.Rat
 
 /-! Concrete checks at the interfaces, including failed searches and empty ranges. -/
 open AlgorithmAnalysis
@@ -154,4 +160,53 @@ def factorials := Factorials.build ℚ 10
 #guard (Taxicab.diameter [(-5,3),(2,4),(1,-5)]).value == 14
 #guard (Taxicab.shoelace [(0,0),(3,0),(0,2)]).value == 6
 #guard (Taxicab.shoelace [(0,2),(3,0),(0,0)]).value == -6
+
+def rooms := Flood.labels 3 (fun x : Fin 6 => decide (x.val % 3 ≠ 1))
+#guard rooms.value[0] == rooms.value[3]
+#guard rooms.value[2] != rooms.value[3]
+#guard rooms.value[1] == none
+#guard rooms.cost == 16
+
+def fares : Closure.Input 3 := fun u v =>
+  if u=0 ∧ v=1 then some 9 else if u=1 ∧ v=2 then some 3 else none
+def sale := Discount.ticket fares 0 2 [(0,1,9),(1,2,3)]
+#guard sale.cost == 29
+#guard decide (sale.value = .val 7)
+#guard decide ((Discount.ticket fares 2 0 [(0,1,9),(1,2,3)]).value = .inf)
+def loop : Closure.Input 1 := fun _ _ => some (-1)
+#guard decide ((Discount.ticket loop 0 0 [(0,0,-1)]).value = .neg)
+
+#guard (GameTable.table GameTable.full 5).value == #v[0,1,2,3,4]
+#guard (GameTable.table GameTable.full 5).cost == 15
+#guard (GameTable.table (fun _ => []) 5).cost == 5
+
+-- Ranks 0, 1, 2 stand for [1,1,1], [1,1,2], [1,2].
+def adjacent := (SparseTable.build min (#[2,1] : Array ℕ)).value
+#guard (PrefixOrder.common adjacent 0 2).value == 1
+#guard (PrefixOrder.compareLE adjacent 0 1 3 2).value == false
+#guard (PrefixOrder.compareLE adjacent 0 2 3 2).value == true
+#guard (PrefixOrder.compareLE adjacent 2 0 1 3).value == true
+#guard (PrefixOrder.compareLE adjacent 2 0 2 3).value == false
+#guard (PrefixOrder.compareLE adjacent 0 2 1 2).cost == 0
+#guard (PrefixOrder.compareLE adjacent 1 1 2 1).cost == 0
+
+#guard (Bounded.solve [⟨3,5,2⟩,⟨2,4,4⟩] 7).value == 13
+#guard (Bounded.solve [⟨0,5,7⟩,⟨1,9,0⟩] 0).value == 35
+#guard (Bounded.solve [⟨0,5,7⟩,⟨1,9,0⟩] 0).cost == 3
+#guard (Candies.count 4 [1,2,3]).value == 5
+#guard (Candies.count 4 [1,2,3]).cost == 21
+#guard (Candies.count 0 []).value == 1
+#guard (Candies.count 4 [0,0,0]).cost == 27
+#guard (Bezout.canonical 6 10 30 3 7).value == some 27
+#guard (Bezout.canonical 0 10 0 (-3) 7).value == some (-3)
+#guard (Grundy.strategy [2,3,1]).value == none
+#guard (Grundy.strategy [2,3,1]).cost == 6
+#guard (Grundy.strategy [3,3,4]).value == some [3,3,0]
+#guard (Grundy.strategy [3,1]).value == some [1,1]
+#guard (Flood.rooms 3 (fun x : Fin 6 => decide (x.val % 3 ≠ 1))).value == 2
+#guard (Flood.rooms 1 (fun _ : Fin 4 => true)).value == 1
+#guard (Flood.rooms 3 (fun _ : Fin 6 => false)).value == 0
+#guard (Flood.rooms 0 (fun _ : Fin 0 => true)).value == 0
+#guard (Candies.modular 3 4 [1,2,3]).value[4]? == some 2
+#guard (Enumeration.materialize 5).cost == 160
 end Contest

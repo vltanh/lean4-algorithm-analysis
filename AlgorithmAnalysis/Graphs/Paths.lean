@@ -6,6 +6,7 @@ public import AlgorithmAnalysis.Graphs.Paths.Certificates
 public import AlgorithmAnalysis.Graphs.Paths.Closure
 public import AlgorithmAnalysis.Graphs.Paths.DAG
 public import AlgorithmAnalysis.Graphs.Paths.Dijkstra
+public import AlgorithmAnalysis.Graphs.Paths.Discount
 public import AlgorithmAnalysis.Graphs.Paths.Heuristic
 public import AlgorithmAnalysis.Graphs.Paths.Johnson
 public import AlgorithmAnalysis.Graphs.Paths.MatrixRAM

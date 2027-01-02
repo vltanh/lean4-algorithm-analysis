@@ -6,6 +6,7 @@ public import AlgorithmAnalysis.Graphs.Traversal.Cost
 public import AlgorithmAnalysis.Graphs.Traversal.Coverage
 public import AlgorithmAnalysis.Graphs.Traversal.Cycle
 public import AlgorithmAnalysis.Graphs.Traversal.Elimination
+public import AlgorithmAnalysis.Graphs.Traversal.Flood
 public import AlgorithmAnalysis.Graphs.Traversal.Kahn
 public import AlgorithmAnalysis.Graphs.Traversal.Lifting
 public import AlgorithmAnalysis.Graphs.Traversal.Lowlink

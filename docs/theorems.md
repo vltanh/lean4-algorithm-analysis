@@ -873,6 +873,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Fusion.tuning`](../AlgorithmAnalysis/Advanced/Fusion.lean#L354)
 * [`AlgorithmAnalysis.Fusion.fusion`](../AlgorithmAnalysis/Advanced/Fusion.lean#L378)
 
+## [`AlgorithmAnalysis.Advanced.GameTable`](../AlgorithmAnalysis/Advanced/GameTable.lean)
+
+* [`AlgorithmAnalysis.GameTable.earlier`](../AlgorithmAnalysis/Advanced/GameTable.lean#L15)
+* [`AlgorithmAnalysis.GameTable.labels`](../AlgorithmAnalysis/Advanced/GameTable.lean#L24)
+* [`AlgorithmAnalysis.GameTable.losing`](../AlgorithmAnalysis/Advanced/GameTable.lean#L30)
+* [`AlgorithmAnalysis.GameTable.table_spec`](../AlgorithmAnalysis/Advanced/GameTable.lean#L39)
+* [`AlgorithmAnalysis.GameTable.full_label`](../AlgorithmAnalysis/Advanced/GameTable.lean#L65)
+* [`AlgorithmAnalysis.GameTable.sharp`](../AlgorithmAnalysis/Advanced/GameTable.lean#L77)
+
 ## [`AlgorithmAnalysis.Advanced.Hanoi`](../AlgorithmAnalysis/Advanced/Hanoi.lean)
 
 * [`AlgorithmAnalysis.Hanoi.other`](../AlgorithmAnalysis/Advanced/Hanoi.lean#L14)
@@ -1340,6 +1349,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Polygon.budget`](../AlgorithmAnalysis/Advanced/Polygon.lean#L95)
 * [`AlgorithmAnalysis.Polygon.maximum`](../AlgorithmAnalysis/Advanced/Polygon.lean#L118)
 * [`AlgorithmAnalysis.Polygon.all_starts`](../AlgorithmAnalysis/Advanced/Polygon.lean#L139)
+
+## [`AlgorithmAnalysis.Advanced.PrefixOrder`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean)
+
+* [`AlgorithmAnalysis.PrefixOrder.triple`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L11)
+* [`AlgorithmAnalysis.PrefixOrder.prefix_le`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L31)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.sorted`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L52)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.entries`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L53)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.one`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L57)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.minimum`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L62)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.common_spec`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L78)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.le_spec`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L92)
+* [`AlgorithmAnalysis.PrefixOrder.prefix_lt`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L101)
+* [`AlgorithmAnalysis.PrefixOrder.Adjacent.compare_spec`](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L128)
 
 ## [`AlgorithmAnalysis.Advanced.Primality`](../AlgorithmAnalysis/Advanced/Primality.lean)
 
@@ -2136,6 +2158,9 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Bezout.inverse_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L115)
 * [`AlgorithmAnalysis.Bezout.merge_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L123)
 * [`AlgorithmAnalysis.Bezout.merge_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L126)
+* [`AlgorithmAnalysis.Bezout.class_iff`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L151)
+* [`AlgorithmAnalysis.Bezout.canonical_spec`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L162)
+* [`AlgorithmAnalysis.Bezout.canonical_cost`](../AlgorithmAnalysis/Arithmetic/Bezout.lean#L179)
 
 ## [`AlgorithmAnalysis.Arithmetic.BitCounts`](../AlgorithmAnalysis/Arithmetic/BitCounts.lean)
 
@@ -2732,6 +2757,25 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107)
 * [`AlgorithmAnalysis.Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Bounded`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean)
+
+* [`AlgorithmAnalysis.Bounded.chunks_spec`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L19)
+* [`AlgorithmAnalysis.Bounded.minimal`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L41)
+* [`AlgorithmAnalysis.Bounded.sums`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L69)
+* [`AlgorithmAnalysis.Bounded.realize`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L79)
+* [`AlgorithmAnalysis.Bounded.decode`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L90)
+* [`AlgorithmAnalysis.Bounded.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L107)
+
+## [`AlgorithmAnalysis.DynamicProgramming.Candies`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean)
+
+* [`AlgorithmAnalysis.Candies.window`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L15)
+* [`AlgorithmAnalysis.Candies.row_spec`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L41)
+* [`AlgorithmAnalysis.Candies.table_spec`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L68)
+* [`AlgorithmAnalysis.Candies.count_spec`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L84)
+* [`AlgorithmAnalysis.Candies.subtractions`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L89)
+* [`AlgorithmAnalysis.Candies.sharp`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L98)
+* [`AlgorithmAnalysis.Candies.modular_spec`](../AlgorithmAnalysis/DynamicProgramming/Candies.lean#L110)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Change`](../AlgorithmAnalysis/DynamicProgramming/Change.lean)
 
 * [`AlgorithmAnalysis.Change.zero_iff`](../AlgorithmAnalysis/DynamicProgramming/Change.lean#L20)
@@ -2840,6 +2884,9 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Grundy.nim_spec`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L132)
 * [`AlgorithmAnalysis.Grundy.decreasing`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L148)
 * [`AlgorithmAnalysis.Grundy.nim_outcome`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L153)
+* [`AlgorithmAnalysis.Grundy.reduction`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L168)
+* [`AlgorithmAnalysis.Grundy.strategy_spec`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L210)
+* [`AlgorithmAnalysis.Grundy.strategy_sharp`](../AlgorithmAnalysis/DynamicProgramming/Grundy.lean#L231)
 
 ## [`AlgorithmAnalysis.DynamicProgramming.Intervals`](../AlgorithmAnalysis/DynamicProgramming/Intervals.lean)
 
@@ -3645,6 +3692,13 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Dijkstra.flat_edge`](../AlgorithmAnalysis/Graphs/Paths/Dijkstra/Sources.lean#L86)
 * [`AlgorithmAnalysis.Dijkstra.flat_pos`](../AlgorithmAnalysis/Graphs/Paths/Dijkstra/Sources.lean#L106)
 
+## [`AlgorithmAnalysis.Graphs.Paths.Discount`](../AlgorithmAnalysis/Graphs/Paths/Discount.lean)
+
+* [`AlgorithmAnalysis.Discount.scan_spec`](../AlgorithmAnalysis/Graphs/Paths/Discount.lean#L26)
+* [`AlgorithmAnalysis.Discount.quote_iff`](../AlgorithmAnalysis/Graphs/Paths/Discount.lean#L37)
+* [`AlgorithmAnalysis.Discount.solve_spec`](../AlgorithmAnalysis/Graphs/Paths/Discount.lean#L52)
+* [`AlgorithmAnalysis.Discount.ticket_spec`](../AlgorithmAnalysis/Graphs/Paths/Discount.lean#L67)
+
 ## [`AlgorithmAnalysis.Graphs.Paths.Heuristic`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean)
 
 * [`AlgorithmAnalysis.Setting.heuristic_safe`](../AlgorithmAnalysis/Graphs/Paths/Heuristic.lean#L31)
@@ -3978,6 +4032,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Search.Core.measured_spec`](../AlgorithmAnalysis/Graphs/Traversal/Elimination.lean#L131)
 * [`AlgorithmAnalysis.Search.Core.numbers_spec`](../AlgorithmAnalysis/Graphs/Traversal/Elimination.lean#L141)
 * [`AlgorithmAnalysis.Search.Core.degeneracy_spec`](../AlgorithmAnalysis/Graphs/Traversal/Elimination.lean#L150)
+
+## [`AlgorithmAnalysis.Graphs.Traversal.Flood`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean)
+
+* [`AlgorithmAnalysis.Flood.member`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L24)
+* [`AlgorithmAnalysis.Flood.symm`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L45)
+* [`AlgorithmAnalysis.Flood.Connected.ends`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L54)
+* [`AlgorithmAnalysis.Flood.connected`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L60)
+* [`AlgorithmAnalysis.Flood.labels_spec`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L72)
+* [`AlgorithmAnalysis.Flood.cost`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L87)
+* [`AlgorithmAnalysis.Flood.touches`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L104)
+* [`AlgorithmAnalysis.Flood.representative_iff`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L114)
+* [`AlgorithmAnalysis.Flood.unique`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L118)
+* [`AlgorithmAnalysis.Flood.separate`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L133)
+* [`AlgorithmAnalysis.Flood.rooms_spec`](../AlgorithmAnalysis/Graphs/Traversal/Flood.lean#L149)
 
 ## [`AlgorithmAnalysis.Graphs.Traversal.Kahn`](../AlgorithmAnalysis/Graphs/Traversal/Kahn.lean)
 
@@ -4880,6 +4948,8 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Capacity.one`](../AlgorithmAnalysis/Sequences/Capacity.lean#L100)
 * [`AlgorithmAnalysis.Capacity.minimum_spec`](../AlgorithmAnalysis/Sequences/Capacity.lean#L110)
 * [`AlgorithmAnalysis.Capacity.inspection_count`](../AlgorithmAnalysis/Sequences/Capacity.lean#L124)
+* [`AlgorithmAnalysis.Capacity.refine_count`](../AlgorithmAnalysis/Sequences/Capacity.lean#L129)
+* [`AlgorithmAnalysis.Capacity.exactly`](../AlgorithmAnalysis/Sequences/Capacity.lean#L147)
 
 ## [`AlgorithmAnalysis.Sequences.Coding.Huffman`](../AlgorithmAnalysis/Sequences/Coding/Huffman.lean)
 
@@ -4954,6 +5024,7 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Enumeration.emit_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L68)
 * [`AlgorithmAnalysis.Enumeration.submasks_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L76)
 * [`AlgorithmAnalysis.Enumeration.nested_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L100)
+* [`AlgorithmAnalysis.Enumeration.materialize_spec`](../AlgorithmAnalysis/Sequences/Enumeration.lean#L118)
 
 ## [`AlgorithmAnalysis.Sequences.Flag`](../AlgorithmAnalysis/Sequences/Flag.lean)
 

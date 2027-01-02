@@ -125,4 +125,32 @@ theorem inspection_count (xs : List ℕ) (k : ℕ) :
     (minimize xs k).cost .work = (minimize xs k).cost .calls * xs.length :=
   Boundary.exact_work (test xs k) _ (fun i => exact_cost i xs) _ _
 
+/-- Any larger feasible number of blocks is realized by cuts between items. -/
+theorem refine_count {cap b s : ℕ} {xs : List ℕ} (p : Packs cap xs b s) (k : ℕ)
+    (lo : b ≤ k) (hi : k ≤ xs.length) : ∃ t, Packs cap xs k t := by
+  induction p generalizing k with
+  | empty => have : k=0 := by simpa using hi
+             subst k; exact ⟨0,.empty⟩
+  | @new x xs b s u ok ih =>
+    rw [List.length_cons] at hi
+    obtain ⟨t,h⟩ := ih (k-1) (by omega) (by omega)
+    rw [show k=k-1+1 by omega]
+    exact ⟨x,.new h ok⟩
+  | @join x xs b s u live ok ih =>
+    by_cases eq : b=k
+    · subst k; exact ⟨_,.join u live ok⟩
+    rw [List.length_cons] at hi
+    obtain ⟨t,h⟩ := ih (k-1) (by omega) (by omega)
+    rw [show k=k-1+1 by omega]
+    exact ⟨x,.new h (by omega)⟩
+
+theorem exactly (xs : List ℕ) {k : ℕ} (pos : 0 < k) (hi : k ≤ xs.length) (cap : ℕ) :
+    (∃ t, Packs cap xs k t) ↔ (minimize xs k).value ≤ cap := by
+  rw [← (minimum_spec xs pos).1 cap]
+  constructor
+  · rintro ⟨t,p⟩
+    exact ⟨k,t,p,le_rfl⟩
+  · rintro ⟨b,s,p,h⟩
+    exact refine_count p k h hi
+
 end AlgorithmAnalysis.Capacity

@@ -55,6 +55,7 @@ import all AlgorithmAnalysis.Advanced.Frechet
 import all AlgorithmAnalysis.Advanced.Freivalds
 import all AlgorithmAnalysis.Advanced.Funnel
 import all AlgorithmAnalysis.Advanced.Fusion
+import all AlgorithmAnalysis.Advanced.GameTable
 import all AlgorithmAnalysis.Advanced.Hanoi
 import all AlgorithmAnalysis.Advanced.Hashing
 import all AlgorithmAnalysis.Advanced.HeapBuild
@@ -90,6 +91,7 @@ import all AlgorithmAnalysis.Advanced.Persistence
 import all AlgorithmAnalysis.Advanced.PivotCube
 import all AlgorithmAnalysis.Advanced.PlanarHull
 import all AlgorithmAnalysis.Advanced.Polygon
+import all AlgorithmAnalysis.Advanced.PrefixOrder
 import all AlgorithmAnalysis.Advanced.Primality
 import all AlgorithmAnalysis.Advanced.Probing
 import all AlgorithmAnalysis.Advanced.Product
@@ -192,6 +194,8 @@ import all AlgorithmAnalysis.DataStructures.TreeMatching
 import all AlgorithmAnalysis.DataStructures.TreeMetrics
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
+import all AlgorithmAnalysis.DynamicProgramming.Bounded
+import all AlgorithmAnalysis.DynamicProgramming.Candies
 import all AlgorithmAnalysis.DynamicProgramming.Change
 import all AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 import all AlgorithmAnalysis.DynamicProgramming.Cutting
@@ -270,6 +274,7 @@ import all AlgorithmAnalysis.Graphs.Paths.Dijkstra.Dual
 import all AlgorithmAnalysis.Graphs.Paths.Dijkstra.Potential
 import all AlgorithmAnalysis.Graphs.Paths.Dijkstra.Program
 import all AlgorithmAnalysis.Graphs.Paths.Dijkstra.Sources
+import all AlgorithmAnalysis.Graphs.Paths.Discount
 import all AlgorithmAnalysis.Graphs.Paths.Heuristic
 import all AlgorithmAnalysis.Graphs.Paths.Johnson
 import all AlgorithmAnalysis.Graphs.Paths.MatrixRAM
@@ -302,6 +307,7 @@ import all AlgorithmAnalysis.Graphs.Traversal.Cost
 import all AlgorithmAnalysis.Graphs.Traversal.Coverage
 import all AlgorithmAnalysis.Graphs.Traversal.Cycle
 import all AlgorithmAnalysis.Graphs.Traversal.Elimination
+import all AlgorithmAnalysis.Graphs.Traversal.Flood
 import all AlgorithmAnalysis.Graphs.Traversal.Kahn
 import all AlgorithmAnalysis.Graphs.Traversal.Lifting
 import all AlgorithmAnalysis.Graphs.Traversal.Lowlink

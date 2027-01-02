@@ -1,4 +1,6 @@
 module
+public import AlgorithmAnalysis.DynamicProgramming.Bounded
+public import AlgorithmAnalysis.DynamicProgramming.Candies
 public import AlgorithmAnalysis.DynamicProgramming.Change
 public import AlgorithmAnalysis.DynamicProgramming.CommonSubstring
 public import AlgorithmAnalysis.DynamicProgramming.Cutting

@@ -148,4 +148,35 @@ theorem merge_spec (a b : ℕ) (r s : ℤ) :
     have := Int.emod_add_mul_ediv s b
     omega
 
+theorem class_iff (a b : ℕ) (x y : ℤ) :
+    x % (a.lcm b) = y % (a.lcm b) ↔ (x % a = y % a ∧ x % b = y % b) := by
+  simp only [Int.emod_eq_emod_iff_emod_sub_eq_zero,← Int.dvd_iff_emod_eq_zero,Int.natCast_dvd]
+  exact ⟨fun d => ⟨(Nat.dvd_lcm_left _ _).trans d,(Nat.dvd_lcm_right _ _).trans d⟩,
+    fun h => Nat.lcm_dvd h.1 h.2⟩
+
+/-- Normalize a merge using a supplied common period. Separating the period
+lets repeated instances reuse the same lcm without charging another gcd. -/
+def canonical (a b period : ℕ) (r s : ℤ) :=
+  (merge a b r s).map (Option.map fun x : ℤ => x % (period : ℤ))
+
+theorem canonical_spec (a b : ℕ) (r s : ℤ) :
+    match (canonical a b (a.lcm b) r s).value with
+    | some z =>
+      (0 < a.lcm b → 0 ≤ z ∧ z < (a.lcm b : ℤ)) ∧
+      ∀ x : ℤ, x % a = r % a ∧ x % b = s % b ↔ x % (a.lcm b) = z
+    | none => ¬ ∃ x : ℤ, x % a = r % a ∧ x % b = s % b := by
+  have e := merge_spec a b r s
+  simp only [canonical,Measured.map]
+  cases h : (merge a b r s).value with
+  | none => rw [h] at e; exact e
+  | some y =>
+    rw [h] at e
+    change y % a = r % a ∧ y % b = s % b at e
+    refine ⟨fun pos => ⟨Int.emod_nonneg _ (by omega),Int.emod_lt_of_pos _ (by omega)⟩,?_⟩
+    intro x
+    rw [class_iff,e.1,e.2]
+
+theorem canonical_cost (a b p : ℕ) (r s : ℤ) :
+    (canonical a b p r s).cost = (compute a b).cost := merge_cost a b r s
+
 end AlgorithmAnalysis.Bezout

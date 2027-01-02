@@ -146,6 +146,16 @@ the index and the window as well.
 \src{\code{MoGrid.lower}, \code{MoGrid.snake\_spec} and
 \code{Distinct.Valid.fast\_spec}.}
 
+The companion also distinguishes optimality of an encoding from
+optimality of an algorithm. Representing every multiplicity from
+zero through $b$ by independent binary bundles requires at least
+$\lceil\log_2(b+1)\rceil$ bundles by cardinality. Recursive halving
+attains that minimum. The resulting cell count is optimal within
+the scheme that fills every capacity for every such bundle. The
+argument puts no lower bound on solvers that use a different
+recurrence or exploit the capacity to discard multiplicities.
+\src{\code{Bounded.minimal} and \code{Bounded.solve\_spec}.}
+
 \subsection{Reproducibility and scope}
 The \href{https://github.com/vltanh/lean4-algorithm-analysis}{source repository}
 contains the Lean development, executable comparisons with direct

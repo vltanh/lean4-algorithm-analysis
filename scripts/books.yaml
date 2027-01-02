@@ -447,10 +447,10 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Linear congruences"]
   "Chinese Remainder Theorem":
     url: https://cp-algorithms.com/algebra/chinese-remainder-theorem.html
-    entries: ["Generalized Chinese remainder merge"]
+    entries: ["Generalized Chinese remainder merge", "Canonical Chinese remainder class"]
   "Gray code":
     url: https://cp-algorithms.com/algebra/gray-code.html
-    entries: ["Reflected Gray code"]
+    entries: ["Reflected Gray code", "Materializing Gray words"]
   "Bit manipulation":
     url: https://cp-algorithms.com/algebra/bit-manipulation.html
     entries: ["Population counts by halving"]
@@ -483,7 +483,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Treap insertion"]
   "Knapsack Problem":
     url: https://cp-algorithms.com/dynamic_programming/knapsack.html
-    entries: ["0/1 knapsack", "Subset sum"]
+    entries: ["0/1 knapsack", "Subset sum", "Bounded knapsack by binary grouping"]
   "Knuth's Optimization":
     url: https://cp-algorithms.com/dynamic_programming/knuth-optimization.html
     entries: ["Optimal binary search tree"]
@@ -498,7 +498,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Z-algorithm", "Z pattern search"]
   "Suffix Array":
     url: https://cp-algorithms.com/string/suffix-array.html
-    entries: ["DC3 suffix array", "Kasai longest common prefixes"]
+    entries: ["DC3 suffix array", "Kasai longest common prefixes", "LCP by rank interval minimum", "Substring comparison by suffix ranks"]
   "Aho-Corasick algorithm":
     url: https://cp-algorithms.com/string/aho_corasick.html
     entries: ["Aho–Corasick multiple pattern search"]
@@ -543,7 +543,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Depth-first search (DFS)"]
   "Finding Connected Components":
     url: https://cp-algorithms.com/graph/search-for-connected-components.html
-    entries: ["Connected components"]
+    entries: ["Connected components", "Four-neighbor flood fill"]
   "Finding Bridges in O(N+M)":
     url: https://cp-algorithms.com/graph/bridge-searching.html
     entries: ["Lowlink bridges, cut vertices and blocks by DFS"]
@@ -636,7 +636,7 @@ CP Algorithms, Algorithms for Competitive Programming:
     entries: ["Minimum excluded value"]
   "Sprague-Grundy theorem. Nim":
     url: https://cp-algorithms.com/game_theory/sprague-grundy-nim.html
-    entries: ["Nim and the Sprague-Grundy sum rule"]
+    entries: ["Nim and the Sprague-Grundy sum rule", "Grundy table on an acyclic game graph", "Winning move for Nim"]
   "Tortoise and Hare Algorithm (Linked List cycle detection)":
     url: https://cp-algorithms.com/others/tortoise_and_hare.html
     entries: ["Floyd cycle finding"]
@@ -869,7 +869,7 @@ CSES, Problem Set:
     entries: ["Subset and superset zeta transforms"]
   "Gray Code":
     url: https://cses.fi/problemset/task/2205/
-    entries: ["Reflected Gray code"]
+    entries: ["Reflected Gray code", "Materializing Gray words"]
   "Missing Coin Sum":
     url: https://cses.fi/problemset/task/2183/
     entries: ["Smallest missing subset sum"]
@@ -917,7 +917,22 @@ CSES, Problem Set:
     entries: ["Manhattan diameter"]
   "Nim Game I":
     url: https://cses.fi/problemset/task/1730/
-    entries: ["Nim and the Sprague-Grundy sum rule"]
+    entries: ["Nim and the Sprague-Grundy sum rule", "Winning move for Nim"]
+  "Counting Rooms":
+    url: https://cses.fi/problemset/task/1192/
+    entries: ["Four-neighbor flood fill", "Counting grid regions"]
+  "Flight Discount":
+    url: https://cses.fi/problemset/task/1195/
+    entries: ["Half-price flight on a signed graph", "One special arc with distance lookups"]
+  "Book Shop II":
+    url: https://cses.fi/problemset/task/1159/
+    entries: ["Bounded knapsack by binary grouping"]
+  "Grundy's Game":
+    url: https://cses.fi/problemset/task/2207/
+    entries: ["Grundy table on an acyclic game graph"]
+  "Repeating Substring":
+    url: https://cses.fi/problemset/task/2106/
+    entries: ["LCP by rank interval minimum"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]
@@ -940,6 +955,9 @@ AtCoder DP, Educational DP Contest:
   "L — Deque":
     url: https://atcoder.jp/contests/dp/tasks/dp_l
     entries: ["Removal game"]
+  "M — Candies":
+    url: https://atcoder.jp/contests/dp/tasks/dp_m
+    entries: ["Bounded compositions by sliding prefix sums", "Modular bounded compositions"]
 AtCoder Library, Practice Contest:
   "A — Disjoint Set Union":
     url: https://atcoder.jp/contests/practice2/tasks/practice2_a

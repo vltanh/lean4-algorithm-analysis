@@ -110,4 +110,21 @@ theorem nested_spec (xs : List ℕ) :
   simp only [v,c,fun ys => (pair ys).1,fun ys => (pair ys).2,triples]
   exact ⟨trivial,trivial⟩
 
+inductive Write | bit
+
+def materialize (n : ℕ) :=
+  Measured.batch (Measured.batch (tick Write)) (gray n)
+
+theorem materialize_spec (n : ℕ) :
+    (materialize n).value = gray n ∧ (materialize n).cost = 2^n*n := by
+  obtain ⟨v,c⟩ := batch_exact (Measured.batch (tick Write)) (gray n)
+  have one (w : Word) :
+      (Measured.batch (tick Write) w).value = w ∧
+      (Measured.batch (tick Write) w).cost = w.length := by
+    obtain ⟨a,b⟩ := batch_exact (tick Write) w
+    simp [a,b,tick]
+  have sizes : (gray n).map List.length = (gray n).map (fun _ => n) :=
+    List.map_congr_left (fun _ h => (gray_complete _ _).mp h)
+  simp [materialize,v,c,(fun w => (one w).1),(fun w => (one w).2),sizes,gray_length]
+
 end AlgorithmAnalysis.Enumeration

@@ -1,4 +1,4 @@
-\section{Range updates, sieving and Boolean transforms}\label{sec:contest}
+\section{Competitive programming algorithms and their cost models}\label{sec:contest}
 
 \subsection{Feasibility as an optimization oracle}
 Given nonnegative integral loads in order, divide them into at most $k$
@@ -26,6 +26,12 @@ and $S$ is feasible. The implementation finishes the whole fold even
 when a rejected state has been reached. Counting a probe charges the
 fold and excludes the separate computation of $S$.
 \end{proof}
+When $1\le k\le n$ the same optimum holds for exactly $k$ blocks.
+Starting with any feasible packing using fewer blocks, cut at an
+internal boundary. Nonnegative loads ensure the two new blocks
+remain within capacity. The Lean proof inducts on the packing
+transcript and realizes every count up to $n$.
+\src{Capacity.exactly, refine\_count}
 \src{Capacity.optimal, test\_spec, minimum\_spec, inspection\_count}
 
 \subsection{Choosing an index}
@@ -108,6 +114,13 @@ $r,s$, solve $au+bv=s-r$ and return $r+au=s-bv$. A common
 representative conversely gives such a solution. The cost counts
 the Euclidean trace separately from scaling and output reduction.
 \src{Bezout.specification, solve\_spec, congruence\_spec, inverse\_spec, merge\_spec}
+
+Given a reusable period $p=\operatorname{lcm}(a,b)$, reduce the
+merged witness modulo $p$. Two integers have the same pair of
+residues exactly when their difference is divisible by $p$.
+This proves the full solution class and, for $p>0$, selects its
+representative in $[0,p)$. Period zero instead specifies equality.
+\src{Bezout.class\_iff, canonical\_spec, canonical\_cost}
 
 For $k>0$, the least $i$ with $a<(i+1)^k$ is the integer $k$th
 root of $a$. Probe by binary powering. Each call takes exactly
@@ -301,7 +314,7 @@ $n$ XORs of preprocessing.
 
 Reflected Gray order prefixes zero to the old order and one to its
 reverse. The boundary words share a suffix, so every adjacent pair
-differs in one bit. Every word occurs once. The output count is $2^n$.
+differs in one bit. Every word occurs once. The output count is $2^n$. A separate materialization pass writes exactly $n2^n$ bits.
 All mask and submask pairs take exactly $3^n$ inner emissions, since
 each position is absent, in the outer mask alone or in both masks.
 These counts exclude the cost of copying words. For total population
@@ -309,7 +322,7 @@ counts below a bound, pair $2i$ with $2i+1$. Their weights sum to
 twice the weight of $i$ plus one. Computing the weight of the bound
 alongside the total resolves the unpaired term with exactly one
 halving per binary digit.
-\src{Enumeration.gray\_chain, gray\_complete, emit\_spec, nested\_spec,
+\src{Enumeration.gray\_chain, gray\_complete, emit\_spec, materialize\_spec, nested\_spec,
 BitCounts.counts\_spec, interval\_spec}
 
 \subsection{A two-dimensional Fenwick tree}
@@ -473,3 +486,116 @@ shoelace sum with twice the oriented fan area, even for repeated
 vertices. It makes no assertion about unsigned interior area of
 a self-intersecting walk.
 \src{Taxicab.telescope, shoelace\_spec}
+
+\subsection{Minimum-size binary encodings for bounded knapsack}
+An item has nonnegative weight and profit, and at most $b$ copies.
+Replace it by a bundle of $b-\lfloor b/2\rfloor$ copies followed
+by the recursive encoding of $\lfloor b/2\rfloor$. Stop at zero.
+\begin{prop}
+The bundles represent every integer multiplicity from zero to $b$
+and no other multiplicity. Their number $L(b)$ is minimum among
+encodings by independently selectable bundles representing all
+these counts. At capacity $C$ the resulting binary knapsack table
+uses exactly
+\[
+                     (C+1)\sum_i L(b_i)
+\]
+cell fills, including the zero-capacity column.
+\end{prop}
+\begin{proof}
+Let $t=\lfloor b/2\rfloor$. Induction gives $[0,t]$ from the
+remaining bundles. Adding the new bundle gives $[b-t,b]$.
+These intervals touch or overlap in the integer order and the
+weights of the bundles in copies sum to $b$. For the converse,
+$r$ independent bundles have only $2^r$ sublists. Surjectivity onto
+the $b+1$ multiplicities requires $2^r\ge b+1$, so $r\ge L(b)$.
+Scaling weight and profit by bundle size preserves their two totals
+in both directions. The binary table theorem now proves optimality
+and the stated cell count, even with zero weights. This lower bound
+concerns the encoding of each item separately.
+\end{proof}
+\src{Bounded.chunks\_spec, minimal, realize, decode, solve\_spec}
+
+\subsection{Bounded compositions}
+Count vectors of nonnegative integers with coordinate bounds $b_i$
+and total $W$. If $A$ is the previous row, the new entry at $k$
+sums $A(k-j)$ over $0\le j\le\min(k,b_i)$. Reversing this range
+gives the half-open interval $[\max(0,k-b_i),k+1)$. A row therefore
+needs $W+1$ prefix additions. Skip the subtraction at a zero left
+endpoint. The exact arithmetic count is
+\[
+                  n(W+1)+\sum_i\max(0,W-b_i).
+\]
+All bounds zero attain $n(2W+1)$. Reducing a completed row modulo
+$M$ before the next scan gives the same residues as reducing the
+exact answer at the end. The modular version counts additions and
+subtractions separately from reductions. Its initial array stores
+the unit at position zero with implicit zeros thereafter.
+\src{Candies.window, subtractions, table\_spec, sharp, modular\_spec}
+
+\subsection{Counting regions and evaluating games}
+For width $w$, propose the four row-major offsets $\pm w,\pm1$.
+Check bounds, require both endpoints to be open, and reject a
+horizontal step that changes the row. The resulting rows describe
+symmetric adjacency. A DFS forest supplies a root tag, and blocked
+cells have their tags suppressed. Two cells have a common nonempty
+tag exactly when an open path connects them. Each open region has
+one cell whose tag is its own index, namely the DFS root. Counting
+these cells takes exactly $3N+M$ requests and tests on $N$ cells with
+$M$ neighbor entries. The forest charges $2N+M$ and the final filter
+charges $N$. There are at most four entries per open cell, including
+duplicates that can arise at width one. Row generation and output
+storage are separate.
+\src{Flood.member, labels\_spec, unique, separate, rooms\_spec}
+
+On a game graph whose moves go to smaller indices, compute the
+least excluded label of the options at every vertex. Induction on
+the table prefix proves that every label agrees with the recursive
+game value. The count of membership tests is exactly
+$n+\sum_v g(v)\le n+M$ for $M$ moves. The graph with all moves to
+lower indices realizes equality, since the label at vertex $i$ is
+$i$. For Nim itself, let $d$ be the XOR of all heaps. Try the first
+heap $x$ with $x\mathbin{\mathrm{xor}}d<x$. Replacing it by this
+smaller value gives XOR zero. If no heap qualifies, cancellation
+rules out every move to zero, so the position already has XOR zero.
+The algorithm uses at most $2n$ XORs. Every losing input attains it.
+\src{GameTable.labels, losing, table\_spec, sharp, Grundy.strategy\_spec, strategy\_sharp}
+
+\subsection{One special edge on a walk}
+A special offer gives an arc $(u,v)$ at signed price $c$. A trip
+consists of an ordinary walk from $s$ to $u$, this offer, and an
+ordinary walk from $v$ to $t$. The basic scan inspects $m$ offers
+exactly once given forward and backward distance lookups.
+For realisable finite distances the candidate is
+$d(s,u)+c+d(v,t)$. To cover unreachable vertices and arbitrarily
+negative walks, use the closure operations above. An impossible
+leg makes the entire candidate impossible, even if the other leg
+is unbounded below. For every integer $z$, the result is at most
+$z$ precisely when some such trip costs at most $z$. Indeed the
+two distance specifications give walks for each feasible pair of
+leg budgets, and every trip gives those budgets. Folding the
+minimum takes the disjunction over offers. Taking each graph edge
+of weight $w$ at $\lfloor w/2\rfloor$ specializes the scan to a
+single discount. The concrete signed wrapper adds $n^3$ pivot
+updates for Floyd closure. The cost model excludes construction of
+the edge list and matrix.
+\src{Discount.quote\_iff, scan\_spec, solve\_spec, ticket\_spec}
+
+\subsection{When suffix ranks suffice}
+Let $a\le b\le c$ be words in lexicographic order. Comparing their
+first symbols and inducting on the tails gives
+\[
+ \operatorname{lcp}(a,c)=
+ \min(\operatorname{lcp}(a,b),\operatorname{lcp}(b,c)).
+\]
+Thus for ranks $i<j$, one sparse-table minimum combination over
+the adjacent lengths on $[i,j)$ gives their common prefix length $k$.
+For prefixes of lengths $m,n$ at those ranks, the first prefix is
+at most the second precisely when $m\le n$ or $k<n$. The strict
+test is $m<n$ or $k<n$. Both follow by induction through the
+common symbols. The non-strict comparison therefore uses just one
+minimum combination if $i<j$ and $n<m$, or if $j<i$ and $m\le n$.
+All remaining cases use zero, including equal ranks. The theorem
+requires the correct adjacent lengths and a built range-minimum
+table. It applies to substring comparisons by using suffix ranks.
+\src{PrefixOrder.triple, Adjacent.minimum, prefix\_lt, prefix\_le, Adjacent.compare\_spec}

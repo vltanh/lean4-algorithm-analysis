@@ -52,6 +52,7 @@ public import AlgorithmAnalysis.Advanced.Frechet
 public import AlgorithmAnalysis.Advanced.Freivalds
 public import AlgorithmAnalysis.Advanced.Funnel
 public import AlgorithmAnalysis.Advanced.Fusion
+public import AlgorithmAnalysis.Advanced.GameTable
 public import AlgorithmAnalysis.Advanced.Hanoi
 public import AlgorithmAnalysis.Advanced.Hashing
 public import AlgorithmAnalysis.Advanced.HeapBuild
@@ -87,6 +88,7 @@ public import AlgorithmAnalysis.Advanced.Persistence
 public import AlgorithmAnalysis.Advanced.PivotCube
 public import AlgorithmAnalysis.Advanced.PlanarHull
 public import AlgorithmAnalysis.Advanced.Polygon
+public import AlgorithmAnalysis.Advanced.PrefixOrder
 public import AlgorithmAnalysis.Advanced.Primality
 public import AlgorithmAnalysis.Advanced.Probing
 public import AlgorithmAnalysis.Advanced.Product

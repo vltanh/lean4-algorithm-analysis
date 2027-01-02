@@ -156,4 +156,85 @@ theorem nim_outcome (losing : List ℕ → Prop)
   outcome nim_spec (Subrelation.wf (fun h => decreasing _ _ h)
     (measure (fun s : List ℕ => s.sum)).wf) losing rule xs
 
+/-- Search for the first heap that can be reduced by XOR with d. -/
+def reduceBy (d : ℕ) : List ℕ → Measured Op (Option (List ℕ))
+  | [] => .pure none
+  | x::xs =>
+    let y := x ^^^ d
+    if y < x then ⟨some (y::xs),1⟩ else
+      let z := reduceBy d xs
+      ⟨z.value.map (x::·),z.cost+1⟩
+
+theorem reduction (d : ℕ) (xs : List ℕ) :
+    let z := reduceBy d xs
+    z.cost ≤ xs.length ∧
+    match z.value with
+    | some ys => Take xs ys ∧ (nim ys).value = (nim xs).value ^^^ d
+    | none => z.cost = xs.length ∧
+        ∀ ys, Take xs ys → (nim ys).value ≠ (nim xs).value ^^^ d := by
+  induction xs with
+  | nil => exact ⟨le_rfl,rfl,by intro ys h; cases h⟩
+  | cons x xs ih =>
+    obtain ⟨b,p⟩ := ih
+    simp only [reduceBy]
+    split
+    next h =>
+      refine ⟨by simp, .first h, ?_⟩
+      change x ^^^ d ^^^ (nim xs).value = x ^^^ (nim xs).value ^^^ d
+      rw [Nat.xor_assoc,Nat.xor_comm d,Nat.xor_assoc]
+    next h =>
+      cases e : (reduceBy d xs).value with
+      | some ys =>
+        rw [e] at p
+        obtain ⟨m,v⟩ := p
+        refine ⟨Nat.succ_le_succ b,.later m,?_⟩
+        change x ^^^ (nim ys).value = x ^^^ (nim xs).value ^^^ d
+        rw [v,Nat.xor_assoc]
+      | none =>
+        rw [e] at p
+        obtain ⟨c,avoid⟩ := p
+        refine ⟨Nat.succ_le_succ b,congrArg Nat.succ c,?_⟩
+        intro ys m bad
+        cases m with
+        | @first _ y _ lt =>
+          change y ^^^ (nim xs).value = x ^^^ (nim xs).value ^^^ d at bad
+          rw [Nat.xor_assoc x,Nat.xor_comm (nim xs).value,← Nat.xor_assoc] at bad
+          exact h ((Nat.xor_left_inj.mp bad) ▸ lt)
+        | @later _ _ zs a =>
+          change x ^^^ (nim zs).value = x ^^^ (nim xs).value ^^^ d at bad
+          rw [Nat.xor_assoc] at bad
+          exact avoid _ a (Nat.xor_right_inj.mp bad)
+
+def strategy (xs : List ℕ) := (nim xs).bind (fun d => reduceBy d xs)
+
+theorem strategy_spec (xs : List ℕ) :
+    let z := strategy xs
+    z.cost ≤ 2*xs.length ∧
+    match z.value with
+    | none => (nim xs).value = 0 ∧ z.cost = 2*xs.length
+    | some ys => Take xs ys ∧ (nim ys).value = 0 := by
+  obtain ⟨b,v⟩ := reduction (nim xs).value xs
+  simp only [strategy,Measured.bind,nim_cost]
+  refine ⟨by omega,?_⟩
+  cases e : (reduceBy (nim xs).value xs).value with
+  | some ys =>
+    rw [e] at v
+    simpa only [Nat.xor_self] using v
+  | none =>
+    rw [e] at v
+    obtain ⟨c,a⟩ := v
+    refine ⟨?_,by omega⟩
+    by_contra! nz
+    obtain ⟨q,m,f⟩ := nim_spec.reach xs 0 (by omega)
+    exact a q m (f.trans (Nat.xor_self _).symm)
+
+theorem strategy_sharp (n : ℕ) :
+    (strategy (List.replicate n 0)).cost = 2*n := by
+  have e : ∀ d, (reduceBy d (List.replicate n 0)).cost = n := by
+    intro d
+    induction n with
+    | zero => rfl
+    | succ k ih => simp [List.replicate_succ,reduceBy,ih]
+  simp [strategy,Measured.bind,nim_cost,e,Nat.two_mul]
+
 end AlgorithmAnalysis.Grundy

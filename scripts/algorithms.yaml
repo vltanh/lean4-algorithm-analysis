@@ -1,5 +1,40 @@
 Graph algorithms:
   Traversal and reachability:
+    Four-neighbor flood fill:
+      code: Flood.labels
+      proof:
+      - Flood.member
+      - Flood.symm
+      - Flood.Connected.ends
+      - Flood.labels_spec
+      scope: Four-neighbor connected components on a row-major grid with blocked cells. Exactly the open cells in the same component share a nonempty label.
+      related:
+      - Flood.row
+      example: Contest
+      cost:
+        kind: exact
+        bound: 2N+M
+        unit: DFS stack requests on N cells, including blocked cells, and M adjacency entries. At most 6N requests. Includes any duplicate neighbor entries on width-one grids.
+        proof:
+        - Flood.cost
+    Counting grid regions:
+      code: Flood.rooms
+      proof:
+      - Flood.unique
+      - Flood.separate
+      - Flood.rooms_spec
+      scope: Count open regions by retaining one DFS representative per region. Every open cell has exactly one connected representative.
+      related:
+      - Flood.representatives
+      example: Contest
+      cost:
+        kind: exact
+        bound: 3N+M
+        unit: DFS requests and representative tests on N grid cells with M neighbor entries. At most four entries per open cell.
+        proof:
+        - Flood.rooms_spec
+        highlight: Counting grid regions
+        order: N
     Depth-first search (DFS):
       code: Bucket.dfs
       related: [Bounds.traverse]
@@ -441,6 +476,39 @@ Graph algorithms:
         unit: Tests and final parent step on a rooted tree with query depths below $2^h$. The shorter case applies when depth alignment suffices.
         proof: Lifting.lca_exact
   Single source and multisource paths:
+    One special arc with distance lookups:
+      code: Discount.scan
+      proof:
+      - Discount.quote_iff
+      - Discount.scan_spec
+      scope: Combine a certified forward and backward distance lookup with exactly one of m offers, each with its own endpoints and signed price.
+      related:
+      - Discount.quote
+      example: Contest
+      cost:
+        kind: exact
+        bound: m
+        unit: Offer inspections after distance preprocessing.
+        proof:
+        - Discount.scan_spec
+        highlight: One special arc with distance lookups
+        order: m
+    Half-price flight on a signed graph:
+      code: Discount.ticket
+      proof:
+      - Discount.ticket_spec
+      - Discount.solve_spec
+      scope: Traverse exactly one edge at half price rounded down. Ordinary walks may pass through negative cycles. The input list must enumerate the edges of the given matrix.
+      related:
+      - Discount.solve
+      example: Contest
+      cost:
+        kind: exact
+        bound: n^3+m
+        unit: Pivot-cell updates plus listed offers scanned by the signed Floyd wrapper. Excludes initialization and list conversion.
+        proof:
+        - Discount.ticket_spec
+        - Closure.measuredFloyd_exact
     Dijkstra with a hollow heap:
       code: Dijkstra.dijkstra
       proof: Dijkstra.verified
@@ -1818,7 +1886,8 @@ Search and ordering:
       - Capacity.optimal
       - Capacity.test_spec
       - Capacity.minimum_spec
-      scope: Nonnegative loads in order, at most k nonempty consecutive blocks, k positive. The greedy scan minimizes block count, breaking ties by unfinished load.
+      - Capacity.exactly
+      scope: Nonnegative loads in order, at most k nonempty consecutive blocks, k positive. For $k\le n$ the optimum also holds for exactly k blocks. The greedy scan minimizes block count, breaking ties by unfinished load.
       related:
       - Capacity.pack
       example: Contest
@@ -2774,6 +2843,36 @@ Sequences and strings:
       - FastWildcard.depth
       target: 30
   Suffix indexes:
+    LCP by rank interval minimum:
+      code: PrefixOrder.common
+      proof:
+      - PrefixOrder.triple
+      - PrefixOrder.Adjacent.minimum
+      - PrefixOrder.Adjacent.common_spec
+      scope: For two distinct increasing ranks in a sorted word list, query the minimum adjacent common prefix length on their rank interval. Includes sorted suffixes as a special case.
+      example: Contest
+      cost:
+        kind: exact
+        bound: '1'
+        unit: Sparse table minimum combination after preprocessing.
+        proof:
+        - PrefixOrder.Adjacent.common_spec
+    Substring comparison by suffix ranks:
+      code: PrefixOrder.compareLE
+      proof:
+      - PrefixOrder.prefix_le
+      - PrefixOrder.prefix_lt
+      - PrefixOrder.Adjacent.compare_spec
+      scope: Compare arbitrary valid prefixes at any two ranks including equal ranks. Given suffix ranks, this gives the order of the corresponding substrings.
+      related:
+      - PrefixOrder.le
+      example: Contest
+      cost:
+        kind: exact
+        bound: \mathbf{1}_{(i<j\ \land\ n<m)\ \lor\ (j<i\ \land\ m\le n)}
+        unit: Sparse table minimum combinations for lengths m and n at ranks i and j. No character reads. Requires adjacent LCP and minimum tables.
+        proof:
+        - PrefixOrder.Adjacent.compare_spec
     Compact suffix tree:
       code: SuffixSpace.walk
       proof: &id039
@@ -4607,6 +4706,38 @@ Optimization and constraint solving:
         unit: Cells evaluated in an $m$ by $n$ grid. The table computes the path count and a maximizing witness together.
         proof: GridPaths.best_spec
   Exact change and cutting:
+    Bounded compositions by sliding prefix sums:
+      code: Candies.count
+      proof:
+      - Candies.window
+      - Candies.row_spec
+      - Candies.count_spec
+      - Candies.subtractions
+      scope: Count assignments summing to W with one nonnegative integer per position and upper bounds b. Each DP row scans the preceding prefix table and skips zero-boundary subtractions.
+      related:
+      - Candies.table
+      example: Contest
+      cost:
+        kind: exact
+        bound: n(W+1)+\sum_i\max(0,W-b_i)
+        unit: Integer additions and subtractions. The maximum n(2W+1) occurs with all bounds zero.
+        proof:
+        - Candies.table_spec
+        - Candies.sharp
+        highlight: Bounded compositions by sliding prefix sums
+        order: n(W+1)
+    Modular bounded compositions:
+      code: Candies.modular
+      proof:
+      - Candies.modular_spec
+      scope: Reduce each completed row modulo M before scanning the next. Entries agree with the exact counts modulo M.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n(W+1)+\sum_i\max(0,W-b_i)
+        unit: Integer additions and subtractions. Row reductions, initialization and bit complexity are separate.
+        proof:
+        - Candies.modular_spec
     Minimum cost exact fill:
       code: Cutting.solve
       proof: [Cutting.solve_spec, Cutting.no_fill_iff]
@@ -4706,6 +4837,26 @@ Optimization and constraint solving:
         proof:
         - SubsetSum.meet_spec
         - Frequency.indexed_spec
+    Bounded knapsack by binary grouping:
+      code: Bounded.solve
+      proof:
+      - Bounded.chunks_spec
+      - Bounded.minimal
+      - Bounded.realize
+      - Bounded.decode
+      - Bounded.solve_spec
+      scope: Maximize profit under per-item limits and a capacity. Each item uses the fewest independent binary bundles representing every multiplicity up to its limit. Zero weights and limits are allowed.
+      related:
+      - Bounded.chunks
+      - Bounded.expand
+      example: Contest
+      cost:
+        kind: exact
+        bound: (C+1)\sum_i\operatorname{bits}(b_i)
+        unit: Knapsack cell fills at capacity C for bounds b. Bundle construction is separate.
+        proof:
+        - Bounded.solve_spec
+        - Bounded.minimal
     "0/1 knapsack":
       example: Knapsack
       code: Packing.pack
@@ -5041,6 +5192,43 @@ Optimization and constraint solving:
         unit: Word XOR operations on n heaps, including combination with zero.
         proof:
         - Grundy.nim_cost
+    Grundy table on an acyclic game graph:
+      code: GameTable.table
+      proof:
+      - GameTable.labels
+      - GameTable.losing
+      - GameTable.table_spec
+      - GameTable.full_label
+      scope: Each option points to an earlier vertex. Compute all Grundy labels and characterize normal-play losses. Every label equals its vertex number on the complete descending DAG.
+      related:
+      - GameTable.row
+      example: Contest
+      cost:
+        kind: sharp
+        bound: n+M
+        unit: Membership probes. Exact count n plus the sum of all Grundy values. List membership may compare multiple labels per probe.
+        proof:
+        - GameTable.table_spec
+        - GameTable.sharp
+        highlight: Grundy table on an acyclic game graph
+        order: n+M
+    Winning move for Nim:
+      code: Grundy.strategy
+      proof:
+      - Grundy.strategy_spec
+      - Grundy.reduction
+      - Grundy.nim_outcome
+      scope: Return a legal reduction to zero XOR or report a losing position. Try heaps in list order.
+      related:
+      - Grundy.reduceBy
+      example: Contest
+      cost:
+        kind: sharp
+        bound: 2n
+        unit: Word XOR operations. Every losing input, including n empty heaps, attains the bound.
+        proof:
+        - Grundy.strategy_spec
+        - Grundy.strategy_sharp
     Removal game:
       code: Removal.score
       related: [Removal.Guarantees]
@@ -5095,6 +5283,19 @@ Optimization and constraint solving:
         - Enumeration.nested_spec
         highlight: All mask and submask pairs
         order: 3^n
+    Materializing Gray words:
+      code: Enumeration.materialize
+      proof:
+      - Enumeration.materialize_spec
+      - Enumeration.gray_chain
+      scope: Write each bit of every emitted n-bit word.
+      example: Contest
+      cost:
+        kind: exact
+        bound: n2^n
+        unit: Bit writes, excluding construction of the Gray order.
+        proof:
+        - Enumeration.materialize_spec
     Permutation search:
       code: Permute.Rule.solve
       proof: [Permute.Rule.solve_spec, Permute.factorial_bound, Permute.Rule.sharp]
@@ -5263,6 +5464,19 @@ Arithmetic and transforms:
         - Bezout.merge_cost
         - Bezout.budget
         - Euclid.worst_case
+    Canonical Chinese remainder class:
+      code: Bezout.canonical
+      proof:
+      - Bezout.class_iff
+      - Bezout.canonical_spec
+      scope: With the lcm supplied as the period, normalize the merged solution. Every solution belongs to exactly the returned class. A zero period imposes equality.
+      example: Contest
+      cost:
+        kind: exact
+        bound: D(a,b)
+        unit: Euclidean stages in the merge. Excludes obtaining the reusable period and final residue arithmetic.
+        proof:
+        - Bezout.canonical_cost
     Euclidean algorithm:
       example: Arithmetic
       code: Euclid.compute
