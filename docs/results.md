@@ -20,7 +20,7 @@ The [budget example](../examples/Budgets.lean) asks whether one read and one wri
 
 The [cost of computing a profile](../AlgorithmAnalysis/Profile/Work.lean) is separate from the costs encoded in it. For example, an exhaustive frontier scan compares every ordered pair of $r$ distinct candidates, for $r^2$ dominance tests. In a sequence, $r$ counts distinct outcomes after combining compatible stages and before pruning. A dominance test may itself compare several coordinates.
 
-Let $B=\prod_i\{0,\dots,b_i\}$, $D=\sum_i b_i$, $V=\prod_i(1+b_i)$ and $W$ be the size of rank $\lfloor D/2\rfloor$. Rank is the sum of the coordinates. [Symmetric chains](../AlgorithmAnalysis/Profile/Tests/Box.lean) give width $W$. Diminishing returns means that the marginal cost of a fixed increment cannot increase when its starting vector increases.
+Let $B=\prod_i\lbrace 0,\dots,b_i\rbrace$, $D=\sum_i b_i$, $V=\prod_i(1+b_i)$ and $W$ be the size of rank $\lfloor D/2\rfloor$. Rank is the sum of the coordinates. [Symmetric chains](../AlgorithmAnalysis/Profile/Tests/Box.lean) give width $W$. Diminishing returns means that the marginal cost of a fixed increment cannot increase when its starting vector increases.
 
 | Prices on the box | Exact requirement |
 | --- | --- |
@@ -39,7 +39,7 @@ $$
 1+P_C(b)\le\prod_j(1+\Delta_j)\le 2^D.
 $$
 
-The [first inequality](../AlgorithmAnalysis/Profile/Prices/Digits.lean) is tight exactly when each coordinate increases at most once. A test budget $k$ and ceiling $r$ are [feasible together](../AlgorithmAnalysis/Profile/Prices/Capacity.lean) exactly when $B$ partitions into at most $k$ chains with $P_C(b)\le r$ on each. Necessarily $k\ge W$ and $r\ge D$. The [range theorem](../AlgorithmAnalysis/Profile/Prices/Range.lean) gives sufficiency at $k=W$ and $r=2^D-1$. For $B=\{0,1,2\}^2$ the [minimal pairs](../AlgorithmAnalysis/Profile/Optimization/Square.lean) are $(5,4),(4,5),(3,6)$. Symmetric chain partitions require ceiling at least eight.
+The [first inequality](../AlgorithmAnalysis/Profile/Prices/Digits.lean) is tight exactly when each coordinate increases at most once. A test budget $k$ and ceiling $r$ are [feasible together](../AlgorithmAnalysis/Profile/Prices/Capacity.lean) exactly when $B$ partitions into at most $k$ chains with $P_C(b)\le r$ on each. Necessarily $k\ge W$ and $r\ge D$. The [range theorem](../AlgorithmAnalysis/Profile/Prices/Range.lean) gives sufficiency at $k=W$ and $r=2^D-1$. For $B=\lbrace 0,1,2\rbrace^2$ the [minimal pairs](../AlgorithmAnalysis/Profile/Optimization/Square.lean) are $(5,4),(4,5),(3,6)$. Symmetric chain partitions require ceiling at least eight.
 
 [Exact search](../AlgorithmAnalysis/Profile/Optimization/SearchBound.lean) processes points in descending rank and treats unused labels symmetrically. It charges each label tried and each leaf test. At depth $i$ there are at most $\sum_{j=0}^k S(i,j)$ distinct prefixes, where $S$ denotes Stirling numbers of the second kind. The bound is the smaller of the full labelled search budget and $1+k\sum_{i<V}\sum_{j=0}^k S(i,j)$. The [optimizer](../AlgorithmAnalysis/Profile/Optimization/Optimize.lean) minimizes either budget given the other, with failure precisely for an impossible fixed budget.
 
@@ -49,7 +49,7 @@ The [first inequality](../AlgorithmAnalysis/Profile/Prices/Digits.lean) is tight
 
 Let $F_j(s)$ contain the maximal costs of successful runs with fewer than $j$ transitions. [Iteration](../AlgorithmAnalysis/Profile/Systems/Iteration.lean) yields every bounded row when $F_n=F_{n+1}$ globally. From a specified start, compare the rows at **every reachable state** on the coordinates of interest. [Projected coverage](../AlgorithmAnalysis/Profile/Systems/Local.lean) of $F_{n+1}$ by $F_n$ is equivalent to boundedness on those coordinates. An unbounded coordinate admits a [reachable closed segment](../AlgorithmAnalysis/Profile/Systems/Pumping.lean) with positive cost in that coordinate and an exit path.
 
-The [queries](../AlgorithmAnalysis/Profile/Systems/Queries.lean) distinguish an unattainable exit, a finite peak and an unbounded coordinate. For $e$ exits and $M$ listed transitions the horizons cost exactly $\sum_{j=0}^{n}(e+\sum_{(s,a,t)}\#F_j(t))$ candidates before pruning. A box containing the shorter runs gives an upper bound $(n+1)e+nMW$. Backward propagation charges $\max(0,n-1)M$ transition inspections separately.
+The [queries](../AlgorithmAnalysis/Profile/Systems/Queries.lean) distinguish an unattainable exit, a finite peak and an unbounded coordinate. For $e$ exits and $M$ listed transitions the horizons cost exactly $\sum_{j=0}^{n}(e+\sum_{(s,a,t)}\lvert F_j(t)\rvert)$ candidates before pruning. A box containing the shorter runs gives an upper bound $(n+1)e+nMW$. Backward propagation charges $\max(0,n-1)M$ transition inspections separately.
 
 ## Proving a cost bound
 

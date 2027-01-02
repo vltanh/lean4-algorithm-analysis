@@ -249,7 +249,7 @@ For many arbitrary queries on fixed prices, [`SparseTable.build`](../AlgorithmAn
 
 ## Order a batch of intervals
 
-[OfflineQueries.lean](OfflineQueries.lean) compares moving a window with saving a prefix index. Start with an empty window at the origin. On 32 positions request every combination of a left endpoint in $\{0,4,8,12\}$ and a right endpoint in $\{16,20,24,28\}$. Reaching the first interval costs at least 16 endpoint moves. Reaching any different interval costs at least four more. A zigzag order attains the lower bound $16+15\cdot 4=76$, even among walks allowed to repeat visits.
+[OfflineQueries.lean](OfflineQueries.lean) compares moving a window with saving a prefix index. Start with an empty window at the origin. On 32 positions request every combination of a left endpoint in $\lbrace 0,4,8,12\rbrace$ and a right endpoint in $\lbrace 16,20,24,28\rbrace$. Reaching the first interval costs at least 16 endpoint moves. Reaching any different interval costs at least four more. A zigzag order attains the lower bound $16+15\cdot 4=76$, even among walks allowed to repeat visits.
 
 The [grid proof](../AlgorithmAnalysis/Sequences/MoGrid.lean) generalizes the [OI Wiki example](https://oi-wiki.org/misc/mo-algo/). For distinct counts, [saved Fenwick roots](../AlgorithmAnalysis/DataStructures/Distinct.lean) let you answer the same requests in arrival order. Compare the cost units in the [companion](../docs/paper/supporting_results.pdf). The window charges movement and the index charges cell accesses.
 

@@ -1705,7 +1705,7 @@ Graph algorithms:
       code: DeBruijn.solve
       related: [DeBruijn.graph, DeBruijn.spell, DeBruijn.windows, Tours.run]
       proof: [DeBruijn.balanced, DeBruijn.reach, DeBruijn.trace_spec, DeBruijn.decode_inj, DeBruijn.solve_spec]
-      scope: For an alphabet of size $a$ and positive order $k$, spell an Euler circuit on overlapping words. The output has length $a^k+k-1$ and every length-$k$ word occurs exactly once as a contiguous window.
+      scope: For an alphabet of size $a$ and positive order $k$, spell an Euler circuit on overlapping words. The output has length $a^k+k-1$ and every word of length $k$ occurs exactly once as a contiguous window.
       example: Enumerations
       cost:
         kind: exact
@@ -2828,7 +2828,7 @@ Sequences and strings:
       code: SlidingMedian.slide
       related: [SlidingMedian.answer, SlidingMedian.change]
       example: RankQueries
-      scope: For each width-$w$ window of keys in $[0,U)$, return the least center minimizing the sum of absolute distances and the attained sum. A selection descent supplies the lower median and the number of smaller keys.
+      scope: For each window of width $w$ with keys in $[0,U)$, return the least center minimizing the sum of absolute distances and the attained sum. A selection descent supplies the lower median and the number of smaller keys.
       proof: [SlidingMedian.identity, SlidingMedian.derivative, SlidingMedian.optimal, SlidingMedian.Valid.answer_spec, SlidingMedian.slide_spec]
       cost:
         kind: upper
@@ -3067,7 +3067,7 @@ Sequences and strings:
       related: [PalindromeIndex.build, PalindromeIndex.replace]
       example: Strings
       proof: [PalindromeIndex.injective, PalindromeIndex.symmetric, PalindromeIndex.query_spec, PalindromeIndex.replace_spec]
-      scope: Decide whether a clipped half-open interval is a palindrome. Combine exact forward and reverse base-$b$ codes for digits in $[0,b)$. Out-of-bounds replacements leave the index unchanged.
+      scope: Decide whether a clipped half-open interval is a palindrome. Compare the exact forward and reverse codes in base $b$ for digits in $[0,b)$. Out-of-bounds replacements leave the index unchanged.
       cost:
         kind: upper
         bound: '2L(n)-1'
@@ -3635,7 +3635,7 @@ Sequences and strings:
       related: [RequiredPattern.compile, RequiredPattern.fill]
       example: Counting
       proof: [RequiredPattern.step, RequiredPattern.accepts, RequiredPattern.count_spec]
-      scope: Count length-$d$ words over $b$ symbols containing a given length-$m$ pattern. Overlapping occurrences contribute once per word. An empty pattern accepts every word.
+      scope: Count words of length $d$ over $b$ symbols that contain a given pattern of length $m$. Overlapping occurrences contribute once per word. An empty pattern accepts every word.
       cost:
         kind: exact
         bound: 'd(m+1)b'
@@ -3998,7 +3998,7 @@ Data structures:
       scope: Ranked shapes with keys erased. Inorder gaps and node ranks specify the edits. Both updates restore the black-root logarithmic height bound. Recolorings cost at most 3h+1 on insertion and 7h on deletion for initial height h.
       cost:
         kind: sharp
-        bound: 2,\;3
+        bound: 2,\quad 3
         unit: Rotations for insertion and deletion respectively, with explicit valid inputs attaining both.
         proof: *id043
       related:
@@ -5840,7 +5840,7 @@ Optimization and constraint solving:
       scope: Using integral sizes and a common capacity, the result is a permutation packed in valid bins. It uses at most the ceiling of three halves the bin count of any feasible packing.
       cost:
         kind: quality
-        bound: \lceil 3\,\mathrm{OPT}/2\rceil
+        bound: \lceil 3\mathrm{OPT}/2\rceil
         unit: Upper bound on bins used with integral sizes and one common capacity.
         proof: *id117
       related:
@@ -6838,7 +6838,7 @@ Arithmetic and transforms:
       example: Divisibility
       cost:
         kind: exact
-        bound: '(H+1-a)_+ + k+\sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil a/p\rceil))'
+        bound: '\max(0,H+1-a)+k+\sum_{p\le k+1}\max(0,\lfloor H/p\rfloor+1-\max(p,\lceil a/p\rceil))'
         unit: Cell initializations, candidate tests and markings. The sum ranges over primes. Constructing the lookup is separate.
         proof: Sieve.block_spec
     Euler linear sieve:
@@ -7036,7 +7036,7 @@ Arithmetic and transforms:
     Semiring matrix powering and weighted walks:
       code: MatrixPower.power
       proof: [MatrixPower.power_spec, MatrixPower.walks]
-      scope: An entry of the $k$th power sums the ordered weights of all walks of length $k$ from its row to its column. Multiplication may be noncommutative. Materialize every product before the next squaring.
+      scope: The entry $(A^k)_{ij}$ sums the ordered weights of all walks of length $k$ from $i$ to $j$. Multiplication may be noncommutative. Materialize every product before the next squaring.
       example: LinearSystems
       cost:
         kind: exact
@@ -7639,7 +7639,7 @@ Streaming and online algorithms:
       scope: One shared uniform permutation. Collision probability equals intersection size divided by union size when both sets are nonempty.
       cost:
         kind: probability
-        bound: \#(A\cap B)/\#(A\cup B)
+        bound: \lvert A\cap B\rvert/\lvert A\cup B\rvert
         unit: Exact collision probability for nonempty sets with one shared uniform permutation.
         proof: *id071
       target: 68
