@@ -974,6 +974,9 @@ AtCoder Library, Practice Contest:
   "B — Fenwick Tree":
     url: https://atcoder.jp/contests/practice2/tasks/practice2_b
     entries: ["Fenwick range sum", "Fenwick point addition"]
+  "C — Floor Sum":
+    url: https://atcoder.jp/contests/practice2/tasks/practice2_c
+    entries: ["Signed affine floor sum"]
   "D — Maxflow":
     url: https://atcoder.jp/contests/practice2/tasks/practice2_d
     entries: ["Dinic with current arcs"]

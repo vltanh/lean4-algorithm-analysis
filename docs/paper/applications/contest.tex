@@ -129,6 +129,51 @@ independently of the candidate. At most $\lceil\log_2(a+1)\rceil$
 calls suffice. The size of intermediate integers is outside this count.
 \src{Roots.spec, Roots.count, Power.binary\_spec}
 
+\subsection{A sharp stopping bound for signed floor sums}
+Let $m>0$. Write $S(n,m,a,b)$ for the sum of
+$\lfloor(ai+b)/m\rfloor$ over $0\le i<n$. For endpoints $l,r$
+substitute $n=\max(0,r-l)$ and replace $b$ by $al+b$.
+For signed inputs put $u=a\bmod m$, $v=b\bmod m$, both in
+$[0,m)$. The contribution removed by this normalization is
+\[
+ \left\lfloor\frac{a}{m}\right\rfloor\binom n2
+ + n\left\lfloor\frac{b}{m}\right\rfloor .
+\]
+Write $un+v=mq+t$, with $0\le t<m$. End the round if $q=0$.
+Otherwise $u>0$ and the remaining sum satisfies
+\[
+                    S(n,m,u,v)=S(q,u,m,t).
+\]
+To see this, count the pairs in $[0,n)\times[0,q)$ with
+$m(j+1)\le ui+v$. For fixed $i$ the number is the corresponding
+summand on the left. Reflect both indices by replacing $i$ with
+$n-1-i'$ and $j$ with $q-1-j'$. The inequality becomes
+$u(i'+1)\le mj'+t$. Since $m(q-1)+t=un+v-m<un$, no column is
+truncated by the rectangle. Summing by $j'$ gives the right side.
+
+\begin{prop}
+Let $E(m,u)$ count Euclidean remainders, including the last zero
+remainder and with $E(m,0)=0$. The number $C$ of rounds, including
+the last round, satisfies
+\[
+  C\le 1+E(m,u)\le 2\lfloor\log_2 m\rfloor+1,
+  \qquad F_{C+1}\le m.
+\]
+Whenever $n\ge m$, the first inequality is an equality for every
+intercept. In particular $m=F_{k+3}$ and $a=F_{k+2}$ give $k+2$
+rounds for every $n\ge m$.
+\end{prop}
+\begin{proof}
+The next modulus is $u$ and the next reduced slope is $m\bmod u$.
+Thus the algorithm follows Euclid until the row count vanishes.
+For $n\ge m$ we have $q\ge u$, so this inequality propagates and
+the scan cannot stop before the reduced slope vanishes. Apply the
+ordered Euclidean Fibonacci threshold and its consecutive-number
+example. Each round uses a bounded number of arithmetic operations.
+The bit cost of signed products and divisions is separate.
+\end{proof}
+\src{FloorSum.reciprocity, peel, interval\_spec, sharp, threshold, consecutive}
+
 \subsection{Least factors by sieving}
 For a block $[L,H]$, a prime $p$ first marks the multiple
 $p\max(p,\lceil L/p\rceil)$. Store the minimum label encountered,

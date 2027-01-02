@@ -4,6 +4,7 @@ import AlgorithmAnalysis.Advanced.Taxicab
 import AlgorithmAnalysis.Arithmetic.Bezout
 import AlgorithmAnalysis.Arithmetic.BitCounts
 import AlgorithmAnalysis.Arithmetic.Factorials
+import AlgorithmAnalysis.Arithmetic.FloorSum
 import AlgorithmAnalysis.Arithmetic.Mask
 import AlgorithmAnalysis.Arithmetic.Roots
 import AlgorithmAnalysis.Arithmetic.Sieve
@@ -248,4 +249,12 @@ def noZero : Digits.Machine 2 :=
 #guard (Digits.interval noZero 10 0 8 12).cost == 90
 #guard (Digits.interval noZero 10 0 19 11).cost == 0
 #guard (Digits.interval evenParity 2 0 1 5).value == 2
+
+#guard (FloorSum.compute 10 7 3 4).value == 21
+#guard (FloorSum.compute 10 7 (-3) (-4)).value == -29
+#guard (FloorSum.interval (-3) 5 7 (-4) (-2)).value == -8
+#guard (FloorSum.interval 5 (-3) 7 4 2).value == 0
+#guard (FloorSum.compute 13 13 8 (-5)).cost == 6
+#guard (FloorSum.compute 13 13 8 1000).cost == 6
+#guard (FloorSum.compute 1 13 8 0).cost == 1
 end Contest

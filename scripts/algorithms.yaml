@@ -5523,6 +5523,27 @@ Arithmetic and transforms:
         unit: Euclidean stages in the merge. Excludes obtaining the reusable period and final residue arithmetic.
         proof:
         - Bezout.canonical_cost
+    Signed affine floor sum:
+      code: FloorSum.interval
+      proof:
+      - FloorSum.reciprocity
+      - FloorSum.peel
+      - FloorSum.compute_spec
+      - FloorSum.interval_spec
+      scope: Sum the floors of $(ax+b)/m$ for $l\le x<r$ with signed endpoints and coefficients and positive modulus m. Intervals of length at least m always reach the maximum for fixed m and a, regardless of b.
+      related:
+      - FloorSum.compute
+      example: Contest
+      cost:
+        kind: sharp
+        bound: 1+E(m,a\bmod m)
+        unit: Reduction rounds, counting the final round, where E counts Euclidean remainders. At most $2\lfloor\log_2 m\rfloor+1$ rounds. The Fibonacci threshold is sharp. Bit costs are separate.
+        proof:
+        - FloorSum.sharp
+        - FloorSum.threshold
+        - FloorSum.consecutive
+        highlight: Signed affine floor sum
+        order: 1+\log m
     Euclidean algorithm:
       example: Arithmetic
       code: Euclid.compute

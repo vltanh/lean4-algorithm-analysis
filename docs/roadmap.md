@@ -393,6 +393,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 
 * [A — Disjoint Set Union](https://atcoder.jp/contests/practice2/tasks/practice2_a) · [Union by size with full path compression](../AlgorithmAnalysis/Advanced/Compression.lean#L317)
 * [B — Fenwick Tree](https://atcoder.jp/contests/practice2/tasks/practice2_b) · [Fenwick range sum](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L117), [Fenwick point addition](../AlgorithmAnalysis/DataStructures/Fenwick.lean#L167)
+* [C — Floor Sum](https://atcoder.jp/contests/practice2/tasks/practice2_c) · [Signed affine floor sum](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L188)
 * [D — Maxflow](https://atcoder.jp/contests/practice2/tasks/practice2_d) · [Dinic with current arcs](../AlgorithmAnalysis/Advanced/Blocking.lean#L291)
 * [G — SCC](https://atcoder.jp/contests/practice2/tasks/practice2_g) · [Kosaraju SCC](../AlgorithmAnalysis/Graphs/Traversal/Postorder.lean#L469), [Tarjan SCC in one pass](../AlgorithmAnalysis/Advanced/Tarjan.lean#L338)
 * [H — Two SAT](https://atcoder.jp/contests/practice2/tasks/practice2_h) · [Indexed 2-SAT](../AlgorithmAnalysis/Advanced/ImplicationIndex.lean#L130)

@@ -86,6 +86,15 @@ separate. The companion article gives the two correctness arguments.
 \src{\code{Boundary.exact\_work}, \code{Capacity.inspection\_count},
 \code{Roots.count}.}
 
+An early stopping rule can preserve a sharp bound over an entire
+range of inputs. For a sum of $n$ floors with slope numerator $a$
+and denominator $m>0$, the reduction follows Euclid on
+$(m,a\bmod m)$ until the next row count vanishes. When $n\ge m$
+every intercept gives the full trace, with one more round than
+the number of Euclidean remainders. The companion gives the
+lattice-point identity and the sharp Fibonacci threshold.
+\src{\code{FloorSum.sharp} and \code{FloorSum.consecutive}.}
+
 \subsection{Specifications and cost units}
 The Lean module \code{AlgorithmAnalysis.Core} allows an input type $X$
 and a result type $Y(x)$ depending on the input. A deterministic

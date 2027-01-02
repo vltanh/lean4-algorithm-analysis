@@ -12,10 +12,10 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | Graph algorithms | 1 | 1 | 13 |
 | Dynamic programming | 5 | 1 | 8 |
 | Strings | 1 | 1 | 6 |
-| Number theory and counting | 3 | 1 | 6 |
+| Number theory and counting | 4 | 1 | 5 |
 | Linear algebra and bit operations | 2 | 0 | 7 |
 | Games and geometry | 2 | 1 | 6 |
-| **Total** | **23** | **14** | **69** |
+| **Total** | **24** | **14** | **68** |
 
 ## Arrays and greedy algorithms
 
@@ -135,7 +135,7 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | 82 | Chinese remainder merging | Covered | [Bezout](../AlgorithmAnalysis/Arithmetic/Bezout.lean) · Full class modulo a supplied lcm, including inconsistent and zero-modulus cases | [CP-Algorithms](https://cp-algorithms.com/algebra/chinese-remainder-theorem.html) |
 | 83 | Totient and Möbius sieves | Open |  | [CSES · Counting Coprime Pairs](https://cses.fi/problemset/task/2417) |
 | 84 | Factorials and inverse factorials | Covered | [Factorials](../AlgorithmAnalysis/Arithmetic/Factorials.lean) · Prime modulus threshold, binomial queries and [repeated-letter word counts](https://cses.fi/problemset/task/1715) with a single shared inversion | [CSES · Binomial Coefficients](https://cses.fi/problemset/task/1079) |
-| 85 | Floor sum | Open |  | [AtCoder C - Floor Sum](https://atcoder.jp/contests/practice2/tasks/practice2_c) |
+| 85 | Floor sum | Covered | [FloorSum](../AlgorithmAnalysis/Arithmetic/FloorSum.lean) · Signed intervals and coefficients, lattice-point reciprocity and sharp Euclidean round counts | [AtCoder C - Floor Sum](https://atcoder.jp/contests/practice2/tasks/practice2_c) |
 | 86 | Inclusion–exclusion | Open |  | [CSES · Prime Multiples](https://cses.fi/problemset/task/2185) |
 | 87 | Burnside orbit counting | Open |  | [CSES · Counting Necklaces](https://cses.fi/problemset/task/2209) |
 | 88 | Matrix-tree theorem | Open |  | [Library Checker · counting spanning tree undirected](https://judge.yosupo.jp/problem/counting_spanning_tree_undirected) |

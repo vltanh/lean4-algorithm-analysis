@@ -1,6 +1,7 @@
 import AlgorithmAnalysis.Advanced.PrefixOrder
 import AlgorithmAnalysis.Arithmetic.Bezout
 import AlgorithmAnalysis.Arithmetic.Factorials
+import AlgorithmAnalysis.Arithmetic.FloorSum
 import AlgorithmAnalysis.Arithmetic.Mask
 import AlgorithmAnalysis.DataStructures.Distinct
 import AlgorithmAnalysis.DataStructures.LiChao
@@ -153,7 +154,22 @@ def decimal : IO Unit := do
       unless (Digits.interval m 10 0 l u).value == expected do
         throw (IO.userError s!"integer interval {l} {u}")
 
+def floors : IO Unit := do
+  for d in List.range 9 do
+    let m := d+1
+    for x in List.range 17 do
+      let a := (x : ℤ)-8
+      for y in List.range 17 do
+        let b := (y : ℤ)-8
+        for n in List.range 14 do
+          let z := FloorSum.interval (-4) ((n : ℤ)-4) m a b
+          let want := (List.range n).foldl (fun t i => t + (a*((i:ℤ)-4)+b)/(m:ℤ)) 0
+          unless z.value == want && z.cost ≤ FloorSum.limit m a &&
+              (n < m || z.cost == FloorSum.limit m a) do
+            throw (IO.userError s!"affine floors {m} {a} {b} {n}")
+
 def main : IO Unit := do
+  floors
   decimal
   modularTables
   palindromes
@@ -161,4 +177,4 @@ def main : IO Unit := do
   ranks
   envelopes
   arithmetic
-  IO.println "Contest tables, integer ranges, modular arithmetic, ranks, palindromes, envelopes, games, packing and CRT passed"
+  IO.println "Contest tables, floor sums, integer ranges, modular arithmetic, ranks, palindromes, envelopes, games, packing and CRT passed"

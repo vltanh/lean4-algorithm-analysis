@@ -2198,6 +2198,19 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Fibonacci.pair_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L42)
 * [`AlgorithmAnalysis.Fibonacci.fast_spec`](../AlgorithmAnalysis/Arithmetic/Fibonacci.lean#L63)
 
+## [`AlgorithmAnalysis.Arithmetic.FloorSum`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean)
+
+* [`AlgorithmAnalysis.FloorSum.reciprocity`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L27)
+* [`AlgorithmAnalysis.FloorSum.residue_lt`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L67)
+* [`AlgorithmAnalysis.FloorSum.residue_nat`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L72)
+* [`AlgorithmAnalysis.FloorSum.peel`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L75)
+* [`AlgorithmAnalysis.FloorSum.grid_cast`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L94)
+* [`AlgorithmAnalysis.FloorSum.compute_spec`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L115)
+* [`AlgorithmAnalysis.FloorSum.sharp`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L155)
+* [`AlgorithmAnalysis.FloorSum.threshold`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L169)
+* [`AlgorithmAnalysis.FloorSum.consecutive`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L179)
+* [`AlgorithmAnalysis.FloorSum.interval_spec`](../AlgorithmAnalysis/Arithmetic/FloorSum.lean#L191)
+
 ## [`AlgorithmAnalysis.Arithmetic.Mask`](../AlgorithmAnalysis/Arithmetic/Mask.lean)
 
 * [`AlgorithmAnalysis.Mask.ext`](../AlgorithmAnalysis/Arithmetic/Mask.lean#L38)

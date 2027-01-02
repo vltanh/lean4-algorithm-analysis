@@ -142,6 +142,7 @@ import all AlgorithmAnalysis.Arithmetic.BitCounts
 import all AlgorithmAnalysis.Arithmetic.Euclid
 import all AlgorithmAnalysis.Arithmetic.Factorials
 import all AlgorithmAnalysis.Arithmetic.Fibonacci
+import all AlgorithmAnalysis.Arithmetic.FloorSum
 import all AlgorithmAnalysis.Arithmetic.Mask
 import all AlgorithmAnalysis.Arithmetic.Power
 import all AlgorithmAnalysis.Arithmetic.Roots
