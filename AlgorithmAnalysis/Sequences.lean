@@ -9,6 +9,7 @@ public import AlgorithmAnalysis.Sequences.Distribution
 public import AlgorithmAnalysis.Sequences.Enumeration
 public import AlgorithmAnalysis.Sequences.Flag
 public import AlgorithmAnalysis.Sequences.Frequency
+public import AlgorithmAnalysis.Sequences.Gondola
 public import AlgorithmAnalysis.Sequences.HeapSort
 public import AlgorithmAnalysis.Sequences.Increasing
 public import AlgorithmAnalysis.Sequences.Majority

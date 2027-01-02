@@ -2781,6 +2781,20 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Trie.erase_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L107)
 * [`AlgorithmAnalysis.Trie.longest_spec`](../AlgorithmAnalysis/DataStructures/Trie.lean#L144)
 
+## [`AlgorithmAnalysis.DynamicProgramming.Attendance`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean)
+
+* [`AlgorithmAnalysis.Attendance.seen_cons`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L26)
+* [`AlgorithmAnalysis.Attendance.before`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L30)
+* [`AlgorithmAnalysis.Attendance.Peak.bound`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L38)
+* [`AlgorithmAnalysis.Attendance.Peak.exact`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L39)
+* [`AlgorithmAnalysis.Attendance.scan_spec`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L50)
+* [`AlgorithmAnalysis.Attendance.events`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L123)
+* [`AlgorithmAnalysis.Attendance.solve_spec`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L139)
+* [`AlgorithmAnalysis.Attendance.room_count`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L169)
+* [`AlgorithmAnalysis.Attendance.times_spec`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L179)
+* [`AlgorithmAnalysis.Attendance.sharp`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L189)
+* [`AlgorithmAnalysis.Attendance.solve_sharp`](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L206)
+
 ## [`AlgorithmAnalysis.DynamicProgramming.Bounded`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean)
 
 * [`AlgorithmAnalysis.Bounded.chunks_spec`](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L19)
@@ -5086,6 +5100,15 @@ Use the [analysis guide](analysis.md) for reusable rules and the [algorithm cata
 * [`AlgorithmAnalysis.Frequency.indexed_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L95)
 * [`AlgorithmAnalysis.Frequency.cheaper_index`](../AlgorithmAnalysis/Sequences/Frequency.lean#L107)
 * [`AlgorithmAnalysis.Frequency.adaptive_spec`](../AlgorithmAnalysis/Sequences/Frequency.lean#L119)
+
+## [`AlgorithmAnalysis.Sequences.Gondola`](../AlgorithmAnalysis/Sequences/Gondola.lean)
+
+* [`AlgorithmAnalysis.Gondola.Packs.bound`](../AlgorithmAnalysis/Sequences/Gondola.lean#L25)
+* [`AlgorithmAnalysis.Gondola.Cert.optimal`](../AlgorithmAnalysis/Sequences/Gondola.lean#L43)
+* [`AlgorithmAnalysis.Gondola.Cert.pair`](../AlgorithmAnalysis/Sequences/Gondola.lean#L48)
+* [`AlgorithmAnalysis.Gondola.Cert.single`](../AlgorithmAnalysis/Sequences/Gondola.lean#L61)
+* [`AlgorithmAnalysis.Gondola.scan_spec`](../AlgorithmAnalysis/Sequences/Gondola.lean#L102)
+* [`AlgorithmAnalysis.Gondola.solve_spec`](../AlgorithmAnalysis/Sequences/Gondola.lean#L154)
 
 ## [`AlgorithmAnalysis.Sequences.HeapSort`](../AlgorithmAnalysis/Sequences/HeapSort.lean)
 

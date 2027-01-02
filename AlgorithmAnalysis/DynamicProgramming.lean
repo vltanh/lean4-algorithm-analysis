@@ -1,4 +1,5 @@
 module
+public import AlgorithmAnalysis.DynamicProgramming.Attendance
 public import AlgorithmAnalysis.DynamicProgramming.Bounded
 public import AlgorithmAnalysis.DynamicProgramming.Candies
 public import AlgorithmAnalysis.DynamicProgramming.Change

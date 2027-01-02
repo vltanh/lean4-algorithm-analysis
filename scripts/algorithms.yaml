@@ -4903,6 +4903,25 @@ Optimization and constraint solving:
         proof:
         - Bounded.solve_spec
         - Bounded.minimal
+    Two-seat gondola pairing:
+      code: Gondola.solve
+      proof:
+      - Gondola.Packs.bound
+      - Gondola.Cert.optimal
+      - Gondola.scan_spec
+      - Gondola.solve_spec
+      scope: Minimize the number of boats of capacity c holding one or two riders, given nonnegative weights at most c. The greedy count has a matching lower certificate using prices zero, one and two.
+      related:
+      - Gondola.scan
+      example: Contest
+      cost:
+        kind: exact
+        bound: n
+        unit: Cursor moves after sorting. The separate merge-sort comparison bound is included in the theorem. Reversal and arithmetic are separate.
+        proof:
+        - Gondola.solve_spec
+        highlight: Two-seat gondola pairing
+        order: n
     "0/1 knapsack":
       example: Knapsack
       code: Packing.pack
@@ -5008,6 +5027,26 @@ Optimization and constraint solving:
       - FirstFit.price
       target: 127
   Scheduling intervals:
+    Peak attendance by endpoint sweep:
+      code: Attendance.solve
+      proof:
+      - Attendance.scan_spec
+      - Attendance.events
+      - Attendance.solve_spec
+      - Attendance.room_count
+      scope: Peak simultaneous occupancy for half-open intervals, including empty ones. Departures precede arrivals at ties. For positive durations the result equals the optimal room count. Consecutive unit intervals attain the maximum.
+      related:
+      - Attendance.scan
+      example: Contest
+      cost:
+        kind: sharp
+        bound: \max(0,2n-1)
+        unit: Endpoint comparisons after sorting the two streams. The theorem also bounds the separate sorting comparisons.
+        proof:
+        - Attendance.solve_spec
+        - Attendance.solve_sharp
+        highlight: Peak attendance by endpoint sweep
+        order: n+1
     Earliest finish first:
       example: Schedules
       code: Scheduling.greedy

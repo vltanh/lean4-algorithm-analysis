@@ -18,6 +18,7 @@ import AlgorithmAnalysis.DataStructures.Reroot
 import AlgorithmAnalysis.DataStructures.SegmentBoundary
 import AlgorithmAnalysis.DataStructures.Subtree
 import AlgorithmAnalysis.DataStructures.TreeMatching
+import AlgorithmAnalysis.DynamicProgramming.Attendance
 import AlgorithmAnalysis.DynamicProgramming.Bounded
 import AlgorithmAnalysis.DynamicProgramming.Candies
 import AlgorithmAnalysis.DynamicProgramming.Digits
@@ -27,6 +28,7 @@ import AlgorithmAnalysis.Graphs.Traversal.Flood
 import AlgorithmAnalysis.Sequences.Capacity
 import AlgorithmAnalysis.Sequences.Coordinates
 import AlgorithmAnalysis.Sequences.Enumeration
+import AlgorithmAnalysis.Sequences.Gondola
 import AlgorithmAnalysis.Sequences.Manacher
 import AlgorithmAnalysis.Sequences.Mo
 import AlgorithmAnalysis.Sequences.MoGrid
@@ -257,4 +259,14 @@ def noZero : Digits.Machine 2 :=
 #guard (FloorSum.compute 13 13 8 (-5)).cost == 6
 #guard (FloorSum.compute 13 13 8 1000).cost == 6
 #guard (FloorSum.compute 1 13 8 0).cost == 1
+
+#guard (Gondola.solve 10 [7,2,3,9]).value == 3
+#guard (Gondola.solve 10 [7,2,3,8]).value == 2
+#guard (Gondola.solve 10 [7,2,3,8]).cost == 4
+#guard (Gondola.solve 0 [0,0,0]).value == 2
+#guard (Gondola.solve 10 []).value == 0
+#guard (Attendance.solve Prod.fst Prod.snd [(0,2),(2,4),(3,3)]).value == 1
+#guard (Attendance.solve Prod.fst Prod.snd [(1,3),(2,3),(1,2),(2,2)]).value == 2
+#guard (Attendance.solve id Nat.succ (Attendance.times 1 7)).cost == 13
+#guard (Attendance.solve id Nat.succ []).cost == 0
 end Contest

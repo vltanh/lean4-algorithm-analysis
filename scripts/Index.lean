@@ -195,6 +195,7 @@ import all AlgorithmAnalysis.DataStructures.TreeMatching
 import all AlgorithmAnalysis.DataStructures.TreeMetrics
 import all AlgorithmAnalysis.DataStructures.Trie
 import all AlgorithmAnalysis.DynamicProgramming
+import all AlgorithmAnalysis.DynamicProgramming.Attendance
 import all AlgorithmAnalysis.DynamicProgramming.Bounded
 import all AlgorithmAnalysis.DynamicProgramming.Candies
 import all AlgorithmAnalysis.DynamicProgramming.Change
@@ -383,6 +384,7 @@ import all AlgorithmAnalysis.Sequences.Distribution
 import all AlgorithmAnalysis.Sequences.Enumeration
 import all AlgorithmAnalysis.Sequences.Flag
 import all AlgorithmAnalysis.Sequences.Frequency
+import all AlgorithmAnalysis.Sequences.Gondola
 import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.Majority

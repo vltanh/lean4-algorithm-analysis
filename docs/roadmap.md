@@ -373,6 +373,8 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Repeating Substring](https://cses.fi/problemset/task/2106/) · [LCP by rank interval minimum](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L75)
 * [Longest Palindrome](https://cses.fi/problemset/task/1111/) · [Manacher longest palindrome](../AlgorithmAnalysis/Sequences/Manacher.lean#L338)
 * [Creating Strings II](https://cses.fi/problemset/task/1715/) · [Multinomial queries from factorial tables](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L132)
+* [Ferris Wheel](https://cses.fi/problemset/task/1090/) · [Two-seat gondola pairing](../AlgorithmAnalysis/Sequences/Gondola.lean#L150)
+* [Restaurant Customers](https://cses.fi/problemset/task/1619/) · [Peak attendance by endpoint sweep](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean#L136)
 * [Grid Paths I](https://cses.fi/problemset/task/1638/) · [Counting paths around obstacles](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L172)
 * [Removal Game](https://cses.fi/problemset/task/1097/) · [Removal game](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L57)
 

@@ -5,10 +5,12 @@ import AlgorithmAnalysis.Arithmetic.FloorSum
 import AlgorithmAnalysis.Arithmetic.Mask
 import AlgorithmAnalysis.DataStructures.Distinct
 import AlgorithmAnalysis.DataStructures.LiChao
+import AlgorithmAnalysis.DynamicProgramming.Attendance
 import AlgorithmAnalysis.DynamicProgramming.Bounded
 import AlgorithmAnalysis.DynamicProgramming.Candies
 import AlgorithmAnalysis.DynamicProgramming.Digits
 import AlgorithmAnalysis.DynamicProgramming.Grundy
+import AlgorithmAnalysis.Sequences.Gondola
 import AlgorithmAnalysis.Sequences.Manacher
 
 /-! Cross-check the executable interfaces on small inputs independently
@@ -168,7 +170,31 @@ def floors : IO Unit := do
               (n < m || z.cost == FloorSum.limit m a) do
             throw (IO.userError s!"affine floors {m} {a} {b} {n}")
 
+def boats (c : ℕ) : ℕ → List ℕ → ℕ
+  | 0,_ | _,[] => 0
+  | n+1,x::xs =>
+    1 + xs.foldl (fun best y =>
+      if x+y ≤ c then min best (boats c n (xs.erase y)) else best) (boats c n xs)
+
+def greedy : IO Unit := do
+  for n in List.range 6 do
+    for xs in strings 4 n do
+      for c in [3,4,5,6] do
+        let z := Gondola.solve c xs
+        unless z.value == boats c n xs && z.cost == n do
+          throw (IO.userError s!"two-seat pairing {c} {xs}")
+  let choices := [(0,0),(0,1),(0,2),(1,1),(1,2),(2,2)]
+  for n in List.range 5 do
+    for xs in strings choices.length n do
+      let js := xs.map (fun i => choices[i]!)
+      let z := Attendance.solve Prod.fst Prod.snd js
+      let want := (List.range 3).foldl (fun k t =>
+        max k ((js.filter (fun j => decide (j.1 ≤ t ∧ t < j.2))).length)) 0
+      unless z.value == want && z.cost ≤ 2*n-1 do
+        throw (IO.userError s!"interval sweep {js}")
+
 def main : IO Unit := do
+  greedy
   floors
   decimal
   modularTables
@@ -177,4 +203,4 @@ def main : IO Unit := do
   ranks
   envelopes
   arithmetic
-  IO.println "Contest tables, floor sums, integer ranges, modular arithmetic, ranks, palindromes, envelopes, games, packing and CRT passed"
+  IO.println "Contest tables, pairing, sweeps, floor sums, integer ranges, modular arithmetic, ranks, palindromes, envelopes, games, packing and CRT passed"

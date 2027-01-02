@@ -1,5 +1,60 @@
 \section{Competitive programming algorithms and their cost models}\label{sec:contest}
 
+\subsection{An optimal two-seat packing with a lower certificate}
+Each rider has a nonnegative integral weight at most $c$. Minimize
+the number of boats, with one or two riders per boat and total
+weight at most $c$. Sort the weights and compare the lightest
+remaining rider $x$ with the heaviest $y$. Send them together if
+$x+y\le c$ and otherwise send $y$ alone. A last rider travels alone.
+
+\begin{prop}
+The opposite cursors advance exactly $n$ times in total after sorting.
+If the algorithm uses $k$ boats, there is a pricing of the riders
+with total at least $2k-1$ for which each feasible boat has price at
+most two. Hence $k$ is optimal.
+\end{prop}
+\begin{proof}
+Use unit prices, or choose a threshold $t$ among the rider weights
+with $2t>c$. Give price two to weights at least $t$, zero to weights
+at most $c-t$, and one to all others. A price-two rider can only
+share with a price-zero rider. Thus either pricing bounds every
+feasible packing.
+
+Proceed by induction over the remaining riders. The empty list and
+a singleton admit unit prices. After sending a pair, extend the
+certificate for the remaining list. Unit prices give two more units.
+Any threshold in that list is at most $y$, which also gives at least
+two more units. After sending $y$ alone because $x+y>c$, an existing
+threshold again gives two more units. For a unit-price certificate
+choose the new threshold $y$. All remaining riders weigh at least
+$x>c-y$, so none loses a unit and $y$ contributes two. In every
+case the returned packing is feasible and the certificate rules out
+one fewer boat. Each rider consumes one cursor move.
+\end{proof}
+\src{Gondola.Packs.bound, Cert.optimal, scan\_spec, solve\_spec}
+
+\subsection{Endpoint ties and peak attendance}
+For $n$ half-open intervals $[a_i,b_i)$ with $a_i\le b_i$, sort
+the arrival and departure streams separately. Process departures
+first at ties. Compute the largest prefix balance, including the
+empty prefix. In the recursive implementation an arrival adds one
+to the peak of the remaining stream, while a departure subtracts
+one with a floor at zero. A suffix with only arrivals returns its
+length. A suffix with only departures returns zero.
+
+At any time $t$, arrivals through $t$ minus departures through $t$
+equals the number of active intervals. Within a tied block the
+balance first falls and then rises, so no interior prefix can exceed
+both endpoints of the block. This proves the peak identity, including
+zero-duration intervals. For positive durations the room assignment
+theorem then equates this peak to the optimal room count.
+For $n>0$, each comparison consumes an endpoint while both streams
+are nonempty, hence at most $2n-1$ comparisons occur after sorting.
+Consecutive intervals $[i,i+1)$ attain that bound. At each shared
+endpoint one departure and then one arrival are consumed, leaving
+only the last departure. The empty input needs no comparisons.
+\src{Attendance.scan\_spec, events, solve\_spec, room\_count, solve\_sharp}
+
 \subsection{Feasibility as an optimization oracle}
 Given nonnegative integral loads in order, divide them into at most $k$
 nonempty blocks, where $k>0$. Minimize the largest block sum.

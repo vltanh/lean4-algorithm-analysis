@@ -6,7 +6,7 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 
 | Area | Covered | Partial | Open |
 | --- | ---: | ---: | ---: |
-| Arrays and greedy algorithms | 3 | 2 | 9 |
+| Arrays and greedy algorithms | 5 | 2 | 7 |
 | Range queries and ordered data | 6 | 4 | 5 |
 | Trees | 0 | 3 | 9 |
 | Graph algorithms | 1 | 1 | 13 |
@@ -15,16 +15,16 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | Number theory and counting | 4 | 1 | 5 |
 | Linear algebra and bit operations | 2 | 0 | 7 |
 | Games and geometry | 2 | 1 | 6 |
-| **Total** | **24** | **14** | **68** |
+| **Total** | **26** | **14** | **66** |
 
 ## Arrays and greedy algorithms
 
 | # | Target | Status | Proof and scope | Practice or reference |
 | ---: | --- | --- | --- | --- |
 | 1 | Coordinate compression | Covered | [Coordinates](../AlgorithmAnalysis/Sequences/Coordinates.lean) · Ranks, duplicates, order equivalence and comparisons | [USACO Guide · Silver](https://usaco.guide/silver/sorting-custom) |
-| 2 | Greedy two-pointer pairing | Open |  | [CSES · Ferris Wheel](https://cses.fi/problemset/task/1090) |
+| 2 | Greedy two-pointer pairing | Covered | [Gondola](../AlgorithmAnalysis/Sequences/Gondola.lean) · Feasible packing, threshold lower bound, optimality and exactly n cursor moves | [CSES · Ferris Wheel](https://cses.fi/problemset/task/1090) |
 | 3 | Predecessor with deletion | Open |  | [CSES · Concert Tickets](https://cses.fi/problemset/task/1091) |
-| 4 | Interval sweep | Open |  | [CSES · Restaurant Customers](https://cses.fi/problemset/task/1619) |
+| 4 | Interval sweep | Covered | [Attendance](../AlgorithmAnalysis/DynamicProgramming/Attendance.lean) · Peak occupancy, half-open ties, optimal room count and sharp merge cost | [CSES · Restaurant Customers](https://cses.fi/problemset/task/1619) |
 | 5 | Smallest missing subset sum | Covered | [SubsetSum](../AlgorithmAnalysis/Sequences/SubsetSum.lean) · First gap for nonnegative inputs after sorting | [CSES · Missing Coin Sum](https://cses.fi/problemset/task/2183) |
 | 6 | Variable sliding window | Open |  | [CSES · Playlist](https://cses.fi/problemset/task/1141) |
 | 7 | Prefix-frequency counting | Partial | [Prefixes](../AlgorithmAnalysis/Sequences/Prefixes.lean) · Signed targets and logical dictionary count. A concrete map and the two-pointer comparison remain. | [CSES · Subarray Sums II](https://cses.fi/problemset/task/1661) |

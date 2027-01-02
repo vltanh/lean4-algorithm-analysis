@@ -126,6 +126,15 @@ the allowances give a sharp total, even on the same input.
 \src{\code{Manacher.step\_spec}, \code{Manacher.Bookends.balance}
 and \code{Manacher.sharp}.}
 
+In two-seat packing, a step advances one cursor for a singleton
+or two for a pair. The number of riders remaining is a potential
+whose drop equals the charge. Thus the total number of advances is
+exactly the input length. A separate price on riders certifies
+optimality of the boat count, and the comparison bound for sorting
+is independent of these two quantities.
+\src{\code{Gondola.Packs.bound}, \code{Gondola.Cert.optimal}
+and \code{Gondola.solve\_spec}.}
+
 An algebraic restriction can also determine whether a counted
 computation has an inverse. In the Walsh example a butterfly
 produces a sum and a difference. The work is the same over every
