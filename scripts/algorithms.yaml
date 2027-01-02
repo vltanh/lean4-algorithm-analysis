@@ -2679,6 +2679,30 @@ Sequences and strings:
         unit: Interval combinations. Expanding a witness is separate.
         proof: Palindrome.shortest_spec
   Pattern matching:
+    Manacher longest palindrome:
+      code: Manacher.longest
+      proof:
+      - Manacher.Valid.seed_spec
+      - Manacher.radii_spec
+      - Manacher.both_spec
+      - Manacher.pick_spec
+      - Manacher.longest_spec
+      scope: Compute both arrays of maximal palindrome radii and return the leftmost longest palindromic substring. The empty input gives the empty interval.
+      related:
+      - Manacher.both
+      - Manacher.radii
+      - Manacher.witness
+      example: Contest
+      cost:
+        kind: sharp
+        bound: 4n-10\ (n\ge 4)
+        unit: Symbol comparisons across both scans. For lengths 0 to 3 the maxima are 0, 0, 1 and 3. A ternary alphabet suffices for equality. Index and length comparisons are separate.
+        proof:
+        - Manacher.sharp
+        - Manacher.worst_eq
+        - Manacher.Bookends.exact
+        highlight: Manacher longest palindrome
+        order: n
     Naive substring search:
       example: TextSearch
       code: Substring.naive

@@ -218,6 +218,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Suffix Array](https://cp-algorithms.com/string/suffix-array.html) · [DC3 suffix array](../AlgorithmAnalysis/Advanced/Difference.lean#L346), [Kasai longest common prefixes](../AlgorithmAnalysis/Advanced/Kasai.lean#L87), [LCP by rank interval minimum](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L75), [Substring comparison by suffix ranks](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L122)
 * [Aho-Corasick algorithm](https://cp-algorithms.com/string/aho_corasick.html) · [Aho–Corasick multiple pattern search](../AlgorithmAnalysis/Advanced/Aho.lean#L227)
 * [Suffix Tree](https://cp-algorithms.com/string/suffix-tree-ukkonen.html) · [Compact suffix tree](../AlgorithmAnalysis/Advanced/SuffixIndex.lean#L20)
+* [Manacher's Algorithm - Finding all sub-palindromes in O(N)](https://cp-algorithms.com/string/manacher.html) · [Manacher longest palindrome](../AlgorithmAnalysis/Sequences/Manacher.lean#L338)
 * [Binomial Coefficients](https://cp-algorithms.com/combinatorics/binomial-coefficients.html) · [Pascal row prefix](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L58), [Pascal dependency rectangle](../AlgorithmAnalysis/DynamicProgramming/Pascal.lean#L89), [Factorial and inverse factorial tables](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L67), [Binomial queries from factorial tables](../AlgorithmAnalysis/Arithmetic/Factorials.lean#L81)
 * [Binary Search](https://cp-algorithms.com/num_methods/binary_search.html) · [Binary search](../AlgorithmAnalysis/Core/Threshold.lean#L37), [Lower bound](../AlgorithmAnalysis/Sequences/Boundary.lean#L83), [Upper bound](../AlgorithmAnalysis/Sequences/Boundary.lean#L86), [Parametric search](../AlgorithmAnalysis/Core/Parametric.lean#L26)
 * [Area of simple polygon](https://cp-algorithms.com/geometry/area-of-simple-polygon.html) · [Signed shoelace sum](../AlgorithmAnalysis/Advanced/Taxicab.lean#L119)
@@ -370,6 +371,7 @@ Each chapter links to the book, its contents, a companion site or course materia
 * [Book Shop II](https://cses.fi/problemset/task/1159/) · [Bounded knapsack by binary grouping](../AlgorithmAnalysis/DynamicProgramming/Bounded.lean#L105)
 * [Grundy's Game](https://cses.fi/problemset/task/2207/) · [Grundy table on an acyclic game graph](../AlgorithmAnalysis/Advanced/GameTable.lean#L37)
 * [Repeating Substring](https://cses.fi/problemset/task/2106/) · [LCP by rank interval minimum](../AlgorithmAnalysis/Advanced/PrefixOrder.lean#L75)
+* [Longest Palindrome](https://cses.fi/problemset/task/1111/) · [Manacher longest palindrome](../AlgorithmAnalysis/Sequences/Manacher.lean#L338)
 * [Grid Paths I](https://cses.fi/problemset/task/1638/) · [Counting paths around obstacles](../AlgorithmAnalysis/DynamicProgramming/GridPaths.lean#L172)
 * [Removal Game](https://cses.fi/problemset/task/1097/) · [Removal game](../AlgorithmAnalysis/DynamicProgramming/Removal.lean#L57)
 

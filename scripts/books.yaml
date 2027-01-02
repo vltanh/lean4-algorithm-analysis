@@ -505,6 +505,9 @@ CP Algorithms, Algorithms for Competitive Programming:
   "Suffix Tree":
     url: https://cp-algorithms.com/string/suffix-tree-ukkonen.html
     entries: ["Compact suffix tree"]
+  "Manacher's Algorithm - Finding all sub-palindromes in O(N)":
+    url: https://cp-algorithms.com/string/manacher.html
+    entries: ["Manacher longest palindrome"]
   "Binomial Coefficients":
     url: https://cp-algorithms.com/combinatorics/binomial-coefficients.html
     entries: ["Pascal row prefix", "Pascal dependency rectangle", "Factorial and inverse factorial tables", "Binomial queries from factorial tables"]
@@ -933,6 +936,9 @@ CSES, Problem Set:
   "Repeating Substring":
     url: https://cses.fi/problemset/task/2106/
     entries: ["LCP by rank interval minimum"]
+  "Longest Palindrome":
+    url: https://cses.fi/problemset/task/1111/
+    entries: ["Manacher longest palindrome"]
   Grid Paths I:
     url: https://cses.fi/problemset/task/1638/
     entries: [Counting paths around obstacles]

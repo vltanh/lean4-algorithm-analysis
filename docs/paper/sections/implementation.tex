@@ -105,6 +105,18 @@ state update for the view $\nu$. Summing over a trace bounds actual
 cost plus final potential by initial potential plus the abstract
 charges. Local equalities give an exact balance.
 
+The two scans of Manacher's algorithm give a concrete example.
+Let $R$ be the current right endpoint, $p$ the parity of a center,
+and $N=\max(0,n-1)$. Use remaining potential
+$N-\min(N,\max(p+2,R))$ and allow one comparison at each
+center with a pair of neighbors to test. The cap accounts for the
+missing mismatch when a successful extension reaches the boundary.
+The companion proves that one ternary word at each length makes
+every step exact for both parities. Thus the initial potential and
+the allowances give a sharp total, even on the same input.
+\src{\code{Manacher.step\_spec}, \code{Manacher.Bookends.balance}
+and \code{Manacher.sharp}.}
+
 The specification \code{Bounds.Verifies} requires its postcondition
 at every input and a big-$O$ bound along a chosen filter on $X$.
 The separation matters for small inputs. A pointwise budget proves

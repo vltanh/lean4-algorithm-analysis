@@ -11,11 +11,11 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 | Trees | 0 | 3 | 9 |
 | Graph algorithms | 1 | 1 | 13 |
 | Dynamic programming | 3 | 3 | 8 |
-| Strings | 0 | 1 | 7 |
+| Strings | 1 | 1 | 6 |
 | Number theory and counting | 2 | 2 | 6 |
 | Linear algebra and bit operations | 1 | 1 | 7 |
 | Games and geometry | 2 | 1 | 6 |
-| **Total** | **18** | **18** | **70** |
+| **Total** | **19** | **18** | **69** |
 
 ## Arrays and greedy algorithms
 
@@ -116,7 +116,7 @@ This checklist tracks 106 projects from the competitive programming roadmap. The
 
 | # | Target | Status | Proof and scope | Practice or reference |
 | ---: | --- | --- | --- | --- |
-| 71 | Manacher’s algorithm | Open |  | [CSES · Longest Palindrome](https://cses.fi/problemset/task/1111) |
+| 71 | Manacher’s algorithm | Covered | [Manacher](../AlgorithmAnalysis/Sequences/Manacher.lean) · Both radius arrays, the leftmost longest substring and a sharp simultaneous comparison bound | [CSES · Longest Palindrome](https://cses.fi/problemset/task/1111) |
 | 72 | Suffix automaton | Open |  | [CSES · Distinct Substrings](https://cses.fi/problemset/task/2105) |
 | 73 | Palindromic tree (eertree) | Open |  | [CSES · All Palindromes](https://cses.fi/problemset/task/3138) |
 | 74 | Duval’s Lyndon factorization | Open |  | [CSES · Minimal Rotation](https://cses.fi/problemset/task/1110) |

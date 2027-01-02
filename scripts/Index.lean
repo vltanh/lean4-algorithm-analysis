@@ -385,6 +385,7 @@ import all AlgorithmAnalysis.Sequences.Frequency
 import all AlgorithmAnalysis.Sequences.HeapSort
 import all AlgorithmAnalysis.Sequences.Increasing
 import all AlgorithmAnalysis.Sequences.Majority
+import all AlgorithmAnalysis.Sequences.Manacher
 import all AlgorithmAnalysis.Sequences.MaxSegment
 import all AlgorithmAnalysis.Sequences.Mo
 import all AlgorithmAnalysis.Sequences.MoGrid

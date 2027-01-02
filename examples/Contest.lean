@@ -26,6 +26,7 @@ import AlgorithmAnalysis.Graphs.Traversal.Flood
 import AlgorithmAnalysis.Sequences.Capacity
 import AlgorithmAnalysis.Sequences.Coordinates
 import AlgorithmAnalysis.Sequences.Enumeration
+import AlgorithmAnalysis.Sequences.Manacher
 import AlgorithmAnalysis.Sequences.Mo
 import AlgorithmAnalysis.Sequences.MoGrid
 import AlgorithmAnalysis.Sequences.Prefixes
@@ -209,4 +210,13 @@ def adjacent := (SparseTable.build min (#[2,1] : Array ℕ)).value
 #guard (Flood.rooms 0 (fun _ : Fin 0 => true)).value == 0
 #guard (Candies.modular 3 4 [1,2,3]).value[4]? == some 2
 #guard (Enumeration.materialize 5).cost == 160
+
+#guard (Manacher.longest (#[] : Array ℕ)).value.length == 0
+#guard (Manacher.longest #[1,1]).cost == 1
+#guard (Manacher.longest #[1,2,1,2]).value.start == 0
+#guard (Manacher.longest #[1,2,1,2]).value.length == 3
+#guard (Manacher.longest #[8,1,2,2,1,6]).value.start == 1
+#guard (Manacher.longest #[8,1,2,2,1,6]).value.length == 4
+#guard (Manacher.both #[1,1,1,1]).value == (#[0,1,2,1],#[0,1,1,0])
+#guard (Manacher.longest (Manacher.witness 100)).cost == 390
 end Contest

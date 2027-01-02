@@ -599,3 +599,62 @@ All remaining cases use zero, including equal ranks. The theorem
 requires the correct adjacent lengths and a built range-minimum
 table. It applies to substring comparisons by using suffix ranks.
 \src{PrefixOrder.triple, Adjacent.minimum, prefix\_lt, prefix\_le, Adjacent.compare\_spec}
+
+\subsection{An exact worst case for the two scans of Manacher's algorithm}
+For a word $x$ of length $n$, use parity $p=0$ for the gap before $i$
+and $p=1$ for the symbol at $i$. A radius $k$ denotes the half-open
+interval $[i-k,i+p+k)$. Each scan visits $0\le i<n$. Keep the center
+$c$ and exclusive right endpoint $R$ of the palindrome reaching
+farthest to the right among the centers already processed. Initialize
+both to zero. When $i+p<R$, start with the smaller of the radius at
+$2c-i$ and $R-i-p$. If the former is strictly smaller, copy it
+without a symbol test. Otherwise extend the radius by comparing pairs
+until a mismatch or the array boundary. Outside the window start at
+zero. Only symbol comparisons are charged.
+
+\begin{prop}
+With $t_+=\max(0,t)$, the maximum for parity $p$ is
+\[
+ B(n,p)=(n-p-1)_+ + (n-p-3)_+ .
+\]
+The two maxima are attained simultaneously. For $n\ge4$ the total
+maximum is $4n-10$. The values for $n=0,1,2,3$ are $0,0,1,3$.
+\end{prop}
+\begin{proof}
+Reflection about $c$ exchanges the two members of each pair at $i$
+with their counterparts at the mirror center. A mismatch strictly
+inside the window reflects as well. Thus the copied radius is exact
+in the strict case, and the initial radius is always valid. Direct
+extension gives the maximal radius in every remaining case.
+
+Let $F(R)=\min((n-1)_+,\max(p+2,R))$. With $T$ the comparisons at
+$i$ and $R'$ the new endpoint, one has
+\[
+ T+F(R)\le {\bf 1}_{0<i,\ i+p<n}+F(R').
+\]
+Each successful extension advances the endpoint past the old
+window. A failure costs at most one test. A success ending at $n$
+leaves no failure, so the last advance needs no credit. The same
+holds for the first potential success at $i=1$, since that success
+reaches the left edge. The two savings coincide for very short
+words and the cap in $F$ handles that case. Summing the inequality
+gives the asserted upper bound.
+
+For $n\ge2$ take $a b^{n-2} d$ with $a,b,d$ distinct. At every
+center the radius is
+$\min((i-1)_+,(n-i-p-1)_+)$. Every nonempty reflected part can be
+copied all the way to $R$, since neither end symbol can be in a
+matched pair. Whenever $0<i$ and $i+p<n$ there is a final failure.
+More precisely, before the step $F(R)\ge\min((n-1)_+,i+p)$.
+Substituting the radius and the seed $(R-i-p)_+$ shows equality in
+the step inequality and propagates this lower bound to $i+1$.
+Hence $F$ reaches its cap, and both totals equal their bounds.
+The two shorter words require no tests.
+\end{proof}
+
+The final scan compares lengths $p+2k$, keeping the first maximum.
+Equal lengths have equal parity and radius, so the earlier center
+gives the leftmost start. Every palindromic interval is represented
+by its midpoint, with the empty interval at the right edge covered
+by the initial empty answer. This selection uses no symbol tests.
+\src{Manacher.Valid.seed\_spec, step\_spec, longest\_spec, Bookends.balance, sharp, worst\_eq}

@@ -5,6 +5,7 @@ import AlgorithmAnalysis.DataStructures.LiChao
 import AlgorithmAnalysis.DynamicProgramming.Bounded
 import AlgorithmAnalysis.DynamicProgramming.Candies
 import AlgorithmAnalysis.DynamicProgramming.Grundy
+import AlgorithmAnalysis.Sequences.Manacher
 
 /-! Cross-check the executable interfaces on small inputs independently
 of the theorem statements. Run with lake env lean --run scripts/tests/Contest.lean. -/
@@ -91,9 +92,33 @@ def arithmetic : IO Unit := do
         unless (Bounded.solve [⟨3,5,i⟩,⟨2,4,j⟩] c).value == best do
           throw (IO.userError s!"bounded packing {i} {j} {c}")
 
+def palindromes : IO Unit := do
+  for n in List.range 9 do
+    for xs in strings 2 n do
+      let z := Manacher.longest xs.toArray
+      let t := (Manacher.both xs.toArray).value
+      let mut best := 0
+      let mut start := 0
+      for l in List.range (n+1) do
+        for k in List.range (n-l+1) do
+          let ys := (xs.drop l).take k
+          let yes := ys == ys.reverse
+          if yes && best < k then
+            best := k
+            start := l
+          let a := if k%2 == 0 then t.1 else t.2
+          unless yes == decide (k/2 ≤ a[l+k/2]?.getD 0) do
+            throw (IO.userError s!"palindrome radius {xs} {l} {k}")
+      unless z.value.start == start && z.value.length == best && z.cost ≤ Manacher.worst n do
+        throw (IO.userError s!"longest palindrome {xs}")
+  for n in List.range 100 do
+    unless (Manacher.longest (Manacher.witness n)).cost == Manacher.worst n do
+      throw (IO.userError s!"comparison maximum {n}")
+
 def main : IO Unit := do
+  palindromes
   tables
   ranks
   envelopes
   arithmetic
-  IO.println "Contest tables, ranks, envelopes, games, packing and CRT passed"
+  IO.println "Contest tables, ranks, palindromes, envelopes, games, packing and CRT passed"
